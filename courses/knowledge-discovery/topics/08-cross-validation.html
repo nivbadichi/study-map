@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אימות צולב ובדיקת ביצועים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="08-cross-validation">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לא בודקים תלמיד על השאלות שהוא שינן</h2>
+    <p>
+      בפרק הקודם למדנו לחשב מדדים כמו <span dir="ltr">Accuracy</span> ו-<span dir="ltr">Precision</span>. נשארה שאלה חשובה: על אילו נתונים מחשבים אותם?
+    </p>
+    <p>
+      לפי המרצה, הבעיה היא כזו: אם מאמנים מודל על נתונים ובודקים אותו <b>על אותם נתונים</b>, מקבלים תוצאות אופטימיות מדי.
+      המודל "שינן" את התשובות במקום ללמוד דפוסים כלליים. זה כמו לבחון תלמיד בדיוק על השאלות שפתר בשיעורי הבית:
+      הוא יקבל 100, ועדיין לא ברור אם הבין את החומר.
+    </p>
+    <p>
+      הפתרון הוא <span class="term" data-term="cross-validation">אימות צולב</span> (<span dir="ltr">Cross-Validation</span>):
+      שיטה להעריך את ביצועי המודל על ידי חלוקת הנתונים לכמה תתי-קבוצות, אימון על חלק מהן ובדיקה על האחרות, ואז ממוצע של התוצאות כדי לקבל הערכה אמינה יותר.
+    </p>
+    <aside class="callout callout-key">
+      <p>מודל בודקים תמיד על נתונים שהוא לא ראה באימון. אימות צולב עושה את זה כמה פעמים ומחשב ממוצע.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>החומר של הפרק הזה מופיע פעמיים, באותו נוסח: בסוף הרצאה 2 (עמ׳ 87–94) ובתחילת הרצאה 3 (עמ׳ 4–11). מספיק ללמוד אותו פעם אחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 88; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה מרוויחים מאימות צולב</h2>
+    <p>המרצה מונה ארבעה יתרונות מרכזיים:</p>
+    <table>
+      <thead><tr><th>יתרון (כמו בשקף)</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">More reliable performance estimates</span></td><td>הערכה אמינה יותר של הביצועים, כי היא ממוצע של כמה בדיקות ולא בדיקה אחת.</td></tr>
+        <tr><td><span dir="ltr">Reduces overfitting and selection bias</span></td><td>מקטין <span class="term" data-term="overfitting">התאמת יתר</span> (<span dir="ltr">overfitting</span>, המצב שבו המודל "שינן" במקום ללמוד) והטיה שנובעת מבחירת הנתונים.</td></tr>
+        <tr><td><span dir="ltr">Makes efficient use of limited data</span></td><td>מנצל היטב מעט נתונים, כי כל דוגמה משמשת גם לאימון וגם לבדיקה.</td></tr>
+        <tr><td><span dir="ltr">Helps detect if model generalizes well</span></td><td>עוזר לגלות אם המודל מכליל טוב לנתונים חדשים.</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 88; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. K-Fold: השיטה הנפוצה ביותר</h2>
+    <p>
+      ב-<span class="term" data-term="k-fold-cross-validation">אימות צולב K-Fold</span> (<span dir="ltr">K-Fold Cross-Validation</span>)
+      מחלקים את הנתונים ל-<span dir="ltr">K</span> חלקים שווים (<span dir="ltr">folds</span>), בדרך כלל 5 או 10.
+      מאמנים את המודל <span dir="ltr">K</span> פעמים. בכל פעם משתמשים ב-<span dir="ltr">K-1</span> חלקים לאימון ובחלק אחד לבדיקה.
+      בסוף מחשבים ממוצע של הביצועים על פני כל <span dir="ltr">K</span> הסבבים.
+    </p>
+    <p>בדוגמה של המרצה, <span dir="ltr">K = 5</span>. חלק הבדיקה זז מקום אחד בכל סבב:</p>
+    <table>
+      <thead><tr><th>סבב</th><th>חלק 1</th><th>חלק 2</th><th>חלק 3</th><th>חלק 4</th><th>חלק 5</th></tr></thead>
+      <tbody>
+        <tr><th>1</th><td><b>בדיקה</b></td><td>אימון</td><td>אימון</td><td>אימון</td><td>אימון</td></tr>
+        <tr><th>2</th><td>אימון</td><td><b>בדיקה</b></td><td>אימון</td><td>אימון</td><td>אימון</td></tr>
+        <tr><th>3</th><td>אימון</td><td>אימון</td><td><b>בדיקה</b></td><td>אימון</td><td>אימון</td></tr>
+        <tr><th>4</th><td>אימון</td><td>אימון</td><td>אימון</td><td><b>בדיקה</b></td><td>אימון</td></tr>
+        <tr><th>5</th><td>אימון</td><td>אימון</td><td>אימון</td><td>אימון</td><td><b>בדיקה</b></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/08-cross-validation/k-fold.png" alt="שקף K-Fold Cross-Validation: הסבר איך זה עובד, חמישה פסים שבכל אחד חלק הבדיקה זז מקום אחד, ותיבת הערה חשובה בצהוב" loading="lazy">
+      <figcaption>דוגמת 5-Fold והערה החשובה של המרצה · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 89</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>המרצה הדגישה בתיבה נפרדת: הביצועים הסופיים = <b>הממוצע של כל <span dir="ltr">K</span> ציוני הבדיקה</b>. כל נקודת נתונים משמשת לבדיקה פעם אחת בדיוק, ולאימון <span dir="ltr">K-1</span> פעמים.</p>
+    </aside>
+    <p><strong>תרגיל קצר:</strong> מריצים <span dir="ltr">K-Fold</span> עם <span dir="ltr">K = 10</span>. כמה פעמים מאמנים את המודל? כמה פעמים כל דוגמה משמשת לבדיקה, וכמה פעמים לאימון? איזה חלק מהנתונים משמש לבדיקה בכל סבב?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (הצבה בכלל שבשקף):</div>
+        <div class="reveal-step"><strong>אימונים:</strong> המודל מאומן <span dir="ltr">K = 10</span> פעמים.</div>
+        <div class="reveal-step"><strong>בדיקה:</strong> כל דוגמה נבדקת פעם אחת בדיוק.</div>
+        <div class="reveal-step"><strong>אימון:</strong> כל דוגמה משמשת לאימון <span dir="ltr">K-1 = 9</span> פעמים.</div>
+        <div class="reveal-step"><strong>בכל סבב:</strong> חלק אחד מתוך 10 משמש לבדיקה, ו-9 חלקים לאימון. התוצאה הסופית היא ממוצע של 10 ציוני הבדיקה.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 89; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מה מודדים בכל סבב: ששת המדדים</h2>
+    <p>
+      בכל סבב של אימות צולב מודדים את המודל על חלק הבדיקה. המרצה מסכמת בשקף אחד את מטריצת הבלבול ואת ששת המדדים.
+      חמישה מהם כבר הכרנו ב<a href="07-evaluation-metrics.html">פרק מדדי ההערכה</a>; החדש הוא <span dir="ltr">RMSE</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-cross-validation/metrics-cards.png" alt="שקף Model Performance Metrics: מטריצת בלבול 2 על 2 ושישה כרטיסים: Accuracy, Precision, Recall, F1-Score, AUC-ROC ו-RMSE עם הנוסחה וההסבר של כל אחד" loading="lazy">
+      <figcaption>מטריצת הבלבול וששת המדדים · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 90</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>מדד</th><th>נוסחה</th><th>ההסבר בשקף</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="accuracy">Accuracy</span></td><td><span dir="ltr">(TP + TN) / (TP + TN + FP + FN)</span></td><td>כמה מכל התחזיות נכונות</td></tr>
+        <tr><td><span class="term" data-term="precision">Precision</span></td><td><span dir="ltr">TP / (TP + FP)</span></td><td>מתוך כל התחזיות החיוביות, כמה היו נכונות?</td></tr>
+        <tr><td><span class="term" data-term="recall">Recall</span> (<span dir="ltr">Sensitivity</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך כל החיוביים האמיתיים, כמה תפסנו?</td></tr>
+        <tr><td><span class="term" data-term="f1-score">F1-Score</span></td><td><span dir="ltr">2 × (Prec × Rec) / (Prec + Rec)</span></td><td>הממוצע ההרמוני של <span dir="ltr">Precision</span> ו-<span dir="ltr">Recall</span></td></tr>
+        <tr><td><span class="term" data-term="auc">AUC-ROC</span></td><td>השטח מתחת לעקומת <span dir="ltr">ROC</span></td><td>מודד את יכולת ההבחנה של המודל על פני כל הספים</td></tr>
+        <tr><td><span class="term" data-term="rmse">RMSE</span></td><td><span dir="ltr">√(Σ(y − ŷ)² / n)</span></td><td>שורש ממוצע ריבועי השגיאות (<span dir="ltr">Root Mean Squared Error</span>), עבור רגרסיה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בשקף לא כתוב מה כל סימן ב-<span dir="ltr">RMSE</span>. המשמעות המקובלת: <span dir="ltr">y</span> הוא הערך האמיתי, <span dir="ltr">ŷ</span> הוא הערך שהמודל חזה, ו-<span dir="ltr">n</span> הוא מספר הדוגמאות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>חמשת המדדים הראשונים הם למסווגים (מחלקות). <span dir="ltr">RMSE</span> הוא למודל רגרסיה, שחוזה מספר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 90–91; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7–8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. עבודה נכונה: שש המלצות</h2>
+    <p>המרצה מביאה רשימה של שיטות עבודה מומלצות (<span dir="ltr">Best Practices</span>):</p>
+    <table>
+      <thead><tr><th>המלצה (כמו בשקף)</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Use stratified K-fold for imbalanced datasets</span></td><td>כשהמחלקות לא מאוזנות (אחת נדירה), משתמשים ב-<span class="term" data-term="stratified-k-fold">K-Fold מרובד</span> (<span dir="ltr">Stratified K-Fold</span>).</td></tr>
+        <tr><td><span dir="ltr">Choose K=5 or K=10 for most applications</span></td><td>ברוב המקרים בוחרים <span dir="ltr">K = 5</span> או <span dir="ltr">K = 10</span>.</td></tr>
+        <tr><td><span dir="ltr">Apply preprocessing INSIDE each fold to avoid data leakage</span></td><td>עיבוד מקדים (למשל נרמול) עושים <b>בתוך</b> כל חלק, כדי למנוע <span class="term" data-term="data-leakage">דליפת מידע</span> (<span dir="ltr">data leakage</span>).</td></tr>
+        <tr><td><span dir="ltr">Use multiple metrics, not just accuracy</span></td><td>מסתכלים על כמה מדדים, לא רק על <span dir="ltr">Accuracy</span>.</td></tr>
+        <tr><td><span dir="ltr">Set random seed for reproducibility</span></td><td>קובעים זרע אקראי (<span dir="ltr">random seed</span>), כדי שאפשר יהיה לשחזר את אותה חלוקה ואותן תוצאות.</td></tr>
+        <tr><td><span dir="ltr">Consider computational cost vs. reliability trade-off</span></td><td>שוקלים את הפשרה בין עלות החישוב לבין האמינות.</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>בשקף המילה <span dir="ltr">INSIDE</span> כתובה באותיות גדולות: העיבוד המקדים נעשה בתוך כל חלק, אחרי החלוקה, ולא על כל הנתונים לפני החלוקה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 92; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חמש מלכודות נפוצות</h2>
+    <p>ובצד השני, הטעויות שהמרצה מזהירה מפניהן (<span dir="ltr">Common Pitfalls to Avoid</span>):</p>
+    <table>
+      <thead><tr><th>מלכודת</th><th>מה קורה בה</th></tr></thead>
+      <tbody>
+        <tr><td>דליפת מידע (<span dir="ltr">Data Leakage</span>)</td><td>עיבוד מקדים לפני החלוקה, למשל נרמול על כל מאגר הנתונים.</td></tr>
+        <tr><td>התעלמות מחוסר איזון בין המחלקות (<span dir="ltr">Ignoring Class Imbalance</span>)</td><td><span dir="ltr">Accuracy</span> גבוה, אבל זיהוי חלש של המחלקה הקטנה.</td></tr>
+        <tr><td>בחירת מדד שגוי (<span dir="ltr">Wrong Metric Choice</span>)</td><td>משתמשים ב-<span dir="ltr">Accuracy</span> כשדווקא <span dir="ltr">Precision</span> או <span dir="ltr">Recall</span> חשובים יותר.</td></tr>
+        <tr><td>לא מערבבים את הנתונים (<span dir="ltr">Not Shuffling Data</span>)</td><td>נתונים מסודרים יכולים להטות את החלוקה לחלקים.</td></tr>
+        <tr><td>התאמת יתר לתוצאות האימות (<span dir="ltr">Overfitting to CV Performance</span>)</td><td>כוונון מוגזם של פרמטרים לפי תוצאות האימות הצולב.</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>דליפת מידע היא ההפך המדויק של ההמלצה מהבלוק הקודם. אם מנרמלים את כל הנתונים לפני החלוקה, חלק הבדיקה כבר "השפיע" על האימון, והתוצאה שוב אופטימית מדי, בדיוק הבעיה שאימות צולב בא לפתור.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מחלקות לא מאוזנות הן מלכודת כפולה: גם החלוקה צריכה להיות מרובדת, וגם המדד צריך להיות יותר מ-<span dir="ltr">Accuracy</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 93; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. השוואה בין סוגי האימות הצולב</h2>
+    <p>המרצה מסכמת ארבעה סוגים בטבלה אחת. כדאי לדעת לכל סוג מתי משתמשים בו, מה היתרון שלו ומה החיסרון:</p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מתי משתמשים</th><th>יתרון</th><th>חיסרון</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">K-Fold</span></td><td>שימוש כללי (<span dir="ltr">General purpose</span>)</td><td>מאוזן ואמין</td><td>איטי פי <span dir="ltr">K</span></td></tr>
+        <tr><td><span dir="ltr">Stratified K-Fold</span></td><td>מחלקות לא מאוזנות</td><td>שומר על היחס בין המחלקות בכל חלק</td><td>מתאים רק לסיווג</td></tr>
+        <tr><td><span class="term" data-term="leave-one-out">Leave-One-Out</span></td><td>מאגרי נתונים קטנים מאוד</td><td>ניצול מרבי של הנתונים</td><td>יקר מאוד בחישוב</td></tr>
+        <tr><td><span class="term" data-term="time-series-split">Time Series Split</span></td><td>נתונים שתלויים בזמן</td><td>שומר על סדר הזמן</td><td>פחות נתונים בכל חלק</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>בוחרים לפי הנתונים: כללי, <span dir="ltr">K-Fold</span>; מחלקות לא מאוזנות, <span dir="ltr">Stratified</span>; מעט מאוד נתונים, <span dir="ltr">Leave-One-Out</span>; נתונים לפי זמן, <span dir="ltr">Time Series Split</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>בשקף לא מוסבר איך פועלות שתי השיטות האחרונות. ההסבר המקובל: ב-<span dir="ltr">Leave-One-Out</span> כל דוגמה היא חלק בדיקה בפני עצמו, כלומר <span dir="ltr">K</span> שווה למספר הדוגמאות, ולכן יש הרבה מאוד אימונים. ב-<span dir="ltr">Time Series Split</span> מאמנים תמיד על העבר ובודקים על התקופה שבאה אחריו.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 94; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. לקריאה נוספת: פרק הסיווג בספר של Han ו-Kamber</h2>
+    <p>
+      בהרצאה 3 יש שקף של מקורות לאלגוריתמי סיווג (<span dir="ltr">Classification algorithms references</span>).
+      הוא מפנה לספר <span dir="ltr">Data Mining: Concepts and Techniques</span>, מהדורה שלישית, של <span dir="ltr">Jiawei Han, Micheline Kamber, Jian Pei</span>,
+      ומראה את תוכן העניינים של פרק 8, <span dir="ltr">Classification: Basic Concepts</span>. בשקף יש גם קישור לעותק של הספר ב-<span dir="ltr">archive.org</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-cross-validation/book-chapter8.png" alt="שקף Classification algorithms references: קישור, תוכן העניינים של פרק 8 בספר ועטיפת הספר Data Mining Concepts and Techniques" loading="lazy">
+      <figcaption>תוכן העניינים של פרק 8 בספר · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <p>הסעיפים בפרק שקשורים למה שלמדנו בקורס:</p>
+    <ul>
+      <li><span dir="ltr">8.2 Decision Tree Induction</span>: עצי החלטה, כולל מדדי בחירת תכונה (<span dir="ltr">Attribute Selection Measures</span>).</li>
+      <li><span dir="ltr">8.5 Model Evaluation and Selection</span>: מדדים להערכת מסווג (<span dir="ltr">8.5.1</span>), אימות צולב (<span dir="ltr">8.5.3</span>), והשוואת מסווגים עם עקומות <span dir="ltr">ROC</span> (<span dir="ltr">8.5.6</span>).</li>
+      <li>נושאים נוספים בפרק: סיווג בייסיאני (<span dir="ltr">8.3</span>), סיווג מבוסס חוקים (<span dir="ltr">8.4</span>) ושיטות לשיפור דיוק הסיווג (<span dir="ltr">8.6</span>).</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>השקף הזה הוא רשימת מקורות בלבד. האלגוריתמים שבפרק לא נלמדים בהרצאה 3 עצמה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12 (הספר של <span dir="ltr">Han, Kamber, Pei</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">למה לא בודקים מודל על אותם נתונים שעליהם אימנו אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההפך: אין שום עיכוב. הבעיה היא שהתוצאה נראית טובה מדי.">כי הבדיקה תהיה איטית מדי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף מקבלים תוצאות אופטימיות מדי, כי המודל שינן את התשובות במקום ללמוד דפוסים כלליים.">כי התוצאות יהיו אופטימיות מדי: המודל שינן את התשובות</button></li>
+        <li><button data-feedback="אין חוק כזה. מדדים אפשר לחשב על כל נתונים; השאלה היא אם התוצאה אמינה.">כי אי אפשר לחשב מדדים על נתוני אימון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">5-Fold Cross-Validation</span>, כמה פעמים כל נקודת נתונים משמשת לבדיקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כל נקודה נבדקת פעם אחת בדיוק, ומשמשת לאימון K-1 = 4 פעמים.">פעם אחת בדיוק</button></li>
+        <li><button data-feedback="4 הוא מספר הפעמים שכל נקודה משמשת לאימון (K-1), לא לבדיקה.">4 פעמים</button></li>
+        <li><button data-feedback="5 הוא מספר הסבבים. בכל סבב רק חלק אחד נבדק, ולכן כל נקודה נבדקת פעם אחת.">5 פעמים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איך מחשבים את הביצועים הסופיים ב-<span dir="ltr">K-Fold</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לקחת את הסבב הטוב ביותר זו בדיוק ההערכה האופטימית מדי שרוצים להימנע ממנה.">לוקחים את הציון הטוב ביותר מבין הסבבים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו ההערה החשובה שהמרצה הדגישה: הביצועים הסופיים הם הממוצע של כל K ציוני הבדיקה.">ממוצע של כל K ציוני הבדיקה</button></li>
+        <li><button data-feedback="אין בשקפים בדיקה סופית נפרדת. כל K הסבבים נכנסים לממוצע.">לוקחים את הציון של הסבב האחרון</button></li>
+        <li><button data-feedback="סכום של K ציונים לא יהיה ציון בין 0 ל-1. מחשבים ממוצע.">סכום כל K הציונים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יש לנו מאגר שבו רק 3% מהדוגמאות שייכות למחלקה החיובית. באיזו שיטה כדאי להשתמש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Time Series Split מתאים לנתונים שתלויים בזמן, לא לחוסר איזון בין מחלקות.">Time Series Split</button></li>
+        <li><button data-feedback="Leave-One-Out מתאים למאגרים קטנים מאוד. הבעיה כאן היא חוסר איזון, לא גודל.">Leave-One-Out</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Stratified K-Fold נועד למחלקות לא מאוזנות, ושומר על היחס בין המחלקות בכל חלק.">Stratified K-Fold</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חוקר נרמל את כל מאגר הנתונים, ורק אחר כך חילק אותו ל-<span dir="ltr">K</span> חלקים. איך נקראת הטעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. דליפת מידע: עיבוד מקדים לפני החלוקה. לפי ההמלצה, עושים את העיבוד המקדים בתוך כל חלק.">דליפת מידע (Data Leakage)</button></li>
+        <li><button data-feedback="זו מלכודת אחרת: נתונים מסודרים שמטים את החלוקה. כאן הבעיה היא סדר הפעולות, נרמול לפני חלוקה.">לא מערבבים את הנתונים (Not Shuffling)</button></li>
+        <li><button data-feedback="זו מלכודת של כוונון מוגזם של פרמטרים לפי תוצאות האימות, לא של נרמול.">התאמת יתר לתוצאות האימות</button></li>
+        <li><button data-feedback="בחירת מדד שגוי היא שימוש ב-Accuracy כשצריך Precision או Recall. כאן לא נבחר שום מדד.">בחירת מדד שגוי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה החיסרון של <span dir="ltr">Time Series Split</span> לפי טבלת ההשוואה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה החיסרון של Stratified K-Fold.">מתאים רק לסיווג</button></li>
+        <li><button data-feedback="זה החיסרון של Leave-One-Out.">יקר מאוד בחישוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. היתרון הוא ששומרים על סדר הזמן, והחיסרון הוא שיש פחות נתונים בכל חלק.">פחות נתונים בכל חלק</button></li>
+        <li><button data-feedback="זה החיסרון של K-Fold הרגיל.">איטי פי K</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לאיזה סוג מודל מתאים המדד <span dir="ltr">RMSE</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="למסווג משתמשים ב-Accuracy, Precision, Recall, F1 ו-AUC.">מסווג בין שתי מחלקות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף: Root Mean Squared Error for regression. הוא מודד כמה רחוקות התחזיות המספריות מהערכים האמיתיים.">מודל רגרסיה</button></li>
+        <li><button data-feedback="אשכולות לא מופיעים בשקף המדדים. RMSE מוגדר שם לרגרסיה.">חלוקה לאשכולות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה ערך של <span dir="ltr">K</span> המרצה ממליצה לרוב השימושים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="עם K = 2 מאמנים כל פעם רק על חצי מהנתונים. ההמלצה בשקף היא 5 או 10.">K = 2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Choose K=5 or K=10 for most applications.">K = 5 או K = 10</button></li>
+        <li><button data-feedback="K = 20 לא מופיע בהמלצות. ככל ש-K גדל מאמנים יותר פעמים, ובשקף ההמלצה לרוב השימושים היא 5 או 10.">K = 20</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

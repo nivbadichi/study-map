@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מהו גילוי ידע ותהליך ה-KDD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="01-kdd-intro">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: להפוך נתונים לידע</h2>
+    <p>
+      אנחנו מייצרים היום כמויות עצומות של נתונים. לפי השקפים, בכל יום נוצרים
+      <span dir="ltr">2.5 quintillion bytes</span> של נתונים, ושיטות הניתוח הרגילות לא מסוגלות להתמודד עם נפח כזה.
+      הנתונים האלה מגיעים מכל מקום: עסקאות בכרטיסי אשראי, רשימות קניות, העדפות של סרטים, ספרים ומוזיקה,
+      התנהגות לקוחות במערכות <span dir="ltr">CRM</span>, התנהגות של וירוסים ושל תאי סרטן, ריצוף גנום ומוטציות שגורמות למחלות.
+    </p>
+    <p>
+      נתונים לבד הם רק מספרים בטבלה. מה שמעניין אותנו הוא הידע שמסתתר בהם: מה הלקוחות יקנו, מי מרמה, אילו גנים קשורים למחלה.
+      בשביל זה הקורס נקרא "גילוי ידע": לוקחים נתונים גולמיים ומוציאים מהם ידע שאפשר לפעול לפיו.
+    </p>
+    <p>
+      הכלי המרכזי בדרך הוא <span class="term" data-term="data-mining">כריית נתונים</span> (<span dir="ltr">Data Mining</span>):
+      "התהליך של חילוץ <strong>דפוסים</strong> מתוך נתונים". המרצה הדגישה באדום את המילה דפוסים (<span dir="ltr">patterns</span>).
+      הדפוסים שנפגוש בקורס הם סיווג (<span dir="ltr">Classification</span>), אשכולות (<span dir="ltr">Clusters</span>)
+      וחוקי קשר (<span dir="ltr">Association rules</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-kdd-intro/fields-venn.png" alt="דיאגרמת ון: סטטיסטיקה ובינה מלאכותית, למידת מכונה וזיהוי תבניות, ומערכות מסדי נתונים, וכריית נתונים במרכז" loading="lazy">
+      <figcaption>כריית נתונים נמצאת בחיתוך של שלושה תחומים · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <p>
+      כריית נתונים לא עומדת לבד. היא יושבת בחיתוך של שלושה תחומים: סטטיסטיקה ובינה מלאכותית (<span dir="ltr">Statistics/AI</span>),
+      למידת מכונה וזיהוי תבניות (<span dir="ltr">Machine learning, Pattern recognition</span>) ומערכות מסדי נתונים (<span dir="ltr">Database systems</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>כריית נתונים היא חילוץ דפוסים מתוך נתונים. גילוי ידע הוא כל הדרך מהנתונים הגולמיים ועד לידע שאפשר להשתמש בו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 5–8, 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מהו KDD ולמה הוא חשוב</h2>
+    <p>
+      <span class="term" data-term="kdd">גילוי ידע במסדי נתונים</span> (<span dir="ltr">Knowledge Discovery in Databases, KDD</span>) מוגדר בשקפים כך:
+    </p>
+    <blockquote dir="ltr">
+      Knowledge Discovery in Databases (KDD) is the <strong>non-trivial process</strong> of identifying valid, novel, potentially useful, and ultimately understandable patterns in data.
+    </blockquote>
+    <p>
+      בעברית: KDD הוא <strong>תהליך לא טריוויאלי</strong> של זיהוי דפוסים בנתונים שהם תקפים, חדשים, שעשויים להיות שימושיים, ושבסופו של דבר אפשר להבין אותם.
+      שימו לב שזה תהליך, לא פעולה אחת: יש בו כמה שלבים, ונראה אותם מיד.
+    </p>
+    <p>המאפיינים המרכזיים של KDD לפי השקף:</p>
+    <ul>
+      <li>ניתוח אוטומטי או חצי אוטומטי של מאגרי נתונים גדולים.</li>
+      <li>גילוי של דפוסים וקשרים בעלי משמעות.</li>
+      <li>הפיכה של נתונים גולמיים לידע שאפשר לפעול לפיו (<span dir="ltr">actionable knowledge</span>).</li>
+      <li>שילוב של סטטיסטיקה, למידת מכונה ומערכות מסדי נתונים.</li>
+    </ul>
+    <p>ולמה עסקים משתמשים בזה? הערך העסקי שהשקף מונה:</p>
+    <ul>
+      <li>קבלת החלטות טובה יותר, על בסיס תובנות מהנתונים.</li>
+      <li>יתרון תחרותי בזכות זיהוי דפוסים.</li>
+      <li>הורדת עלויות ושיפור יעילות.</li>
+      <li>חוויית לקוח מותאמת אישית.</li>
+    </ul>
+    <aside class="callout callout-exam">
+      <p>בהגדרה של KDD המרצה הדגישה את המילים <span dir="ltr">non-trivial process</span>: גילוי ידע הוא תהליך, ולא חיפוש פשוט בטבלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 13–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. איפה כריית נתונים פוגשת את למידת המכונה</h2>
+    <p>
+      באחד השקפים מופיעה מפה של עולם למידת המכונה. היא עוזרת לסדר בראש את השמות שנשמע לאורך הקורס.
+      יש שלוש משפחות, וכל אחת מוגדרת לפי סוג הנתונים שיש לה:
+    </p>
+    <table>
+      <thead><tr><th>משפחה</th><th>מה יש בנתונים</th><th>משימות ודוגמאות מהשקף</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="supervised-learning">למידה מונחית</span> (<span dir="ltr">Supervised Learning</span>)</td>
+          <td>נתונים עם תווית (<span dir="ltr">Data with label</span>)</td>
+          <td>סיווג (למשל זיהוי דואר זבל, זיהוי דיבור) ורגרסיה (למשל חיזוי שוק המניות, חיזוי גשם)</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="unsupervised-learning">למידה לא מונחית</span> (<span dir="ltr">Unsupervised Learning</span>)</td>
+          <td>נתונים בלי תווית (<span dir="ltr">Data without label</span>)</td>
+          <td>אשכולות (למשל זיהוי חדשות כזב, ניתוח מסמכים), ניתוח קשרים (ניתוח סל קניות) והקטנת ממדים (ניתוח טקסטים ונתוני <span dir="ltr">DNA microarray</span>)</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="reinforcement-learning">למידת חיזוק</span> (<span dir="ltr">Reinforcement Learning</span>)</td>
+          <td>מצב ופעולה (<span dir="ltr">State and action</span>)</td>
+          <td>שיטות בלי מודל (<span dir="ltr">Model-Free</span>, למשל <span dir="ltr">Q-Learning</span>) ושיטות מבוססות מודל (<span dir="ltr">Model-Based</span>)</td>
+        </tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/01-kdd-intro/ml-taxonomy.png" alt="עץ של למידת מכונה: למידה מונחית עם סיווג ורגרסיה, למידה לא מונחית עם אשכולות, ניתוח קשרים והקטנת ממדים, ולמידת חיזוק" loading="lazy">
+      <figcaption>מפת למידת המכונה, עם האלגוריתמים והדוגמאות לכל משימה · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ההבדל בין מונחית ללא מונחית הוא אם יש בנתונים תווית: עמודה שאומרת מה התשובה הנכונה. לסיווג ולרגרסיה יש תווית, לאשכולות אין.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף שלפני המפה מופיעה אינפוגרפיקה בשם <span dir="ltr">The Data Science Sandwich</span> (של <span dir="ltr">Rocky Bhatia</span>), שמראה את השכבות שמדען נתונים צריך: מתמטיקה, תכנות, למידת מכונה, למידה עמוקה, הנדסת תכונות, עיבוד שפה, כלי ויזואליזציה, פריסה ועוד. בשקף אין עליה הסבר נוסף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 9–10 (האינפוגרפיקה: <span dir="ltr">Rocky Bhatia</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תהליך ה-KDD בתמונה אחת</h2>
+    <p>
+      התרשים הבא לקוח מספר הלימוד הידוע של <span dir="ltr">Han and Kamber</span>. הוא מראה שכריית הנתונים היא רק שלב אחד, אמנם חיוני, בתוך תהליך ארוך יותר.
+      נלך עליו משמאל למטה ועד ימין למעלה:
+    </p>
+    <ol>
+      <li>מתחילים ממקורות נתונים שונים (<span dir="ltr">Data Sources</span>).</li>
+      <li>מנקים אותם (<span dir="ltr">Data Cleaning</span>) ומחברים אותם יחד (<span dir="ltr">Data Integration</span>) לתוך מחסן נתונים (<span dir="ltr">Data Warehouse</span>). כל החלק הזה נקרא הכנת נתונים (<span dir="ltr">Data Preparation</span>).</li>
+      <li>בוחרים (<span dir="ltr">Selection</span>) את הנתונים הרלוונטיים.</li>
+      <li>מפעילים כריית נתונים (<span dir="ltr">Data Mining</span>).</li>
+      <li>מעריכים את הדפוסים שנמצאו (<span dir="ltr">Pattern/Knowledge Evaluation</span>).</li>
+      <li>מגיעים לידע (<span dir="ltr">Knowledge</span>).</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/01-kdd-intro/kdd-process-han-kamber.png" alt="תרשים תהליך KDD: מקורות נתונים, ניקוי ואינטגרציה, מחסן נתונים, בחירה, כריית נתונים, הערכת דפוסים וידע, עם חיצי משוב מקווקווים" loading="lazy">
+      <figcaption>כריית נתונים כשלב חיוני בתהליך גילוי הידע (Figure 1.1) · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <p>
+      שימו לב לחיצים שחוזרים אחורה בתרשים. הם אומרים שאפשר לחזור משלב מאוחר לשלב מוקדם: אם בהערכה מגלים שהדפוסים לא מעניינים, חוזרים לבחור נתונים אחרים או לנקות מחדש.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 11 (התרשים: <span dir="ltr">Han and Kamber, Data Mining: Concepts and Techniques, 2022</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ששת השלבים של KDD, ושלב מקדים אחד</h2>
+    <p>
+      זה הבלוק הכי חשוב בפרק. בקורס שלנו תהליך ה-KDD בנוי משישה שלבים, והם חוזרים כשלד של כל התרגילים בהמשך.
+      לפני שמתחילים יש <span class="term" data-term="understanding-the-domain">הבנת התחום</span> (<span dir="ltr">Understanding the Domain</span>):
+      מגדירים מטרות ומבינים את תחום היישום. אבל זה <strong>שלב מקדים</strong>, והוא לא נספר בין השישה.
+    </p>
+    <table>
+      <thead><tr><th>#</th><th>השלב</th><th>מה עושים בו</th></tr></thead>
+      <tbody>
+        <tr><td>מקדים</td><td>הבנת התחום (<span dir="ltr">Understanding the Domain</span>)</td><td>מגדירים מטרות ומבינים את תחום היישום</td></tr>
+        <tr><td>1</td><td><span class="term" data-term="selection">בחירת נתונים</span> (<span dir="ltr">Selection</span>)</td><td>בוחרים את מאגרי הנתונים ואת התכונות הרלוונטיות</td></tr>
+        <tr><td>2</td><td><span class="term" data-term="preprocessing">ניקוי נתונים</span> (<span dir="ltr">Preprocessing / Data Cleaning</span>)</td><td>מנקים, מטפלים בערכים חסרים ומסירים רעש</td></tr>
+        <tr><td>3</td><td><span class="term" data-term="transformation">שינוי נתונים</span> (<span dir="ltr">Transformation</span>)</td><td>מקטינים ממדים, מנרמלים וממירים את הנתונים</td></tr>
+        <tr><td>4</td><td>כריית נתונים (<span dir="ltr">Data Mining</span>)</td><td>מפעילים אלגוריתמים כדי לגלות דפוסים</td></tr>
+        <tr><td>5</td><td><span class="term" data-term="pattern-evaluation">הערכת התובנות</span> (<span dir="ltr">Evaluation / Interpretation</span>)</td><td>מזהים אילו דפוסים באמת מעניינים</td></tr>
+        <tr><td>6</td><td><span class="term" data-term="knowledge-presentation">הצגת הידע</span> (<span dir="ltr">Knowledge Presentation</span>)</td><td>מציגים את הידע שהתגלה, למשל בגרפים</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/01-kdd-intro/six-phases.png" alt="ששת שלבי KDD כשרשרת אנכית: Selection, Preprocessing, Transformation, Data Mining, Evaluation/Interpretation, Knowledge Presentation" loading="lazy">
+      <figcaption>ששת השלבים של KDD · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <p>
+      בשקפים 15–16 אותו תהליך מוצג בשבעה כרטיסים, ו"הבנת התחום" מקבל שם את המספר 1. המרצה הוסיפה עליו הערה באדום:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-kdd-intro/domain-preliminary.png" alt="כרטיסי תהליך KDD, ובועה אדומה ליד Understanding the Domain: בקורס שלנו זהו שלב מקדים ואינו נספר בשש צעדי ה-KDD" loading="lazy">
+      <figcaption>"בקורס שלנו זהו שלב מקדים ואינו נספר בשש צעדי ה-KDD" · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>בקורס הזה יש שישה שלבי KDD: בחירה, ניקוי, שינוי, כרייה, הערכה והצגה. הבנת התחום היא שלב מקדים ולא אחד מהשישה, גם אם שקף אחר ממספר אותה כשלב 1.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>KDD הוא תהליך איטרטיבי (<span dir="ltr">iterative process</span>): אפשר לחזור על שלבים ולשפר אותם שוב ושוב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 12, 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. טכניקות, כלים ויישומים</h2>
+    <p>השקף על טכניקות כריית הנתונים מונה שש טכניקות. בפרק הבא נכיר את רובן לעומק:</p>
+    <table>
+      <thead><tr><th>טכניקה</th><th>מה היא עושה</th></tr></thead>
+      <tbody>
+        <tr><td>סיווג (<span dir="ltr">Classification</span>)</td><td>משייכת נתונים למחלקות שהוגדרו מראש</td></tr>
+        <tr><td>אשכולות (<span dir="ltr">Clustering</span>)</td><td>מקבצת יחד נקודות נתונים דומות</td></tr>
+        <tr><td>חוקי קשר (<span dir="ltr">Association Rules</span>)</td><td>מוצאת קשרים בין משתנים</td></tr>
+        <tr><td>רגרסיה (<span dir="ltr">Regression</span>)</td><td>חוזה ערכים רציפים</td></tr>
+        <tr><td>זיהוי חריגות (<span dir="ltr">Anomaly Detection</span>)</td><td>מזהה דפוסים חריגים</td></tr>
+        <tr><td>דפוסים סדרתיים (<span dir="ltr">Sequential Patterns</span>)</td><td>מגלה דפוסים לאורך זמן</td></tr>
+      </tbody>
+    </table>
+    <p>הכלים שהשקף מציג, בשלוש קבוצות:</p>
+    <ul>
+      <li><strong>שפות תכנות:</strong> <span dir="ltr">Python</span> (עם <span dir="ltr">Pandas, Scikit-learn, NumPy</span>), <span dir="ltr">R</span> לחישוב סטטיסטי וגרפיקה, ו-<span dir="ltr">SQL</span> לשאילתות על מסדי נתונים.</li>
+      <li><strong>פלטפורמות לכריית נתונים:</strong> <span dir="ltr">Weka</span> (סביבת עבודה ללמידת מכונה), <span dir="ltr">RapidMiner</span> (עיצוב תהליכים חזותי), <span dir="ltr">KNIME</span> (פלטפורמת ניתוח בקוד פתוח).</li>
+      <li><strong>כלי ויזואליזציה:</strong> <span dir="ltr">Tableau</span> ו-<span dir="ltr">Power BI</span> לבינה עסקית, <span dir="ltr">D3.js</span> ו-<span dir="ltr">Plotly</span> לוויזואליזציה אינטראקטיבית.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>ליד <span dir="ltr">Weka</span> המרצה כתבה: "נשתמש ב-WEKA בהמשך השיעור". את העבודה המעשית עם WEKA תמצאו בפרק "תרגול מעשי: לקוחות, גולף ו-WEKA".</p>
+    </aside>
+    <p>ואיפה משתמשים בכל זה בעולם האמיתי:</p>
+    <table>
+      <thead><tr><th>תחום</th><th>דוגמאות</th></tr></thead>
+      <tbody>
+        <tr><td>בריאות</td><td>חיזוי מחלות, אופטימיזציה של טיפולים</td></tr>
+        <tr><td>פיננסים</td><td>זיהוי הונאות, הערכת סיכונים</td></tr>
+        <tr><td>מסחר מקוון</td><td>מערכות המלצה, פילוח לקוחות</td></tr>
+        <tr><td>רשתות חברתיות</td><td>ניתוח סנטימנט, זיהוי מגמות</td></tr>
+        <tr><td>מחקר מדעי</td><td>גילוי דפוסים בגנומיקה ובאסטרונומיה</td></tr>
+        <tr><td>ייצור</td><td>בקרת איכות, תחזוקה חזויה</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 17–19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. אתגרים, ומה צפוי בעתיד</h2>
+    <p>KDD לא פשוט. השקף מחלק את הקשיים לשני סוגים:</p>
+    <table>
+      <thead><tr><th>אתגרים טכניים</th><th>שיקולים אתיים</th></tr></thead>
+      <tbody>
+        <tr><td>טיפול בכמויות עצומות של נתונים (<span dir="ltr">Big Data</span>)</td><td>הגנה על פרטיות ואבטחת מידע</td></tr>
+        <tr><td>נתונים עם הרבה ממדים</td><td>הטיה באלגוריתמים ובנתונים</td></tr>
+        <tr><td>דרישה לעיבוד בזמן אמת</td><td>שקיפות ויכולת להסביר את התוצאות</td></tr>
+        <tr><td>איכות נתונים וערכים חסרים</td><td>שימוש אחראי בידע שהתגלה</td></tr>
+      </tbody>
+    </table>
+    <p>ולגבי העתיד, השקף מונה מגמות חדשות וחזיתות חדשות:</p>
+    <ul>
+      <li><strong>מגמות:</strong> שילוב עם למידה עמוקה ובינה מלאכותית, למידת מכונה אוטומטית (<span dir="ltr">AutoML</span>), מחשוב קצה (<span dir="ltr">Edge Computing</span>) ל-KDD בזמן אמת, ויישומים של מחשוב קוונטי.</li>
+      <li><strong>חזיתות:</strong> מסדי נתונים של גרפים וניתוח רשתות, נתונים זורמים ו-<span dir="ltr">IoT</span>, בינה מלאכותית מוסברת (<span dir="ltr">XAI</span>) להחלטות שקופות, ולמידה מבוזרת (<span dir="ltr">Federated learning</span>) ששומרת על פרטיות.</li>
+    </ul>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 20–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. יתרונות וחסרונות של תהליך ה-KDD</h2>
+    <p>
+      לפי השקפים, KDD עוזר לעסקים להישאר מעודכנים בצרכים, בהתנהגויות ובפעולות של הלקוחות. יש לשיטה יתרונות ברורים, אבל גם קשיים.
+    </p>
+    <h3>היתרונות</h3>
+    <ul>
+      <li>
+        <strong>חיזוי שוק (<span dir="ltr">Market Forecasting</span>):</strong> כדי למכור, עסק צריך לדעת מה הלקוחות יקנו.
+        KDD עוזר להבין לאן מגמות הצריכה הולכות: במה כדאי להתמקד ואילו מוצרים נוספים הלקוחות ירצו. זה נותן יתרון תחרותי.
+      </li>
+      <li>
+        <strong>תהליך איטרטיבי (<span dir="ltr">Iterative Process</span>):</strong> הידע שנאסף חוזר לתוך התהליך ומשפר את היעילות שלו.
+        בכל שלב הנתונים מזוקקים טוב יותר בעזרת ידע שכבר נאסף. נוצרת לולאה שממשיכה גם אחרי שהתוצאה הסופית מיושמת, וחוזרת לקביעת המטרות.
+        לקח שנלמד בכל שלב אפשר להחזיר לתחילת המחזור.
+      </li>
+    </ul>
+    <h3>החיסרון</h3>
+    <p>
+      <strong>מפל המים (<span class="term" data-term="waterfall">Waterfall</span>):</strong> תהליך של שלבים זה אחר זה יכול להיות איטרטיבי,
+      אבל הוא עלול גם להפיל צוותים לחולשות של מודל מפל המים: נוקשות ואיטיות.
+      ההמלצה בשקף: לשלב את תהליך ה-KDD עם תהליכים מודרניים יותר מסוג <span class="term" data-term="agile">Agile</span> (פיתוח תוכנה זריז).
+    </p>
+    <aside class="callout callout-note">
+      <p>המשפט באנגלית בשקף 24 שבור מבחינה דקדוקית ("...combine the KDD Process with more modern Agile Processes limit responsiveness to the ever-shifting project needs"). המסר שלו: הנוקשות של מפל המים מגבילה את היכולת להגיב לצרכים המשתנים של הפרויקט, ולכן משלבים גישה אג׳ילית.</p>
+    </aside>
+    <p>
+      בשקף מופיע גם הסבר קצר על פיתוח תוכנה זריז: זו גישה בהנדסת תוכנה שמניחה שפיתוח הוא ביסודו בעיה אמפירית,
+      שאי אפשר לפתור רק בשיטות שמבוססות על חיזוי ותכנון מראש. היא רואה בפיתוח מעין משחק שיתופי שמכוון למטרה.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה סימנה באדום: <span dir="ltr">KDD helps to work out the predictive nature of consumer trends</span>, <span dir="ltr">The KDD process is iterative</span> ו-<span dir="ltr">enhancing its efficacy</span>. בחסרונות סימנה את <span dir="ltr">Agile Processes</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 22–24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. AgileKDD: גמיש וגם ממושמע</h2>
+    <p>
+      <span class="term" data-term="agilekdd">AgileKDD</span> הוא התשובה לחיסרון של מפל המים.
+      הוא משלב את עקרונות הגמישות והאיטרציות הקצרות של <span dir="ltr">Agile</span> עם המבנה המתודי והדיסציפלינות של KDD ושל <span dir="ltr">OpenUP</span>.
+      כך מתקבל תהליך שהוא גם <strong>גמיש</strong> וגם <strong>ממושמע</strong>.
+    </p>
+    <p>היתרונות של AgileKDD לעומת KDD רגיל, לפי השקף:</p>
+    <ul>
+      <li><strong>איטרציות קצרות ומשוב מתמשך:</strong> העבודה מחולקת ל<span class="term" data-term="micro-increments">מיקרו-אינקרמנטים</span> (<span dir="ltr">Micro-Increments</span>), יחידות עבודה קטנות שמאפשרות מחזורי משוב מהירים. כך מזהים ופותרים בעיות מוקדם, לפני שהן הופכות לסיכונים גדולים.</li>
+      <li><strong>שקיפות ובקרה טובות יותר:</strong> לכל שלב במחזור החיים יש נקודות החלטה ברורות ומדדים להתקדמות, כך שלמנהלים ולבעלי העניין יש נראות מלאה על מצב הפרויקט.</li>
+      <li><strong>מסירה הדרגתית של ערך עסקי:</strong> כל איטרציה מניבה תוצר ממשי או מדיד, כמו דוחות, מודלים או תובנות עסקיות, כך שהלקוח מקבל ערך כבר בשלבים מוקדמים.</li>
+      <li><strong>שיתוף פעולה אינטנסיבי:</strong> עבודה משותפת רציפה בין אנשי הפיתוח, מומחי הנתונים והלקוחות, שמגבירה את ההתאמה לצרכים האמיתיים.</li>
+      <li><strong>ניהול שינויים מובנה:</strong> יש בו דיסציפלינות לניהול תצורה ושינויים, כדי להתמודד עם שינויים בדרישות ובנתונים לאורך חיי הפרויקט.</li>
+      <li><strong>שיפור מתמיד (<span dir="ltr">Continuous Improvement</span>):</strong> בסוף כל איטרציה יש רטרוספקטיבה ללמידת לקחים ולהטמעת שיפורים.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/01-kdd-intro/agilekdd-cycle.png" alt="תרשים מעגלי של שלבי AgileKDD: Inception, Elaboration, Construction ו-Transition, עם פעולות כמו הבנת העסק, בחירת נתונים, כריית נתונים, פריסה ורטרוספקטיבה" loading="lazy">
+      <figcaption>שלבי AgileKDD ומחזור החיים שלו (Figure 2) · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <p>
+      בתרשים רואים ארבעה שלבים גדולים במעגל הפנימי (<span dir="ltr">Inception, Elaboration, Construction, Transition</span>),
+      ובמעגל החיצוני פעולות מוכרות מ-KDD: הבנת העסק, בחירת מאגר נתונים, בדיקת איכות הנתונים, כריית נתונים, פירוש הידע ופעולה לפיו, ורטרוספקטיבה בסוף.
+    </p>
+    <aside class="callout callout-key">
+      <p>AgileKDD = הגמישות והאיטרציות הקצרות של Agile + המבנה המסודר של KDD. התוצאה: משוב מהיר, ערך עסקי כבר מהאיטרציה הראשונה, ושיפור מתמיד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 24–25 (לפי המאמר שהשקף מפנה אליו, <span dir="ltr">thinkmind.org, ICSEA 2012</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בשורה התחתונה</h2>
+    <p>השקף האחרון בהרצאה מסכם את הפרק הזה בחמש נקודות:</p>
+    <ul>
+      <li>KDD הופך נתונים גולמיים לידע שאפשר לפעול לפיו.</li>
+      <li>זה תהליך רב-שלבי ואיטרטיבי.</li>
+      <li>הוא חיוני לקבלת החלטות מבוססת נתונים בעולם של היום.</li>
+      <li>היישומים שלו חוצים את כל התעשיות.</li>
+      <li>העתיד צפוי להביא אפשרויות חדשות, בזכות השילוב עם בינה מלאכותית.</li>
+    </ul>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 86</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה שלבים יש לתהליך ה-KDD בקורס שלנו, והאם הבנת התחום היא אחד מהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בשקף 15 הבנת התחום ממוספרת 1, אבל המרצה כתבה לידו שבקורס שלנו זהו שלב מקדים שלא נספר.">שבעה, והבנת התחום היא הראשון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שישה שלבים: בחירה, ניקוי, שינוי, כרייה, הערכה והצגה. הבנת התחום היא שלב מקדים שלא נספר בהם.">שישה, והבנת התחום היא שלב מקדים שלא נספר</button></li>
+        <li><button data-feedback="יש שישה שלבים, אבל הבנת התחום לא נמצאת ביניהם: היא באה לפניהם כשלב מקדים.">שישה, והבנת התחום היא הראשון</button></li>
+        <li><button data-feedback="ההצגה היא השלב השישי. בתהליך יש שישה שלבים ולא חמישה.">חמישה, בלי שלב הצגת הידע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה שלב מקטינים ממדים, מנרמלים וממירים את הנתונים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בניקוי (שלב 2) מטפלים בערכים חסרים ומסירים רעש. נרמול והקטנת ממדים באים אחריו.">ניקוי נתונים (Preprocessing)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שלב 3, Transformation: הקטנת ממדים, נרמול והמרה של הנתונים.">שינוי נתונים (Transformation)</button></li>
+        <li><button data-feedback="בכרייה (שלב 4) מפעילים אלגוריתמים כדי לגלות דפוסים, על נתונים שכבר הוכנו.">כריית נתונים (Data Mining)</button></li>
+        <li><button data-feedback="בבחירה (שלב 1) בוחרים מאגרי נתונים ותכונות רלוונטיות, עוד לפני שמשנים אותם.">בחירת נתונים (Selection)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הסדר הנכון של שלבים 4 עד 6 בתהליך ה-KDD?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההצגה היא השלב האחרון: קודם מעריכים אילו דפוסים מעניינים, ורק אז מציגים אותם.">כרייה, הצגה, הערכה</button></li>
+        <li><button data-feedback="אי אפשר להעריך דפוסים לפני שכורים אותם. הכרייה היא שלב 4.">הערכה, כרייה, הצגה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 4 כריית נתונים, 5 הערכה ופירוש, 6 הצגת הידע.">כרייה, הערכה, הצגה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איך מגדירים בשקפים את KDD?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המרצה הדגישה את המילים non-trivial process: זה תהליך, ולא פעולה אחת.">תהליך לא טריוויאלי של זיהוי דפוסים תקפים, חדשים, שימושיים ומובנים בנתונים</button></li>
+        <li><button data-feedback="אחסון הוא חלק מהכנת הנתונים, אבל KDD מוגדר כתהליך של זיהוי דפוסים, לא של אחסון.">שיטה לאחסון נתונים גדולים במחסן נתונים</button></li>
+        <li><button data-feedback="ההגדרה מדברת על תהליך לא טריוויאלי, ולא על חיפוש פשוט אחד.">שאילתת SQL אחת שמחזירה את הרשומות החשובות</button></li>
+        <li><button data-feedback="ויזואליזציה היא רק השלב האחרון, הצגת הידע. KDD הוא כל התהליך.">ציור גרפים מתוך טבלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אילו שלושה תחומים נפגשים בכריית נתונים, לפי דיאגרמת הוון בשקפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אלה לא התחומים שבדיאגרמה. היא מראה סטטיסטיקה ובינה מלאכותית, למידת מכונה וזיהוי תבניות, ומסדי נתונים.">רשתות, אבטחה ותכנות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Statistics/AI, Machine learning/Pattern recognition ו-Database systems, וכריית הנתונים במרכז.">סטטיסטיקה ובינה מלאכותית, למידת מכונה וזיהוי תבניות, מערכות מסדי נתונים</button></li>
+        <li><button data-feedback="ויזואליזציה ושיווק הם תחומי יישום, אבל הם לא העיגולים בדיאגרמה.">ויזואליזציה, שיווק וכלכלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה החיסרון של תהליך ה-KDD לפי השקפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="דווקא האיטרטיביות מופיעה ביתרונות: הידע שנאסף חוזר לתהליך ומשפר אותו.">הוא איטרטיבי מדי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תהליך שלב-אחר-שלב עלול להפוך לנוקשה ואיטי כמו מפל מים, ולכן ממליצים לשלב אותו עם Agile.">הוא עלול ליפול לנוקשות ולאיטיות של מודל מפל המים</button></li>
+        <li><button data-feedback="חיזוי מגמות צריכה הוא יתרון של KDD, לא חיסרון.">הוא לא עוזר לחזות מגמות צריכה</button></li>
+        <li><button data-feedback="השקף לא אומר דבר כזה. הוא מציג את KDD ככלי שעוזר לעסקים.">הוא מתאים רק למחקר מדעי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה התפקיד של המיקרו-אינקרמנטים ב-AgileKDD?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="AgileKDD נועד דווקא לשבור את העבודה ליחידות קטנות, לא לאחד אותה לשלב גדול.">לאחד את כל השלבים לשלב אחד גדול</button></li>
+        <li><button data-correct="true" data-feedback="נכון. יחידות עבודה קטנות מאפשרות מחזורי משוב מהירים, כך שבעיות מתגלות מוקדם.">לחלק את העבודה ליחידות קטנות שמאפשרות משוב מהיר וגילוי בעיות מוקדם</button></li>
+        <li><button data-feedback="המיקרו-אינקרמנטים לא קשורים לגודל הנתונים אלא לחלוקת העבודה בפרויקט.">להקטין את כמות הנתונים שנכנסת לכרייה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בלמידה מונחית (Supervised Learning), מה מאפיין את הנתונים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נתונים בלי תווית שייכים ללמידה לא מונחית, למשל אשכולות.">אין בהם תווית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Data with label: לכל רשומה יש תשובה ידועה, ולכן סיווג ורגרסיה שייכים לכאן.">יש בהם תווית</button></li>
+        <li><button data-feedback="מצב ופעולה (State and action) מאפיינים את למידת החיזוק.">יש בהם מצב ופעולה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

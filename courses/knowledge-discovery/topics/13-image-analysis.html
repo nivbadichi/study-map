@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניתוח תמונה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="13-image-analysis">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: ללמד מחשב לראות</h2>
+    <p>
+      בפרק הקודם המחשב למד לקרוא. עכשיו הוא לומד לראות.
+      <span class="term" data-term="computer-vision">ראייה ממוחשבת</span> (<span dir="ltr">Computer Vision</span>) היא תחום
+      של בינה מלאכותית שמאפשר למחשבים ולמערכות להפיק מידע בעל משמעות מתמונות דיגיטליות, מסרטונים ומקלטים חזותיים אחרים.
+      השקף מנסח את זה בקצרה: המדע והטכנולוגיה של מכונות שיכולות לראות.
+    </p>
+    <table>
+      <thead><tr><th></th><th>לפי השקף</th></tr></thead>
+      <tbody>
+        <tr><td>תפקיד מרכזי</td><td>לפרש מידע חזותי: לקלוט, לעבד, לנתח ולהבין תמונות דיגיטליות</td></tr>
+        <tr><td>מטרה</td><td>לחלץ מהעולם האמיתי מידע רב-ממדי, ולהפוך אותו למידע שמכונה יכולה להשתמש בו</td></tr>
+        <tr><td>כלים</td><td>שיטות מפיזיקה, מתמטיקה, הנדסת חשמל ומדעי המחשב</td></tr>
+      </tbody>
+    </table>
+    <p>
+      הדרך בפרק: קודם מבינים איך מחשב מחזיק תמונה (מטריצה של מספרים), אחר כך שתי טכניקות "ידניות" שמבודדות
+      אובייקטים בתמונה (סף ופעולות מורפולוגיות), ולבסוף איך למידת מכונה לומדת לזהות מה יש בתמונה.
+    </p>
+    <aside class="callout callout-key">
+      <p>מחשב לא "רואה" תמונה. הוא רואה מספרים, וכל הטכניקות בפרק הן פעולות על המספרים האלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 31–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. תמונה היא מטריצה של מספרים</h2>
+    <p>
+      ברמה הנמוכה ביותר, מחשב עובד עם אחדות ואפסים. לכן תמונה מיוצגת כמטריצה של מספרים, ולכל
+      <span class="term" data-term="pixel">פיקסל</span> (<span dir="ltr">pixel</span>) יש מספר משלו.
+    </p>
+    <p>
+      הדוגמה מהשקף היא משולש שחור פשוט: 28 פיקסלים, מתוכם 16 שחורים ו-12 לבנים. המוסכמה: 1 הוא שחור ו-0 הוא לבן.
+      זו המטריצה, 4 שורות על 7 עמודות:
+    </p>
+<pre><code>0 0 0 1 0 0 0
+0 0 1 1 1 0 0
+0 1 1 1 1 1 0
+1 1 1 1 1 1 1</code></pre>
+    <p>אפשר לספור: בשורות יש 1, 3, 5 ו-7 אחדות, כלומר 16 פיקסלים שחורים, ו-28 פחות 16 נותן 12 לבנים.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-image-analysis/triangle-matrix.png" alt="שלושה איורים של אותו משולש: המשולש השחור, המשולש עם קווי רשת סביב כל פיקסל, והמטריצה של אפסים ואחדות" loading="lazy">
+      <figcaption>המשולש של 28 הפיקסלים, הרשת שלו והמטריצה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 34 (<span dir="ltr">datacamp.com</span>)</figcaption>
+    </figure>
+    <h3>מתמונה אמיתית לתמונה דיגיטלית</h3>
+    <p>השקף על המונה ליזה מראה שני צעדים שהופכים תמונה מהעולם לתמונה דיגיטלית:</p>
+    <ol>
+      <li><strong>אות קלט</strong> (<span dir="ltr">Input Signal</span>): התמונה עצמה, עדיין לא דיגיטלית.</li>
+      <li><strong><span class="term" data-term="sampling">דגימה</span></strong> (<span dir="ltr">Sampled Signal</span>): מייצגים את התמונה במספר קטן של ערכים, כאן פיקסלים.</li>
+      <li><strong>דגימה ו<span class="term" data-term="quantization">כימות</span></strong> (<span dir="ltr">Sampled and Quantized Signal</span>): מגבילים גם את הערכים המותרים למספר קטן, כאן רמות צבע. רק עכשיו התמונה דיגיטלית.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/13-image-analysis/mona-lisa-digital.png" alt="המונה ליזה בשלושה שלבים: הציור המקורי, גרסה מחולקת לפיקסלים גדולים, וגרסה עם מעט רמות צבע" loading="lazy">
+      <figcaption>אות קלט, אות דגום, ואות דגום ומכומת · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>דגימה קובעת כמה פיקסלים יש. כימות קובע כמה ערכים מותרים בכל פיקסל. צריך את שניהם כדי לקבל תמונה דיגיטלית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 33–35; איורי המשולש: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תמונות בגווני אפור</h2>
+    <p>
+      ב<span class="term" data-term="grayscale-image">תמונה בגווני אפור</span> (<span dir="ltr">grayscale</span>) כל פיקסל מקבל ערך
+      בין 0 ל-1, או בין 0 ל-255 בתמונה של 8 ביטים. הערך קובע את ה<span class="term" data-term="luminance">בהירות</span>
+      (<span dir="ltr">luminance</span>) שתוצג על המסך.
+    </p>
+    <table>
+      <thead><tr><th>ערך (8 ביטים)</th><th>ערך (0 עד 1)</th><th>צבע</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0.0</td><td>שחור</td></tr>
+        <tr><td>128</td><td>0.5</td><td>אפור</td></tr>
+        <tr><td>255</td><td>1.0</td><td>לבן</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>
+        שימו לב שהמוסכמה כאן הפוכה לזו של המשולש: שם 1 היה שחור, וכאן הערך הגבוה (255 או 1.0) הוא לבן
+        והנמוך (0) הוא שחור.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 33, 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תמונות צבעוניות וערוצי RGB</h2>
+    <p>
+      בתמונה צבעונית מספר אחד לפיקסל כבר לא מספיק. ב<span class="term" data-term="rgb-color-model">מודל הצבע RGB</span>
+      (<span dir="ltr">RGB Color Model</span>) כל צבע מתפרק לשלושה רכיבים: אדום, ירוק וכחול, וכל אחד מהם בין 0 ל-255.
+    </p>
+    <p>
+      הדוגמה מהשקף: אותו משולש של 28 פיקסלים, הפעם ירוק, בצבע <span dir="ltr">RGB(154, 205, 50)</span>.
+      כל פיקסל צריך עכשיו 3 מספרים כדי להגדיר את הצבע שלו.
+    </p>
+    <p>
+      לכן תמונה צבעונית מיוצגת כשלוש מטריצות שמונחות זו על זו, אחת לכל
+      <span class="term" data-term="color-channel">ערוץ צבע</span> (<span dir="ltr">channel</span>):
+    </p>
+    <table>
+      <thead><tr><th>ערוץ</th><th>הערך בפיקסלים של המשולש</th></tr></thead>
+      <tbody>
+        <tr><td>אדום (<span dir="ltr">Red Channel</span>)</td><td>154</td></tr>
+        <tr><td>ירוק (<span dir="ltr">Green Channel</span>)</td><td>205</td></tr>
+        <tr><td>כחול (<span dir="ltr">Blue Channel</span>)</td><td>50</td></tr>
+      </tbody>
+    </table>
+    <p>בשלוש המטריצות, התאים שמחוץ למשולש מופיעים באיור עם 0.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-image-analysis/rgb-channels.png" alt="שלוש מטריצות של המשולש, אחת לכל ערוץ: אדום עם 154, ירוק עם 205 וכחול עם 50, ומתחתן ציור של שלוש המטריצות מונחות זו על זו" loading="lazy">
+      <figcaption>שלושת ערוצי הצבע של המשולש הירוק, מונחים זה על זה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 39 (<span dir="ltr">datacamp.com</span>)</figcaption>
+    </figure>
+    <p>כמה מספרים זה בתמונה אמיתית? נסו לחשב לפני שפותחים: לתמונת 4K יש כ-8 מיליון פיקסלים.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>חישוב:</strong> כל פיקסל צריך 3 מספרים, אחד לכל ערוץ.</div>
+        <div class="reveal-step"><strong>תוצאה:</strong> <span dir="ltr">8,000,000 × 3 = 24,000,000</span>. כ-24 מיליון מספרים לתמונה אחת, כמו שכתוב בשקף.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>תמונה צבעונית היא שלוש מטריצות מונחות זו על זו: אדום, ירוק וכחול. שילוב שלושתן נותן את הצבע הסופי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 37–40; איורים: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. בידוד אובייקטים בעזרת סף</h2>
+    <p>
+      איך מפרידים אובייקט מהרקע? הדרך הפשוטה היא <span class="term" data-term="thresholding">הפעלת סף</span>
+      (<span dir="ltr">Thresholding</span>): חלוקה של התמונה לפי ערכי הפיקסלים, כדי להפריד בין אובייקטים לרקע.
+      התהליך לפי השקף:
+    </p>
+    <ol>
+      <li>קובעים ערך סף (למשל 130).</li>
+      <li>פיקסלים שערכם גדול מהסף או שווה לו (<span dir="ltr">≥</span>) מקבלים 255, כלומר לבן.</li>
+      <li>פיקסלים שערכם קטן מהסף (<span dir="ltr">&lt;</span>) מקבלים 0, כלומר שחור.</li>
+      <li>התוצאה: <span class="term" data-term="binary-image">תמונה בינארית</span>, שיש בה רק שני ערכים.</li>
+    </ol>
+    <p>יש שתי גרסאות:</p>
+    <ul>
+      <li><strong>סף גלובלי</strong> (<span dir="ltr">Global Thresholding</span>): סף אחד לכל התמונה.</li>
+      <li><strong>סף מקומי</strong> (<span dir="ltr">Local Thresholding</span>): ספים שונים לאזורים שונים בתמונה.</li>
+    </ul>
+    <p>
+      בשקפים לוקחים תמונה של לטאה, ממירים אותה לגווני אפור כדי לפשט, ומפעילים סף של 130. התוצאה היא תמונה בשחור-לבן בלבד:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-image-analysis/threshold-130.png" alt="תמונת הלטאה אחרי הפעלת סף: רק פיקסלים שחורים ולבנים, הלטאה כהה על רקע בהיר עם נקודות שחורות" loading="lazy">
+      <figcaption>תמונה בינארית שנוצרה מסף של 130 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 43 (<span dir="ltr">datacamp.com</span>)</figcaption>
+    </figure>
+    <p>תרגול: מפעילים סף של 130 על שלושת הערכים מטבלת גווני האפור: 0, 128 ו-255. מה יוצא מכל אחד?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים,</strong> לפי הכלל שבשקף:</div>
+        <div class="reveal-step"><strong>0:</strong> קטן מ-130, ולכן נשאר 0 (שחור).</div>
+        <div class="reveal-step"><strong>128:</strong> גם הוא קטן מ-130, ולכן הופך ל-0 (שחור). האפור "נבלע" בשחור.</div>
+        <div class="reveal-step"><strong>255:</strong> גדול מ-130, ולכן 255 (לבן).</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>הכלל הוא "גדול או שווה". פיקסל שערכו בדיוק 130 עובר את הסף ונהיה לבן (255), לא שחור.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 41–43; איורי הלטאה: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. ניתוח מורפולוגי: כללים לפי צורה</h2>
+    <p>
+      אחרי הסף התמונה עדיין לא נקייה: יש נקודות רעש, חורים קטנים וקצוות משוננים.
+      <span class="term" data-term="morphological-analysis">ניתוח מורפולוגי</span> (<span dir="ltr">Morphological Analysis</span>)
+      מגדיר כללים לפי צורה, בעזרת <span class="term" data-term="structuring-element">אלמנט מבני</span>
+      (<span dir="ltr">structuring element</span>): צורה קטנה שעוברת על כל פיקסל ובודקת את השכנים שלו.
+      בשקף האלמנט הוא צלב: הפיקסל באמצע, ושכניו מעל, מתחת, מימין ומשמאל.
+    </p>
+    <table>
+      <thead><tr><th>פעולה</th><th>מה היא עושה</th><th>הכלל</th><th>ההשפעה</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="dilation">הרחבה</span> (<span dir="ltr">Dilation</span>)</td>
+          <td>מרחיבה את גבולות האובייקט</td>
+          <td>אם <strong>שכן כלשהו</strong> הוא 1, הפיקסל נהיה 1</td>
+          <td>ממלאת חורים, מעבה קצוות</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="erosion">שחיקה</span> (<span dir="ltr">Erosion</span>)</td>
+          <td>מכווצת את גבולות האובייקט</td>
+          <td>אם <strong>שכן כלשהו</strong> הוא 0, הפיקסל נהיה 0</td>
+          <td>מסירה רעש, מפרידה בין אובייקטים</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>ומשתי הפעולות האלה בונים שתי פעולות משולבות. הסדר הוא כל ההבדל:</p>
+    <table>
+      <thead><tr><th>פעולה</th><th>הסדר</th><th>ההשפעה</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="opening">פתיחה</span> (<span dir="ltr">Opening</span>)</td><td>שחיקה ואז הרחבה</td><td>מסירה בליטות קטנות ורעש</td></tr>
+        <tr><td><span class="term" data-term="closing">סגירה</span> (<span dir="ltr">Closing</span>)</td><td>הרחבה ואז שחיקה</td><td>ממלאת חורים ופערים קטנים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>הרחבה: שכן אחד של 1 מספיק כדי להפוך ל-1. שחיקה: שכן אחד של 0 מספיק כדי להפוך ל-0. פתיחה מתחילה בשחיקה, סגירה מתחילה בהרחבה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 44–45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. דוגמה מחושבת: הרחבה ושחיקה על מטריצה קטנה</h2>
+    <p>
+      זו המטריצה מהשקף, 3 שורות על 5 עמודות: קו אנכי של אחדות באמצע. מפעילים את הפעולה עם אלמנט בצורת צלב,
+      ורק על השורה השנייה (בתמונה אמיתית מפעילים אותה על כל פיקסל):
+    </p>
+<pre><code>0 0 1 0 0
+0 0 1 0 0
+0 0 1 0 0</code></pre>
+    <p>נסו לחשב לבד: מה תהיה השורה השנייה אחרי הרחבה, ומה אחרי שחיקה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הרחבה:</strong> הצלב עובר תא אחרי תא בשורה השנייה. התאים בעמודה 2 ובעמודה 4 שכנים של ה-1 שבאמצע, ולכן הופכים ל-1. התאים בקצוות (עמודות 1 ו-5) לא נוגעים באף 1, ונשארים 0. המטריצה הסופית:
+<pre><code>0 0 1 0 0
+0 1 1 1 0
+0 0 1 0 0</code></pre>
+        </div>
+        <div class="reveal-step"><strong>שחיקה:</strong> ל-1 שבאמצע השורה השנייה יש שכנים של 0 מימין ומשמאל, ולכן הוא הופך ל-0. שאר התאים בשורה כבר 0. המטריצה הסופית:
+<pre><code>0 0 1 0 0
+0 0 0 0 0
+0 0 1 0 0</code></pre>
+        </div>
+        <div class="reveal-step"><strong>המסקנה מהשקף:</strong> השחיקה חתכה את הקו לשני חלקים, וההרחבה עיבתה אותו.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/13-image-analysis/dilation-erosion-matrix.png" alt="שתי שורות של מטריצות קטנות: למעלה שלבי ההרחבה, למטה שלבי השחיקה, כשהצלב זז תא אחרי תא בשורה השנייה עד המטריצה הסופית" loading="lazy">
+      <figcaption>הרחבה ושחיקה צעד אחרי צעד עם אלמנט בצורת צלב · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 46 (<span dir="ltr">datacamp.com</span>)</figcaption>
+    </figure>
+    <p>
+      על תמונת הלטאה הפעילו את שתי הפעולות עם אלמנט מבני גדול יותר, ריבוע של <span dir="ltr">6×6</span> (עמ׳ 47).
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 46–47; איורים: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. שילוב הרחבה ושחיקה: פתיחה וסגירה</h2>
+    <p>
+      כשמפעילים הרחבה ואחריה שחיקה, חורים ופערים קטנים מתמלאים והקצוות מסתדרים. לטכניקה הזו קוראים סגירה.
+      הפתיחה היא הסדר ההפוך: קודם שחיקה, ואז הרחבה. גם כאן השתמשו בריבוע של <span dir="ltr">6×6</span> על תמונת הלטאה:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-image-analysis/opening-closing.png" alt="שתי תמונות של הלטאה זו לצד זו: אחרי פתיחה ואחרי סגירה, עם ריבוע של 6 על 6" loading="lazy">
+      <figcaption>פתיחה (<span dir="ltr">Opened</span>) וסגירה (<span dir="ltr">Closed</span>) על תמונת הלטאה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 48 (<span dir="ltr">datacamp.com</span>)</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>סף ופעולות מורפולוגיות הן טכניקות "ידניות": אנחנו קובעים את הכלל, והמחשב רק מפעיל אותו. כך אפשר לבודד אובייקטים בתמונה בלי שום למידה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 48, 194; איור: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. למידת מכונה מונחית לתמונות</h2>
+    <p>
+      עד עכשיו אנחנו כתבנו את הכללים. בלמידת מכונה המחשב לומד אותם בעצמו. השקף משווה את זה ללימוד של תינוק:
+      נותנים למחשב דוגמאות עם תוויות ("זה פיל", "זה דג"), ונותנים לו ללמוד את הדפוסים. התינוק, כלומר המחשב,
+      מגלה לבד מה מבדיל בין פילים לדגים. זו <span class="term" data-term="supervised-learning">למידה מונחית</span>
+      (<span dir="ltr">Supervised ML</span>): נותנים דוגמאות שהתשובה הנכונה שלהן ידועה.
+    </p>
+    <p>התהליך בארבעה שלבים:</p>
+    <ol>
+      <li><strong>תיוג</strong> (<span dir="ltr">Annotate</span>): נותנים תווית לכל תמונה.</li>
+      <li><strong>חילוץ</strong> (<span dir="ltr">Extract</span>): מוצאים תכונות.</li>
+      <li><strong>אימון</strong> (<span dir="ltr">Train</span>): לומדים דפוסים.</li>
+      <li><strong>חיזוי</strong> (<span dir="ltr">Predict</span>): מסווגים תמונות חדשות.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>למידה מונחית לומדת מנתונים מתויגים כדי לסווג ולזהות אובייקטים: תיוג, חילוץ תכונות, אימון וחיזוי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 49–50, 194; התמונה בעמ׳ 50: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. הצצה ראשונה: רשתות קונבולוציוניות (CNN)</h2>
+    <p>
+      <span class="term" data-term="cnn">רשת נוירונים קונבולוציונית</span> (<span dir="ltr">Convolutional Neural Network, CNN</span>)
+      לומדת אוטומטית את המאפיינים החשובים מתוך תמונות מתויגות. כלומר, את שלב "חילוץ התכונות" היא עושה בעצמה.
+      השכבות שלה, לפי השקף:
+    </p>
+    <table>
+      <thead><tr><th>שכבה</th><th>מה היא עושה</th></tr></thead>
+      <tbody>
+        <tr><td>קלט (<span dir="ltr">Input</span>)</td><td>התמונה</td></tr>
+        <tr><td>קונבולוציה (<span dir="ltr">Convolutional</span>)</td><td>מפעילה מסננים</td></tr>
+        <tr><td>איגום (<span dir="ltr">Pooling</span>)</td><td>מקטינה את הממדים</td></tr>
+        <tr><td>שכבה מחוברת במלואה (<span dir="ltr">Fully Connected</span>)</td><td>משלבת את התכונות</td></tr>
+        <tr><td>פלט (<span dir="ltr">Output</span>)</td><td>סיווג</td></tr>
+      </tbody>
+    </table>
+    <p>השקף הבא מראה שתי ארכיטקטורות לדוגמה. אפשר לחזור על שכבות, ובסדר שונה:</p>
+    <ul>
+      <li>ארכיטקטורה 1: <span dir="ltr">image → Convolutional → Pooling → Convolutional → Pooling → Fully connected</span></li>
+      <li>ארכיטקטורה 2: <span dir="ltr">image → Convolutional → Convolutional → Pooling → Fully connected</span></li>
+    </ul>
+    <aside class="callout callout-exam">
+      <p>
+        האתגר המרכזי שהמרצה סימנה: <span class="term" data-term="overfitting">התאמת-יתר</span> (<span dir="ltr">Overfitting</span>).
+        המודל משנן את נתוני האימון, אבל נכשל על תמונות חדשות.
+      </p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>כאן רק נוגעים ב-<span dir="ltr">CNN</span>. איך קונבולוציה, איגום ו-<span dir="ltr">ReLU</span> עובדים בפועל, עם דוגמת ה-X וה-O, מוסבר בפירוט בפרק 16, "רשתות נוירונים קונבולוציוניות".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 51–52, 194; איורים: <span dir="ltr">datacamp.com</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. מה לקחת מהפרק</h2>
+    <p>מתוך הסיכום של המרצה בסוף ההרצאה, המסרים שנוגעים לפרק הזה:</p>
+    <ol>
+      <li>מחשבים "רואים" תמונות כמטריצות של מספרים שמייצגים ערכי פיקסלים.</li>
+      <li>טכניקות ידניות כמו סף ופעולות מורפולוגיות יכולות לבודד אובייקטים.</li>
+      <li>למידת מכונה מונחית לומדת מנתונים מתויגים כדי לסווג ולזהות אובייקטים.</li>
+      <li>רשתות <span dir="ltr">CNN</span> לומדות תכונות אוטומטית דרך שכבות קונבולוציה ואיגום.</li>
+    </ol>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 194</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">במשולש השחור של 28 הפיקסלים, כמה פיקסלים שחורים יש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="12 הוא מספר הפיקסלים הלבנים.">12</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 1 + 3 + 5 + 7 = 16 אחדות, ו-1 מסמן שחור.">16</button></li>
+        <li><button data-feedback="28 הוא מספר כל הפיקסלים במשולש, שחורים ולבנים יחד.">28</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתמונה בגווני אפור של 8 ביטים, מה מייצג הערך 128?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שחור הוא 0.">שחור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 128, או 0.5, הוא אפור.">אפור</button></li>
+        <li><button data-feedback="לבן הוא 255, או 1.0.">לבן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לתמונת 4K יש כ-8 מיליון פיקסלים. כמה מספרים צריך כדי לייצג אותה בצבע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="8 מיליון מספיק רק אם יש מספר אחד לפיקסל, כמו בגווני אפור.">כ-8 מיליון</button></li>
+        <li><button data-feedback="ב-RGB יש שלושה ערוצים, לא שניים.">כ-16 מיליון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 8 מיליון פיקסלים כפול 3 ערוצים: כ-24 מיליון מספרים.">כ-24 מיליון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפעילים סף של 130. מה יקרה לפיקסל שערכו בדיוק 130?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רק פיקסלים שקטנים מהסף הופכים ל-0. 130 אינו קטן מ-130.">יהפוך ל-0 (שחור)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הכלל הוא גדול או שווה לסף, ולכן הוא נהיה 255.">יהפוך ל-255 (לבן)</button></li>
+        <li><button data-feedback="אחרי סף יש רק שני ערכים, 0 או 255. זו תמונה בינארית.">יישאר 130</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הכלל של הרחבה (<span dir="ltr">Dilation</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לכן ההרחבה מעבה קצוות וממלאת חורים.">אם שכן כלשהו הוא 1, הפיקסל נהיה 1</button></li>
+        <li><button data-feedback="זה הכלל של שחיקה, שמכווצת את גבולות האובייקט.">אם שכן כלשהו הוא 0, הפיקסל נהיה 0</button></li>
+        <li><button data-feedback="זה הכלל של סף, לא של פעולה מורפולוגית.">אם הערך גדול מ-130, הפיקסל נהיה 255</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהי פתיחה (<span dir="ltr">Opening</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו סגירה, שממלאת חורים ופערים קטנים.">הרחבה ואז שחיקה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פתיחה מסירה בליטות קטנות ורעש.">שחיקה ואז הרחבה</button></li>
+        <li><button data-feedback="פתיחה משלבת שתי פעולות, שחיקה והרחבה, בסדר מסוים.">שתי שחיקות ברצף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה עם הקו האנכי (מטריצה של 3 על 5), מה השורה השנייה אחרי שחיקה עם צלב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו השורה המקורית. השחיקה משנה את ה-1 שבאמצע, כי יש לו שכנים של 0.">0 0 1 0 0</button></li>
+        <li><button data-feedback="זו התוצאה של הרחבה, שמעבה את הקו.">0 1 1 1 0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ל-1 יש שכנים של 0 מימין ומשמאל, ולכן הוא נהיה 0, והקו נחתך.">0 0 0 0 0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה האתגר המרכזי של <span dir="ltr">CNN</span> שמופיע בשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. התאמת-יתר: המודל משנן את נתוני האימון ונכשל על תמונות חדשות.">התאמת-יתר (<span dir="ltr">Overfitting</span>)</button></li>
+        <li><button data-feedback="ב-CNN האיגום דווקא מקטין את הממדים. האתגר שבשקף הוא התאמת-יתר.">תמונות גדולות מדי לעיבוד</button></li>
+        <li><button data-feedback="CNN לומדת את התכונות בעצמה מתוך תמונות מתויגות. האתגר שבשקף הוא התאמת-יתר.">צריך לכתוב את המסננים ביד</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>נתונים מורכבים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="11-complex-data">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: נתונים שלא נכנסים לטבלה</h2>
+    <p>
+      במסד נתונים רגיל הכול יושב בטבלאות: כל תא מחזיק ערך אחד, וכל שורה באותו מבנה. הרבה נתונים לא נראים כך.
+      מסמכי טקסט, דפי אינטרנט שמקשרים זה לזה, רופאה עם שני תחומי התמחות, מרשם עם כמה תרופות.
+      החלק הזה של ההרצאה (שהגיע ממצגת עברית ישנה יותר, "פרק 8 – טיפוסי נתונים מורכבים") עוסק בשלושה דברים:
+    </p>
+    <ul>
+      <li><strong>דירוג</strong>: <span dir="ltr">TF-IDF</span> ו-<span dir="ltr">PageRank</span>, איך מחליטים מה הכי רלוונטי.</li>
+      <li><strong>מבני נתונים</strong>: <span dir="ltr">JSON</span>, <span dir="ltr">XML</span> ו-<span dir="ltr">RDF</span>.</li>
+      <li><strong>שפת שאילתה</strong>: <span dir="ltr">SPARQL</span>.</li>
+    </ul>
+    <p>מודלים עם טיפוסי נתונים מורכבים, לפי השקף:</p>
+    <ul>
+      <li>ערכים לא אטומיים (בתא אחד יכולים להיות כמה ערכים).</li>
+      <li>טיפוסי נתונים שהערכים שלהם לא אחידים.</li>
+      <li>טיפוסי נתונים בלי מבנה מוגדר בכלל.</li>
+      <li>אין טבלאות: הנתונים מאורגנים באוספים או בגרפים.</li>
+    </ul>
+    <p>
+      כדי להעביר מידע כזה צריך שפות "אוניברסליות": שפות שיכולות לייצג כל מודל, לתווך בין מודלים ולהעביר מידע בין מחשבים (שרת ולקוח).
+      <span dir="ltr">JSON</span> נמצאת היום בשימוש נרחב; <span dir="ltr">XML</span> היא דור מוקדם יותר, ועדיין בשימוש נרחב.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 56, 74–75 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מידע מילולי ודירוג TF-IDF</h2>
+    <p>
+      באחזור מידע שואלים על נתונים בלי מבנה. המודל הבסיסי: מחזירים את כל המסמכים שמכילים את כל מילות המפתח.
+      אבל כשמסמכים רבים מתאימים, חייבים <strong>לדרג</strong> את התשובות לפי רלוונטיות (כמו בחיפוש בגוגל).
+      הכלי לכך הוא <span class="term" data-term="tf-idf">TF-IDF</span>. מונח הוא <span dir="ltr">t</span> (<span dir="ltr">term</span>) ומסמך הוא <span dir="ltr">d</span>.
+    </p>
+    <p><strong>תדירות המונח במסמך</strong> (<span dir="ltr">Term Frequency</span>):</p>
+<pre><code>TF(d,t) = log(1 + n(d,t) / n(d))</code></pre>
+    <ul>
+      <li><span dir="ltr">n(d,t)</span>: מספר המופעים של המונח <span dir="ltr">t</span> במסמך <span dir="ltr">d</span>.</li>
+      <li><span dir="ltr">n(d)</span>: מספר המופעים של מונחים כלשהם במסמך <span dir="ltr">d</span> (מדד לגודל המסמך).</li>
+    </ul>
+    <p><strong>תדירות מסמכים הפוכה</strong> (<span dir="ltr">Inverse Document Frequency</span>):</p>
+<pre><code>IDF(t) = 1 / n(t)</code></pre>
+    <ul>
+      <li><span dir="ltr">n(t)</span>: מספר המסמכים שבהם מופיע המונח <span dir="ltr">t</span>.</li>
+    </ul>
+    <p>הציון של מונח במסמך הוא <span dir="ltr">TF(d,t) * IDF(t)</span>. ואם בשאילתה <span dir="ltr">Q</span> יש כמה מילות מפתח, מחברים:</p>
+<pre><code>r(d,Q) = Σ (t ∈ Q)  TF(d,t) × IDF(t)</code></pre>
+    <aside class="callout callout-key">
+      <p>מילה מקבלת משקל גבוה כשהיא מופיעה הרבה <em>במסמך הזה</em> (ה-<span dir="ltr">TF</span>) אבל במעט מסמכים <em>במאגר</em> (ה-<span dir="ltr">IDF</span>). מילה שמופיעה בכל מקום לא עוזרת להבדיל בין מסמכים.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>הנוסחאות האלה חוזרות על כל שקף של הדוגמה. שימו לב שאצל המרצה <span dir="ltr">IDF(t) = 1 / n(t)</span>, בלי לוגריתם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 57–58 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דוגמה: איזה מסמך ידורג ראשון?</h2>
+    <p>
+      נתון מאגר של 20 מסמכים. מחפשים את המסמכים הרלוונטיים ביותר לשאילתה
+      <strong><span dir="ltr">Q: best orthopedic hospital doctor</span></strong>.
+      צריך לחשב <span dir="ltr">TF-IDF</span> לשלושה מסמכים ולקבוע איזה מהם ידורג גבוה יותר. הנתונים:
+    </p>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">Doc1</span></th><th><span dir="ltr">Doc2</span></th><th><span dir="ltr">Doc3</span></th><th><span dir="ltr">n(t)</span>: מספר המסמכים שהמילה מופיעה בהם</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Doctor</span></td><td>27</td><td>4</td><td>24</td><td>15</td></tr>
+        <tr><td><span dir="ltr">Orthopedic</span></td><td>3</td><td>33</td><td>0</td><td>5</td></tr>
+        <tr><td><span dir="ltr">Hospital</span></td><td>0</td><td>33</td><td>29</td><td>12</td></tr>
+        <tr><td><span dir="ltr">Best</span></td><td>14</td><td>0</td><td>17</td><td>7</td></tr>
+        <tr><td><span dir="ltr">n(d)</span>: מספר המילים במסמך</td><td>220</td><td>350</td><td>350</td><td></td></tr>
+      </tbody>
+    </table>
+    <p>נסו לחשב לבד את <span dir="ltr">r(d,Q)</span> של כל מסמך, ורק אז פתחו.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, הביטויים:</strong> לכל מילה ולכל מסמך כותבים <span dir="ltr">TF</span> ו-<span dir="ltr">IDF</span>. למשל ל-<span dir="ltr">Doctor</span>:
+          <span dir="ltr">TF(Doc1, Doctor) = Log(1+27/220)</span>, <span dir="ltr">TF(Doc2, Doctor) = Log(1+4/350)</span>, <span dir="ltr">TF(Doc3, Doctor) = Log(1+24/350)</span>, ו-<span dir="ltr">IDF(Doctor) = 1/15</span> לכל המסמכים.
+          באותו אופן: <span dir="ltr">IDF(Orthopedic) = 1/5</span>, <span dir="ltr">IDF(Hospital) = 1/12</span>, <span dir="ltr">IDF(Best) = 1/7</span>.</div>
+        <div class="reveal-step"><strong>שלב 2, המספרים</strong> (מגיליון האקסל בשקף; ה-<span dir="ltr">log</span> בבסיס 10, למשל <span dir="ltr">log<sub>10</sub>(1+27/220) = 0.050274</span>):
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">Doc1</span></th><th><span dir="ltr">Doc2</span></th><th><span dir="ltr">Doc3</span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">TF(d,Doctor)</span></td><td>0.050274</td><td>0.004935</td><td>0.028804</td></tr>
+              <tr><td><span dir="ltr">× IDF = 0.066667</span></td><td>0.003352</td><td>0.000329</td><td>0.00192</td></tr>
+              <tr><td><span dir="ltr">TF(d,Orthopedic)</span></td><td>0.005882</td><td>0.039131</td><td>0</td></tr>
+              <tr><td><span dir="ltr">× IDF = 0.2</span></td><td>0.001176</td><td>0.007826</td><td>0</td></tr>
+              <tr><td><span dir="ltr">TF(d,Hospital)</span></td><td>0</td><td>0.039131</td><td>0.034571</td></tr>
+              <tr><td><span dir="ltr">× IDF = 0.083333</span></td><td>0</td><td>0.003261</td><td>0.002881</td></tr>
+              <tr><td><span dir="ltr">TF(d,Best)</span></td><td>0.026793</td><td>0</td><td>0.020598</td></tr>
+              <tr><td><span dir="ltr">× IDF = 0.142857</span></td><td>0.003828</td><td>0</td><td>0.002943</td></tr>
+              <tr><td><strong><span dir="ltr">r(d,Q)</span></strong></td><td><strong>0.008356</strong></td><td><strong>0.011416</strong></td><td><strong>0.007744</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שלב 3, המסקנה:</strong> ל-<span dir="ltr">Doc2</span> יש את ה-<span dir="ltr">r(d,Q)</span> הגבוה ביותר, 0.011416, ולכן הוא מדורג ראשון. אחריו <span dir="ltr">Doc1</span> (0.008356) ואז <span dir="ltr">Doc3</span> (0.007744).</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>למה <span dir="ltr">Doc2</span> מנצח, למרות שהמילה <span dir="ltr">Doctor</span> מופיעה בו רק 4 פעמים? כי הוא מלא במילה <span dir="ltr">Orthopedic</span>, שמופיעה רק ב-5 מסמכים במאגר, ולכן ה-<span dir="ltr">IDF</span> שלה הגבוה ביותר (0.2).</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בכותרת גיליון האקסל בשקף כתוב "חישוב <span dir="ltr">TP-IDF</span>". הכוונה ל-<span dir="ltr">TF-IDF</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 59–62 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. PageRank: דף חשוב הוא דף שדפים חשובים מצביעים עליו</h2>
+    <p>
+      <span class="term" data-term="pagerank">PageRank</span> מדרג דפי אינטרנט לפי הקישורים אליהם. הרעיון, לפי השקף:
+    </p>
+    <ul>
+      <li>הדירוג נקבע לפי מספר הקישורים מדפים אחרים ברשת לדף הזה. יותר "הצבעות" לדף, הדף חשוב יותר.</li>
+      <li>גם ה-<span dir="ltr">PageRank</span> של הדפים המצביעים חשוב: דירוג גבוה יותר לדף המצביע מעלה את הדירוג של הדף שהוא מצביע עליו.</li>
+      <li><span class="term" data-term="backlink">Backlink</span>: לינק שמצביע לדף. יותר <span dir="ltr">backlinks</span> רלוונטיים, מדפים בדירוג גבוה, זה טוב יותר.</li>
+      <li>יש גורמים נוספים (רלוונטיות מילות החיפוש, כמות הביקורים בדף ועוד), ואין מידע מדויק עליהם, כדי למנוע מניפולציות.</li>
+    </ul>
+    <p>
+      <strong>הנוסחה.</strong> מגדירים <span class="term" data-term="probability-matrix">מטריצת הסתברויות</span> <span dir="ltr">T</span>:
+      <span dir="ltr">T[i,j]</span> הוא הסיכוי שמשתמש שנמצא בדף <span dir="ltr">i</span> יקליק על קישור לדף <span dir="ltr">j</span>.
+      בהנחה של הסתברות אחידה:
+    </p>
+<pre><code>T[i,j] = 1 / N_i          N_i = the number of pages that page i links to
+
+P[j] = δ/N + (1 − δ) × Σ (i=1..N) ( T[i,j] × P[i] )</code></pre>
+    <ul>
+      <li><span dir="ltr">N</span>: מספר הדפים במאגר.</li>
+      <li><span dir="ltr">P[i]</span>: הדירוג של דף <span dir="ltr">i</span>.</li>
+      <li><span class="term" data-term="damping-factor">δ</span>: פרמטר בין 0 ל-1.</li>
+    </ul>
+    <p>
+      בשקף שאחריו המרצה מפנה לדוגמה של <span dir="ltr">MATLAB</span>, שם הנוסחה כתובה
+      <span dir="ltr">r = (1-P)/n + P*(A'*(r./d) + s/n)</span>, והמילים המודגשות הן ש-<span dir="ltr">P</span> הוא <span dir="ltr">damping factor</span> שבדרך כלל שווה 0.85:
+      ההסתברות שגולש אקראי יקליק על קישור בדף הנוכחי.
+    </p>
+    <aside class="callout callout-warn">
+      <p>אל תתבלבלו בין שתי הכתיבות. ב-<span dir="ltr">MATLAB</span> ה-<span dir="ltr">P</span> (0.85) מכפיל את חלק הקישורים. בנוסחה של המרצה זה <span dir="ltr">(1 − δ)</span> שמכפיל אותו, ולכן <span dir="ltr">δ = 0.15</span> אצלה מתאים ל-<span dir="ltr">P = 0.85</span> שם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 63–66 (מצגת של שרית סואל; דוגמת <span dir="ltr">MATLAB</span> מאתר <span dir="ltr">mathworks.com</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. דוגמה 1: ארבעה דפים, שלוש איטרציות</h2>
+    <p>
+      דף <span dir="ltr">A</span> מצביע על דף <span dir="ltr">C</span>; דף <span dir="ltr">B</span> מצביע על דף <span dir="ltr">C</span>; דף <span dir="ltr">C</span> מצביע על דף <span dir="ltr">D</span>.
+      <span dir="ltr">δ = 0.15</span>. חשבו <span dir="ltr">PageRank</span> לדפים אחרי 3 איטרציות.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/11-complex-data/pagerank-example.png" alt="ארבעה דפים: A ו-B מצביעים על C, ו-C מצביע על D, ולידם מטריצת ההסתברויות והנוסחה של PageRank" loading="lazy">
+      <figcaption>הגרף, מטריצת ההסתברויות והנוסחה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 68</figcaption>
+    </figure>
+    <p>מטריצת ההסתברויות (שורה = מאיפה, עמודה = לאן). לכל דף יש קישור יוצא אחד לכל היותר, ולכן כל הערכים הם 1 או 0:</p>
+    <table>
+      <thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>B</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>C</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>D</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>מציבים בנוסחה ומקבלים את הביטויים (<span dir="ltr">N = 4</span>):</p>
+<pre><code>P[A] = 0.15/4 + 0.85*0
+P[B] = 0.15/4 + 0.85*0
+P[C] = 0.15/4 + 0.85*(1*P[A] + 1*P[B])
+P[D] = 0.15/4 + 0.85*1*P[C]</code></pre>
+    <p>מתחילים עם דירוג שווה לכולם, <span dir="ltr">0.25</span>, ובכל איטרציה מציבים את הערכים מהאיטרציה הקודמת. נסו לחשב לבד.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>איטרציה 1:</strong> <span dir="ltr">P[A] = P[B] = 0.15/4 = 0.0375</span>; <span dir="ltr">P[C] = 0.0375 + 0.85*(0.25 + 0.25) = 0.4625</span>; <span dir="ltr">P[D] = 0.0375 + 0.85*0.25 = 0.25</span>.</div>
+        <div class="reveal-step"><strong>איטרציה 2:</strong> <span dir="ltr">P[C] = 0.0375 + 0.85*(0.0375 + 0.0375) = 0.10125</span>; <span dir="ltr">P[D] = 0.0375 + 0.85*0.4625 = 0.430625</span>.</div>
+        <div class="reveal-step"><strong>איטרציה 3:</strong> <span dir="ltr">P[C] = 0.10125</span> (לא משתנה); <span dir="ltr">P[D] = 0.0375 + 0.85*0.10125 = 0.123563</span>.</div>
+        <table>
+          <thead><tr><th></th><th>התחלה</th><th>אחרי 1</th><th>אחרי 2</th><th>אחרי 3</th></tr></thead>
+          <tbody>
+            <tr><td><span dir="ltr">P[A]</span></td><td>0.25</td><td>0.0375</td><td>0.0375</td><td>0.0375</td></tr>
+            <tr><td><span dir="ltr">P[B]</span></td><td>0.25</td><td>0.0375</td><td>0.0375</td><td>0.0375</td></tr>
+            <tr><td><span dir="ltr">P[C]</span></td><td>0.25</td><td>0.4625</td><td>0.10125</td><td>0.10125</td></tr>
+            <tr><td><span dir="ltr">P[D]</span></td><td>0.25</td><td>0.25</td><td>0.430625</td><td>0.123563</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step"><strong>המסקנה בשקף:</strong> הדירוג של <span dir="ltr">A</span> ו-<span dir="ltr">B</span> הנמוך ביותר, של <span dir="ltr">C</span> גבוה, ושל <span dir="ltr">D</span> הגבוה ביותר.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>בשקף של האיטרציה השנייה כתוב <span dir="ltr">P[C] = 0.15/4 + 0.85*(1*0.375 + 1*0.375)</span>, אבל הערכים של <span dir="ltr">A</span> ו-<span dir="ltr">B</span> אחרי האיטרציה הראשונה הם <span dir="ltr">0.0375</span>, לא <span dir="ltr">0.375</span>. האקסל בשקף הבא כבר משתמש בערך הנכון, ולכן יוצא 0.10125.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 67–71 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שאלת מבחן: PageRank עם שלושה דפים</h2>
+    <aside class="callout callout-exam">
+      <p>זו שאלה בסגנון מבחן מתוך השקפים שלה, "שאלה 4 (20 נקודות)", עם פתרון מלא. שימו לב לדרישה להציג 3 ספרות אחרי הנקודה.</p>
+    </aside>
+    <p>השאלה, כמו בשקף:</p>
+    <p>
+      נתונה מערכת הכוללת 3 דפים לדירוג. דף 1 מצביע לדף 2. דף 2 מצביע לדף 1 ולדף 3. דף 3 מצביע לדף 1. כמו כן, נתון כי <span dir="ltr">δ = 0.18</span>.
+      חשבו את דירוג שלושת הדפים האלו לפי אלגוריתם <span dir="ltr">PageRank</span> לאחר כל אחת מ-2 האיטרציות הראשונות, וקבעו מי יהיה הדף בדירוג הנמוך ביותר.
+      הציגו 3 ספרות לאחר הנקודה העשרונית בחישובים.
+    </p>
+    <p>מטריצת ההסתברויות מהשקף (שורה = מ, עמודה = אל). לדף 2 יש שני קישורים יוצאים, ולכן כל אחד מקבל <span dir="ltr">1/2</span>:</p>
+    <table>
+      <thead><tr><th>מ \ אל</th><th>P1</th><th>P2</th><th>P3</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td>P2</td><td><span dir="ltr">1/2</span></td><td>0</td><td><span dir="ltr">1/2</span></td></tr>
+        <tr><td>P3</td><td>1</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הכנה:</strong> <span dir="ltr">δ/N = 0.18/3 = 0.06</span> ו-<span dir="ltr">1 − δ = 0.82</span>. ערכי ההתחלה: <span dir="ltr">1/3</span> לכל דף.</div>
+        <div class="reveal-step"><strong>איטרציה 1:</strong><br>
+          <span dir="ltr">P[1] = 0.06 + 0.82(1/2*1/3 + 1*1/3) = 0.47</span><br>
+          <span dir="ltr">P[2] = 0.06 + 0.82(1*1/3) = 0.333 (1/3)</span><br>
+          <span dir="ltr">P[3] = 0.06 + 0.82(1/2*1/3) = 0.197</span></div>
+        <div class="reveal-step"><strong>איטרציה 2</strong> (מציבים את התוצאות של איטרציה 1):<br>
+          <span dir="ltr">P[1] = 0.06 + 0.82(1/2*1/3 + 1*0.197) = 0.358</span><br>
+          <span dir="ltr">P[2] = 0.06 + 0.82(1*0.47) = 0.445</span><br>
+          <span dir="ltr">P[3] = 0.06 + 0.82(1/2*1/3) = 0.197</span></div>
+        <div class="reveal-step"><strong>התשובה:</strong> הדירוג הנמוך ביותר הוא של דף 3 (<span dir="ltr">P3</span>).</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>בשקף הפתרון כתוב <span dir="ltr">P[3] = 0.06+0.82+(1/2*1/3)</span>, עם "+" מיותר לפני הסוגריים. לפי החישוב צריך לכפול: <span dir="ltr">0.06 + 0.82 × (1/2 × 1/3) = 0.197</span>, וזה גם המספר שכתוב בשקף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 72–73 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. JSON ו-MongoDB</h2>
+    <p>
+      <span class="term" data-term="mongodb">MongoDB</span> שומר נתונים במסמכים ולא בטבלאות. ההשוואה מהשקף:
+    </p>
+    <table>
+      <thead><tr><th>מסד נתונים יחסי (<span dir="ltr">RDBMS</span>)</th><th><span dir="ltr">MongoDB</span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Database</span></td><td><span dir="ltr">Database</span></td></tr>
+        <tr><td><span dir="ltr">Table</span></td><td><span dir="ltr">Collection</span></td></tr>
+        <tr><td><span dir="ltr">Row</span></td><td><span dir="ltr">Document</span></td></tr>
+        <tr><td><span dir="ltr">Column</span></td><td><span dir="ltr">Field</span></td></tr>
+        <tr><td><span dir="ltr">Primary Key</span></td><td><span dir="ltr">Primary Key</span></td></tr>
+        <tr><td><span dir="ltr">Foreign Key</span></td><td><span dir="ltr">Reference</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      <span class="term" data-term="json">JSON</span> (<span dir="ltr">JavaScript Object Notation</span>) היא שפה "קלה", לא תלויה בשפת תכנות מסוימת ומבוססת טקסט. הכללים לאובייקט:
+    </p>
+    <ul>
+      <li>אובייקט אחד עטוף בסוגריים מסולסלים <span dir="ltr">{ }</span>.</li>
+      <li>הוא בנוי מזוגות של תכונה וערך, <span dir="ltr">name : value</span>, בלי סדר ביניהם, מופרדים בפסיק.</li>
+      <li>שם התכונה במירכאות.</li>
+      <li>הערך יכול להיות מספר, מחרוזת, בוליאני, <span dir="ltr">null</span>, אובייקט או מערך.</li>
+      <li>מערך הוא רשימה עם סדר, והערכים בו מופרדים בפסיקים.</li>
+    </ul>
+    <p>
+      <strong>דוגמת המרפאה.</strong> במודל היחסי יש טבלאות כמו <span dir="ltr">Doctor (did, name, expertise)</span>, <span dir="ltr">Patient (pid, name, hfund)</span>,
+      <span dir="ltr">Prescription (perno, pid, date, did)</span> ו-<span dir="ltr">Drugpresc (perno, dname, ntimes, dosage, ndays)</span>.
+      אבל רוצים לשמור מידע שקשה להכניס לטבלה: רופאה עם יותר מתחום התמחות אחד, ומרשם עם כמה תרופות.
+    </p>
+    <ul>
+      <li>אבי כהן, רופא אא״ג; רונית לוי, רופאת ילדים ואלרגולוגית.</li>
+      <li>מרשם 1 נתנה רונית לוי למטופל אבי כהן (הרופא), ובו 2 תרופות: <span dir="ltr">QNASAL</span>, 2 השפרצות פעמיים ביום למשך 7 ימים; <span dir="ltr">Loratadine</span>, כדור אחד 3 פעמים ביום למשך 4 ימים.</li>
+      <li>מרשם 2 נתן אבי כהן למטופלת דינה חן, ובו תרופה אחת: <span dir="ltr">Loratadine</span>, 2 כדורים פעמיים ביום למשך 7 ימים.</li>
+    </ul>
+    <p>ב-<span dir="ltr">JSON</span> זה נראה כך. רשימת התחומים של רונית לוי היא מערך, וכל מרשם מחזיק מערך של תרופות:</p>
+<pre><code>{
+ clinic: {
+  doctors: [
+   {did:1,
+    name:"Avi Cohen",
+    expertise:"ENT" },
+   { did:2,
+     name:"Ronit Levy",
+    expertise:["Allergy and Immunology", "pediatrics"]}
+   ],
+  }
+}</code></pre>
+<pre><code>"prescriptions": [
+  {"perno":11,
+   "pid":1,
+   "did":2,
+   "medication": [
+     {"dname":"QNASAL",
+      "dosage": "2 squirts",
+         "ntimes":2,
+         "ndays":7},
+     {"dname":"Loratadine",
+         "dosage": "1 pill",
+         "ntimes":3,
+         "ndays":4}
+   ]
+  },
+  { "perno":22,
+    "pid":3,
+    "did":1,
+    "medication":
+      [{"dname":"Loratadine",
+       "dosage": "2 pills",
+       "ntimes":2,
+       "ndays":7}
+      ]
+  }
+]</code></pre>
+    <aside class="callout callout-warn">
+      <p>בשקף הכללים כתוב שמערך נמצא "בתוך סוגריים מסולסלים", אבל בדוגמאות של השקפים עצמם כל מערך כתוב בסוגריים מרובעים <span dir="ltr">[ ]</span>. גם בדוגמת הרופאים שמות התכונות כתובים בלי מירכאות, בניגוד לכלל; בדוגמת המרשמים הם במירכאות. ובכותרת שקף ההשוואה כתוב <span dir="ltr">Rational Model</span>, והכוונה למודל היחסי (<span dir="ltr">Relational</span>).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">JSON</span> ערך יכול להיות מערך או אובייקט שלם. כך שומרים "כמה ערכים בתא אחד", מה שטבלה יחסית לא מאפשרת ישירות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 74–83 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. XML</h2>
+    <p>
+      <span class="term" data-term="xml">XML</span> (<span dir="ltr">eXtensible Markup Language</span>) מיועדת לאחסון ולהעברת מידע ברשת. היא שפה מילולית, שפת תגים (<span dir="ltr">tags</span>), וניתנת להרחבה.
+      היא לא "עושה" שום דבר בעצמה: קוד בשפה מארחת שולח, מקבל, מאחסן ומציג את הנתונים.
+    </p>
+    <ul>
+      <li>לכל <span dir="ltr">&lt;תג&gt;</span> יש תג סוגר <span dir="ltr">&lt;/תג&gt;</span>.</li>
+      <li>יש הבדל בין אותיות גדולות לקטנות (<span dir="ltr">Case sensitive</span>).</li>
+      <li>הקינון של התגים מדויק, והקינון הוא שמגדיר את המבנה.</li>
+      <li>אלמנט יכול להכיל טקסט, תכונה, <span dir="ltr">metadata</span>, אלמנט, או כל שילוב שלהם.</li>
+      <li>שמות אלמנטים מתחילים באות או בקו תחתון, לא מתחילים באותיות <span dir="ltr">XML</span>, כוללים אותיות, ספרות, קו תחתון ונקודה, ובלי רווחים.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>מסמך <span dir="ltr">XML</span> חייב להכיל <span dir="ltr">root element</span> אחד שמכיל את כל האלמנטים של המסמך.</p>
+    </aside>
+<pre><code>&lt;course&gt;
+    &lt;cno&gt; 20277 &lt;/cno&gt;
+    &lt;cname&gt;Database systems&lt;/cname&gt;
+    &lt;dept&gt;computer science&lt;/dept&gt;
+    &lt;credits&gt;4&lt;/credits&gt;
+&lt;/course&gt;</code></pre>
+    <p>אותה מרפאה ב-<span dir="ltr">XML</span>, כמו בשקף. שני תחומי ההתמחות של רונית לוי הם פשוט שני אלמנטים <span dir="ltr">expertise</span>:</p>
+<pre><code>&lt;clinic&gt;
+  &lt;doctor&gt;
+    &lt;did&gt;1&lt;/did&gt;
+    &lt;docname&gt;Avi Cohen&lt;/docname&gt;
+    &lt;expertise&gt;ENT&lt;/expertise&gt;
+  &lt;/doctor&gt;
+  &lt;doctor&gt;
+    &lt;did&gt;2&lt;/did&gt;
+    &lt;dname&gt;Ronit Levy&lt;/docname&gt;
+    &lt;expertise&gt;allergy &amp; immunology&lt;/expertise&gt;
+    &lt;expertise&gt;pediatrics&lt;/expertise&gt;
+  &lt;/doctor&gt;
+  &lt;prescription&gt;
+    &lt;perno&gt;11&lt;/perno&gt;
+    &lt;pid&gt;1&lt;/pid&gt;
+    &lt;did&gt;2&lt;/did&gt;
+    &lt;medication&gt;
+      &lt;dname&gt;QNASAL&lt;/dname&gt;
+      &lt;dosage&gt;2 squirts&lt;/dosage&gt;
+      &lt;ntimes&gt;2&lt;/ntimes&gt;
+      &lt;ndays&gt;7&lt;/ndays&gt;
+    &lt;/medication&gt;
+    &lt;medication&gt;
+        &lt;dname&gt;Loratadine&lt;/dname&gt;
+        &lt;dosage&gt;1 pill&lt;/dosage&gt;
+        &lt;ntimes&gt;3&lt;/ntimes&gt;
+        &lt;ndays&gt;4&lt;/ndays&gt;
+    &lt;/medication&gt;
+  &lt;/prescription&gt;
+  &lt;prescription&gt;
+    &lt;perno&gt;22&lt;/perno&gt;
+    &lt;pid&gt;3&lt;/pid&gt;
+    &lt;did&gt;1&lt;/did&gt;
+      &lt;medication&gt;
+      &lt;dname&gt;Loratadine&lt;/dname&gt;
+      &lt;dosage&gt;2 pills&lt;/dosage&gt;
+      &lt;ntimes&gt;3&lt;/ntimes&gt;
+      &lt;ndays&gt;4&lt;/ndays&gt;
+    &lt;/medication&gt;
+  &lt;/prescription&gt;
+&lt;/clinic&gt;</code></pre>
+    <aside class="callout callout-warn">
+      <p>שתי טעויות בשקפים: אצל רונית לוי התג נפתח כ-<span dir="ltr">&lt;dname&gt;</span> ונסגר כ-<span dir="ltr">&lt;/docname&gt;</span>, ולפי הכלל "לכל תג יש תג סוגר" שני השמות צריכים להיות זהים. ובמרשם 22 כתוב ל-<span dir="ltr">Loratadine</span> <span dir="ltr">ntimes 3</span> ו-<span dir="ltr">ndays 4</span>, אבל לפי הנתונים (וגם ב-<span dir="ltr">JSON</span>) זה 2 פעמים ביום למשך 7 ימים.</p>
+    </aside>
+    <table>
+      <thead><tr><th><span dir="ltr">XML</span></th><th><span dir="ltr">HTML</span></th></tr></thead>
+      <tbody>
+        <tr><td>מתארת <strong>מה</strong> (המידע)</td><td>מתארת <strong>איך</strong> (התצוגה)</td></tr>
+        <tr><td>התגים לא קבועים מראש</td><td>התגים קבועים מראש</td></tr>
+        <tr><td>קינון התגים מדויק</td><td>אפשר להפוך את סדר הקינון</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 84–90 (מצגת של שרית סואל)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. RDF: כל עובדה היא שלשה</h2>
+    <p>
+      <span class="term" data-term="rdf">RDF</span> (<span dir="ltr">Resource Description Framework</span>) הוא דרך לייצג מידע. הוא התחיל כמודל ל-<span dir="ltr">Metadata</span>,
+      הוכלל לייצוג כל סוגי המידע, ומשמש לייצוג מידע ברשת.
+    </p>
+    <p>
+      היחידה הבסיסית היא <span class="term" data-term="rdf-triple">שלשה</span> (<span dir="ltr">triple</span>), שמייצגת עובדה אחת על העולם:
+      <span dir="ltr">(subject, predicate, object)</span>, כלומר (נושא, יחס, מושא). למשל: (דני, גר ב, תל אביב); (תל אביב, נמצאת ב, ישראל).
+      מהשלשות אפשר להסיק מסקנות (דני גר בישראל), והתהליך מסתבך ככל שנוסף מידע.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/11-complex-data/rdf-graph-model.png" alt="מודל גרפי של RDF: Avi Cohen באליפסה מחובר בקשת instance of ל-doctor באליפסה, ובקשת fname לערך Avi במלבן" loading="lazy">
+      <figcaption>המודל הגרפי: אובייקט באליפסה, ערך במלבן, והקשת היא הפרדיקט · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 93</figcaption>
+    </figure>
+    <p>
+      במודל הגרפי, שלשה היא זוג קדקודים, נושא ומושא, וקשת (לפעמים מכוונת) שהיא הפרדיקט.
+      אובייקט מצויר באליפסה וערך מצויר במלבן: ב-<span dir="ltr">(Avi Cohen, fname, "Avi")</span> הערך <span dir="ltr">"Avi"</span> במלבן.
+    </p>
+    <p>אותה מרפאה בשלשות (חלק מהרשימה בשקפים):</p>
+    <table>
+      <thead><tr><th>מה שומרים</th><th>שלשות</th></tr></thead>
+      <tbody>
+        <tr><td>2 רופאים</td><td><span dir="ltr">(Avi Cohen, instance of, doctor); (Ronit Levy, instance of, doctor)</span></td></tr>
+        <tr><td>2 מטופלים (אבי כהן גם וגם)</td><td><span dir="ltr">(Avi Cohen, instance of, patient); (Dina Chen, instance of, patient)</span></td></tr>
+        <tr><td>וכולם בני אדם</td><td><span dir="ltr">(doctor, instance of, person); (Patient, instance of, person)</span></td></tr>
+        <tr><td>פרטים</td><td><span dir="ltr">(Avi Cohen, fname, "Avi"); (Avi Cohen, Lives in, "Jerusalem"); (Ronit Levy, expertise, "allergy and immunology"); (Dina Chen, lives in, "Haifa")</span>; ועוד</td></tr>
+        <tr><td>2 מרשמים, ומי נתן למי</td><td><span dir="ltr">(per1, given to, Avi Cohen); (per2, given to, Dina Chen); (per1, given by, Ron Levy); (per2, given by, Avi Cohen)</span></td></tr>
+        <tr><td>תרופות במרשם</td><td><span dir="ltr">(Qnasal, medicated in, drugpresc1); (Loratadine, medicated in, drugpresc2); (drugpresc1, given in, per1); (drugpresc2, given in, per1); (Loratadine, medicated in, drugpresc3); (drugpresc3, given in, per2)</span></td></tr>
+        <tr><td>המינון</td><td><span dir="ltr">(drugpresc1, squirt, "2"); (drugpresc1, times day, "2"); (drugpresc1, no of days, "7"); (drugpresc2, no pills, "1"); (drugpresc2, times day, "3"); (drugpresc2, no of days, "4"); (drugpresc3, no pills, "2"); (drugpresc3, times day, "1"); (drugpresc3, no of days, "7")</span></td></tr>
+      </tbody>
+    </table>
+    <p>שימו לב: כדי לשמור "מרשם עם שתי תרופות" יוצרים צומת ביניים (<span dir="ltr">drugpresc1</span>, <span dir="ltr">drugpresc2</span>) שמחבר תרופה, מרשם ומינון.</p>
+    <aside class="callout callout-warn">
+      <p>בשקפים כתוב <span dir="ltr">(per1, given by, Ron Levy)</span>, והכוונה ל-<span dir="ltr">Ronit Levy</span>. וב-<span dir="ltr">(drugpresc3, times day, "1")</span> כתוב 1, אבל לפי הנתונים <span dir="ltr">Loratadine</span> במרשם 2 ניתן פעמיים ביום.</p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/11-complex-data/rdf-clinic-drawing.png" alt="שקף עם רשימת שלשות של המרפאה, ועליו ציור ביד של הגרף: אבי כהן מחובר ל-doctor ול-patient, ושניהם ל-person" loading="lazy">
+      <figcaption>השלשות של המרפאה, עם ציור הגרף ביד מהשיעור · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 96</figcaption>
+    </figure>
+    <p>
+      כשמחברים כך המון מקורות מידע, מקבלים את "ענן הנתונים המקושרים" (<span dir="ltr">Linked Open Data</span>):
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/11-complex-data/lod-cloud.png" alt="ענן של אלפי עיגולים צבעוניים, מאגרי מידע שמקושרים זה לזה בקווים" loading="lazy">
+      <figcaption>"וקיבלנו": ענן ה-<span dir="ltr">Linked Open Data</span> (מקור: <span dir="ltr">lod-cloud.net</span>) · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 99</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 91–99 (מצגת של שרית סואל; התמונה בעמ׳ 99 מ-<span dir="ltr">lod-cloud.net</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. SPARQL: שאילתות על גרף</h2>
+    <p>
+      <span class="term" data-term="sparql">SPARQL</span> היא פרוטוקול ושפת שאילתות, הצהרתית, שמבוססת על מודל <span dir="ltr">RDF</span>.
+      הרעיון המרכזי הוא <strong>התאמה</strong>: מתארים תת-גרף של ה-<span dir="ltr">RDF</span> עם משתנים (שמתחילים ב-<span dir="ltr">?</span>),
+      וכל תת-גרף שמתאים לתיאור חוזר בתוצאה. השאילתה הבסיסית:
+    </p>
+<pre><code>SELECT ?V WHERE {triple.}</code></pre>
+    <p><strong>מה יחזירו השאילתות הבאות?</strong> (שאלה לכיתה, על שלשות המרפאה)</p>
+<pre><code>א.  SELECT ?V WHERE {?V instanceof doctor}
+ב.  SELECT ?V WHERE { ?V livesin "Haifa". ?V instanceof patient}</code></pre>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>א.</strong> את הרופאים (התשובה בשקף כתובה ביד, וקשה לקרוא אותה; היא נראית כמו "הצג את שמות הרופאים"). לפי השלשות (השלמה שלנו): <span dir="ltr">Avi Cohen</span> ו-<span dir="ltr">Ronit Levy</span>.</div>
+        <div class="reveal-step"><strong>ב.</strong> את המטופלים שגרים בחיפה (גם כאן כתב יד, שנראה כמו "הצג רשימת מטופלים מחיפה"). לפי השלשות (השלמה שלנו): <span dir="ltr">Dina Chen</span>. שתי השלשות בתוך הסוגריים חייבות להתקיים יחד.</div>
+      </div>
+    </div>
+    <p><strong>נסחו ב-<span dir="ltr">SPARQL</span></strong> (תרגיל מהשקפים, עם פתרון):</p>
+    <ol>
+      <li>שם פרטי של מטופלים שקיבלו תרופה מרופא שהוא גם מטופל.</li>
+      <li>רופא אימונולוג שנתן למטופל לורטדין למשך 4 ימים.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+<pre><code>-- 1
+Select ?fn
+Where
+  {?pat fname ?fn.
+  ?pat instanceof patient.
+  ?per instance of prescription.
+  ?per givento ?pat.
+  ?per givenby ?doc.
+  ?doc instanceof patient.
+  ?doc instanceof doctor.}
+
+-- 2
+SELECT ?doc
+WHERE
+  {?doc instanceof doctor.
+  ?doc expertise "allergy and immunology"
+  ? Per givenby ?doc.
+  ?per instanceof prescription.
+  ?dper givenin ?per
+  ?dper nofday "4".
+  ?lor instanceof drug
+  ?lor medicatedin dper.
+  ?lor dname "loratadine"}</code></pre>
+        <div class="reveal-step"><strong>איך לקרוא את שאילתה 1 (הסבר שלנו, לא מהשקפים):</strong> מחפשים מרשם <span dir="ltr">?per</span> שניתן למטופל <span dir="ltr">?pat</span> על ידי <span dir="ltr">?doc</span>, ודורשים ש-<span dir="ltr">?doc</span> יהיה גם מטופל וגם רופא. הרופא היחיד שהוא גם מטופל הוא אבי כהן, והוא נתן את מרשם 2 לדינה חן, ולכן התשובה היא <span dir="ltr">"Dina"</span>.</div>
+        <div class="reveal-step"><strong>איך לקרוא את שאילתה 2 (הסבר שלנו, לא מהשקפים):</strong> הרופא בעל ההתמחות <span dir="ltr">"allergy and immunology"</span> נתן מרשם, שבו יש פריט תרופה (<span dir="ltr">?dper</span>) של 4 ימים, והתרופה בו היא לורטדין. לפי השלשות זה <span dir="ltr">drugpresc2</span> במרשם 1, ולכן התשובה היא רונית לוי.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>הפתרון בשקף מועתק כאן כמו שהוא, עם כמה פליטות כתיבה: בשאילתה 2 חסרות נקודות בסוף חלק מהשלשות, כתוב <span dir="ltr">? Per</span> עם רווח ובאות גדולה במקום <span dir="ltr">?per</span>, וכתוב <span dir="ltr">dper</span> בלי סימן השאלה במקום <span dir="ltr">?dper</span>. גם שמות היחסים כתובים פעם עם רווח (<span dir="ltr">instance of</span>) ופעם בלי (<span dir="ltr">instanceof</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 100–104 (מצגת של שרית סואל; בעמ׳ 103 מופיע גם השם אופירה שיימן-פרימן)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איך מוגדר ה-IDF של מונח בשקפים של הקורס?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בשקף: IDF(t) = 1/n(t), כאשר n(t) הוא מספר המסמכים שבהם המונח מופיע.">אחד חלקי מספר המסמכים שבהם המונח מופיע</button></li>
+        <li><button data-feedback="זה דומה ל-TF, שמודד כמה המונח מופיע במסמך אחד. ה-IDF מסתכל על כל המאגר.">מספר המופעים של המונח במסמך חלקי גודל המסמך</button></li>
+        <li><button data-feedback="בשקפים של הקורס אין לוגריתם ב-IDF. הלוגריתם מופיע רק ב-TF.">הלוגריתם של מספר המסמכים חלקי n(t)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת השאילתה "best orthopedic hospital doctor", איזה מסמך דורג ראשון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ל-Doc1 יצא 0.008356, השני בגודלו.">Doc1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ל-Doc2 יצא r(d,Q) = 0.011416, הגבוה מבין השלושה.">Doc2</button></li>
+        <li><button data-feedback="ל-Doc3 יצא 0.007744, הנמוך מבין השלושה.">Doc3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהנחת הסתברות אחידה, מה הערך של T[i,j] כשדף i מקשר לדף j?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="N הוא מספר כל הדפים במאגר; הוא מופיע בחלק δ/N של הנוסחה, לא ב-T.">1/N</button></li>
+        <li><button data-correct="true" data-feedback="נכון. N_i הוא מספר הדפים שדף i מקשר אליהם, ולכן כל קישור יוצא מקבל 1/N_i. בשאלת המבחן, דף 2 עם שני קישורים קיבל 1/2.">1/N_i, אחד חלקי מספר הקישורים היוצאים מדף i</button></li>
+        <li><button data-feedback="δ הוא פרמטר של הנוסחה, לא ערך במטריצה.">δ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה 1 (A ו-B מצביעים על C, ו-C על D), לאיזה דף הדירוג הגבוה ביותר אחרי 3 איטרציות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ל-A ול-B אין קישורים נכנסים, ולכן הם נשארים עם 0.0375 בלבד, הנמוך ביותר.">A</button></li>
+        <li><button data-feedback="ל-C יצא 0.10125, גבוה, אבל לא הגבוה ביותר.">C</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ל-D יצא 0.123563, הגבוה ביותר, כמו שכתוב בשקף.">D</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשאלת המבחן עם שלושת הדפים (δ = 0.18), איזה דף בדירוג הנמוך ביותר אחרי 2 איטרציות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ל-P1 יצא 0.358.">דף 1</button></li>
+        <li><button data-feedback="ל-P2 יצא 0.445, הגבוה ביותר באיטרציה השנייה.">דף 2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ל-P3 יצא 0.197, כי רק דף 2 מצביע עליו, ורק בחצי מהקישורים שלו.">דף 3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-MongoDB, מה מקביל לשורה (Row) במסד נתונים יחסי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Collection מקביל לטבלה (Table).">Collection</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Row מקביל ל-Document.">Document</button></li>
+        <li><button data-feedback="Field מקביל לעמודה (Column).">Field</button></li>
+        <li><button data-feedback="Reference מקביל למפתח זר (Foreign Key).">Reference</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נכון לגבי XML לעומת HTML, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה הפוך: ב-HTML התגים קבועים מראש, וב-XML לא.">ב-XML התגים קבועים מראש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. XML מתארת מה (המידע), והתגים שלה לא קבועים מראש. HTML מתארת איך.">XML מתארת "מה", ו-HTML מתארת "איך"</button></li>
+        <li><button data-feedback="ב-XML הקינון מדויק. ב-HTML אפשר להפוך את סדר הקינון.">ב-XML אפשר להפוך את סדר הקינון של התגים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במודל הגרפי של RDF, איך מצויר ערך כמו "Avi" בשלשה (Avi Cohen, fname, "Avi")?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="באליפסה מצויר אובייקט, כמו Avi Cohen או doctor.">באליפסה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ערך מסומן במלבן, אובייקט באליפסה, והפרדיקט הוא הקשת.">במלבן</button></li>
+        <li><button data-feedback="הקשת היא הפרדיקט, כאן fname. הערך הוא הקדקוד בקצה שלה.">כקשת</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

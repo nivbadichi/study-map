@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עיבוד שפה: טוקניזציה וניתוח סנטימנט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="12-nlp-sentiment">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: ללמד מחשב לקרוא</h2>
+    <p>
+      אנחנו קוראים משפט ומבינים אותו מיד. מחשב רואה רק רצף של תווים. התחום שמנסה לגשר על הפער הזה נקרא
+      <span class="term" data-term="nlp">עיבוד שפה טבעית</span> (<span dir="ltr">Natural Language Processing, NLP</span>):
+      ענף של בינה מלאכותית שעוזר למחשבים להבין, לפרש ולתפעל שפה אנושית.
+      הכותרת של השקף אומרת את זה במשפט אחד: הבנת שפה אנושית בעזרת מכונות.
+    </p>
+    <p>איפה פוגשים את זה ביום-יום, לפי השקף:</p>
+    <ul>
+      <li>עוזרים קוליים, כמו <span dir="ltr">Siri</span> ו-<span dir="ltr">Alexa</span></li>
+      <li>תרגום מכונה</li>
+      <li>צ׳אטבוטים</li>
+      <li>ניתוח טקסטים (<span dir="ltr">Text analytics</span>)</li>
+    </ul>
+    <p>
+      בפרק הזה יש שני נושאים, באותו סדר שבו המרצה הציגה אותם: קודם מפרקים טקסט לחתיכות (טוקניזציה),
+      ואחר כך משתמשים בחתיכות כדי לזהות את הטון הרגשי של הטקסט (ניתוח סנטימנט). בסוף נעבור על מחברת פייתון
+      שעושה את כל התהליך על ביקורות מוצרים.
+    </p>
+    <aside class="callout callout-key">
+      <p>ניתוח סנטימנט בנוי על טוקניזציה: לפני שאפשר להחליט אם טקסט חיובי או שלילי, צריך לפרק אותו ליחידות שהמחשב יודע לעבוד איתן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2–4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. טוקניזציה: לפרק טקסט לחתיכות</h2>
+    <p>
+      <span class="term" data-term="tokenization">טוקניזציה</span> (<span dir="ltr">Tokenization</span>) היא פירוק של טקסט
+      ליחידות קטנות יותר שנקראות <span class="term" data-term="token">טוקנים</span> (<span dir="ltr">tokens</span>).
+    </p>
+    <p>
+      למה צריך את זה? כי מחשב לא מבין טקסט כמו שאדם מבין. צריך לחתוך את הטקסט לחתיכות שאפשר לנהל,
+      כאלה שמכונה יודעת לעבד אחת אחת.
+    </p>
+    <p>הדוגמה מהשקף:</p>
+    <table>
+      <thead><tr><th>טקסט מקורי</th><th>אחרי טוקניזציה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">"Hello, how are you?"</span></td><td><span dir="ltr">"Hello" &nbsp; "," &nbsp; "how" &nbsp; "are" &nbsp; "you" &nbsp; "?"</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב: יצאו 6 טוקנים ולא 4. סימני הפיסוק (הפסיק וסימן השאלה) הם טוקנים בפני עצמם.
+    </p>
+    <aside class="callout callout-key">
+      <p>טוקן הוא לא בהכרח מילה. גם סימן פיסוק נספר כטוקן נפרד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שלושה סוגים של טוקניזציה</h2>
+    <p>אפשר לחתוך טקסט בגדלים שונים. המרצה הציגה שלושה סוגים, כל אחד עם דוגמה:</p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה הוא עושה</th><th>קלט</th><th>פלט</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="word-tokenization">טוקניזציה למילים</span> (<span dir="ltr">Word Tokenization</span>)</td>
+          <td>מפצל טקסט למילים בודדות</td>
+          <td><span dir="ltr">"I love NLP!"</span></td>
+          <td><span dir="ltr">["I", "love", "NLP", "!"]</span></td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="sentence-tokenization">טוקניזציה למשפטים</span> (<span dir="ltr">Sentence Tokenization</span>)</td>
+          <td>מפצל טקסט למשפטים</td>
+          <td><span dir="ltr">"Hello. How are you? I'm fine."</span></td>
+          <td><span dir="ltr">["Hello.", "How are you?", "I'm fine."]</span></td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="subword-tokenization">טוקניזציה לתת-מילים</span> (<span dir="ltr">Subword Tokenization</span>)</td>
+          <td>מפרק מילים ליחידות קטנות יותר שיש להן משמעות</td>
+          <td><span dir="ltr">"unhappiness"</span></td>
+          <td><span dir="ltr">["un", "happiness"]</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      בטוקניזציה למילים, סימן הקריאה שוב יוצא טוקן נפרד. בטוקניזציה למשפטים, סימן הפיסוק נשאר צמוד למשפט שהוא מסיים.
+      ובתת-מילים, המילה <span dir="ltr">unhappiness</span> מתפרקת לתחילית <span dir="ltr">un</span> ולשאר המילה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/12-nlp-sentiment/tokenization-types.png" alt="שקף עם שלושת סוגי הטוקניזציה: למילים, למשפטים ולתת-מילים, ולכל אחד קלט ופלט לדוגמה" loading="lazy">
+      <figcaption>שלושת סוגי הטוקניזציה, כל אחד עם קלט ופלט · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>כל סוג טוקניזציה משרת מטרה אחרת: מילים, משפטים או חלקי מילים. השאלה היא תמיד באיזה גודל של יחידה צריך לעבוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6, 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תרגיל 1: כמה טוקנים יש כאן?</h2>
+    <p>
+      בשיעור עבדו עם כלי אינטרנטי קטן: מקלידים משפט, לוחצים על <span dir="ltr">Tokenize</span> ומקבלים את הטוקנים.
+      על המשפט <span dir="ltr">"Natural Language Processing is fascinating!"</span> הכלי החזיר 6 טוקנים:
+    </p>
+    <p><span dir="ltr">Natural | Language | Processing | is | fascinating | !</span></p>
+    <p>מתחת היו שתי שאלות. נסו לענות לבד לפני שפותחים את הפתרון:</p>
+    <ol>
+      <li>כמה טוקנים יש ב-<span dir="ltr">"Hello, world!"</span>? האפשרויות: 2, 3 או 4.</li>
+      <li>איזה סוג טוקניזציה מפצל את <span dir="ltr">"Dr. Smith works here."</span> למשפטים? טוקניזציה למילים, למשפטים או לתווים.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שאלה 1:</strong> סופרים כל חתיכה, כולל סימני פיסוק:
+          <span dir="ltr">"Hello" , "," , "world" , "!"</span>. יוצא <strong>4 טוקנים</strong>.</div>
+        <div class="reveal-step"><strong>שאלה 2:</strong> <strong>טוקניזציה למשפטים</strong>. היא מפצלת טקסט בגבולות של משפטים
+          (נקודות, סימני שאלה וכדומה).</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>
+        הכלי עצמו סימן את התשובה 3 כנכונה, עם ההסבר ש-<span dir="ltr">"Hello", ",", "world", "!"</span> הם 3 טוקנים
+        (אם סופרים פיסוק) או 2 מילים. המרצה תיקנה אותו על גבי השקף: <span dir="ltr">"Should be 4 tokens"</span>.
+        ברשימה עצמה יש ארבעה פריטים, ולכן התשובה הנכונה היא 4.
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/12-nlp-sentiment/exercise1-tokens.png" alt="צילום של כלי הטוקניזציה עם שאלות התרגול, ובועה ירוקה של המרצה שכתוב בה שהתשובה צריכה להיות 4 טוקנים" loading="lazy">
+      <figcaption>התרגיל, והתיקון של המרצה לתשובה של הכלי · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7–10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ניתוח סנטימנט: מה הטון של הטקסט?</h2>
+    <p>
+      <span class="term" data-term="sentiment-analysis">ניתוח סנטימנט</span> (<span dir="ltr">Sentiment Analysis</span>,
+      נקרא גם <span dir="ltr">Opinion Mining</span>) הוא התהליך של זיהוי ושליפה של מידע סובייקטיבי מטקסט,
+      כדי לקבוע אם היחס שהוא מביע חיובי, שלילי או ניטרלי. במילים פשוטות: מה הטון הרגשי שמאחורי הטקסט.
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>דוגמה מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td>חיובי (<span dir="ltr">Positive</span>)</td><td><span dir="ltr">"This product is amazing!"</span></td></tr>
+        <tr><td>ניטרלי (<span dir="ltr">Neutral</span>)</td><td><span dir="ltr">"The product arrived today."</span></td></tr>
+        <tr><td>שלילי (<span dir="ltr">Negative</span>)</td><td><span dir="ltr">"This is terrible quality."</span></td></tr>
+      </tbody>
+    </table>
+    <p>איך זה עובד? לפי השקף, בארבעה שלבים:</p>
+    <ol>
+      <li><span class="term" data-term="text-preprocessing">עיבוד מקדים של הטקסט</span> (<span dir="ltr">Text Preprocessing</span>): מנקים ומנרמלים את הטקסט, למשל מסירים פיסוק וממירים לאותיות קטנות.</li>
+      <li>טוקניזציה (<span dir="ltr">Tokenization</span>): מפרקים את הטקסט למילים או לטוקנים.</li>
+      <li><span class="term" data-term="feature-extraction">חילוץ תכונות</span> (<span dir="ltr">Feature Extraction</span>): מזהים מילים ודפוסים חשובים, למשל מילים חיוביות ושליליות.</li>
+      <li>סיווג (<span dir="ltr">Classification</span>): אלגוריתם מסווג את הסנטימנט לחיובי, שלילי או ניטרלי.</li>
+    </ol>
+    <h3>תרגיל 2</h3>
+    <p>מה הסנטימנט של כל משפט? חיובי, ניטרלי או שלילי.</p>
+    <ol>
+      <li><span dir="ltr">"This movie is absolutely terrible!"</span></li>
+      <li><span dir="ltr">"The package arrived on Tuesday."</span></li>
+      <li><span dir="ltr">"I love this restaurant! Best food ever!"</span></li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים:</strong> בשקף לא מסומנת תשובה. לפי ההגדרות של שלושת הסוגים שלמעלה:</div>
+        <div class="reveal-step"><strong>1.</strong> שלילי: <span dir="ltr">terrible</span> מביע יחס רע, בדיוק כמו בדוגמה השלילית.</div>
+        <div class="reveal-step"><strong>2.</strong> ניטרלי: עובדה בלי רגש, כמו <span dir="ltr">"The product arrived today."</span></div>
+        <div class="reveal-step"><strong>3.</strong> חיובי: <span dir="ltr">love</span> ו-<span dir="ltr">Best</span> מביעים יחס טוב.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>ניתוח סנטימנט מסווג טקסט לאחד משלושה סוגים: חיובי, שלילי או ניטרלי, בארבעה שלבים: עיבוד מקדים, טוקניזציה, חילוץ תכונות וסיווג.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11–14, 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שלוש גישות לניתוח סנטימנט</h2>
+    <p>איך המחשב מחליט בפועל אם טקסט חיובי? המרצה הציגה שלוש גישות.</p>
+    <h3>גישה מבוססת מילון</h3>
+    <p>
+      <span class="term" data-term="lexicon-based-approach">גישה מבוססת מילון</span> (<span dir="ltr">Lexicon-Based Approach</span>)
+      משתמשת במילון של מילים שלכל אחת מהן נקבע מראש ציון סנטימנט. המילון בדוגמה:
+    </p>
+    <table>
+      <thead><tr><th>מילה</th><th>ציון</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">excellent</span></td><td><span dir="ltr">+3</span></td></tr>
+        <tr><td><span dir="ltr">good</span></td><td><span dir="ltr">+2</span></td></tr>
+        <tr><td><span dir="ltr">bad</span></td><td><span dir="ltr">-2</span></td></tr>
+        <tr><td><span dir="ltr">terrible</span></td><td><span dir="ltr">-3</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      הציון של המשפט <span dir="ltr">"The food was excellent"</span> הוא <span dir="ltr">+3</span>, ולכן הוא חיובי.
+      רק המילה <span dir="ltr">excellent</span> נמצאת במילון, והיא נותנת את כל הציון.
+    </p>
+    <h3>גישת למידת מכונה</h3>
+    <p>
+      בגישת למידת המכונה (<span dir="ltr">Machine Learning Approach</span>) מאמנים מודל על נתונים מתויגים כדי שילמד דפוסים.
+      אלגוריתמים נפוצים: <span dir="ltr">Naive Bayes</span>, <span dir="ltr">SVM</span> ורשתות נוירונים.
+      המודל לומד מאלפי דוגמאות ואז חוזה סנטימנט.
+    </p>
+    <h3>גישה משולבת</h3>
+    <p>
+      הגישה המשולבת (<span dir="ltr">Hybrid Approach</span>) מחברת בין השתיים: משתמשת במילונים לציון ראשוני,
+      ובלמידת מכונה כדי להבין את ההקשר.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/12-nlp-sentiment/sentiment-techniques.png" alt="שקף עם שלוש הגישות לניתוח סנטימנט: מבוססת מילון עם ציוני המילים, למידת מכונה וגישה משולבת" loading="lazy">
+      <figcaption>שלוש הגישות לניתוח סנטימנט · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>מילון: ציונים קבועים מראש לכל מילה. למידת מכונה: לומדים מדוגמאות מתויגות. משולבת: מילון לציון ראשוני ולמידת מכונה להקשר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. איפה משתמשים בניתוח סנטימנט</h2>
+    <p>ארבעה שימושים מהעולם האמיתי, לפי השקף:</p>
+    <table>
+      <thead><tr><th>תחום</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td>ניטור רשתות חברתיות (<span dir="ltr">Social Media Monitoring</span>)</td><td>עוקבים אחרי הסנטימנט כלפי מותג ב-<span dir="ltr">Twitter</span>, <span dir="ltr">Facebook</span> ו-<span dir="ltr">Instagram</span> כדי להבין מה הלקוחות חושבים</td></tr>
+        <tr><td>שירות לקוחות (<span dir="ltr">Customer Service</span>)</td><td>מנתבים אוטומטית משוב שלילי לתור תמיכה בעדיפות גבוהה</td></tr>
+        <tr><td>ביקורות מוצרים (<span dir="ltr">Product Reviews</span>)</td><td>מנתחים אלפי ביקורות כדי למצוא את החוזקות והחולשות של מוצר</td></tr>
+        <tr><td>מחקר שוק (<span dir="ltr">Market Research</span>)</td><td>מבינים את דעת הקהל על מתחרים, מוצרים או קמפיינים פוליטיים</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. דוגמה בפייתון: ביקורות אמזון, הכנה</h2>
+    <p>
+      עכשיו רואים את כל התהליך בקוד. המטרה של הדוגמה, כפי שהמרצה ניסחה אותה: לקחת טקסט גולמי, לנקות אותו,
+      לסווג אותו אוטומטית כחיובי או שלילי, ולבדוק עד כמה הסיווג מדויק. המחברת בנויה בשישה שלבים:
+    </p>
+    <ol>
+      <li>ייבוא ספריות והורדת משאבים</li>
+      <li>יצירת נתונים: חמש ביקורות באנגלית, לכל אחת תווית אמת ידנית</li>
+      <li>עיבוד מקדים: אותיות קטנות, פיצול למילים, הסרת מילות עצירה ולמטיזציה</li>
+      <li>סיווג עם <span dir="ltr">VADER</span></li>
+      <li>הערכה: מטריצת בלבול ודוח סיווג</li>
+      <li>הצגה חזותית: שורות נכונות בירוק ושגויות באדום</li>
+    </ol>
+    <h3>שלב 1: טעינת ספריות</h3>
+    <p>
+      הספרייה המרכזית היא <span class="term" data-term="nltk">NLTK</span> (<span dir="ltr">Natural Language Toolkit</span>),
+      שלפי השקף היא אחת הספריות הוותיקות והנפוצות ביותר בפייתון לעיבוד שפה טבעית. לצידה <span dir="ltr">pandas</span> לטבלאות
+      ו-<span dir="ltr">scikit-learn</span> להערכה. בסוף התא מורידים ארבעה משאבים של <span dir="ltr">NLTK</span>:
+      <span dir="ltr">punkt</span>, <span dir="ltr">stopwords</span>, <span dir="ltr">wordnet</span> ומילון <span dir="ltr">VADER</span>.
+    </p>
+<pre><code>import pandas as pd
+import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+from nltk.stem import WordNetLemmatizer
+
+nltk.download('punkt')
+nltk.download('stopwords')
+nltk.download('wordnet')
+nltk.download('vader_lexicon')</code></pre>
+    <p>בתא שהורץ בפועל במחברת (עמ׳ 20) יש עוד שורת ייבוא אחת, של כלי ההערכה שנשתמש בהם בשלב 5:</p>
+<pre><code>from sklearn.metrics import confusion_matrix, classification_report</code></pre>
+    <h3>שלב 2: מאגר נתונים קטן</h3>
+    <p>
+      במקום לטעון קובץ, הנתונים נכתבים ישירות בקוד. בעמודה <span dir="ltr">Positive</span> נמצאת תווית האמת שנקבעה ביד:
+      1 היא ביקורת חיובית ו-0 שלילית.
+    </p>
+<pre><code>data = {'reviewText': [
+    "This product is amazing and works perfectly!",
+    "Terrible experience, will not buy again.",
+    "Okay, nothing special.",
+    "I love it, highly recommended!",
+    "Worst product I have ever purchased."
+],
+'Positive': [1, 0, 0, 1, 0]}
+
+df = pd.DataFrame(data)
+df</code></pre>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">reviewText</span></th><th><span dir="ltr">Positive</span></th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><span dir="ltr">This product is amazing and works perfectly!</span></td><td>1</td></tr>
+        <tr><td>1</td><td><span dir="ltr">Terrible experience, will not buy again.</span></td><td>0</td></tr>
+        <tr><td>2</td><td><span dir="ltr">Okay, nothing special.</span></td><td>0</td></tr>
+        <tr><td>3</td><td><span dir="ltr">I love it, highly recommended!</span></td><td>1</td></tr>
+        <tr><td>4</td><td><span dir="ltr">Worst product I have ever purchased.</span></td><td>0</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בעמ׳ 21 מופיעה גרסה קצרה יותר עם שלוש ביקורות בלבד. הגרסה שהורצה, וממנה כל התוצאות בהמשך, היא זו עם חמש הביקורות (עמ׳ 22).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 17, 19–22, 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. עיבוד מקדים וסיווג עם VADER</h2>
+    <h3>שלב 3: עיבוד הטקסט</h3>
+    <p>
+      הפונקציה <span dir="ltr">preprocess_text</span> עושה ארבעה דברים לכל ביקורת (ההערות בקוד הן של המרצה):
+      ממירה לאותיות קטנות, מפצלת למילים, מסירה <span class="term" data-term="stopwords">מילות עצירה</span>
+      (<span dir="ltr">stopwords</span>) ומבצעת <span class="term" data-term="lemmatization">למטיזציה</span>
+      (<span dir="ltr">lemmatization</span>). בסוף היא מחברת את המילים בחזרה למחרוזת אחת.
+    </p>
+<pre><code>def preprocess_text(text):
+    # המרת הטקסט לאותיות קטנות
+    text = text.lower()
+
+    # פיצול למילים
+    tokens = word_tokenize(text)
+
+    # הסרת stopwords
+    filtered_tokens = [t for t in tokens if t not in stopwords.words('english')]
+
+    # למטיזציה
+    lemmatizer = WordNetLemmatizer()
+    lemmatized_tokens = [lemmatizer.lemmatize(t) for t in filtered_tokens]
+
+    # חיבור חזרה למחרוזת
+    return ' '.join(lemmatized_tokens)
+
+# החלת הפונקציה
+df['reviewText_processed'] = df['reviewText'].apply(preprocess_text)
+df</code></pre>
+    <p>הפלט (בהרצה הוצגו רק שתי העמודות <span dir="ltr">reviewText</span> ו-<span dir="ltr">reviewText_processed</span>):</p>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">reviewText</span></th><th><span dir="ltr">reviewText_processed</span></th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><span dir="ltr">This product is amazing and works perfectly!</span></td><td><span dir="ltr">product amazing work perfectly !</span></td></tr>
+        <tr><td>1</td><td><span dir="ltr">Terrible experience, will not buy again.</span></td><td><span dir="ltr">terrible experience , buy .</span></td></tr>
+        <tr><td>2</td><td><span dir="ltr">Okay, nothing special.</span></td><td><span dir="ltr">okay , nothing special .</span></td></tr>
+        <tr><td>3</td><td><span dir="ltr">I love it, highly recommended!</span></td><td><span dir="ltr">love , highly recommended !</span></td></tr>
+        <tr><td>4</td><td><span dir="ltr">Worst product I have ever purchased.</span></td><td><span dir="ltr">worst product ever purchased .</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>
+        שימו לב לשורה 1: המילה <span dir="ltr">not</span> נמחקה, כי היא ברשימת מילות העצירה. בשורה 0 רואים את הלמטיזציה:
+        <span dir="ltr">works</span> הפכה ל-<span dir="ltr">work</span>. וסימני הפיסוק נשארו טוקנים נפרדים, בדיוק כמו בתרגיל 1.
+      </p>
+    </aside>
+    <h3>שלב 4: ניתוח סנטימנט עם NLTK</h3>
+    <p>
+      כאן נכנס <span class="term" data-term="vader">VADER</span>, מנתח סנטימנט מבוסס מילון שמגיע עם <span dir="ltr">NLTK</span>.
+      כלומר, זו הגישה הראשונה מבלוק 6. הפונקציה <span dir="ltr">polarity_scores</span> מחשבת את הציונים של הטקסט,
+      והפונקציה <span dir="ltr">get_sentiment</span> בודקת את ציון ה-<span dir="ltr">pos</span>:
+      אם הוא גדול מאפס, הביקורת מסווגת כחיובית (1), ואחרת כשלילית (0).
+    </p>
+<pre><code>analyzer = SentimentIntensityAnalyzer()
+
+def get_sentiment(text):
+    scores = analyzer.polarity_scores(text)
+    return 1 if scores['pos'] &gt; 0 else 0
+
+# החלת הפונקציה
+df['sentiment'] = df['reviewText_processed'].apply(get_sentiment)
+df</code></pre>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">reviewText_processed</span></th><th><span dir="ltr">sentiment</span> (תחזית)</th><th><span dir="ltr">Positive</span> (אמת)</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><span dir="ltr">product amazing work perfectly !</span></td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td><span dir="ltr">terrible experience , buy .</span></td><td>0</td><td>0</td></tr>
+        <tr><td>2</td><td><span dir="ltr">okay , nothing special .</span></td><td>1</td><td>0</td></tr>
+        <tr><td>3</td><td><span dir="ltr">love , highly recommended !</span></td><td>1</td><td>1</td></tr>
+        <tr><td>4</td><td><span dir="ltr">worst product ever purchased .</span></td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>נסו למצוא לבד: באיזו שורה התחזית לא מתאימה לאמת, ולמה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>השורה:</strong> שורה 2, <span dir="ltr">"Okay, nothing special."</span>. התווית הידנית היא 0 (שלילית), אבל <span dir="ltr">VADER</span> סיווג אותה כ-1 (חיובית).</div>
+        <div class="reveal-step"><strong>למה:</strong> לפי המרצה, גם <span dir="ltr">okay</span> וגם <span dir="ltr">special</span> נושאות ציון חיובי במילון, ולכן ציון ה-<span dir="ltr">pos</span> גדול מאפס.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 17, 23–26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. הערכת ביצועים והצגה חזותית</h2>
+    <h3>שלב 5: מטריצת בלבול ודוח סיווג</h3>
+    <p>
+      משווים בין תוויות האמת (<span dir="ltr">Positive</span>) לתחזית (<span dir="ltr">sentiment</span>) בעזרת
+      <span class="term" data-term="confusion-matrix">מטריצת בלבול</span> (<span dir="ltr">confusion matrix</span>)
+      ודוח סיווג. אלה אותם מדדים מהפרק על מדדי הערכה.
+    </p>
+<pre><code>print("\nמטריצת בלבול:")
+cm = confusion_matrix(df['Positive'], df['sentiment'])
+print(cm)
+
+print("\nדוח סיווג:")
+cr = classification_report(df['Positive'], df['sentiment'])
+print(cr)</code></pre>
+    <p>הפלט:</p>
+<pre><code>מטריצת בלבול:
+[[2 1]
+ [0 2]]
+
+דוח סיווג:
+              precision    recall  f1-score   support
+
+           0       1.00      0.67      0.80         3
+           1       0.67      1.00      0.80         2
+
+    accuracy                           0.80         5
+   macro avg       0.83      0.83      0.80         5
+weighted avg       0.87      0.80      0.80         5</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/12-nlp-sentiment/evaluation-output.png" alt="שקף עם הקוד של שלב ההערכה, מטריצת הבלבול, דוח הסיווג ושלוש שאלות לדיון" loading="lazy">
+      <figcaption>שלב ההערכה ושאלות הדיון של המרצה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <p>
+      ה-<span class="term" data-term="accuracy">דיוק</span> (<span dir="ltr">accuracy</span>) הוא 0.80, כלומר 80%:
+      ארבע ביקורות מתוך חמש סווגו נכון. נסו לקשר בין המטריצה לבין הטבלה מהבלוק הקודם לפני שפותחים.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> בעמודת <span dir="ltr">support</span> רואים שיש 3 ביקורות שליליות באמת (0) ו-2 חיוביות (1). לכן השורה הראשונה במטריצה היא הביקורות שהן 0 באמת (סכומה 3), והשנייה היא אלה שהן 1 באמת (סכומה 2).</div>
+        <div class="reveal-step"><strong>שורה ראשונה <span dir="ltr">[2 1]</span>:</strong> משלוש השליליות, 2 סווגו נכון כ-0 (שורות 1 ו-4), ואחת סווגה בטעות כ-1: זו <span dir="ltr">"Okay, nothing special."</span>, טעות מסוג <span dir="ltr">False Positive</span>.</div>
+        <div class="reveal-step"><strong>שורה שנייה <span dir="ltr">[0 2]</span>:</strong> שתי החיוביות (שורות 0 ו-3) סווגו נכון, ואין אף <span dir="ltr">False Negative</span>.</div>
+        <div class="reveal-step"><strong>המספרים בדוח:</strong> כל מה שסווג 0 באמת היה 0, ולכן ה-<span dir="ltr">precision</span> של 0 הוא <span dir="ltr">2/2 = 1.00</span>, וה-<span dir="ltr">recall</span> שלו <span dir="ltr">2/3 = 0.67</span> (פספסנו אחת). אצל 1 זה הפוך: <span dir="ltr">precision 2/3 = 0.67</span> ו-<span dir="ltr">recall 2/2 = 1.00</span>. הדיוק: <span dir="ltr">(2 + 2) / 5 = 0.80</span>.</div>
+      </div>
+    </div>
+    <p>על השקף המרצה השאירה שלוש שאלות לדיון:</p>
+    <ul>
+      <li>מדוע <span dir="ltr">"Okay, nothing special"</span> סווגה כחיובית.</li>
+      <li>איך מטריצת הבלבול מציגה את סוגי הטעויות (<span dir="ltr">False Positive</span> / <span dir="ltr">False Negative</span>).</li>
+      <li>אפשרות לשפר את המודל על ידי שינוי סף (<span dir="ltr">threshold</span>) או שימוש בלמידת מכונה.</li>
+    </ul>
+    <aside class="callout callout-exam">
+      <p>
+        זו נקודת הלימוד המרכזית של הדוגמה, לפי המרצה: שיטות מבוססות מילון מתקשות עם ניסוחים עמומים, ניטרליים
+        או כאלה שיש בהם שלילה. <span dir="ltr">"Okay, nothing special"</span> נשמע לנו שלילי, אבל המילון רואה שתי מילים
+        חיוביות ולא מבין את ההקשר.
+      </p>
+    </aside>
+    <h3>שלב 6: הצגה חזותית</h3>
+    <p>
+      הפונקציה האחרונה צובעת כל שורה בטבלה: ירוק בהיר כשהתחזית שווה לאמת, ואדום כשלא.
+      בתוצאה, שורות 0, 1, 3 ו-4 ירוקות, ורק שורה 2 (<span dir="ltr">"Okay, nothing special."</span>) אדומה.
+    </p>
+<pre><code>def highlight(df):
+    def highlight_row(row):
+        if row['sentiment'] == row['Positive']:
+            return ['background-color: lightgreen']*len(row)
+        else:
+            return ['background-color: lightcoral']*len(row)
+    return df.style.apply(highlight_row, axis=1)
+
+highlight(df[['reviewText', 'reviewText_processed', 'Positive', 'sentiment']])</code></pre>
+    <aside class="callout callout-key">
+      <p>הדיוק הוא 80%: 4 מתוך 5. הטעות היחידה היא <span dir="ltr">False Positive</span> אחד, שנובע מהמגבלה של גישת המילון עם ניסוח עמום.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 17, 27–29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. מה לקחת מהפרק</h2>
+    <p>חמשת המסרים שהמרצה סיכמה בסוף החלק הזה:</p>
+    <ol>
+      <li>טוקניזציה מפרקת טקסט לחתיכות שמחשב יכול לעבד.</li>
+      <li>סוגים שונים של טוקניזציה משרתים מטרות שונות: מילים, משפטים ותת-מילים.</li>
+      <li>ניתוח סנטימנט מזהה את הטון הרגשי בטקסט: חיובי, שלילי או ניטרלי.</li>
+      <li>יש כמה גישות: מבוססת מילון, למידת מכונה ומשולבת.</li>
+      <li>יש לו שימושים רבים: רשתות חברתיות, שירות לקוחות ומחקר שוק.</li>
+    </ol>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה טוקנים יש ב-<span dir="ltr">"Hello, world!"</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="2 הוא מספר המילים בלבד. בטוקניזציה גם הפסיק וסימן הקריאה הם טוקנים.">2</button></li>
+        <li><button data-feedback="זו התשובה שהכלי סימן, והמרצה תיקנה אותה על השקף: יש ארבעה פריטים ברשימה.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Hello, הפסיק, world וסימן הקריאה: 4 טוקנים, כמו שהמרצה כתבה.">4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה סוג טוקניזציה הופך את <span dir="ltr">"unhappiness"</span> ל-<span dir="ltr">["un", "happiness"]</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="טוקניזציה למילים הייתה משאירה את unhappiness כמילה אחת שלמה.">טוקניזציה למילים</button></li>
+        <li><button data-feedback="טוקניזציה למשפטים חותכת בגבולות של משפטים, לא בתוך מילה.">טוקניזציה למשפטים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. טוקניזציה לתת-מילים מפרקת מילה ליחידות קטנות שיש להן משמעות.">טוקניזציה לתת-מילים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי המילון בשקף, מה הציון של <span dir="ltr">"The food was excellent"</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="+2 הוא הציון של good, לא של excellent.">+2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. excellent שווה +3, ולכן המשפט חיובי.">+3</button></li>
+        <li><button data-feedback="-3 הוא הציון של terrible. excellent היא מילה חיובית.">-3</button></li>
+        <li><button data-feedback="אף מילה במשפט לא מקבלת 0: excellent נמצאת במילון עם ציון +3.">0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו גישה משתמשת במילונים לציון ראשוני ובלמידת מכונה כדי להבין הקשר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גישת המילון משתמשת רק בציונים קבועים מראש, בלי לימוד מדוגמאות.">גישה מבוססת מילון</button></li>
+        <li><button data-feedback="גישת למידת המכונה לומדת מנתונים מתויגים, בלי מילון של ציונים.">גישת למידת מכונה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הגישה המשולבת (Hybrid) מחברת בין השתיים.">גישה משולבת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהו השלב השני מבין ארבעת השלבים של ניתוח סנטימנט?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="עיבוד מקדים (ניקוי ונרמול) הוא השלב הראשון.">עיבוד מקדים של הטקסט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי הניקוי מפרקים את הטקסט לטוקנים, ורק אז מחלצים תכונות ומסווגים.">טוקניזציה</button></li>
+        <li><button data-feedback="חילוץ תכונות הוא השלב השלישי, והוא עובד על הטוקנים.">חילוץ תכונות</button></li>
+        <li><button data-feedback="סיווג הוא השלב האחרון, הרביעי.">סיווג</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתי הפונקציה <span dir="ltr">get_sentiment</span> במחברת מחזירה 1?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הקוד בודק אם scores['pos'] גדול מאפס, ואז מחזיר 1.">כשציון ה-<span dir="ltr">pos</span> גדול מאפס</button></li>
+        <li><button data-feedback="אין בקוד סף של חצי. כל ציון pos שגדול מאפס מספיק כדי להחזיר 1.">כשציון ה-<span dir="ltr">pos</span> גדול מ-0.5</button></li>
+        <li><button data-feedback="אין במחברת מודל מאומן. VADER הוא מנתח מבוסס מילון.">כשמודל למידת מכונה מאומן חוזה 1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה <span dir="ltr">"Okay, nothing special"</span> סווגה כחיובית, למרות שתויגה ידנית כשלילית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="העיבוד המקדים לא הסיר את המילים האלה: בפלט נשאר okay , nothing special .">כי העיבוד המקדים מחק את כל המילים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. okay ו-special נושאות ציון חיובי במילון, ושיטות מילון מתקשות עם ניסוח עמום.">כי <span dir="ltr">okay</span> ו-<span dir="ltr">special</span> נושאות ציון חיובי במילון</button></li>
+        <li><button data-feedback="התווית הידנית בעמודה Positive היא 0, כלומר שלילית. הטעות היא של VADER.">כי התווית הידנית שגויה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הדיוק (<span dir="ltr">accuracy</span>) שיצא במחברת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.67 מופיע בדוח כ-recall של 0 וכ-precision של 1, לא כדיוק.">67%</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ארבע ביקורות מתוך חמש סווגו נכון: 0.80.">80%</button></li>
+        <li><button data-feedback="אחת הביקורות סווגה לא נכון, ולכן הדיוק לא מלא.">100%</button></li>
+        <li><button data-feedback="0.83 הוא ממוצע ה-precision וה-recall בשורת macro avg, לא הדיוק.">83%</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

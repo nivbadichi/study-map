@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אשכולות ו-K-means</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="09-kmeans">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: למצוא קבוצות בתוך ים של נתונים</h2>
+    <p>
+      עד עכשיו עבדנו עם נתונים שיש להם תווית (למשל "לשחק גולף או לא"). כאן אין תווית.
+      יש רק הרבה נקודות, והשאלה היא: אילו נקודות "שייכות יחד"?
+      זו בעיית ה<span class="term" data-term="clustering">אשכולות</span> (<span dir="ltr">Clustering</span>).
+      המטרה, במילים של המרצה: למצוא דפוסים בתוך ים של נתונים.
+    </p>
+    <table>
+      <thead><tr><th>מה נכנס</th><th>מה יוצא</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>מספר (גדול) של נקודות נתונים: <span dir="ltr">N</span></td>
+          <td>חלוקה של הנקודות ל-<span dir="ltr">K</span> קבוצות "דומות" (אשכולות). את <span dir="ltr">K</span> המשתמש קובע, או שהאלגוריתם קובע לבד</td>
+        </tr>
+        <tr>
+          <td>מדד מרחק בין כל שתי נקודות: <span dir="ltr">d<sub>ij</sub></span></td>
+          <td>לפעמים יש גם מדד מטרה שהחלוקה מנסה להביא למינימום</td>
+        </tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>אשכולות = חלוקת <span dir="ltr">N</span> נקודות ל-<span dir="ltr">K</span> קבוצות, רק לפי המרחקים ביניהן. בלי תוויות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. פונקציית מרחק</h2>
+    <p>
+      כדי לדעת מה "קרוב" ומה "רחוק" צריך <span class="term" data-term="distance-function">פונקציית מרחק</span>.
+      לא כל נוסחה מתאימה. לפי השקף, פונקציית מרחק היא פונקציה שמקיימת שלוש תכונות:
+    </p>
+    <ol>
+      <li>המרחק בין שתי נקודות הוא 0 <strong>אם ורק אם</strong> הן זהות.</li>
+      <li>המרחק מ-<span dir="ltr">A</span> ל-<span dir="ltr">B</span> שווה למרחק מ-<span dir="ltr">B</span> ל-<span dir="ltr">A</span> (<strong>סימטריה</strong>).</li>
+      <li>המרחק הוא הדרך הקצרה ביותר בין שתי נקודות (<span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span>).</li>
+    </ol>
+    <p>
+      יש הרבה שיטות מרחק. השקף מציג תשע מהן בציור: אוקלידי, קוסינוס, האמינג, מנהטן, מינקובסקי, צ׳ביצ׳ב,
+      ג׳קארד, הברסין וסורנסן-דייס. בציור של האמינג רואים שתי מחרוזות סיביות,
+      <span dir="ltr">A = 101100</span> ו-<span dir="ltr">B = 111000</span>, והמקומות שבהם הן שונות מסומנים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-kmeans/distances.png" alt="תשעה ציורים קטנים של שיטות מרחק: אוקלידי, קוסינוס, האמינג, מנהטן, מינקובסקי, צ׳ביצ׳ב, ג׳קארד, הברסין וסורנסן-דייס" loading="lazy">
+      <figcaption>שיטות מרחק שונות, ולצידן ההערה של המרצה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>בקורס שלנו משתמשים ב<span class="term" data-term="euclidean-distance">מרחק אוקלידי</span> (<span dir="ltr">Euclidean</span>) או ב<span class="term" data-term="manhattan-distance">מרחק מנהטן</span> (<span dir="ltr">Manhattan</span>). כך כתוב בשקף. וגם את שלוש התכונות של פונקציית מרחק היא הדגישה.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: הנוסחאות של שני המרחקים (לא מהשקפים)</summary>
+      <p>השקף לא כותב נוסחאות. הנוסחאות המוכרות, לשתי נקודות בשני ממדים:</p>
+<pre><code>Euclidean:  d = sqrt( (x1 - x2)^2 + (y1 - y2)^2 )
+Manhattan:  d = |x1 - x2| + |y1 - y2|</code></pre>
+      <p>אוקלידי הוא "קו ישר" בין הנקודות; מנהטן הוא הליכה לאורך הצירים, כמו ברחובות של עיר, וכך הוא מצויר גם בשקף.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 14–15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מה זו חלוקה טובה? שני עקרונות</h2>
+    <p>לחלוקה טובה לאשכולות יש שתי דרישות:</p>
+    <ul>
+      <li><span class="term" data-term="homogeneity">הומוגניות</span> (<span dir="ltr">Homogeneity</span>): נקודות באותו אשכול קרובות זו לזו ככל האפשר.</li>
+      <li><span class="term" data-term="separation">הפרדה</span> (<span dir="ltr">Separation</span>): נקודות באשכולות שונים רחוקות זו מזו ככל האפשר.</li>
+    </ul>
+    <p>
+      במקרים רבים אחד העקרונות נובע מהשני. ובאופן כללי, זו בעיה קשה.
+      השקף מנסח את שני העקרונות כמטרה אחת: מחפשים את החלוקה שמביאה למינימום את הביטוי
+    </p>
+<pre><code>min over clustering [ α · Σ(x,y in the same cluster) d(x,y)  −  β · Σ(x,y in different clusters) d(x,y) ]</code></pre>
+    <p>
+      החלק הראשון קטן כשהאשכולות צפופים (הומוגניות). החלק השני, שמחסירים אותו, גדל כשהאשכולות רחוקים זה מזה (הפרדה).
+      <span dir="ltr">α</span> ו-<span dir="ltr">β</span> הם המשקל היחסי (<span dir="ltr">RELATIVE IMPORTANCE</span>) של כל דרישה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-kmeans/poor-clustering.png" alt="שני מצולעים חופפים של נקודות: חץ ארוך בתוך אשכול אחד וחץ קצר בין שני האשכולות" loading="lazy">
+      <figcaption>חלוקה גרועה: נקודות באותו אשכול רחוקות, ונקודות באשכולות שונים קרובות · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 17</figcaption>
+    </figure>
+    <p>
+      בציור הזה החלוקה מפרה את שני העקרונות יחד: החץ הארוך נמצא בתוך אשכול אחד, והחץ הקצר עובר בין שני אשכולות.
+      בשקף הבא מוצגת חלוקה שנראית הגיונית, עם ההערה: "נראה הגיוני", אבל צריך מדד <strong>אובייקטיבי</strong> כדי לבחור את החלוקה, לא רק את העין.
+    </p>
+    <aside class="callout callout-key">
+      <p>אשכול טוב: צפוף מבפנים (הומוגניות) ורחוק מהאחרים (הפרדה). כדי לבחור בין חלוקות צריך מדד מספרי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 16–18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. האלגוריתם של Lloyd (K-means)</h2>
+    <p>
+      <span class="term" data-term="k-means">K-means</span>, שנקרא בשקף האלגוריתם של <span dir="ltr">Lloyd</span>,
+      הוא הדרך המוכרת ביותר לבנות <span dir="ltr">K</span> אשכולות. הרעיון: לכל אשכול יש מרכז, וכל נקודה הולכת למרכז הקרוב אליה.
+      אחר כך מזיזים את המרכזים, וחוזרים. אלה הצעדים, בדיוק כמו בשקף:
+    </p>
+    <ol>
+      <li>בוחרים באופן שרירותי <span dir="ltr">K</span> מרכזי אשכולות. (הבחירה הזו יכולה להשפיע מאוד על התוצאה.)</li>
+      <li><strong>כל עוד</strong> מרכזי האשכולות ממשיכים להשתנות:
+        <ul>
+          <li>א. מחשבים את המרחק מכל נקודה לכל מרכז <span dir="ltr">C<sub>i</sub></span> (<span dir="ltr">1 ≤ i ≤ K</span>), ומשייכים את הנקודה לאשכול הקרוב ביותר.</li>
+          <li>ב. אחרי ששייכו את כל הנקודות, מחשבים לכל אשכול מרכז חדש: ה<span class="term" data-term="centroid">מרכז הכובד</span> (<span dir="ltr">centroid</span>) של כל הנקודות באשכול.</li>
+        </ul>
+      </li>
+      <li>מחזירים את המרכזים ואת השיוך של הנקודות.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/09-kmeans/kmeans-steps.png" alt="שישה גרפים של נקודות מסומנות 1 או 2, ושני מרכזים שזזים מצעד לצעד עד שהשיוך מפסיק להשתנות" loading="lazy">
+      <figcaption>דוגמת הרצה עם <span dir="ltr">K=2</span>: שישה צעדים, המרכזים זזים עד שהשיוך נעצר · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <p>
+      בדוגמה, בצעד 1 שני המרכזים קרובים זה לזה באמצע. בכל צעד הנקודות עוברות למרכז הקרוב, המרכזים זזים לאמצע הנקודות שלהם,
+      ובצעד 6 השיוך כבר לא משתנה, ולכן האלגוריתם עוצר. בשקף אין קואורדינטות מספריות; הנקודות רק מצוירות.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-kmeans/k-comparison.png" alt="שלושה גרפים: חלוקה ל-2 אשכולות, חלוקה ל-3 אשכולות, ושוב חלוקה ל-3 אשכולות מנקודות התחלה אחרות עם תוצאה שונה" loading="lazy">
+      <figcaption><span dir="ltr">K=2</span>, <span dir="ltr">K=3</span>, ו-<span dir="ltr">K=3</span> מנקודות התחלה אחרות (מתוך <span dir="ltr">alekseynp.com/viz/k-means.html</span>) · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 21</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>נקודות ההתחלה משנות את התוצאה. בשקף, אותו <span dir="ltr">K=3</span> על אותן נקודות נותן אשכולות שונים כשמתחילים ממרכזים אחרים. זה מה שכתוב בצעד 1 בסוגריים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 19–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איך בוחרים את K? מדד ה-SED</h2>
+    <p>
+      כדי להשוות בין חלוקות צריך מדד. המדד בשקפים הוא
+      <span class="term" data-term="sed">עיוות השגיאה הריבועית</span> (<span dir="ltr">Squared Error Distortion, SED</span>). מגדירים אותו בשני שלבים:
+    </p>
+    <ul>
+      <li>בהינתן נקודה <span dir="ltr">v</span> וקבוצת נקודות <span dir="ltr">X</span>, המרחק <span dir="ltr">d(v, X)</span> הוא המרחק (האוקלידי) מ-<span dir="ltr">v</span> לנקודה <em>הקרובה ביותר</em> ב-<span dir="ltr">X</span>.</li>
+      <li>בהינתן <span dir="ltr">n</span> נקודות <span dir="ltr">V = {v<sub>1</sub>…v<sub>n</sub>}</span> וקבוצה <span dir="ltr">X</span> של <span dir="ltr">k</span> מרכזים:</li>
+    </ul>
+<pre><code>d(V,X) = Σ d(v_i, X)² / n        1 ≤ i ≤ n</code></pre>
+    <p>כלומר: לכל נקודה לוקחים את המרחק למרכז הקרוב אליה, מעלים בריבוע, ומחשבים ממוצע על כל הנקודות.</p>
+    <p>
+      הדרך הפשוטה ביותר: להתחיל ב-<span dir="ltr">K=1</span> ולהגדיל את <span dir="ltr">K</span> עד שה-<span dir="ltr">SED</span> מפסיק לרדת.
+      הבעיה: <span dir="ltr">K=N</span> תמיד נותן <span dir="ltr">SED</span> של 0, כי כל נקודה היא אשכול משלה. לכן "ממשיכים להגדיל" תמיד.
+      צריך להוסיף אילוצים נוספים (למשל מורכבות המודל) כדי לקבל תוצאה לא טריוויאלית.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-kmeans/sed-vs-k.png" alt="גרף של SED כפונקציה של K מ-1 עד 20: ירידה חדה מ-K=1 ל-K=2 ואחר כך השתטחות לכיוון 0" loading="lazy">
+      <figcaption>ה-<span dir="ltr">SED</span> יורד כל הזמן ככל ש-<span dir="ltr">K</span> גדל · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>אי אפשר פשוט לבחור את ה-<span dir="ltr">K</span> עם ה-<span dir="ltr">SED</span> הקטן ביותר, כי <span dir="ltr">K=N</span> תמיד נותן 0. מחפשים את הנקודה שבה התועלת מהגדלת <span dir="ltr">K</span> נחלשת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 22–23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שיטת המרפק בפייתון</h2>
+    <p>
+      בסדר היום של ההרצאה כתוב: "K-means – elbow method to find number of clusters".
+      ב<span class="term" data-term="elbow-method">שיטת המרפק</span> (<span dir="ltr">Elbow method</span>) מציירים את המדד כפונקציה של <span dir="ltr">K</span>
+      ובוחרים את ה-<span dir="ltr">K</span> שבו העקומה "מתכופפת", כמו מרפק. בדוגמת הפייתון של המרצה, הכלי <span dir="ltr">KneeLocator</span> (מהספרייה <span dir="ltr">kneed</span>) מוצא את הנקודה הזו,
+      ואחר כך מאמנים <span dir="ltr">KMeans</span> עם ה-<span dir="ltr">K</span> שנמצא:
+    </p>
+<pre><code># Find the optimal K using the elbow method
+kn = KneeLocator(k_values, inertias, curve='convex', direction='decreasing')
+optimal_k = kn.elbow
+
+# Fit the K-means model with the optimal K
+kmeans_optimal = KMeans(n_clusters=optimal_k, random_state=42, n_init=10)
+kmeans_optimal.fit(X_scaled)
+
+# Plot the elbow curve on a separate page
+plt.figure(figsize=(10, 6))
+plt.plot(k_values, inertias, 'bo-', label='Inertia')
+plt.vlines(optimal_k, min(inertias), max(inertias), linestyles='dashed', colors='r', label='Optimal K')
+plt.scatter(optimal_k, inertias[k_values.index(optimal_k)], color='r', zorder=5)  # red dot at optimal K
+plt.text(optimal_k, inertias[k_values.index(optimal_k)], f' K={optimal_k}', color='r', fontsize=12, ha='right', va='bottom')
+plt.xlabel('Number of Clusters (K)')
+plt.ylabel('Inertia')
+plt.title('Elbow Curve for K-means Clustering', fontsize=16)  # Smaller title font
+plt.legend()
+plt.grid(True)
+plt.show()</code></pre>
+    <p>הקוד שבונה את <span dir="ltr">k_values</span>, <span dir="ltr">inertias</span> ו-<span dir="ltr">X_scaled</span> לא מופיע בשקפים.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-kmeans/elbow-curve.png" alt="עקומת מרפק: Inertia יורד ככל שמספר האשכולות גדל, וקו אדום מקווקו מסמן את K=8" loading="lazy">
+      <figcaption>עקומת המרפק שהקוד מצייר; ה-<span dir="ltr">K</span> האופטימלי שנמצא הוא 8 · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <p>
+      בגרף, ציר ה-<span dir="ltr">Y</span> הוא <span dir="ltr">Inertia</span> וציר ה-<span dir="ltr">X</span> הוא מספר האשכולות.
+      הקו האדום המקווקו מסמן את ה-<span dir="ltr">K</span> האופטימלי: <strong><span dir="ltr">K=8</span></strong>.
+    </p>
+    <p>
+      לפני כן מופיעה בשקפים עוד דוגמת פייתון: הפונקציה <span dir="ltr">create_correlation_heatmap</span>, שקוראת קובץ <span dir="ltr">CSV</span> (<span dir="ltr">DataForHeatmap2.csv</span>) עם <span dir="ltr">pandas</span>,
+      מחשבת מטריצת מתאמים עם <span dir="ltr">df.corr()</span> ומציירת אותה עם <span dir="ltr">seaborn</span> (<span dir="ltr">cmap='coolwarm'</span>, טווח מ-1- עד 1).
+      התוצאה בשקף היא "Feature Correlation Heatmap" של מאפיינים כמו <span dir="ltr">GlucoseDiff</span> ו-<span dir="ltr">TG/HDL diff</span>.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה Inertia (לא מהשקפים)</summary>
+      <p>ב-<span dir="ltr">scikit-learn</span>, <span dir="ltr">inertia</span> הוא סכום ריבועי המרחקים של כל נקודה למרכז הקרוב אליה. זה כמו ה-<span dir="ltr">SED</span> של השקפים, רק בלי החלוקה ב-<span dir="ltr">n</span>.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 24–26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. אשכולות ב-WEKA על נתוני הגולף</h2>
+    <p>
+      אותו אלגוריתם אפשר להריץ בלי קוד, ב-<span class="term" data-term="weka">WEKA</span>.
+      ב-<span dir="ltr">Weka Explorer</span> עוברים ללשונית <span dir="ltr">Cluster</span>, לוחצים <span dir="ltr">Choose</span> ובוחרים
+      <span dir="ltr">SimpleKMeans</span> (יש שם גם אלגוריתמים אחרים, כמו <span dir="ltr">EM</span>, <span dir="ltr">Cobweb</span> ו-<span dir="ltr">HierarchicalClusterer</span>).
+      בחלון ההגדרות, החץ האדום בשקף מצביע על הפרמטר החשוב:
+    </p>
+    <table>
+      <thead><tr><th>פרמטר</th><th>ערך בשקף</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">numClusters</span></td><td><strong>2</strong> (מספר האשכולות, ה-<span dir="ltr">K</span>)</td></tr>
+        <tr><td><span dir="ltr">distanceFunction</span></td><td><span dir="ltr">EuclideanDistance</span></td></tr>
+        <tr><td><span dir="ltr">initializationMethod</span></td><td><span dir="ltr">Random</span></td></tr>
+        <tr><td><span dir="ltr">maxIterations</span></td><td>500</td></tr>
+        <tr><td><span dir="ltr">seed</span></td><td>10</td></tr>
+      </tbody>
+    </table>
+    <p>על נתוני <span dir="ltr">playGolf</span> (14 שורות), עם <span dir="ltr">Use training set</span>, זה הפלט:</p>
+<pre><code>Within cluster sum of squared errors: 27.0
+
+Initial starting points (random):
+
+Cluster 0: rainy,mild,normal,FALSE,yes
+Cluster 1: overcast,cool,normal,TRUE,yes
+
+Missing values globally replaced with mean/mode
+
+Final cluster centroids:
+                         Cluster#
+Attribute    Full Data          0          1
+               (14.0)     (10.0)      (4.0)
+================================================
+outlook         sunny      sunny      rainy
+temperature      mild       mild       cool
+humidity         high       high       high
+windy           FALSE      FALSE       TRUE
+play              yes        yes         no
+
+Clustered Instances
+
+0      10 ( 71%)
+1       4 ( 29%)</code></pre>
+    <p>
+      איך לקרוא את זה: נקודות ההתחלה נבחרו באקראי (שתי שורות מהנתונים). המרכז הסופי של אשכול 0 הוא
+      <span dir="ltr">sunny, mild, high, FALSE, yes</span>, ושל אשכול 1 הוא <span dir="ltr">rainy, cool, high, TRUE, no</span>.
+      לאשכול 0 נכנסו 10 שורות (71%) ולאשכול 1 ארבע שורות (29%).
+    </p>
+    <p>
+      כדי לראות איזו שורה הלכה לאיזה אשכול: לוחצים קליק ימני על התוצאה ובוחרים <span dir="ltr">Visualize cluster assignments</span>,
+      ושם <span dir="ltr">Save</span> שומר קובץ <span dir="ltr">ARFF</span> עם עמודת אשכול. בשקפים פותחים אותו ב-<span dir="ltr">Excel</span> (מופרד בפסיקים) ומקבלים:
+    </p>
+    <table>
+      <thead><tr><th>#</th><th><span dir="ltr">outlook</span></th><th><span dir="ltr">temperature</span></th><th><span dir="ltr">humidity</span></th><th><span dir="ltr">windy</span></th><th><span dir="ltr">play</span></th><th>אשכול</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>sunny</td><td>hot</td><td>high</td><td>FALSE</td><td>no</td><td>cluster0</td></tr>
+        <tr><td>1</td><td>sunny</td><td>hot</td><td>high</td><td>TRUE</td><td>no</td><td>cluster1</td></tr>
+        <tr><td>2</td><td>overcast</td><td>hot</td><td>high</td><td>FALSE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>3</td><td>rainy</td><td>mild</td><td>high</td><td>FALSE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>4</td><td>rainy</td><td>cool</td><td>normal</td><td>FALSE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>5</td><td>rainy</td><td>cool</td><td>normal</td><td>TRUE</td><td>no</td><td>cluster1</td></tr>
+        <tr><td>6</td><td>overcast</td><td>cool</td><td>normal</td><td>TRUE</td><td>yes</td><td>cluster1</td></tr>
+        <tr><td>7</td><td>sunny</td><td>mild</td><td>high</td><td>FALSE</td><td>no</td><td>cluster0</td></tr>
+        <tr><td>8</td><td>sunny</td><td>cool</td><td>normal</td><td>FALSE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>9</td><td>rainy</td><td>mild</td><td>normal</td><td>FALSE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>10</td><td>sunny</td><td>mild</td><td>normal</td><td>TRUE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>11</td><td>overcast</td><td>mild</td><td>high</td><td>TRUE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>12</td><td>overcast</td><td>hot</td><td>normal</td><td>FALSE</td><td>yes</td><td>cluster0</td></tr>
+        <tr><td>13</td><td>rainy</td><td>mild</td><td>high</td><td>TRUE</td><td>no</td><td>cluster1</td></tr>
+      </tbody>
+    </table>
+    <p>יש 10 שורות ב-<span dir="ltr">cluster0</span> וארבע ב-<span dir="ltr">cluster1</span>, בדיוק כמו בפלט של WEKA.</p>
+    <aside class="callout callout-note">
+      <p>שימו לב: כל ארבע השורות של <span dir="ltr">cluster1</span> הן ימים עם רוח (<span dir="ltr">windy = TRUE</span>). ה-K-means לא ראה את העמודה כ"תווית"; עמודת <span dir="ltr">play</span> היא בשבילו עוד תכונה, כמו כל השאר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 27–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו מהתכונות הבאות <strong>אינה</strong> אחת משלוש התכונות של פונקציית מרחק לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו תכונה 1: המרחק הוא 0 אם ורק אם שתי הנקודות זהות.">המרחק הוא 0 אם ורק אם הנקודות זהות</button></li>
+        <li><button data-feedback="זו תכונה 2, סימטריה: המרחק מ-A ל-B שווה למרחק מ-B ל-A.">המרחק מ-A ל-B שווה למרחק מ-B ל-A</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אין בשקף דרישה כזו. שלוש התכונות הן: 0 אם ורק אם זהות, סימטריה ואי-שוויון המשולש.">המרחק תמיד קטן מ-1</button></li>
+        <li><button data-feedback="זו תכונה 3, אי-שוויון המשולש: המרחק הוא הדרך הקצרה ביותר בין שתי נקודות.">המרחק הוא הדרך הקצרה ביותר בין שתי נקודות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באילו מרחקים משתמשים בקורס, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בשקף כתוב: בקורס שלנו נשתמש במרחק אוקלידי או מרחק מנהטן.">אוקלידי או מנהטן</button></li>
+        <li><button data-feedback="שניהם מופיעים בציור של תשע השיטות, אבל המרצה בחרה אחרים לקורס.">קוסינוס או ג׳קארד</button></li>
+        <li><button data-feedback="האמינג והברסין רק מופיעים בציור; הם לא המרחקים של הקורס.">האמינג או הברסין</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת "החלוקה הגרועה" בשקף, אילו עקרונות מופרים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם הומוגניות מופרת (נקודות באותו אשכול רחוקות), אבל לא רק היא.">רק הומוגניות</button></li>
+        <li><button data-feedback="גם הפרדה מופרת (נקודות באשכולות שונים קרובות), אבל לא רק היא.">רק הפרדה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף כתוב שהחלוקה מפרה את שני העקרונות: נקודות באותו אשכול רחוקות, ונקודות באשכולות שונים קרובות.">גם הומוגניות וגם הפרדה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באלגוריתם של Lloyd, מה קורה אחרי שכל הנקודות שויכו לאשכולות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-K-means מספר האשכולות K קבוע לאורך כל הריצה.">מוסיפים אשכול חדש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה צעד ב: לכל אשכול מחשבים מרכז חדש, מרכז הכובד של כל הנקודות שבו, וחוזרים כל עוד המרכזים משתנים.">מחשבים לכל אשכול מרכז חדש: מרכז הכובד של הנקודות שלו</button></li>
+        <li><button data-feedback="עוצרים רק כשהמרכזים מפסיקים להשתנות, לא אחרי שיוך אחד.">עוצרים מיד ומחזירים את התוצאה</button></li>
+        <li><button data-feedback="בחירה אקראית של מרכזים נעשית רק בצעד 1, בהתחלה.">בוחרים מחדש מרכזים באקראי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה אי אפשר פשוט לבחור את ה-K שנותן את ה-SED הקטן ביותר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="להפך: ה-SED יורד ככל ש-K גדל.">כי ה-SED עולה כש-K גדל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כש-K=N כל נקודה היא אשכול משלה וה-SED הוא 0, ולכן תמיד היינו ממשיכים להגדיל את K. צריך אילוצים נוספים.">כי K=N תמיד נותן SED של 0</button></li>
+        <li><button data-feedback="ה-SED מוגדר לכל K, גם K=1. הבעיה היא בכיוון השני.">כי ה-SED לא מוגדר עבור K=1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בעקומת המרפק של דוגמת הפייתון, איזה K נבחר כאופטימלי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="K=2 הוא תחילת הגרף, כשה-Inertia עוד גבוה מאוד.">K=2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקו האדום המקווקו מסומן K=8.">K=8</button></li>
+        <li><button data-feedback="ב-K=19, סוף הגרף, העקומה כבר שטוחה; זו לא נקודת המרפק.">K=19</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהרצת SimpleKMeans ב-WEKA על נתוני הגולף עם 2 אשכולות, כמה שורות נכנסו לאשכול 0?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="4 שורות (29%) נכנסו לאשכול 1, לא לאשכול 0.">4</button></li>
+        <li><button data-feedback="7 הוא חצי מ-14, אבל החלוקה לא יצאה שווה.">7</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי הפלט: 0 – 10 (71%), 1 – 4 (29%).">10</button></li>
+        <li><button data-feedback="14 הם כל הנתונים (Full Data), לא אשכול אחד.">14</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מראה השקף שבו מריצים K=3 פעמיים מנקודות התחלה שונות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. שתי הריצות נגמרות באשכולות שונים. לכן כתוב בצעד 1 שבחירת המרכזים יכולה להשפיע מאוד על התוצאה.">שהתוצאה תלויה במרכזים שבוחרים בהתחלה</button></li>
+        <li><button data-feedback="בשקף שתי הריצות עם K=3 נגמרות בחלוקות שונות, לא זהות.">ש-K-means תמיד מגיע לאותה תוצאה</button></li>
+        <li><button data-feedback="השקף לא משווה את K=3 ל-K=2 במדד כלשהו; הוא משווה שתי נקודות התחלה.">ש-K=3 תמיד טוב יותר מ-K=2</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

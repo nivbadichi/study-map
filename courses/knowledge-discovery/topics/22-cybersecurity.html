@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>גילוי ידע באבטחת סייבר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="22-cybersecurity">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אותו תהליך KDD, הפעם נגד תוקפים</h2>
+    <p>
+      אבטחת סייבר מייצרת כמויות עצומות של נתונים: תעבורת רשת, יומני כניסה, קבצים שרצים על מחשבים.
+      בתוך הנתונים האלה מסתתרים סימנים של תקיפה. הפרק הזה מראה איך אותו תהליך גילוי ידע שלמדנו בתחילת הקורס משמש למצוא אותם.
+    </p>
+    <p>
+      תזכורת מהשקף: <span class="term" data-term="kdd">גילוי ידע במסדי נתונים</span> (<span dir="ltr">Knowledge Discovery in Databases</span>, <span dir="ltr">KDD</span>) הוא תהליך שיטתי לחיפוש ידע בעל ערך בערכות נתונים גדולות. שלביו:
+    </p>
+    <table>
+      <thead><tr><th>שלב</th><th>מה עושים בו</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Data Selection</span></td><td>בוחרים את הנתונים הרלוונטיים</td></tr>
+        <tr><td><span dir="ltr">Preprocessing</span></td><td>מנקים את הנתונים ומטפלים בהם</td></tr>
+        <tr><td><span dir="ltr">Transformation</span></td><td>הופכים את הנתונים לפורמט מתאים</td></tr>
+        <tr><td><span dir="ltr">Data Mining</span></td><td>מפעילים אלגוריתמים</td></tr>
+        <tr><td><span dir="ltr">Interpretation</span></td><td>מפרשים את התוצאות</td></tr>
+        <tr><td><span dir="ltr">Knowledge Presentation</span></td><td>מציגים את הידע</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בשקף, השלב האחרון, <span dir="ltr">Knowledge Presentation</span>, הוסף בכתב מודגש מעל רשימת השלבים.</p>
+    </aside>
+    <p>סדר הנושאים בחלק הזה של ההרצאה: מבוא ל-<span dir="ltr">KDD</span> ולאבטחת סייבר, מערכות לזיהוי חדירות, ניתוח נוזקות, ואחר כך ניתוח סיבתי (בפרק הבא).</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 98–101</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ארבעה שימושים של KDD באבטחת סייבר</h2>
+    <p>השקף מציג ארבעה תחומים שבהם <span dir="ltr">KDD</span> משמש לגילוי ולניתוח של איומי סייבר:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/22-cybersecurity/kdd-cyber-cards.png" alt="ארבעה כרטיסים: Intrusion Detection, Malware Analysis, Anomaly Detection ו-Threat Intelligence, כל אחד עם הסבר קצר בעברית" loading="lazy">
+      <figcaption>ארבעת השימושים של <span dir="ltr">KDD</span> בסייבר · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 102</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>תחום</th><th>מה הוא עושה</th></tr></thead>
+      <tbody>
+        <tr><td>זיהוי חדירות (<span dir="ltr">Intrusion Detection</span>)</td><td>מזהה התנהגויות חריגות בנתוני רשת</td></tr>
+        <tr><td>ניתוח נוזקות (<span dir="ltr">Malware Analysis</span>)</td><td>מסווג קוד זדוני ומבין אותו</td></tr>
+        <tr><td>זיהוי חריגות (<span dir="ltr">Anomaly Detection</span>)</td><td>מזהה חריגות בתנועת התעבורה</td></tr>
+        <tr><td>מודיעין איומים (<span dir="ltr">Threat Intelligence</span>)</td><td>מנתח דפוסי התקפה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>כל ארבעת השימושים הם אותו תהליך <span dir="ltr">KDD</span>, שמופעל על נתוני אבטחה: תעבורת רשת, קוד זדוני ודפוסי התקפה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 102</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מערכות לזיהוי חדירות (IDS)</h2>
+    <p>
+      <span class="term" data-term="intrusion-detection-system">מערכת לזיהוי חדירות</span> (<span dir="ltr">Intrusion Detection System, IDS</span>) היא מערכת שמנטרת ומאתרת פעילות חשודה בנתוני רשת.
+      ההבדל בין הסוגים הוא <b>איפה</b> המערכת יושבת ו<b>מה</b> היא עושה כשהיא מוצאת משהו:
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה הוא מנטר</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">NIDS (Network-based)</span></td><td>מנטר תעבורה בנתוני הרשת</td></tr>
+        <tr><td><span dir="ltr">HIDS (Host-based)</span></td><td>מנטר פעילות במחשב מסוים</td></tr>
+        <tr><td><span dir="ltr">HIPS (Host-based Prevention)</span></td><td>מנטר, וגם <b>חוסם</b> איומים</td></tr>
+      </tbody>
+    </table>
+    <p>ויש שתי שיטות זיהוי:</p>
+    <ul>
+      <li><span class="term" data-term="signature-based-detection">זיהוי לפי חתימות</span> (<span dir="ltr">Signature-based</span>): מחפשים דפוסים ידועים.</li>
+      <li><span class="term" data-term="anomaly-based-detection">זיהוי לפי חריגות</span> (<span dir="ltr">Anomaly-based</span>): מזהים סטייה מהנורמלי.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>חתימה מחפשת דפוס שכבר <b>מכירים</b>; חריגה משווה להתנהגות <b>הרגילה</b>. זה כל ההבדל בין שתי השיטות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 103</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תכונות ואלגוריתמים לזיהוי חדירות</h2>
+    <p>כדי שאלגוריתם כריית נתונים יוכל לזהות תקיפה, צריך לתאר כל חיבור במאפיינים. השקף מחלק אותם לשתי קבוצות:</p>
+    <table>
+      <thead><tr><th>תכונות רשת</th><th>תכונות התנהגות</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Duration</span></td><td><span dir="ltr">Failed logins</span></td></tr>
+        <tr><td><span dir="ltr">Protocol type</span></td><td><span dir="ltr">Root shell</span></td></tr>
+        <tr><td><span dir="ltr">Service</span></td><td><span dir="ltr">Urgent packets</span></td></tr>
+        <tr><td><span dir="ltr">Flag</span></td><td><span dir="ltr">Hot login</span></td></tr>
+        <tr><td><span dir="ltr">Source bytes</span></td><td><span dir="ltr">Compromised</span></td></tr>
+        <tr><td><span dir="ltr">Dest bytes</span></td><td></td></tr>
+      </tbody>
+    </table>
+    <p>ואלה גישות למידת המכונה לזיהוי שמופיעות בשקף:</p>
+    <table>
+      <thead><tr><th>שיטה</th><th>למה היא טובה כאן (לפי השקף)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Decision Trees</span></td><td>סיווג מהיר על בסיס כללים</td></tr>
+        <tr><td><span dir="ltr">Neural Networks</span></td><td>מודלים עמוקים לזיהוי דפוסים מורכבים</td></tr>
+        <tr><td><span dir="ltr">K-Means Clustering</span></td><td>חלוקה לקבוצות של התנהגות דומה</td></tr>
+        <tr><td><span dir="ltr">Isolation Forest</span></td><td>זיהוי חריגות בקצב גבוה</td></tr>
+        <tr><td><span dir="ltr">Random Forest</span></td><td>שיטות אנסמבל לדיוק גבוה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>אלה אותם כלים שלמדנו בפרקים הקודמים של הקורס, למשל עצי החלטה ו-<span dir="ltr">K-Means</span>. מה שחדש כאן הוא התחום והתכונות. בפרק הבא תראו את מערך הנתונים <span dir="ltr">KDD Cup 99</span>, שבו התכונות האלה מופיעות בשמות כמו <span dir="ltr">protocol_type</span> ו-<span dir="ltr">src_bytes</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 104–105</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ניתוח נוזקות: מה זה ואילו סוגים יש</h2>
+    <p>
+      <span class="term" data-term="malware-analysis">ניתוח נוזקות</span> (<span dir="ltr">Malware Analysis</span>) הוא תהליך של בחינת קוד זדוני כדי להבין איך הוא פועל ולגלות איומים.
+      השקף מונה חמישה סוגי נוזקות:
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה מאפיין אותו</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Viruses</span></td><td>קוד שמשכפל את עצמו</td></tr>
+        <tr><td><span dir="ltr">Worms</span></td><td>תוכנות שמתפשטות דרך הרשת</td></tr>
+        <tr><td><span dir="ltr">Trojans</span></td><td>תוכנות שמתחפשות לתוכנה לגיטימית</td></tr>
+        <tr><td><span dir="ltr">Ransomware</span></td><td>קוד שמשתמש בהצפנה לסחיטה</td></tr>
+        <tr><td><span dir="ltr">Spyware</span></td><td>קוד שעוקב אחרי משתמשים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>ההבדל בין וירוס לתולעת: וירוס משכפל את עצמו, ותולעת מתפשטת דרך הרשת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 106</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. ניתוח סטטי מול ניתוח דינמי</h2>
+    <p>יש שתי דרכים להסתכל על נוזקה: לקרוא אותה בלי להפעיל, או להפעיל אותה בסביבה מבוקרת ולראות מה היא עושה.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/22-cybersecurity/malware-static-dynamic.png" alt="שני כרטיסים: Static Analysis, בחינת קוד ללא הרצה, ו-Dynamic Analysis, בחינת קוד בזמן הרצה, כל אחד עם ארבע טכניקות" loading="lazy">
+      <figcaption>טכניקות ניתוח נוזקות: סטטי ודינמי · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 107</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th><span class="term" data-term="static-analysis">ניתוח סטטי</span> (<span dir="ltr">Static Analysis</span>): בלי להריץ</th><th><span class="term" data-term="dynamic-analysis">ניתוח דינמי</span> (<span dir="ltr">Dynamic Analysis</span>): בזמן ריצה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Pattern matching</span></td><td><span dir="ltr">Sandboxing</span></td></tr>
+        <tr><td><span dir="ltr">Binary analysis</span></td><td><span dir="ltr">System monitoring</span></td></tr>
+        <tr><td><span dir="ltr">Hashing</span></td><td><span dir="ltr">Network traffic</span></td></tr>
+        <tr><td><span dir="ltr">API calls</span></td><td><span dir="ltr">Registry changes</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>השאלה שמבדילה ביניהם: האם מריצים את הקוד? סטטי לא מריץ; דינמי מריץ ומתבונן במה שהקוד עושה למערכת, לרשת ולרישום (<span dir="ltr">Registry</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 107</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. סיווג נוזקות עם למידת מכונה</h2>
+    <p>כדי לסווג קובץ כנוזקה (ואת סוג הנוזקה), מתארים אותו בתכונות ומאמנים מסווג. התכונות שבשקף:</p>
+    <table>
+      <thead><tr><th>תכונה</th><th>מה היא מתארת</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Behavioral features</span></td><td>תיאור של הפעולות במערכת</td></tr>
+        <tr><td><span dir="ltr">Binary features</span></td><td>פעולות על קבצים והקצאת זיכרון</td></tr>
+        <tr><td><span dir="ltr">Network features</span></td><td>תקשורת חיצונית</td></tr>
+        <tr><td><span dir="ltr">String patterns</span></td><td>מחרוזות חשודות בקוד</td></tr>
+        <tr><td><span dir="ltr">Opcode sequences</span></td><td>רצף של פקודות מכונה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>המסווגים הנפוצים, מודגשים בתיבה צהובה בשקף: <span dir="ltr">SVM</span>, <span dir="ltr">Random Forest</span>, <span dir="ltr">Neural Networks</span>, <span dir="ltr">Gradient Boosting</span>.</p>
+    </aside>
+    <p>ולסיכום החלק, כפי שבשקף הסיכום: <span dir="ltr">KDD</span> הוא כלי חזק לחיפוש ידע בנתונים גדולים בתחום הביטחון; <span dir="ltr">IDS</span> הן מערכות לזיהוי חדירות שמשתמשות בכריית נתונים; וניתוח נוזקות מסווג ומנתח קוד זדוני בעזרת למידת מכונה.</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 108, 118</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה סוג <span dir="ltr">IDS</span> לא רק מנטר אלא גם חוסם איומים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="NIDS מנטר תעבורה ברשת, אבל לפי השקף הוא לא חוסם.">NIDS</button></li>
+        <li><button data-feedback="HIDS מנטר פעילות במחשב מסוים, בלי חסימה.">HIDS</button></li>
+        <li><button data-correct="true" data-feedback="נכון. HIPS הוא Host-based Prevention: מנטר וחוסם איומים.">HIPS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל בין זיהוי לפי חתימות לזיהוי לפי חריגות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Signature-based מחפש דפוסים ידועים; Anomaly-based מזהה סטייה מהנורמלי.">חתימות מחפשות דפוסים ידועים; חריגות מזהות סטייה מההתנהגות הרגילה</button></li>
+        <li><button data-feedback="ההפך: את הדפוסים הידועים מחפשים בחתימות, ואת הסטייה מהנורמלי בחריגות.">חתימות מזהות סטייה מהנורמלי; חריגות מחפשות דפוסים ידועים</button></li>
+        <li><button data-feedback="שתי השיטות יכולות לעבוד על נתוני רשת; ההבדל הוא במה שהן מחפשות.">חתימות עובדות רק על מחשב אחד, חריגות רק על רשת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו מהתכונות הבאות היא תכונת <b>התנהגות</b> לפי השקף, ולא תכונת רשת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Protocol type היא תכונת רשת.">Protocol type</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Failed logins שייכת לתכונות ההתנהגות, יחד עם Root shell, Urgent packets, Hot login ו-Compromised.">Failed logins</button></li>
+        <li><button data-feedback="Source bytes היא תכונת רשת.">Source bytes</button></li>
+        <li><button data-feedback="Duration היא תכונת רשת.">Duration</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי השקף, לאיזו מטרה משמש <span dir="ltr">Isolation Forest</span> בזיהוי חדירות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה התיאור של Decision Trees.">סיווג מהיר על בסיס כללים</button></li>
+        <li><button data-feedback="זה התיאור של K-Means Clustering.">חלוקה לקבוצות של התנהגות דומה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף: Isolation Forest - זיהוי חריגות בקצב גבוה.">זיהוי חריגות בקצב גבוה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה סוג נוזקה משתמש בהצפנה כדי לסחוט?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Spyware עוקב אחרי משתמשים, לא מצפין לסחיטה.">Spyware</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Ransomware הוא קוד שמשתמש בהצפנה לסחיטה.">Ransomware</button></li>
+        <li><button data-feedback="Worms מתפשטות דרך הרשת.">Worms</button></li>
+        <li><button data-feedback="Trojans מתחפשים לתוכנה לגיטימית.">Trojans</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו טכניקה שייכת לניתוח <b>דינמי</b> של נוזקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Hashing לא דורש להריץ את הקוד, ולכן הוא ניתוח סטטי.">Hashing</button></li>
+        <li><button data-feedback="Pattern matching נעשה על הקוד בלי להריץ אותו: ניתוח סטטי.">Pattern matching</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-Sandboxing מריצים את הקוד בסביבה סגורה ומתבוננים בו, וזו בחינת קוד בזמן ריצה.">Sandboxing</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה כולל שלב ה-<span dir="ltr">Transformation</span> בתהליך <span dir="ltr">KDD</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ניקוי הנתונים הוא שלב ה-Preprocessing.">ניקוי הנתונים וטיפול בהם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Transformation הוא הפיכת הנתונים לפורמט מתאים, לפני שמפעילים עליהם אלגוריתמים ב-Data Mining.">הפיכת הנתונים לפורמט מתאים</button></li>
+        <li><button data-feedback="הפעלת האלגוריתמים היא שלב ה-Data Mining.">הפעלת אלגוריתמים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

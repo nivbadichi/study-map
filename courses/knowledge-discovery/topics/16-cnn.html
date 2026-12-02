@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשתות נוירונים קונבולוציוניות (CNN)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="16-cnn">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מחשב שצריך להחליט אם זה X או O</h2>
+    <p>
+      בפרקים הקודמים ראינו רשת נוירונים שמקבלת רשימה של מספרים. תמונה היא בעצם טבלה של מספרים, אבל
+      השוואה פשוטה של פיקסל מול פיקסל נכשלת ברגע שהתמונה זזה קצת. בשביל זה יש
+      <span class="term" data-term="convolutional-neural-network">רשת נוירונים קונבולוציונית</span>
+      (<span dir="ltr">Convolutional Neural Network, CNN</span>), או בקיצור ConvNet.
+    </p>
+    <p>
+      המרצה מלמדת את הנושא דרך דוגמת צעצוע (<span dir="ltr">A toy ConvNet: X's and O's</span>): רשת שמקבלת
+      מערך דו-ממדי של פיקסלים ואומרת אם בתמונה יש X או O. תמונה של X צריכה לתת X, ותמונה של O צריכה לתת O.
+    </p>
+    <p>
+      המקרים הקשים הם כשהאות זזה, גדלה, מסתובבת או עבה יותר. בשקף הם נקראים
+      <span dir="ltr">translation, scaling, rotation, weight</span>, ובכל המקרים האלה הרשת עדיין צריכה לענות נכון.
+    </p>
+    <p>
+      מה המחשב רואה? רשת של 9 על 9 פיקסלים, שבה <span dir="ltr">1</span> הוא לבן ו-<span dir="ltr">-1</span> הוא שחור.
+      כשמניחים X נקי ו-X מעוות זה על זה, הרבה תאים שונים. המחשב "מילולי": בהשוואה פיקסל-פיקסל שתי התמונות
+      <strong>לא שוות</strong>, למרות שלנו ברור ששתיהן X.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/x-as-numbers.png" alt="שתי רשתות של 9 על 9 מספרים, 1 ו-מינוס 1: משמאל X נקי ומימין X מעוות, עם סימן שאלה מעל סימן השוויון" loading="lazy">
+      <figcaption>כך המחשב רואה שני X: מספרים בלבד, ובהשוואה ישירה הם לא שווים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 130</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>במקום להשוות את התמונה כולה, CNN משווה <strong>חלקים קטנים</strong> שלה. גם כששתי תמונות שונות, חתיכות קטנות בהן (פינה אלכסונית, נקודת ההצטלבות) יכולות להיות זהות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 125–133 (מתוך הקורס <span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מאפיינים: חלקים קטנים שמתאימים לתמונה</h2>
+    <p>
+      החלקים הקטנים שהרשת מחפשת נקראים
+      <span class="term" data-term="cnn-feature">מאפיינים</span> (<span dir="ltr">Features</span>).
+      בדוגמה יש שלושה מאפיינים, כל אחד בגודל 3 על 3:
+    </p>
+    <table>
+      <thead><tr><th>מאפיין</th><th>מה הוא מתאר</th><th>הערכים</th></tr></thead>
+      <tbody>
+        <tr><td>מאפיין 1</td><td>אלכסון יורד <span dir="ltr">\</span></td><td><span dir="ltr">1 -1 -1 / -1 1 -1 / -1 -1 1</span></td></tr>
+        <tr><td>מאפיין 2</td><td>הצטלבות, כמו X קטן</td><td><span dir="ltr">1 -1 1 / -1 1 -1 / 1 -1 1</span></td></tr>
+        <tr><td>מאפיין 3</td><td>אלכסון עולה <span dir="ltr">/</span></td><td><span dir="ltr">-1 -1 1 / -1 1 -1 / 1 -1 -1</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      כל שורה בעמודת הערכים היא שלוש שורות של המאפיין, מופרדות בקו נטוי. זו התמונה של ה-X שבה נשתמש לאורך כל הפרק:
+    </p>
+<pre><code>-1 -1 -1 -1 -1 -1 -1 -1 -1
+-1  1 -1 -1 -1 -1 -1  1 -1
+-1 -1  1 -1 -1 -1  1 -1 -1
+-1 -1 -1  1 -1  1 -1 -1 -1
+-1 -1 -1 -1  1 -1 -1 -1 -1
+-1 -1 -1  1 -1  1 -1 -1 -1
+-1 -1  1 -1 -1 -1  1 -1 -1
+-1  1 -1 -1 -1 -1 -1  1 -1
+-1 -1 -1 -1 -1 -1 -1 -1 -1</code></pre>
+    <p>
+      מאפיין 1 מתאים בדיוק לפינה השמאלית העליונה של ה-X, מאפיין 3 לפינה הימנית העליונה, ומאפיין 2 למרכז שבו הקווים נחתכים.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 130, 133–136 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. סינון: החשבון שמאחורי ההתאמה</h2>
+    <p>
+      איך מודדים עד כמה מאפיין מתאים לחתיכה בתמונה? בפעולה שנקראת
+      <span class="term" data-term="filtering">סינון</span> (<span dir="ltr">Filtering</span>). האלגוריתם בשקף, בארבעה צעדים:
+    </p>
+    <ol>
+      <li>מיישרים את המאפיין מול חתיכת התמונה (<span dir="ltr">Line up the feature and the image patch</span>).</li>
+      <li>כופלים כל פיקסל בתמונה בפיקסל המתאים במאפיין.</li>
+      <li>מחברים את כל המכפלות.</li>
+      <li>מחלקים במספר הפיקסלים במאפיין (כאן 9).</li>
+    </ol>
+    <p>
+      <strong>דוגמה ראשונה:</strong> מניחים את מאפיין 1 על החתיכה בפינה השמאלית העליונה של ה-X (שורות 2–4, עמודות 2–4).
+      הפיקסל הראשון: <span dir="ltr">1 × 1 = 1</span>. הפיקסל הבא: <span dir="ltr">-1 × -1 = 1</span>. כך עד הסוף,
+      וכל תשע המכפלות יוצאות 1:
+    </p>
+<pre><code>(1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) / 9 = 1</code></pre>
+    <p>
+      התוצאה 1 נכתבת במפת התוצאות במקום של החתיכה הזו. 1 פירושו <strong>התאמה מושלמת</strong>: כשהפיקסלים שווים, המכפלה היא 1
+      (גם לבן כפול לבן וגם שחור כפול שחור), וכשהם שונים היא <span dir="ltr">-1</span>.
+    </p>
+    <p>
+      <strong>נסו בעצמכם:</strong> מזיזים את אותו מאפיין 1 למרכז ה-X (שורות 4–6, עמודות 4–6). החתיכה שם היא
+      <span dir="ltr">1 -1 1 / -1 1 -1 / 1 -1 1</span>. מה יוצא?
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> כופלים תא בתא את המאפיין <span dir="ltr">1 -1 -1 / -1 1 -1 / -1 -1 1</span> בחתיכה. טבלת המכפלות:
+<pre><code> 1  1 -1
+ 1  1  1
+-1  1  1</code></pre></div>
+        <div class="reveal-step"><strong>שלב 2:</strong> מחברים ומחלקים ב-9:
+<pre><code>(1 + 1 − 1 + 1 + 1 + 1 − 1 + 1 + 1) / 9 = .55</code></pre></div>
+        <div class="reveal-step"><strong>שלב 3:</strong> הערך <span dir="ltr">.55</span> נכתב במרכז מפת התוצאות. שני תאים לא תאמו (בפינות האלכסון השני), ולכן ההתאמה חלקית בלבד.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/filtering-055.png" alt="מאפיין האלכסון מונח על מרכז ה-X, טבלת המכפלות, החישוב חלקי 9 שווה 0.55, והערך נכתב במרכז מפת התוצאות האפורה" loading="lazy">
+      <figcaption>סינון במרכז ה-X: התאמה חלקית של <span dir="ltr">.55</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 145</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>סינון = כפל תא בתא, סכום, וחלוקה במספר הפיקסלים. התוצאה היא בין <span dir="ltr">-1</span> ל-1: ככל שהיא קרובה ל-1, החתיכה דומה יותר למאפיין.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 137–145 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. קונבולוציה: לנסות כל התאמה אפשרית</h2>
+    <p>
+      <span class="term" data-term="convolution">קונבולוציה</span> (<span dir="ltr">Convolution</span>) היא סינון בכל מקום אפשרי:
+      מזיזים את המאפיין על פני כל התמונה, ובכל מיקום כותבים את תוצאת הסינון. בשקף מסמנים אותה ב-<span dir="ltr">⊗</span>.
+    </p>
+    <p>
+      חלון של 3 על 3 נכנס בשורה של 9 פיקסלים ב-7 מקומות, ולכן תמונת 9 על 9 שעוברת קונבולוציה עם מאפיין 3 על 3 נותנת מפה של <strong>7 על 7</strong>.
+      זו המפה של ה-X עם מאפיין 1 (האלכסון היורד):
+    </p>
+<pre><code> 0.77 -0.11  0.11  0.33  0.55 -0.11  0.33
+-0.11  1.00 -0.11  0.33 -0.11  0.11 -0.11
+ 0.11 -0.11  1.00 -0.33  0.11 -0.11  0.55
+ 0.33  0.33 -0.33  0.55 -0.33  0.33  0.33
+ 0.55 -0.11  0.11 -0.33  1.00 -0.11  0.11
+-0.11  0.11 -0.11  0.33 -0.11  1.00 -0.11
+ 0.33 -0.11  0.55  0.33  0.11 -0.11  0.77</code></pre>
+    <p>
+      שימו לב שהערכים <span dir="ltr">1.00</span> יושבים לאורך האלכסון הראשי, בדיוק איפה שעובר הקו <span dir="ltr">\</span> של ה-X.
+      במרכז המפה נמצא ה-<span dir="ltr">0.55</span> שחישבנו בבלוק הקודם.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/convolution-map.png" alt="תמונת ה-X בגודל 9 על 9, סימן קונבולוציה, מאפיין האלכסון, ושווה מפה צבעונית של 7 על 7 עם 1.00 לאורך האלכסון" loading="lazy">
+      <figcaption>קונבולוציה של ה-X עם מאפיין 1 נותנת מפה של 7 על 7 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 148</figcaption>
+    </figure>
+    <p>
+      עושים את אותו הדבר עם כל אחד משלושת המאפיינים ומקבלים שלוש מפות. במפה של מאפיין 2 (ההצטלבות) הערך <span dir="ltr">1.00</span> נמצא
+      במרכז, איפה שהקווים נחתכים. המפה של מאפיין 3 (האלכסון העולה) היא תמונת ראי של המפה של מאפיין 1, עם <span dir="ltr">1.00</span> לאורך האלכסון <span dir="ltr">/</span>.
+    </p>
+    <p>
+      זו <span class="term" data-term="convolution-layer">שכבת קונבולוציה</span> (<span dir="ltr">Convolution layer</span>):
+      "תמונה אחת הופכת לערימה של תמונות מסוננות", אחת לכל מאפיין.
+    </p>
+    <aside class="callout callout-key">
+      <p>שכבת קונבולוציה לוקחת תמונה אחת ומחזירה ערימה של מפות, אחת לכל מאפיין. כל מפה מראה <strong>איפה</strong> בתמונה המאפיין הזה מופיע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 146–151, 156 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. Pooling: מכווצים את ערימת התמונות</h2>
+    <p>
+      <span class="term" data-term="pooling">Pooling</span> מקטין כל מפה ושומר את הסימנים החזקים. האלגוריתם בשקף:
+    </p>
+    <ol>
+      <li>בוחרים גודל חלון (בדרך כלל 2 או 3).</li>
+      <li>בוחרים צעד, <span dir="ltr">stride</span> (בדרך כלל 2).</li>
+      <li>מעבירים את החלון על פני המפות המסוננות.</li>
+      <li>מכל חלון לוקחים את הערך המקסימלי.</li>
+    </ol>
+    <p>
+      לכן הגרסה הזו נקראת <span dir="ltr">max pooling</span>. בדוגמה החלון בגודל 2 והצעד 2, על המפה של מאפיין 1.
+    </p>
+    <p><strong>נסו בעצמכם:</strong> החלון הראשון, בפינה השמאלית העליונה, מכיל את <span dir="ltr">0.77, -0.11, -0.11, 1.00</span>. מה נכנס למפה הקטנה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>חלון ראשון:</strong> המקסימום של <span dir="ltr">{0.77, -0.11, -0.11, 1.00}</span> הוא <strong><span dir="ltr">1.00</span></strong>.</div>
+        <div class="reveal-step"><strong>חלון שני</strong> (זזים 2 עמודות ימינה): <span dir="ltr">{0.11, 0.33, -0.11, 0.33}</span>, המקסימום הוא <strong><span dir="ltr">0.33</span></strong>.</div>
+        <div class="reveal-step"><strong>המפה כולה</strong> אחרי <span dir="ltr">max pooling</span>, בגודל 4 על 4:
+<pre><code>1.00 0.33 0.55 0.33
+0.33 1.00 0.33 0.55
+0.55 0.33 1.00 0.11
+0.33 0.55 0.11 0.77</code></pre></div>
+      </div>
+    </div>
+    <p>
+      למה 4 על 4 ולא 3.5? כי 7 הוא מספר אי-זוגי, ולכן החלונות בקצה הימני ובקצה התחתון חלקיים, ובכל זאת נותנים ערך.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/max-pooling.png" alt="המפה של 7 על 7 מימין לחץ עם הכיתוב max pooling, ומפה של 4 על 4 שבה האלכסון 1.00, 1.00, 1.00, 0.77" loading="lazy">
+      <figcaption>max pooling: מפה של 7 על 7 הופכת למפה של 4 על 4 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 155</figcaption>
+    </figure>
+    <p>
+      שכבת Pooling (<span dir="ltr">Pooling layer</span>): "ערימה של תמונות הופכת לערימה של תמונות קטנות יותר". שימו לב שהאלכסון החזק של ה-X נשמר גם במפה הקטנה.
+    </p>
+    <aside class="callout callout-key">
+      <p>Pooling מקטין את המפות ושומר מכל חלון רק את ההתאמה החזקה ביותר, כך שלא משנה בדיוק איפה בתוך החלון המאפיין הופיע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 152–157 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. נרמול ו-ReLU: מאפסים את הערכים השליליים</h2>
+    <p>
+      השלב הבא בשקף נקרא נרמול (<span dir="ltr">Normalization</span>): "שומרים שהחשבון לא יישבר על ידי שינוי קטן של כל ערך:
+      כל ערך שלילי הופך לאפס". הפעולה הזו היא
+      <span class="term" data-term="relu" dir="ltr">ReLU</span> (<span dir="ltr">Rectified Linear Unit</span>), שכבר פגשנו כפונקציית אקטיבציה:
+    </p>
+<pre><code>ReLU(x) = max(0, x)</code></pre>
+    <p>
+      על המפה של מאפיין 1: הערך <span dir="ltr">0.77</span> חיובי ולכן נשאר <span dir="ltr">0.77</span>. הערך <span dir="ltr">-0.11</span> שלילי ולכן הופך ל-<span dir="ltr">0</span>.
+      כך עוברים על כל המפה:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/relu.png" alt="המפה של 7 על 7 לפני ואחרי ReLU: כל הערכים השליליים, למשל מינוס 0.11 ומינוס 0.33, הפכו לאפס והחיוביים נשארו" loading="lazy">
+      <figcaption>ReLU על המפה של מאפיין 1: כל ערך שלילי הופך ל-0 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 161</figcaption>
+    </figure>
+    <p>
+      שכבת ReLU (<span dir="ltr">ReLU layer</span>): "ערימה של תמונות הופכת לערימה של תמונות בלי ערכים שליליים". גודל המפות לא משתנה, רק הערכים השליליים נעלמים.
+    </p>
+    <aside class="callout callout-key">
+      <p>ReLU לא מקטינה את המפה (בניגוד ל-Pooling). היא רק מחליפה כל ערך שלילי ב-0 ומשאירה כל ערך חיובי כמו שהוא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 158–162 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. השכבות נערמות זו על זו</h2>
+    <p>
+      שלוש השכבות שראינו הן אבני בניין. "הפלט של אחת הופך לקלט של הבאה": תמונת ה-X עוברת קונבולוציה, אחר כך ReLU, אחר כך Pooling,
+      ובסוף יוצאות שלוש מפות של 4 על 4.
+    </p>
+    <p>
+      ב-<span class="term" data-term="deep-stacking">ערימה עמוקה</span> (<span dir="ltr">Deep stacking</span>) "אפשר לחזור על השכבות כמה (או הרבה) פעמים".
+      בדוגמה בשקף הסדר הוא:
+    </p>
+<pre><code>Convolution → ReLU → Convolution → ReLU → Pooling → Convolution → ReLU → Pooling</code></pre>
+    <p>ובסופו יוצאות שלוש מפות קטנות של 2 על 2:</p>
+    <table>
+      <thead><tr><th>מפה</th><th>שורה ראשונה</th><th>שורה שנייה</th></tr></thead>
+      <tbody>
+        <tr><td>מאפיין 1 (אלכסון יורד)</td><td><span dir="ltr">1.00 0.55</span></td><td><span dir="ltr">0.55 1.00</span></td></tr>
+        <tr><td>מאפיין 2 (הצטלבות)</td><td><span dir="ltr">1.00 0.55</span></td><td><span dir="ltr">0.55 0.55</span></td></tr>
+        <tr><td>מאפיין 3 (אלכסון עולה)</td><td><span dir="ltr">0.55 1.00</span></td><td><span dir="ltr">1.00 0.55</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/deep-stacking.png" alt="תמונת ה-X נכנסת לשרשרת של שמונה שכבות: קונבולוציה, ReLU, קונבולוציה, ReLU, Pooling, קונבולוציה, ReLU, Pooling, ויוצאות שלוש מפות של 2 על 2" loading="lazy">
+      <figcaption>ערימה עמוקה: אותן שכבות שוב ושוב, והמפות הולכות וקטנות · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 164</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 163–164 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. שכבה מחוברת במלואה: כל ערך מצביע</h2>
+    <p>
+      בסוף צריך תשובה אחת: X או O. את זה עושה
+      <span class="term" data-term="fully-connected-layer">שכבה מחוברת במלואה</span> (<span dir="ltr">Fully connected layer</span>).
+      "כל ערך מקבל קול": שלוש המפות של 2 על 2 נפרשות לרשימה אחת של 12 ערכים:
+    </p>
+<pre><code>1.00, 0.55, 0.55, 1.00, 1.00, 0.55, 0.55, 0.55, 0.55, 1.00, 1.00, 0.55</code></pre>
+    <p>
+      "הקול תלוי בכמה חזק הערך מנבא X או O": כל ערך מחובר ל-X ול-O בקווים בעובי שונה, כלומר במשקלים שונים.
+      ערכים מסוימים הם עדות חזקה ל-X, ואחרים עדות חזקה ל-O.
+    </p>
+    <p>
+      עכשיו מגיעה תמונה חדשה ("<span dir="ltr">Future values vote on X or O</span>"), והרשימה שלה היא:
+    </p>
+<pre><code>0.9, 0.65, 0.45, 0.87, 0.96, 0.73, 0.23, 0.63, 0.44, 0.89, 0.94, 0.53</code></pre>
+    <table>
+      <thead><tr><th>תשובה</th><th>הערכים שמצביעים בעדה (מסומנים בשקף)</th><th>הציון בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>X</td><td><span dir="ltr">0.9, 0.87, 0.96, 0.89, 0.94</span></td><td><span dir="ltr">.92</span></td></tr>
+        <tr><td>O</td><td><span dir="ltr">0.65, 0.45, 0.44, 0.53</span></td><td><span dir="ltr">.51</span></td></tr>
+      </tbody>
+    </table>
+    <p>מכיוון ש-<span dir="ltr">.92 &gt; .51</span>, הרשת עונה <strong>X</strong>.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/fully-connected-vote.png" alt="רשימה של 12 ערכים מחוברת בקווים ל-X ול-O; ליד X כתוב 0.92 וליד O כתוב 0.51, והערכים שמצביעים ל-O מסומנים בעיגול ירוק" loading="lazy">
+      <figcaption>ההצבעה: X מקבל <span dir="ltr">.92</span> ו-O מקבל <span dir="ltr">.51</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 170</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>השקפים לא אומרים איך בדיוק מחושבים <span dir="ltr">.92</span> ו-<span dir="ltr">.51</span>, אז קחו אותם כנתונים. בדיקה שלנו, לא מהשקפים: ממוצע פשוט של הערכים המסומנים נותן <span dir="ltr">0.912</span> ו-<span dir="ltr">0.5175</span>, קרוב אבל לא זהה.</p>
+    </aside>
+    <p>
+      "רשימה של ערכי מאפיינים הופכת לרשימה של קולות". וגם את השכבות המחוברות במלואן "אפשר לערום", כמה שכבות ברצף לפני התשובה.
+    </p>
+    <aside class="callout callout-key">
+      <p>הדרך כולה: תמונה → קונבולוציה → ReLU → Pooling (שוב ושוב) → שכבה מחוברת במלואה → הצבעה. התשובה היא האפשרות עם הציון הגבוה ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 165–173 (<span dir="ltr">End-to-End Machine Learning School</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. שאלה מהכיתה: רשת שמזהה גבולות אנכיים</h2>
+    <p>
+      זו השאלה היחידה בחלק הזה שהמרצה פתרה במלואה בכיתה. נסו לפתור לפני שאתם פותחים את הפתרון.
+    </p>
+    <p>
+      <strong>השאלה:</strong> תכננו רשת קונבולוציה המזהה את הגבולות האנכיים בתמונה. באיור נתונה ארכיטקטורת הרשת:
+      תמונת קלט (הספרה 3) עוברת דרך המשקלים <span dir="ltr">w1</span> ו-<span dir="ltr">w2</span> לשתי מפות מאפיינים,
+      ומהן דרך <span dir="ltr">w3</span> ו-<span dir="ltr">w4</span> לפלט.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/16-cnn/edge-question.png" alt="תרשים: תמונת קלט של הספרה 3, חצים w1 ו-w2 לשתי מפות מאפיינים שכל אחת מראה צד אחד של קווי הספרה, וחצים w3 ו-w4 לפלט שמראה את קווי המתאר של ה-3" loading="lazy">
+      <figcaption>ארכיטקטורת הרשת בשאלה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 174</figcaption>
+    </figure>
+    <ul>
+      <li>בשכבת הקונבולוציה הראשונה מופעלת פונקציית אקטיבציה מסוג ReLU.</li>
+      <li>שכבת הפלט משתמשת בפונקציית אקטיבציה לינארית.</li>
+      <li>אפשר להניח הגדרות בסיסיות של קונבולוציה, כמו סיבוב ופילטר.</li>
+      <li>שימו לב: לבן מציין 0, וככל שהפיקסל כהה יותר הערך חיובי וגבוה יותר.</li>
+    </ul>
+    <p>
+      <strong>א.</strong> תכננו שני <span class="term" data-term="kernel">קרנלים</span> (<span dir="ltr">Kernels</span>) של קונבולוציה בגודל 3 על 3 לשכבה הראשונה:
+      אחד יזהה גבולות כהה/בהיר, והשני גבולות בהיר/כהה.<br>
+      <strong>ב.</strong> תכננו שני קרנלים של קונבולוציה בגודל 3 על 3 לשכבת הפלט.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון של המרצה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>רקע, מה הקונבולוציה עושה:</strong> בכל מיקום <span dir="ltr">(i, j)</span> מחשבים סכום מכפלות בין הקרנל לחלון 3 על 3 של התמונה:
+<pre><code>(x * w)(i, j) = Σ_{m=-1}^{1} Σ_{n=-1}^{1} w(m, n) · x(i + m, j + n)</code></pre>
+          האינדקסים <span dir="ltr">m, n ∈ {−1, 0, +1}</span>: צעד אחד אחורה, הפיקסל עצמו וצעד אחד קדימה, כלומר 9 איברים. המשקל המרכזי <span dir="ltr">w(0, 0)</span> מתאים לפיקסל <span dir="ltr">x(i, j)</span> שבמרכז החלון, ולכן התוצאה "שייכת" לו. לפי השאלה, ה-3 הוא ערכים גבוהים על רקע של אפסים.</div>
+        <div class="reveal-step"><strong>סעיף א, שני הקרנלים לשכבה הראשונה:</strong>
+<pre><code>w1 = [ 1  0 -1        w2 = [ -1  0  1
+       1  0 -1               -1  0  1
+       1  0 -1 ]             -1  0  1 ]   = −w1</code></pre>
+          <span dir="ltr">w1</span> הוא הקרנל כהה/בהיר ו-<span dir="ltr">w2</span> הוא הקרנל בהיר/כהה. כל שורה ב-<span dir="ltr">w1</span> נותנת <span dir="ltr">+1</span> לפיקסל השמאלי, 0 לאמצעי ו-<span dir="ltr">−1</span> לימני, ולכן:
+<pre><code>(x * w1)(i, j) = Σ_m x(i + m, j − 1) − Σ_m x(i + m, j + 1)</code></pre>
+          כלומר סכום העמודה השמאלית פחות סכום העמודה הימנית. זה מקביל לנגזרת אופקית (שינוי בעוצמה לאורך ציר x), ולכן הקרנל מזהה קצוות אנכיים.</div>
+        <div class="reveal-step"><strong>דוגמאות מספריות מהשקף:</strong>
+          <table>
+            <thead><tr><th>החלון</th><th>תיאור</th><th><span dir="ltr">x * w1</span></th><th><span dir="ltr">x * w2</span></th></tr></thead>
+            <tbody>
+              <tr><td>עמודות <span dir="ltr">(1, 0.5, 0)</span> בכל שורה</td><td>כהה משמאל, בהיר מימין</td><td><span dir="ltr">3·1 − 3·0 = 3</span></td><td><span dir="ltr">−3</span></td></tr>
+              <tr><td>עמודות <span dir="ltr">(0, 0.5, 1)</span> בכל שורה</td><td>בהיר משמאל, כהה מימין</td><td><span dir="ltr">−3</span></td><td><span dir="ltr">3</span></td></tr>
+              <tr><td>החלון כולו אחיד</td><td>אין קצה</td><td><span dir="ltr">0</span></td><td><span dir="ltr">0</span></td></tr>
+            </tbody>
+          </table></div>
+        <div class="reveal-step"><strong>למה צריך ReLU ושני קרנלים:</strong> <span dir="ltr">ReLU(z) = max(0, z)</span> מאפסת כל תגובה שלילית. לכן <span dir="ltr">F1 = ReLU(x * w1)</span> שומרת רק מעברים כהה ← בהיר (משמאל לימין), כלומר הגבול הימני של הקו, ו-<span dir="ltr">F2 = ReLU(x * w2)</span> שומרת רק מעברים בהיר ← כהה, כלומר הגבול השמאלי. קרנל אחד לבדו היה מפספס חצי מהקצוות. נוסחת השכבה הראשונה: <span dir="ltr">F_k = ReLU(x * w_k), k = 1, 2</span>.</div>
+        <div class="reveal-step"><strong>סעיף ב, שכבת הפלט:</strong> שתי מפות המאפיינים "מודבקות" זו על זו, כלומר הפלט הוא החיבור שלהן:
+<pre><code>out = F1 * w3 + F2 * w4</code></pre>
+          האקטיבציה לינארית (<span dir="ltr">f(z) = z</span>), כך שאין פונקציה נוספת. רוצים לחבר את שתי התמונות כמו שהן, ולכן בוחרים
+          <span class="term" data-term="identity-kernel">קרנל הזהות</span>:
+<pre><code>w3 = w4 = [ 0 0 0
+            0 1 0
+            0 0 0 ]</code></pre>
+          עם קרנל הזהות רק האיבר המרכזי תורם: <span dir="ltr">(F * I)(i, j) = 1 · F(i, j) = F(i, j)</span>. לכן <span dir="ltr">out = F1 + F2</span>, בלי טשטוש ובלי הזזה. קרנל של אחדות היה מטשטש, וקרנל שה-1 שלו לא במרכז היה מזיז את התמונה.</div>
+        <div class="reveal-step"><strong>תובנה נוספת:</strong> מכיוון ש-<span dir="ltr">w2 = −w1</span>, עם <span dir="ltr">a = (x * w1)(i, j)</span>:
+<pre><code>F1 + F2 = ReLU(a) + ReLU(−a) = |a|</code></pre>
+          הפלט הוא הערך המוחלט של תגובת הקצה האנכי, ולכן מופיעים בו כל הקצוות האנכיים של הספרה, מכל כיוון. זה מתאים לפלט באיור, שבו רואים את קווי המתאר של ה-3.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>המרצה מסגרה באדום את סיכום הארכיטקטורה: <span dir="ltr">x --(w1, w2)--&gt; ReLU → F1, F2 --(w3 = w4 = I)--&gt; out = F1 + F2 = |x * w1|</span></p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 174–182</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. למידה מונחית ולא מונחית בניתוח תמונה</h2>
+    <p>
+      <span class="term" data-term="supervised-learning">למידה מונחית</span> (<span dir="ltr">Supervised ML</span>) לומדת מתמונות עם תוויות. שתי משימות מרכזיות:
+    </p>
+    <ul>
+      <li><span class="term" data-term="image-classification">סיווג תמונה</span> (<span dir="ltr">Image Classification</span>): תווית אחת לתמונה כולה, למשל צלחת אוכל שסווגה כ-"<span dir="ltr">Dinner</span>". בשימוש באבחון רפואי ובזיהוי רגשות.</li>
+      <li><span class="term" data-term="object-detection">זיהוי עצמים</span> (<span dir="ltr">Object Detection</span>): מזהים וממקמים כמה עצמים בתמונה, למשל ביצים, סטייק, ירקות, מזלג, סכין ובקבוק באותה צלחת. בשימוש בנהיגה אוטונומית ובמעקב.</li>
+    </ul>
+    <p>שימושים נוספים בשקף: זיהוי פנים (פייסבוק), דימות רפואי ותמונות לוויין.</p>
+    <p>ארבעת האתגרים של למידה מונחית:</p>
+    <ul>
+      <li><strong>צריך מאגרים גדולים עם תוויות</strong>: תיוג תמונות דורש הרבה זמן ומשאבים.</li>
+      <li><strong>רגישות להטיה</strong>: הטיה בנתוני האימון מובילה לתחזיות מוטות או לא הוגנות.</li>
+      <li><strong>התאמה לתחום חדש</strong> (<span dir="ltr">Domain Adaptation</span>): מעבר לתחום חדש דורש אימון נוסף או כוונון.</li>
+      <li><strong>פרשנות</strong> (<span dir="ltr">Interpretability</span>): קשה להבין למה המודל נתן תחזית מסוימת.</li>
+    </ul>
+    <p>
+      <span class="term" data-term="unsupervised-learning">למידה לא מונחית</span> (<span dir="ltr">Unsupervised ML</span>) היא "כמו לתת לתינוק למיין צעצועים":
+      נותנים נתונים בלי תוויות, והמחשב מגלה דפוסים בעצמו. התינוק ממיין חיות לפי גודל, מספר רגליים, צבע ומרקם. הקטגוריות
+      יכולות להיות שונות ממה שציפינו, אבל עדיין משמעותיות. ההבדל המרכזי: לא צריך נתונים מתויגים.
+    </p>
+    <p>הטכניקות בשקף:</p>
+    <ul>
+      <li><strong>אלגוריתמי אשכולות</strong> (<span dir="ltr">Clustering</span>): מקבצים תמונות דומות. <span dir="ltr">K-means</span> מחלק ל-K אשכולות, ואשכולות היררכיים בונים מבנה של עץ.</li>
+      <li><strong>חלוקת תמונה לאזורים</strong> (<span dir="ltr">Image Segmentation</span>): לפי צבע, מרקם או מאפיינים אחרים.</li>
+      <li><strong>זיהוי דפוסים</strong> (<span dir="ltr">Pattern Recognition</span>): לומדים מאפיינים שתופסים דפוסים, לסיווג ולאחזור.</li>
+      <li><strong>זיהוי חריגות</strong> (<span dir="ltr">Anomaly Detection</span>): מוצאים תמונות ששונות מהרגיל, שימושי במעקב ובבקרת איכות.</li>
+    </ul>
+    <table>
+      <thead><tr><th></th><th>למידה מונחית</th><th>למידה לא מונחית</th></tr></thead>
+      <tbody>
+        <tr><td>משימות</td><td>סיווג תמונה, זיהוי עצמים</td><td>אשכולות, זיהוי דפוסים, זיהוי חריגות</td></tr>
+        <tr><td>יתרונות</td><td>תוצאות צפויות, עובדת עם מאגרים קטנים יותר</td><td>פחות עבודה ידנית, חושפת דפוסים נסתרים</td></tr>
+        <tr><td>חסרונות</td><td>דורשת הרבה עבודה ידנית, רגישה להטיה</td><td>תוצאות פחות משמעותיות, תוצאות לא צפויות</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>מונחית = יש תוויות, והמודל לומד לחזות אותן. לא מונחית = אין תוויות, והמודל מגלה בעצמו מבנה ודפוסים בנתונים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 183–190 (איורים מתוך <span dir="ltr">datacamp.com</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בינה מלאכותית יוצרת, ומה לקחת מכל הפרק</h2>
+    <p>
+      "ברגע שמודל למד מה מגדיר עצמים שונים, הוא יכול ליצור תמונות <strong>חדשות</strong>". זו
+      <span class="term" data-term="generative-ai">בינה מלאכותית יוצרת</span> (<span dir="ltr">Generative AI</span>). איך זה עובד, לפי השקף:
+    </p>
+    <ol>
+      <li>המודל לומד את מאפייני העצמים מנתוני האימון.</li>
+      <li>המשתמש נותן הנחיה בטקסט (<span dir="ltr">prompt</span>).</li>
+      <li>המודל משלב את המאפיינים שלמד.</li>
+      <li>נוצרת תמונה חדשה.</li>
+    </ol>
+    <p>
+      הדוגמה בשקף: "<span dir="ltr">Panda Robot</span>". פנדה היא שחורה-לבנה ופרוותית, רובוט הוא מתכת וגלגלי שיניים, ויחד יוצא
+      פנדה ממתכת בשחור-לבן עם גלגלי שיניים. כלים שהשקף מזכיר: <span dir="ltr">DALL-E, Midjourney, Stable Diffusion</span>.
+    </p>
+    <p>
+      תחומי יישום בעולם האמיתי: רפואה (דימות, גילוי מחלות וגידולים), רכב אוטונומי (זיהוי עצמים, הולכי רגל ותמרורים),
+      רשתות חברתיות (זיהוי פנים, סינון תוכן, תיוג תמונות), חקר החלל (זיהוי גלקסיות, תמונות לוויין), חקלאות (מעקב אחר יבולים
+      ומחלות, חיזוי תפוקה) ואבטחה (מעקב, זיהוי חריגות וזיהוי פנים).
+    </p>
+    <p><strong>מה לקחת, לפי שקף הסיכום של המרצה:</strong></p>
+    <ol>
+      <li>מחשבים "רואים" תמונות כ<strong>מטריצות של מספרים</strong> שמייצגות ערכי פיקסלים.</li>
+      <li><strong>טכניקות ידניות</strong> כמו סף ופעולות מורפולוגיות יכולות לבודד עצמים.</li>
+      <li><strong>למידה מונחית</strong> לומדת מנתונים מתויגים כדי לסווג ולזהות עצמים.</li>
+      <li><strong>למידה לא מונחית</strong> מגלה דפוסים נסתרים בלי נתונים מתויגים.</li>
+      <li><strong>CNN</strong> לומדות מאפיינים באופן אוטומטי דרך שכבות קונבולוציה ו-Pooling.</li>
+      <li><strong>בינה מלאכותית יוצרת</strong> יכולה ליצור תמונות חדשות משילוב מאפיינים שנלמדו.</li>
+    </ol>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 191–194 (איורים מתוך <span dir="ltr">datacamp.com</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מסננים את ה-X עם מאפיין 1 (האלכסון היורד) על החתיכה שבמרכז. טבלת המכפלות היא <span dir="ltr">1 1 -1 / 1 1 1 / -1 1 1</span>. מה התוצאה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="1 מתקבל רק כשכל תשע המכפלות הן 1, כמו בפינה השמאלית העליונה. כאן שתיים מהן הן מינוס 1.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסכום הוא 5, ו-5 חלקי 9 הוא בערך 0.55, כמו בשקף.">.55</button></li>
+        <li><button data-feedback="5 הוא הסכום בלבד. הצעד האחרון באלגוריתם הוא לחלק במספר הפיקסלים במאפיין, כלומר ב-9.">5</button></li>
+        <li><button data-feedback="ערך שלילי היה מתקבל אם רוב התאים לא היו תואמים. כאן שבעה מתוך תשעה תואמים.">-0.11</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הצעד האחרון באלגוריתם הסינון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לקחת את המקסימום זה הצעד של Pooling, לא של סינון.">לוקחים את הערך הגדול ביותר</button></li>
+        <li><button data-feedback="איפוס ערכים שליליים זו פעולת ReLU, שבאה אחרי הקונבולוציה.">מאפסים את הערכים השליליים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מיישרים, כופלים תא בתא, מחברים, ובסוף מחלקים במספר הפיקסלים במאפיין.">מחלקים את הסכום במספר הפיקסלים במאפיין</button></li>
+        <li><button data-feedback="כפל תא בתא הוא הצעד השני. אחריו עוד מחברים ומחלקים.">כופלים כל פיקסל בפיקסל המתאים במאפיין</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תמונה של 9 על 9 עוברת קונבולוציה עם מאפיין של 3 על 3. מה גודל המפה שיוצאת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המפה קטנה מהתמונה, כי החלון של 3 על 3 לא יכול לחרוג מהקצוות.">9 על 9</button></li>
+        <li><button data-correct="true" data-feedback="נכון. חלון של 3 נכנס בשורה של 9 ב-7 מקומות, ולכן המפה בשקף היא 7 על 7.">7 על 7</button></li>
+        <li><button data-feedback="4 על 4 הוא הגודל אחרי Pooling עם חלון 2 וצעד 2, לא אחרי הקונבולוציה.">4 על 4</button></li>
+        <li><button data-feedback="3 על 3 הוא גודל המאפיין עצמו, לא גודל המפה.">3 על 3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-max pooling עם חלון 2 וצעד 2, החלון הראשון מכיל <span dir="ltr">0.77, -0.11, -0.11, 1.00</span>. איזה ערך נכנס למפה הקטנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. max pooling לוקח מכל חלון את הערך המקסימלי, כאן 1.00.">1.00</button></li>
+        <li><button data-feedback="0.77 הוא הערך הראשון בחלון, אבל לא הגדול ביותר.">0.77</button></li>
+        <li><button data-feedback="זה בערך הממוצע. max pooling לא ממצע, הוא לוקח את המקסימום.">0.39</button></li>
+        <li><button data-feedback="מינוס 0.11 הוא הערך הקטן ביותר, ו-max pooling שומר דווקא את הגדול ביותר.">-0.11</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה עושה שכבת ReLU למפה של 7 על 7?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקטנת המפה היא תפקיד שכבת ה-Pooling. ReLU משאירה את המפה באותו גודל.">מקטינה אותה ל-4 על 4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל ערך שלילי הופך ל-0 (למשל מינוס 0.11), וכל ערך חיובי נשאר (למשל 0.77).">מחליפה כל ערך שלילי ב-0 ומשאירה את החיוביים</button></li>
+        <li><button data-feedback="ReLU לא הופכת סימנים. ערך שלילי הופך ל-0, לא לערך חיובי.">הופכת כל ערך שלילי לחיובי</button></li>
+        <li><button data-feedback="חלוקה ב-9 שייכת לחישוב הסינון, לא ל-ReLU.">מחלקת כל ערך ב-9</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשכבה המחוברת במלואה, X קיבל <span dir="ltr">.92</span> ו-O קיבל <span dir="ltr">.51</span>. מה נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקפים לא אומרים איך מחושבים הציונים. ממוצע פשוט של הערכים המסומנים נותן 0.912, קרוב אבל לא בדיוק.">השקף מראה ש-.92 הוא בדיוק הממוצע של הערכים שמצביעים ל-X</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הציון של X גבוה יותר, ולכן X מסומן בשקף כתשובה.">הרשת עונה X, כי .92 גדול מ-.51</button></li>
+        <li><button data-feedback="הרשת בוחרת את הציון הגבוה, לא את הנמוך.">הרשת עונה O, כי ל-O יש ציון נמוך יותר</button></li>
+        <li><button data-feedback="בשכבה המחוברת במלואה כל ערך מצביע, כל אחד במשקל אחר לפי כמה חזק הוא מנבא X או O.">רק הערך הגדול ברשימה מצביע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשאלת הגבולות האנכיים, למה בחרו לשכבת הפלט <span dir="ltr">w3 = w4</span> = קרנל הזהות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="קרנל של אחדות היה מטשטש. רוצים בדיוק את ההפך: לחבר את המפות בלי לשנות אותן.">כדי לטשטש את הקצוות ולהחליק אותם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עם קרנל הזהות רק האיבר המרכזי תורם, F * I = F, ולכן out = F1 + F2 בלי טשטוש ובלי הזזה.">כדי לחבר את שתי מפות המאפיינים כמו שהן</button></li>
+        <li><button data-feedback="קרנל שה-1 שלו לא במרכז היה מזיז את התמונה. בקרנל הזהות ה-1 במרכז, ולכן אין הזזה.">כדי להזיז את התמונה פיקסל אחד</button></li>
+        <li><button data-feedback="את זיהוי הקצוות כבר עשו w1 ו-w2 בשכבה הראשונה. שכבת הפלט רק מחברת.">כדי לזהות קצוות אופקיים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשאלת הגבולות האנכיים <span dir="ltr">w2 = −w1</span>. אם <span dir="ltr">a = (x * w1)(i, j)</span>, למה שווה <span dir="ltr">F1 + F2</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="F1 ו-F2 לא מבטלות זו את זו, כי ReLU מאפסת את החלק השלילי של כל אחת לפני החיבור.">0</button></li>
+        <li><button data-feedback="זה נכון רק כש-a חיובי. כש-a שלילי, F1 היא 0 ו-F2 היא מינוס a.">a</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ReLU(a) + ReLU(−a) = |a|, הערך המוחלט של תגובת הקצה, ולכן רואים את כל הקצוות האנכיים מכל כיוון.">|a|</button></li>
+        <li><button data-feedback="אין כאן כפל ב-2: בכל פיקסל רק אחת משתי ההפעלות של ReLU שונה מאפס.">2a</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

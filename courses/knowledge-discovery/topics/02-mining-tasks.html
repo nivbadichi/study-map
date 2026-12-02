@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משימות של כריית נתונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="02-mining-tasks">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לחזות או לתאר</h2>
+    <p>
+      בפרק הקודם ראינו שכריית נתונים היא שלב 4 בתהליך ה-KDD: השלב שבו מחפשים דפוסים.
+      אבל מה בדיוק מחפשים? השקפים מחלקים את הידע שאפשר להוציא מנתונים לשני סוגים:
+    </p>
+    <table>
+      <thead><tr><th>סוג הידע</th><th>מה הוא עושה</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="prediction-methods">שיטות חיזוי</span> (<span dir="ltr">Prediction Methods</span>)</td>
+          <td>משתמשות בחלק מהמשתנים כדי לחזות ערכים לא ידועים או עתידיים של משתנים אחרים</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="description-methods">שיטות תיאור</span> (<span dir="ltr">Description Methods</span>)</td>
+          <td>מוצאות דפוסים שבני אדם יכולים להבין, ושמתארים את הנתונים</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      דוגמה כדי להרגיש את ההבדל: "האם הלקוח הזה ירמה במס?" היא שאלה של חיזוי, כי יש ערך לא ידוע שרוצים לנחש.
+      "אילו קבוצות של לקוחות יש לנו?" היא שאלה של תיאור, כי רוצים להבין את הנתונים כמו שהם.
+    </p>
+    <aside class="callout callout-key">
+      <p>חיזוי = לנחש ערך לא ידוע מתוך משתנים אחרים. תיאור = למצוא דפוסים מובנים שמתארים את הנתונים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חמש המשימות של כריית נתונים</h2>
+    <p>השקף מונה חמש משימות, וליד כל אחת כתוב אם היא חוזה או מתארת. כדאי לזכור את הטבלה הזו בעל פה:</p>
+    <table>
+      <thead><tr><th>משימה</th><th>סוג</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="classification">סיווג</span> (<span dir="ltr">Classification</span>)</td><td>חוזה (<span dir="ltr">Predictive</span>)</td></tr>
+        <tr><td><span class="term" data-term="clustering">אשכולות</span> (<span dir="ltr">Clustering</span>)</td><td>מתאר (<span dir="ltr">Descriptive</span>)</td></tr>
+        <tr><td><span class="term" data-term="association-rules">גילוי חוקי קשר</span> (<span dir="ltr">Association Rule Discovery</span>)</td><td>מתאר (<span dir="ltr">Descriptive</span>)</td></tr>
+        <tr><td><span class="term" data-term="regression">רגרסיה</span> (<span dir="ltr">Regression</span>)</td><td>חוזה (<span dir="ltr">Predictive</span>)</td></tr>
+        <tr><td><span class="term" data-term="anomaly-detection">זיהוי חריגות</span> (<span dir="ltr">Deviation Detection</span>)</td><td>חוזה (<span dir="ltr">Predictive</span>)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>שתי המשימות המתארות הן אשכולות וחוקי קשר. שלוש האחרות, סיווג, רגרסיה וזיהוי חריגות, הן משימות חיזוי. זו שאלה טובה למבחן.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף הטכניקות (עמ׳ 17) מופיעה גם טכניקה שישית, דפוסים סדרתיים (<span dir="ltr">Sequential Patterns</span>), שמגלה דפוסים לאורך זמן. ברשימת המשימות שלמעלה היא לא מופיעה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 17, 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. סיווג: ההגדרה ודוגמת המס</h2>
+    <p>ההגדרה של סיווג בשקפים בנויה משלושה חלקים:</p>
+    <ol>
+      <li>נתון אוסף של רשומות, שנקרא <span class="term" data-term="training-set">סט אימון</span> (<span dir="ltr">training set</span>). בכל רשומה יש כמה <span class="term" data-term="attribute">תכונות</span> (<span dir="ltr">attributes</span>), ואחת מהן היא ה<span class="term" data-term="class-attribute">מחלקה</span> (<span dir="ltr">class</span>).</li>
+      <li>מחפשים <strong>מודל</strong> (<span dir="ltr">model</span>) שמבטא את המחלקה כפונקציה של ערכי התכונות האחרות.</li>
+      <li>המטרה: רשומות <strong>שהמודל לא ראה קודם</strong> צריכות לקבל מחלקה בדיוק הגבוה ביותר האפשרי.</li>
+    </ol>
+    <p>
+      איך יודעים אם המודל מדויק? משתמשים ב<span class="term" data-term="test-set">סט בדיקה</span> (<span dir="ltr">test set</span>).
+      בדרך כלל מחלקים את הנתונים לשניים: סט האימון בונה את המודל, וסט הבדיקה בודק אותו.
+    </p>
+    <aside class="callout callout-exam">
+      <p>בהגדרה המרצה מתחה קו מתחת ל-<span dir="ltr">previously unseen</span>. כל הטעם בסיווג הוא לסווג נכון רשומות חדשות, לא את אלה שהמודל כבר מכיר.</p>
+    </aside>
+    <p>הדוגמה בשקפים: האם אדם ירמה במס. זה סט האימון:</p>
+    <table>
+      <thead><tr><th>Tid</th><th>Refund</th><th>Marital Status</th><th>Taxable Income</th><th>Cheat</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Yes</td><td>Single</td><td>125K</td><td>No</td></tr>
+        <tr><td>2</td><td>No</td><td>Married</td><td>100K</td><td>No</td></tr>
+        <tr><td>3</td><td>No</td><td>Single</td><td>70K</td><td>No</td></tr>
+        <tr><td>4</td><td>Yes</td><td>Married</td><td>120K</td><td>No</td></tr>
+        <tr><td>5</td><td>No</td><td>Divorced</td><td>95K</td><td>Yes</td></tr>
+        <tr><td>6</td><td>No</td><td>Married</td><td>60K</td><td>No</td></tr>
+        <tr><td>7</td><td>Yes</td><td>Divorced</td><td>220K</td><td>No</td></tr>
+        <tr><td>8</td><td>No</td><td>Single</td><td>85K</td><td>Yes</td></tr>
+        <tr><td>9</td><td>No</td><td>Married</td><td>75K</td><td>No</td></tr>
+        <tr><td>10</td><td>No</td><td>Single</td><td>90K</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+    <p>ואלה שש הרשומות של סט הבדיקה. בעמודת <span dir="ltr">Cheat</span> יש סימן שאלה, כי את זה המודל צריך לחזות:</p>
+    <table>
+      <thead><tr><th>Refund</th><th>Marital Status</th><th>Taxable Income</th><th>Cheat</th></tr></thead>
+      <tbody>
+        <tr><td>No</td><td>Single</td><td>75K</td><td>?</td></tr>
+        <tr><td>Yes</td><td>Married</td><td>50K</td><td>?</td></tr>
+        <tr><td>No</td><td>Married</td><td>150K</td><td>?</td></tr>
+        <tr><td>Yes</td><td>Divorced</td><td>90K</td><td>?</td></tr>
+        <tr><td>No</td><td>Single</td><td>40K</td><td>?</td></tr>
+        <tr><td>No</td><td>Married</td><td>80K</td><td>?</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/02-mining-tasks/classification-example.png" alt="טבלת אימון וטבלת בדיקה של דוגמת המס, עם סוג כל עמודה, והתרשים: סט אימון, לימוד מסווג, מודל, וסט הבדיקה נכנס למודל" loading="lazy">
+      <figcaption>סט האימון בונה את המסווג, והמודל מופעל על סט הבדיקה · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 29</figcaption>
+    </figure>
+    <p>נסו לבד לפני שפותחים: מה המחלקה בדוגמה, ומה סוג כל אחת מהתכונות?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>המחלקה:</strong> <span dir="ltr">Cheat</span>. זו העמודה שהמודל לומד לחזות (בשקף כתוב מעליה <span dir="ltr">class</span>).</div>
+        <div class="reveal-step"><strong>תכונות קטגוריות (<span dir="ltr">categorical</span>):</strong> <span dir="ltr">Refund</span> ו-<span dir="ltr">Marital Status</span>. יש להן מספר קטן של ערכים אפשריים.</div>
+        <div class="reveal-step"><strong>תכונה רציפה (<span dir="ltr">continuous</span>):</strong> <span dir="ltr">Taxable Income</span>, הכנסה חייבת במס.</div>
+        <div class="reveal-step"><strong>ובסט האימון:</strong> שלוש רשומות עם <span dir="ltr">Cheat = Yes</span> (מספר 5, 8 ו-10) ושבע עם <span dir="ltr">No</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>בשקפים לא מופיעות התשובות לסימני השאלה בסט הבדיקה. השקף מראה רק את המבנה: לומדים מסווג מסט האימון ומפעילים אותו על סט הבדיקה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 28–29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. סיווג: מודלים ויישומים</h2>
+    <p>
+      יש הרבה אלגוריתמים שבונים מודל סיווג. בשקף "דוגמאות למודלים" מופיעים לאימון: <span dir="ltr">Random Forest</span>, <span dir="ltr">Random Tree</span>,
+      <span dir="ltr">Logistic Regression</span> ו-<span dir="ltr">Naive Bayes</span>. לבדיקה מופיע <span dir="ltr">10-Fold test</span>,
+      שיטה שנלמד בפרק "אימות צולב ובדיקת ביצועים".
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב <span dir="ltr">Naïve Base</span>, אבל הכוונה ל-<span dir="ltr">Naive Bayes</span>: התמונה שלידו נקראת כך ומראה את נוסחת בייס.</p>
+    </aside>
+    <h3>יישום 1: שיווק ישיר</h3>
+    <p>
+      <strong>המטרה:</strong> להוריד את עלות הדיוור על ידי פנייה רק לצרכנים שסביר שיקנו מוצר סלולרי חדש.
+    </p>
+    <p>
+      <strong>הדרך:</strong> משתמשים בנתונים ממוצר דומה שהושק קודם. שם אנחנו יודעים מי קנה ומי לא, וההחלטה הזו, <span dir="ltr">{buy, don't buy}</span>, היא המחלקה.
+      אוספים על כל הלקוחות האלה מידע דמוגרפי, מידע על אורח החיים ועל הקשר שלהם עם החברה (סוג העסק, איפה הם גרים, כמה הם מרוויחים ועוד),
+      ומשתמשים בו כתכונות הקלט שמהן לומדים מסווג.
+    </p>
+    <h3>יישום 2: מודל לחיזוי רמת סיכון</h3>
+    <p>
+      לומדים מודל מתוך נתונים עם תוויות, ואז משתמשים בו לחיזוי. בדוגמה, ממקרים של תאונות דרכים נבנה
+      <span class="term" data-term="decision-tree">עץ החלטה</span> שחוזה רמת סיכון (<span dir="ltr">High, Medium, Low</span>):
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/02-mining-tasks/risk-tree.png" alt="תמונות של מכוניות אחרי תאונה וחץ לעץ החלטה: age מתחת ל-30 מוביל ל-gender, זכר High ונקבה Medium; age 30 ומעלה מוביל ל-Car type, sports High ו-family Low" loading="lazy">
+      <figcaption>עץ החלטה לרמת סיכון לפי גיל, מין וסוג רכב · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 32</figcaption>
+    </figure>
+    <p>נסו לבד: לפי העץ, מה רמת הסיכון של נהגת בת 25? ושל נהג בן 45 עם רכב משפחתי?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <p>פתרון שלנו, לא מהשקפים, בקריאה של העץ שבשקף:</p>
+        <div class="reveal-step"><strong>נהגת בת 25:</strong> הגיל קטן מ-30, אז הולכים לענף של <span dir="ltr">gender</span>. המין <span dir="ltr">F</span>, ולכן <span dir="ltr">Medium</span>.</div>
+        <div class="reveal-step"><strong>נהג בן 45 עם רכב משפחתי:</strong> הגיל 30 ומעלה, אז הולכים לענף של <span dir="ltr">Car type</span>. הרכב <span dir="ltr">family</span>, ולכן <span dir="ltr">Low</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 30–32 (יישום 1: <span dir="ltr">Berry &amp; Linoff, Data Mining Techniques, 1997</span>; יישום 2: <span dir="ltr">Technische Universiteit Eindhoven</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. אשכולות: לקבץ את הדומים</h2>
+    <p>
+      באשכולות אין עמודת מחלקה. נתונות נקודות נתונים, לכל אחת יש תכונות, ויש מדד דמיון ביניהן.
+      המטרה היא למצוא אשכולות (<span dir="ltr">clusters</span>) כך ש:
+    </p>
+    <ul>
+      <li>נקודות באותו אשכול דומות זו לזו <strong>יותר</strong>.</li>
+      <li>נקודות באשכולות שונים דומות זו לזו <strong>פחות</strong>.</li>
+    </ul>
+    <p>
+      איך מודדים דמיון? אם התכונות רציפות, משתמשים ב<span class="term" data-term="euclidean-distance">מרחק אוקלידי</span> (<span dir="ltr">Euclidean Distance</span>).
+      בבעיות אחרות משתמשים במדדים שמתאימים לבעיה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/02-mining-tasks/clustering-distances.png" alt="שלוש קבוצות של נקודות במרחב: המרחקים בתוך כל אשכול קטנים, והמרחקים בין האשכולות גדולים" loading="lazy">
+      <figcaption>אשכולות לפי מרחק אוקלידי במרחב תלת-ממדי · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>אשכול טוב: המרחקים בתוך האשכול (<span dir="ltr">Intracluster</span>) קטנים ככל האפשר, והמרחקים בין אשכולות (<span dir="ltr">Intercluster</span>) גדולים ככל האפשר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 33–34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. אשכולות בעולם: שוק, מסמכים וחלבונים</h2>
+    <h3>יישום 1: פילוח שוק</h3>
+    <p>
+      <span class="term" data-term="market-segmentation">פילוח שוק</span> (<span dir="ltr">Market Segmentation</span>) הוא חלוקה של שוק לתת-קבוצות נפרדות של לקוחות,
+      כך שכל תת-קבוצה יכולה להיות קהל יעד שמגיעים אליו בתמהיל שיווקי משלו.
+      הדרך: אוספים תכונות של לקוחות לפי מידע גאוגרפי ומידע על אורח החיים, ומוצאים אשכולות של לקוחות דומים.
+      את איכות האשכולות בודקים כך: משווים את דפוסי הקנייה של לקוחות באותו אשכול לעומת לקוחות מאשכולות שונים.
+      בשקפים מופיעות שתי מפות פילוח לדוגמה (מחוז האריס בטקסס ומחוז אורנג׳ בקליפורניה), בלי הסבר נוסף.
+    </p>
+    <h3>יישום 2: אשכולות של מסמכים</h3>
+    <p>
+      <strong>המטרה:</strong> למצוא קבוצות של מסמכים שדומים זה לזה לפי המונחים החשובים שמופיעים בהם.
+      <strong>הדרך:</strong> מזהים מונחים שחוזרים הרבה בכל מסמך, בונים מדד דמיון לפי השכיחויות של המונחים, ומקבצים לפיו.
+      <strong>הרווח:</strong> מערכת לאחזור מידע יכולה לקשר מסמך חדש או מונח חיפוש למסמכים שכבר קובצו.
+    </p>
+    <p>
+      בדוגמה בשקף קובצו 3204 כתבות של ה-<span dir="ltr">Los Angeles Times</span>. מדד הדמיון: כמה מילים משותפות יש למסמכים (אחרי סינון מילים).
+    </p>
+    <table>
+      <thead><tr><th>קטגוריה</th><th>סך הכתבות</th><th>שובצו נכון</th></tr></thead>
+      <tbody>
+        <tr><td>Financial</td><td>555</td><td>364</td></tr>
+        <tr><td>Foreign</td><td>341</td><td>260</td></tr>
+        <tr><td>National</td><td>273</td><td>36</td></tr>
+        <tr><td>Metro</td><td>943</td><td>746</td></tr>
+        <tr><td>Sports</td><td>738</td><td>573</td></tr>
+        <tr><td>Entertainment</td><td>354</td><td>278</td></tr>
+      </tbody>
+    </table>
+    <p>נסו לבד: באיזו קטגוריה האשכולות עבדו הכי גרוע? וכמה כתבות שובצו נכון בסך הכול?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <p>חישוב שלנו, לא מהשקפים (השקף לא נותן אחוזים):</p>
+        <div class="reveal-step"><strong>הכי גרוע:</strong> <span dir="ltr">National</span>, רק 36 מתוך 273, כלומר בערך 13%. לשם השוואה, ב-<span dir="ltr">Metro</span> שובצו נכון 746 מתוך 943, בערך 79%.</div>
+        <div class="reveal-step"><strong>סך הכול:</strong> <span dir="ltr">364 + 260 + 36 + 746 + 573 + 278 = 2257</span> כתבות שובצו נכון מתוך 3204, בערך 70%.</div>
+      </div>
+    </div>
+    <h3>יישום 3: אשכולות של חלבונים</h3>
+    <p>
+      <strong>המטרה:</strong> למצוא קבוצות של חלבונים שדומים זה לזה לפי התכונות החשובות שמתארות אותם.
+      <strong>הדרך:</strong> מזהים את התכונות של כל חלבון: הצורות הגאומטריות שמרכיבות את פני השטח שלו.
+      <strong>הרווח:</strong> אפשר לקשר חלבון חדש לחלבונים שכבר קובצו ולתפקוד שלהם.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/02-mining-tasks/protein-clustering.png" alt="מפת חום עם דנדרוגרמה לפי צורות פני השטח Peak, Pit, Ridge ו-Valley, ושני אשכולות: 76% קושרי RNA ו-78% קושרי DNA" loading="lazy">
+      <figcaption>אשכולות של חלבונים לפי צורות פני השטח: אשכול אחד 76% קושרי RNA, השני 78% קושרי DNA · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 41</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 35–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. חוקי קשר: מה נקנה יחד</h2>
+    <p>
+      נתון אוסף של רשומות, ובכל אחת כמה פריטים מתוך אוסף נתון. המטרה: לייצר חוקי תלות שחוזים הופעה של פריט לפי הופעה של פריטים אחרים.
+      הדוגמה הקלאסית היא סל קניות בסופר:
+    </p>
+    <table>
+      <thead><tr><th>TID</th><th>Items</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Bread, Coke, Milk</td></tr>
+        <tr><td>2</td><td>Beer, Bread</td></tr>
+        <tr><td>3</td><td>Beer, Coke, Diaper, Milk</td></tr>
+        <tr><td>4</td><td>Beer, Bread, Diaper, Milk</td></tr>
+        <tr><td>5</td><td>Coke, Diaper, Milk</td></tr>
+      </tbody>
+    </table>
+    <p>החוקים שהתגלו בשקף:</p>
+<pre><code>{Milk} --&gt; {Coke}
+{Diaper, Milk} --&gt; {Beer}</code></pre>
+    <p>החוק הראשון אומר: מי שקונה חלב נוטה לקנות גם קולה. השני: מי שקונה חיתולים וחלב נוטה לקנות גם בירה.</p>
+    <p>נסו לבד: בכמה מהסלים שיש בהם חלב יש גם קולה? ובכמה מהסלים שיש בהם חיתולים וחלב יש גם בירה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <p>פתרון שלנו, לא מהשקפים (ספירה פשוטה בטבלה):</p>
+        <div class="reveal-step"><strong>חלב:</strong> מופיע בסלים 1, 3, 4 ו-5. קולה יש ב-3 מהם (1, 3 ו-5).</div>
+        <div class="reveal-step"><strong>חיתולים וחלב:</strong> מופיעים יחד בסלים 3, 4 ו-5. בירה יש ב-2 מהם (3 ו-4).</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>בשקף הזה אין נוסחאות למדידת החוזק של חוק. הוא מציג רק את הרעיון ואת החוקים שהתגלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. רגרסיה וזיהוי חריגות</h2>
+    <h3>רגרסיה</h3>
+    <p>
+      רגרסיה חוזה ערך של משתנה <strong>רציף</strong> לפי הערכים של משתנים אחרים, בהנחה שיש ביניהם תלות ליניארית או לא ליניארית.
+      התחום נחקר הרבה בסטטיסטיקה וברשתות נוירונים. הדוגמאות בשקף:
+    </p>
+    <ul>
+      <li>חיזוי סכום המכירות של מוצר חדש לפי ההוצאה על פרסום.</li>
+      <li>חיזוי מהירות הרוח כפונקציה של טמפרטורה, לחות, לחץ אוויר ועוד.</li>
+      <li>חיזוי של מדדי שוק המניות לאורך זמן.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>סיווג חוזה מחלקה (קטגוריה), רגרסיה חוזה ערך רציף (מספר).</p>
+    </aside>
+    <h3>זיהוי חריגות</h3>
+    <p>
+      זיהוי חריגות (<span dir="ltr">Deviation/Anomaly Detection</span>) מגלה סטיות משמעותיות מההתנהגות הרגילה. היישומים בשקף:
+    </p>
+    <ul>
+      <li>זיהוי הונאות בכרטיסי אשראי (<span dir="ltr">Credit Card Fraud Detection</span>).</li>
+      <li>זיהוי חדירות לרשת (<span dir="ltr">Network Intrusion Detection</span>).</li>
+    </ul>
+    <p>
+      כדי להבין למה צריך לזה כריית נתונים: לפי השקף, תעבורת רשת רגילה ברמה של אוניברסיטה יכולה להגיע ליותר מ-100 מיליון חיבורים ביום.
+      אף אדם לא יעבור על זה ידנית.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 43–44</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אילו שתי משימות מסומנות בשקפים כמשימות מתארות (Descriptive)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="סיווג ורגרסיה מסומנים שניהם כמשימות חיזוי (Predictive).">סיווג ורגרסיה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אשכולות וגילוי חוקי קשר מתארים את הנתונים. סיווג, רגרסיה וזיהוי חריגות חוזים.">אשכולות וגילוי חוקי קשר</button></li>
+        <li><button data-feedback="אשכולות אכן מתארת, אבל זיהוי חריגות מסומן בשקף כמשימת חיזוי.">אשכולות וזיהוי חריגות</button></li>
+        <li><button data-feedback="זיהוי חריגות ורגרסיה מסומנים שניהם כמשימות חיזוי.">זיהוי חריגות ורגרסיה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בסיווג, בשביל מה משתמשים בסט הבדיקה (test set)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="את המודל בונים מסט האימון. סט הבדיקה נשמר בצד כדי לבדוק אותו.">כדי לבנות את המודל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סט הבדיקה קובע את הדיוק של המודל, על רשומות שהמודל לא ראה באימון.">כדי לקבוע את הדיוק של המודל</button></li>
+        <li><button data-feedback="ניקוי הוא שלב 2 של KDD ולא התפקיד של סט הבדיקה.">כדי לנקות ערכים חסרים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת המס, איזו עמודה היא המחלקה ואיזו תכונה רציפה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Refund היא תכונה קטגורית (Yes או No), לא המחלקה.">המחלקה היא Refund, והרציפה היא Marital Status</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Cheat היא המחלקה שחוזים, ו-Taxable Income היא התכונה הרציפה. Refund ו-Marital Status קטגוריות.">המחלקה היא Cheat, והרציפה היא Taxable Income</button></li>
+        <li><button data-feedback="Taxable Income היא תכונה רציפה שמשמשת כקלט. המחלקה היא Cheat.">המחלקה היא Taxable Income, והרציפה היא Cheat</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מאפיין אשכולות טובים, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Intracluster distances are minimized, Intercluster distances are maximized.">מרחקים קטנים בתוך כל אשכול, ומרחקים גדולים בין אשכולות</button></li>
+        <li><button data-feedback="זה הפוך: נקודות באותו אשכול צריכות להיות קרובות, לא רחוקות.">מרחקים גדולים בתוך כל אשכול, ומרחקים קטנים בין אשכולות</button></li>
+        <li><button data-feedback="השקף לא דורש גודל שווה. הדרישה היא על המרחקים בתוך האשכולות וביניהם.">שבכל האשכולות יש אותו מספר נקודות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה מדד דמיון משתמשים באשכולות כשהתכונות רציפות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שכיחויות של מונחים משמשות במסמכים, לא בתכונות רציפות באופן כללי.">שכיחות של מילים משותפות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לתכונות רציפות מרחק אוקלידי. לבעיות אחרות יש מדדים שמתאימים לבעיה.">מרחק אוקלידי</button></li>
+        <li><button data-feedback="מספר הפריטים בסל שייך לחוקי קשר ולא למדד הדמיון של אשכולות.">מספר הפריטים בסל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה חוק התגלה בטבלת סלי הקניות בשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החוק הזה לא מופיע בשקף. בשקף מופיעים {Milk} --> {Coke} ו-{Diaper, Milk} --> {Beer}.">{Bread} --> {Beer}</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה אחד משני החוקים שבשקף. השני הוא {Milk} --> {Coke}.">{Diaper, Milk} --> {Beer}</button></li>
+        <li><button data-feedback="בשקף החוק הוא בכיוון ההפוך: {Milk} --> {Coke}.">{Coke} --> {Bread}</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חיזוי של מהירות הרוח לפי טמפרטורה, לחות ולחץ אוויר הוא דוגמה ל:</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="סיווג חוזה מחלקה. מהירות רוח היא מספר רציף.">סיווג</button></li>
+        <li><button data-correct="true" data-feedback="נכון. רגרסיה חוזה ערך רציף לפי משתנים אחרים, וזו אחת הדוגמאות בשקף.">רגרסיה</button></li>
+        <li><button data-feedback="באשכולות אין משתנה שחוזים. כאן רוצים לחזות ערך מסוים.">אשכולות</button></li>
+        <li><button data-feedback="זיהוי חריגות מחפש סטיות מהתנהגות רגילה, כמו הונאה. כאן חוזים ערך.">זיהוי חריגות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה המטרה של סיווג בשיווק הישיר (יישום 1)?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לומדים ממוצר דומה מי קנה ומי לא, ופונים רק למי שסביר שיקנה, כדי להוריד את עלות הדיוור.">להוריד את עלות הדיוור על ידי פנייה רק למי שסביר שיקנה</button></li>
+        <li><button data-feedback="חלוקה לקבוצות בלי מחלקה היא פילוח שוק, יישום של אשכולות.">לחלק את השוק לקבוצות בלי לדעת מי קנה</button></li>
+        <li><button data-feedback="זיהוי הונאות שייך לזיהוי חריגות, לא לשיווק הישיר.">לזהות הונאות בכרטיסי אשראי</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

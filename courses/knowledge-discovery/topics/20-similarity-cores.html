@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דמיון בין צמתים, קליקות ו-k-core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="20-similarity-cores">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שלוש רמות של תכונות ברשת</h2>
+    <p>
+      בפרקים הקודמים מדדנו דברים על הרשת כולה ועל כל צומת לבדו. הפרק הזה מוסיף שאלה חדשה:
+      עד כמה <b>שני צמתים</b> דומים זה לזה? ואחר כך: אילו מבנים צפופים מסתתרים בתוך הרשת?
+      שתי השאלות האלה הן הבסיס לזיהוי קהילות, שמגיע בפרק הבא.
+    </p>
+    <p>בשקפים התכונות של רשת מחולקות לשלוש רמות:</p>
+    <table>
+      <thead><tr><th>רמה</th><th>דוגמאות מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td>תכונות גלובליות (<span dir="ltr">Global properties</span>), לכל הרשת</td><td>דרגה ממוצעת, מעריך חוק החזקה של התפלגות הדרגות, מקדם אשכול ממוצע, קוטר, מרחק ממוצע</td></tr>
+        <tr><td>תכונות מקומיות (<span dir="ltr">Local properties</span>), לכל צומת</td><td>דרגה, מקדם אשכול, אקסצנטריות, מרכזיות של צומת</td></tr>
+        <tr><td>תכונות של זוגות (<span dir="ltr">Pairwise properties</span>)</td><td>דמיון (<span dir="ltr">similarity</span>)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>דמיון הוא תכונה של <b>זוג</b> צמתים, לא של צומת אחד ולא של כל הרשת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 4–5 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. דמיון Jaccard: הניסיון הראשון</h2>
+    <p>
+      הרעיון פשוט: שני צמתים דומים אם יש להם הרבה שכנים משותפים. מסמנים ב-<span dir="ltr">N(v)</span> את קבוצת השכנים של <span dir="ltr">v</span>,
+      ומודדים כמה מהשכנים של שניהם יחד הם משותפים. זה
+      <span class="term" data-term="jaccard-similarity">דמיון <span dir="ltr">Jaccard</span></span> (<span dir="ltr">Jaccard similarity</span>):
+    </p>
+<pre><code>J(u,v) = |N(u) ∩ N(v)| / |N(u) ∪ N(v)|</code></pre>
+    <p>כל הדוגמאות בשקפים משתמשות באותו גרף של 7 צמתים. אלה הקשתות שלו ורשימת השכנים של כל צומת:</p>
+    <table>
+      <thead><tr><th>צומת</th><th>שכנים <span dir="ltr">N(v)</span></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span dir="ltr">{2}</span></td></tr>
+        <tr><td>2</td><td><span dir="ltr">{1, 3, 4}</span></td></tr>
+        <tr><td>3</td><td><span dir="ltr">{2, 4}</span></td></tr>
+        <tr><td>4</td><td><span dir="ltr">{2, 3, 5, 6, 7}</span></td></tr>
+        <tr><td>5</td><td><span dir="ltr">{4, 6, 7}</span></td></tr>
+        <tr><td>6</td><td><span dir="ltr">{4, 5, 7}</span></td></tr>
+        <tr><td>7</td><td><span dir="ltr">{4, 5, 6}</span></td></tr>
+      </tbody>
+    </table>
+    <p>בשקף נשאלות שלוש שאלות: <span dir="ltr">J(1,5)</span>, <span dir="ltr">J(4,6)</span>, <span dir="ltr">J(5,6)</span>. נסו לחשב לבד לפני שפותחים.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong><span dir="ltr">J(1,5) = 0</span>:</strong> לצומת 1 יש רק את השכן 2, ול-5 אין את 2 בכלל. אין שכן משותף.</div>
+        <div class="reveal-step"><strong><span dir="ltr">J(4,6) = |{5,7}| / |{2,3,4,5,6,7}| = 1/3</span>:</strong> שני שכנים משותפים מתוך שישה שכנים בסך הכול.</div>
+        <div class="reveal-step"><strong><span dir="ltr">J(5,6) = 2/4 = 1/2</span>:</strong> השכנים המשותפים הם 4 ו-7, ובאיחוד יש ארבעה צמתים: 4, 5, 6, 7.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>
+        יש כאן בעיה. 4 ו-6 מחוברים ישירות, וגם 5 ו-6, ובכל זאת הציון שלהם יוצא נמוך. הסיבה: כל אחד מופיע ברשימת השכנים של השני,
+        אבל לא ברשימה של עצמו, ולכן הוא מגדיל את האיחוד בלי להגדיל את החיתוך. בשקף כתוב שהסרת הקשתות (4,6) ו-(5,6) דווקא <b>הייתה מעלה</b> את הציון. זה הפוך ממה שרוצים.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 6–8 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דמיון Jaccard: הגרסה הסופית</h2>
+    <p>
+      התיקון: מגדירים את <span dir="ltr">N(v)</span> כשכנים של <span dir="ltr">v</span> <b>כולל <span dir="ltr">v</span> עצמו</b>. הנוסחה עצמה לא משתנה.
+      עכשיו צומת שמחובר לשני נכנס גם לחיתוך, והציון של צמתים מחוברים עולה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/20-similarity-cores/jaccard-final.png" alt="שקף דמיון Jaccard בגרסה הסופית, עם הנוסחה, שלוש הדוגמאות והגרף של שבעה צמתים" loading="lazy">
+      <figcaption>הגרסה הסופית של <span dir="ltr">Jaccard</span> על הגרף של 7 הצמתים · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>זוג</th><th>ניסיון ראשון</th><th>גרסה סופית (כולל <span dir="ltr">v</span>)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">J(1,5)</span></td><td>0</td><td>0</td></tr>
+        <tr><td><span dir="ltr">J(4,6)</span></td><td><span dir="ltr">1/3</span></td><td><span dir="ltr">|{4,5,6,7}| / |{2,3,4,5,6,7}| = 2/3</span></td></tr>
+        <tr><td><span dir="ltr">J(5,6)</span></td><td><span dir="ltr">1/2</span></td><td>1</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>המעבר מהגרסה הראשונה לסופית מודגש בשקפים: <span dir="ltr">J(4,6)</span> עולה מ-<span dir="ltr">1/3</span> ל-<span dir="ltr">2/3</span>, ו-<span dir="ltr">J(5,6)</span> עולה מ-<span dir="ltr">1/2</span> ל-1. כדאי לדעת להסביר למה.</p>
+    </aside>
+    <p>תרגול נוסף על אותו גרף: חשבו את <span dir="ltr">J(2,3)</span> בגרסה הסופית.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">פתרון שלנו, לא מהשקפים.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">N(2) = {1,2,3,4}</span> ו-<span dir="ltr">N(3) = {2,3,4}</span> (כל אחד כולל את עצמו).</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> החיתוך הוא <span dir="ltr">{2,3,4}</span>, כלומר 3 צמתים. האיחוד הוא <span dir="ltr">{1,2,3,4}</span>, כלומר 4 צמתים.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">J(2,3) = 3/4</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">Jaccard</span> הסופי כל צומת נספר כשכן של עצמו. כך שני צמתים מחוברים עם אותם שכנים מקבלים ציון 1.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 8–9 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. דמיון Cosine ודמיון לפי מרחק</h2>
+    <p>
+      דרך שנייה: הופכים את השכנות של כל צומת לווקטור. במקום <span dir="ltr">i</span> בווקטור יש 1 אם צומת <span dir="ltr">i</span> שכן (או הצומת עצמו, שוב "כולל <span dir="ltr">v</span>"), ו-0 אחרת.
+      ואז משווים את שני הווקטורים לפי הזווית ביניהם. זה
+      <span class="term" data-term="cosine-similarity">דמיון <span dir="ltr">Cosine</span></span> (<span dir="ltr">Cosine similarity</span>):
+    </p>
+<pre><code>cos(a,b) = (a · b) / (|a| · |b|)</code></pre>
+    <p>במכנה, <span dir="ltr">|a|</span> הוא הנורמה האוקלידית של הווקטור. הדוגמה מהשקף, על אותו גרף:</p>
+    <table>
+      <thead><tr><th>צומת</th><th>וקטור השכנות (מקומות 1 עד 7)</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td><span dir="ltr">(1,1,1,1,0,0,0)</span></td></tr>
+        <tr><td>5</td><td><span dir="ltr">(0,0,0,1,1,1,1)</span></td></tr>
+      </tbody>
+    </table>
+    <p>בשקף מופיעה רק התוצאה: <span dir="ltr">cos(2,5) = 1/4</span>. נסו לבדוק אותה.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">פתרון שלנו, לא מהשקפים (השקף נותן רק את התוצאה).</div>
+        <div class="reveal-step"><strong>מכפלה סקלרית:</strong> המקום היחיד שבו לשני הווקטורים יש 1 הוא צומת 4, ולכן <span dir="ltr">a · b = 1</span>.</div>
+        <div class="reveal-step"><strong>נורמות:</strong> בכל וקטור יש ארבעה אחדים, ולכן <span dir="ltr">|(2)| = √4 = 2</span> וגם <span dir="ltr">|(5)| = 2</span>.</div>
+        <div class="reveal-step"><strong>תוצאה:</strong> <span dir="ltr">1 / (2 · 2) = 1/4</span>, כמו בשקף.</div>
+      </div>
+    </div>
+    <p>
+      יש גם <span class="term" data-term="distance-based-similarity">דמיון לפי מרחק</span> (<span dir="ltr">Distance based similarity</span>), <span dir="ltr">d(u,v)</span>.
+      כאן הכיוון הפוך: מרחק קטן פירושו צמתים קרובים.
+    </p>
+    <aside class="callout callout-exam">
+      <p>בשקף כתוב במפורש: במדד לפי מרחק, <b>קטן יותר עדיף</b>, בניגוד ל-<span dir="ltr">Jaccard</span> ול-<span dir="ltr">Cosine</span> שבהם גדול יותר פירושו דומה יותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 10–11 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. השוואה: Cosine מול Jaccard על גרף עם קבוצות</h2>
+    <p>
+      כדי לראות איך שני המדדים מתנהגים על רשת עם מבנה של קבוצות, השקף מראה גרף שנוצר ממודל
+      <span class="term" data-term="stochastic-block-model">מודל בלוקים סטוכסטי</span> (<span dir="ltr">Stochastic block model</span>):
+      30 צמתים (0 עד 29) בשלוש קבוצות צבע. מימין, שתי מפות חום בגודל 30 על 30, כל משבצת היא הדמיון בין זוג צמתים, בסקאלה מ-0 עד 1.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/20-similarity-cores/sbm-heatmaps.png" alt="גרף של 30 צמתים בשלוש קבוצות צבע, ולידו שתי מפות חום של דמיון Cosine ודמיון Jaccard בין כל הזוגות" loading="lazy">
+      <figcaption>גרף ממודל בלוקים סטוכסטי, ומפות החום של <span dir="ltr">Cosine</span> ושל <span dir="ltr">Jaccard</span> · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>מדד</th><th>מספר הזוגות עם דמיון מעל 0.6</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Cosine</span></td><td>74</td></tr>
+        <tr><td><span dir="ltr">Jaccard</span></td><td>14</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בשתי המפות שלוש הקבוצות נראות כריבועים בהירים לאורך האלכסון: צמתים מאותה קבוצה דומים זה לזה.
+      ההבדל הוא בכמות: <span dir="ltr">Cosine</span> נותן הרבה יותר זוגות עם ציון גבוה מ-<span dir="ltr">Jaccard</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>שני המדדים חושפים את הקבוצות, אבל <span dir="ltr">Cosine</span> נדיב יותר: 74 זוגות מעל 0.6, לעומת 14 ב-<span dir="ltr">Jaccard</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 12 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. קליקות: מקסימלית מול מקסימום</h2>
+    <p>
+      עכשיו עוברים מזוגות למבנים. <span class="term" data-term="clique">קליקה</span> (<span dir="ltr">Clique</span>) היא תת-גרף שלם: כל צומת בה מחובר לכל צומת אחר בה.
+      קליקות יכולות לחפוף, כלומר צומת אחד יכול להיות בכמה קליקות. יש שני מושגים שקל לבלבל:
+    </p>
+    <ul>
+      <li><span class="term" data-term="maximal-clique">קליקה מקסימלית</span> (<span dir="ltr">Maximal clique</span>): קליקה שאי אפשר להגדיל בהוספת עוד צמתים.</li>
+      <li><span class="term" data-term="maximum-clique">קליקת מקסימום</span> (<span dir="ltr">Maximum clique</span>): הקליקה בגודל הגדול ביותר בגרף.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/20-similarity-cores/clique-types.png" alt="ארבעה ציורים של אותו גרף בן שישה צמתים: קשת כחולה מסומנת Maximal, ריבוע שלם סגול מסומן Maximal and Maximum, משולש ירוק מסומן Not maximal, וקבוצה כתומה מסומנת Not clique" loading="lazy">
+      <figcaption>ארבע דוגמאות על אותו גרף: מקסימלית, מקסימלית וגם מקסימום, לא מקסימלית, לא קליקה · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <p>מה רואים בציור:</p>
+    <ul>
+      <li><b>מקסימלית</b> (כחול): הקשת שבראש הגרף. זו קליקה של 2 צמתים, ואין צומת שלישי שמחובר לשניהם.</li>
+      <li><b>מקסימלית וגם מקסימום</b> (סגול): ארבעת הצמתים של הריבוע עם שני האלכסונים. אין קליקה גדולה ממנה.</li>
+      <li><b>לא מקסימלית</b> (ירוק): משולש בתוך הריבוע. אפשר להוסיף לו את הצומת הרביעי ולקבל קליקה גדולה יותר.</li>
+      <li><b>לא קליקה</b> (כתום): קבוצה שלא כל הזוגות בה מחוברים.</li>
+    </ul>
+    <aside class="callout callout-exam">
+      <p>בשקפים חוזר המשפט "<span dir="ltr">Cliques can overlap!</span>": קליקות יכולות לחפוף. זה הבסיס לקהילות חופפות בפרק הבא.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>כל קליקת מקסימום היא גם מקסימלית, אבל לא להפך: קליקה מקסימלית רק "לא ניתנת להגדלה", היא לא חייבת להיות הגדולה ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 13–16 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. קליקות במועדון הקראטה של Zachary</h2>
+    <p>
+      הרשת המוכרת של מועדון הקראטה של <span dir="ltr">Zachary</span> (34 חברים) משמשת בשקפים כדוגמה חוזרת.
+      כך מתחלקות הקליקות המקסימליות שלה לפי גודל:
+    </p>
+    <table>
+      <thead><tr><th>גודל הקליקה המקסימלית</th><th>כמה יש כאלה</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>11</td></tr>
+        <tr><td>3</td><td>21</td></tr>
+        <tr><td>4</td><td>2</td></tr>
+        <tr><td>5</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>בשקף מצוירות שתי הקליקות בגודל 5, אחת בכחול ואחת באדום. אין ברשת קליקה גדולה מ-5.</p>
+    <aside class="callout callout-key">
+      <p>רוב הקליקות המקסימליות ברשת אמיתית קטנות (2 או 3 צמתים); קליקות גדולות נדירות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 17 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. k-core: הגרעין הצפוף של הרשת</h2>
+    <p>
+      קליקה דורשת שכולם יהיו מחוברים לכולם, וזו דרישה חזקה מאוד. <span class="term" data-term="k-core">k-core</span> מקל עליה:
+      מספיק שכל צומת יהיה מחובר לפחות ל-<span dir="ltr">k</span> צמתים אחרים בתוך הקבוצה. בשקף של מפת הדרכים לזיהוי קהילות, <span dir="ltr">k-core</span> הוא השיטה הראשונה ברשימה.
+    </p>
+    <ul>
+      <li><span dir="ltr">k-core</span> הוא תת-גרף <b>מקסימלי</b> <span dir="ltr">S</span> שבו כל צומת מחובר ל-<span dir="ltr">k</span> צמתים או יותר בתוך <span dir="ltr">S</span>.</li>
+      <li>לכן לכל צומת ב-<span dir="ltr">k-core</span> יש דרגה של <span dir="ltr">k</span> לפחות.</li>
+      <li>הליבות מקוננות: <span dir="ltr">(k+1)-core ⊆ k-core</span>.</li>
+      <li><span class="term" data-term="coreness">מספר הליבה</span> (<span dir="ltr">Core number</span>, או <span dir="ltr">coreness</span>) של צומת הוא ה-<span dir="ltr">k</span> הגבוה ביותר שעבורו הצומת נמצא ב-<span dir="ltr">k-core</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/20-similarity-cores/k-core-def.png" alt="שקף ההגדרה של k-core, עם גרף קטן שבו קווים מקווקווים מקיפים את 1-core, 2-core ו-3-core, וצמתים בצבעים לפי מספר הליבה" loading="lazy">
+      <figcaption>ההגדרה, וליבות מקוננות: כחול coreness 1, צהוב 2, אדום 3 · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 42</figcaption>
+    </figure>
+    <p>
+      בציור, ארבעת הצמתים האדומים יוצרים ריבוע עם שני האלכסונים, כך שלכל אחד מהם יש 3 שכנים אדומים. לכן הם ב-<span dir="ltr">3-core</span>.
+      הצהובים תלויים עליהם, והכחולים בחוץ.
+    </p>
+    <aside class="callout callout-key">
+      <p>ככל ש-<span dir="ltr">k</span> גדל, הליבה קטנה ונעשית צפופה יותר, וכל ליבה יושבת בתוך הליבה הקודמת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 39–42 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. דוגמה: מספר הליבה של כל צומת</h2>
+    <p>בשקף יש גרף של 16 צמתים, וכל צומת מסומן במספר הליבה שלו. המסגרות המקוננות הן <span dir="ltr">0-core</span> עד <span dir="ltr">4-core</span>.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/20-similarity-cores/core-numbers.png" alt="גרף של 16 צמתים ריבועיים צהובים, כל אחד עם מספר הליבה שלו, בתוך מסגרות מקוננות מ-0-core ועד 4-core" loading="lazy">
+      <figcaption>מספרי הליבה ומסגרות מקוננות מ-<span dir="ltr">0-core</span> עד <span dir="ltr">4-core</span> · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 44</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>מספר ליבה</th><th>כמה צמתים</th><th>איפה בגרף</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>2</td><td>צמתים מבודדים, רק במסגרת של <span dir="ltr">0-core</span></td></tr>
+        <tr><td>1</td><td>4</td><td>הזנב בתחתית משמאל</td></tr>
+        <tr><td>2</td><td>3</td><td>על הטבעת בתחתית מימין</td></tr>
+        <tr><td>3</td><td>2</td><td>צמודים לקבוצה הצפופה</td></tr>
+        <tr><td>4</td><td>5</td><td>הקבוצה הצפופה; לכל אחד לפחות 4 שכנים בתוכה</td></tr>
+      </tbody>
+    </table>
+    <p>המסגרות מראות בדיוק את הכלל <span dir="ltr">(k+1)-core ⊆ k-core</span>: המסגרת של <span dir="ltr">4-core</span> בתוך <span dir="ltr">3-core</span>, שבתוך <span dir="ltr">2-core</span>, וכן הלאה.</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 43–44 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. אלגוריתם פירוק לליבות</h2>
+    <p>
+      איך מוצאים את מספר הליבה של כל צומת? הרעיון מהשקף: מוחקים שוב ושוב את כל הצמתים שהדרגה שלהם קטנה מ-<span dir="ltr">k</span>,
+      ומה שנשאר הוא ה-<span dir="ltr">k-core</span>. כשמוחקים צומת, הדרגה של השכנים שלו יורדת, ולכן אולי גם הם יימחקו. זה ה<span class="term" data-term="core-decomposition">פירוק לליבות</span> (<span dir="ltr">Core decomposition</span>).
+      הקוד, כפי שהוא בשקף:
+    </p>
+<pre><code>Input:  Graph G(V, E)
+Output: core[v] - core number for each node
+
+1. Store degree of v in degree[v]
+2. Sort V by degree[v] (ascending)
+3. For each v in V:
+4.     core[v] = degree[v]
+5.     For each u in neighbors(v):
+6.         If degree[u] &gt; degree[v]:
+7.             degree[u] -= 1
+8.             Sort V by degree[v]</code></pre>
+    <p>במילים: עוברים על הצמתים מהדרגה הקטנה לגדולה. הדרגה הנוכחית של צומת היא מספר הליבה שלו. אחר כך "מוחקים" אותו: כל שכן שעוד לא טופל ושהדרגה שלו גדולה יותר, מאבד 1 מהדרגה, ומסדרים מחדש.</p>
+    <aside class="callout callout-note">
+      <p>בשקפים אין הרצה מספרית צעד אחר צעד של האלגוריתם; מוצגות רק התוצאות (הגרף של 16 הצמתים ומועדון הקראטה).</p>
+    </aside>
+    <p>והתוצאה על מועדון הקראטה של <span dir="ltr">Zachary</span>:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/20-similarity-cores/karate-k-core.png" alt="רשת מועדון הקראטה, הצמתים צבועים לפי מספר הליבה: אדום 1, צהוב 2, ירוק 3, כחול 4" loading="lazy">
+      <figcaption>פירוק לליבות של מועדון הקראטה: אדום 1, צהוב 2, ירוק 3, כחול 4 · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 46</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>מספר ליבה</th><th>צמתים (לפי הצבעים בציור)</th></tr></thead>
+      <tbody>
+        <tr><td>1 (אדום)</td><td><span dir="ltr">12</span></td></tr>
+        <tr><td>2 (צהוב)</td><td><span dir="ltr">10, 13, 15, 16, 17, 18, 19, 21, 22, 23, 27</span></td></tr>
+        <tr><td>3 (ירוק)</td><td><span dir="ltr">5, 6, 7, 11, 20, 24, 25, 26, 28, 29, 30, 32</span></td></tr>
+        <tr><td>4 (כחול)</td><td><span dir="ltr">1, 2, 3, 4, 8, 9, 14, 31, 33, 34</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>הליבה הפנימית ביותר של מועדון הקראטה היא <span dir="ltr">4-core</span>, ובה, בין השאר, צמתים 1, 33 ו-34.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 45–46 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף של 7 הצמתים, מה <span dir="ltr">J(4,6)</span> בגרסה הסופית של <span dir="ltr">Jaccard</span> (שבה <span dir="ltr">N(v)</span> כולל את <span dir="ltr">v</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו התוצאה של הניסיון הראשון, שבו הצומת לא נספר כשכן של עצמו."><span dir="ltr">1/3</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. החיתוך הוא {4,5,6,7} (ארבעה צמתים) והאיחוד הוא {2,3,4,5,6,7} (שישה), ולכן 4/6 = 2/3."><span dir="ltr">2/3</span></button></li>
+        <li><button data-feedback="ציון 1 מתקבל עבור J(5,6), שלשניהם אותה שכנות בדיוק. ל-4 יש שכנים 2 ו-3 שאין ל-6.">1</button></li>
+        <li><button data-feedback="ל-4 ול-6 יש שכנים משותפים (5 ו-7), ובגרסה הסופית גם הם עצמם, ולכן הציון לא 0.">0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה תיקנו את הגרסה הראשונה של <span dir="ltr">Jaccard</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החישוב לא כבד במיוחד; הבעיה הייתה בתוצאות, לא בזמן.">כי היא הייתה איטית מדי לחישוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צמתים שמחוברים ישירות קיבלו ציון נמוך, ובשקף כתוב שהסרת הקשתות (4,6) ו-(5,6) הייתה דווקא מעלה את הציון.">כי היא הענישה צמתים שמחוברים ישירות זה לזה</button></li>
+        <li><button data-feedback="Jaccard מחזיר תמיד ערך בין 0 ל-1; זו לא הייתה הבעיה.">כי היא נתנה ערכים גדולים מ-1</button></li>
+        <li><button data-feedback="הגרסה הראשונה כן הוגדרה גם לצמתים לא מחוברים, למשל J(1,5) = 0.">כי היא לא עבדה על צמתים שאינם מחוברים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בווקטורי השכנות <span dir="ltr">(1,1,1,1,0,0,0)</span> של צומת 2 ו-<span dir="ltr">(0,0,0,1,1,1,1)</span> של צומת 5, מה <span dir="ltr">cos(2,5)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="1/2 היה מתקבל אם המכפלה הסקלרית הייתה 2. כאן יש מקום משותף אחד בלבד (צומת 4)."><span dir="ltr">1/2</span></button></li>
+        <li><button data-feedback="0 פירושו שאין שום מקום משותף, אבל לשניהם יש 1 במקום של צומת 4.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המכפלה הסקלרית היא 1, ולכל וקטור נורמה 2, ולכן 1/(2·2) = 1/4."><span dir="ltr">1/4</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה משפט נכון על דמיון לפי מרחק <span dir="ltr">d(u,v)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה נכון ל-Jaccard ול-Cosine. במרחק הכיוון הפוך.">ערך גדול יותר פירושו צמתים דומים יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף: Here smaller is better, בניגוד ל-Jaccard ול-Cosine.">ערך קטן יותר עדיף</button></li>
+        <li><button data-feedback="השקף לא מגביל את המרחק לטווח 0 עד 1, ובכל מקרה זה לא מה שמבדיל אותו.">הוא תמיד בין 0 ל-1, כמו <span dir="ltr">Jaccard</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף מהמודל של שלוש הקבוצות (30 צמתים), כמה זוגות עברו דמיון של 0.6?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המספרים הפוכים: ל-Jaccard היו 14 ול-Cosine 74."><span dir="ltr">Jaccard</span>: 74, <span dir="ltr">Cosine</span>: 14</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Cosine נדיב יותר ונותן הרבה יותר זוגות עם ציון גבוה."><span dir="ltr">Cosine</span>: 74, <span dir="ltr">Jaccard</span>: 14</button></li>
+        <li><button data-feedback="המספרים בשקף שונים מאוד זה מזה, 74 מול 14.">שניהם בערך אותו מספר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל בין קליקה מקסימלית לקליקת מקסימום?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההפך: קליקת מקסימום היא תמיד גם מקסימלית, אבל לא כל מקסימלית היא מקסימום.">אין הבדל, אלה שני שמות לאותו דבר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מקסימלית: לא ניתן להוסיף לה צומת. מקסימום: הגדולה ביותר בגרף. בציור, הקשת הכחולה מקסימלית אבל לא מקסימום.">מקסימלית אי אפשר להגדיל; מקסימום היא הגדולה ביותר בגרף</button></li>
+        <li><button data-feedback="אין דרישה כזו. קליקה מקסימלית יכולה להיות קטנה, למשל קשת אחת של 2 צמתים.">מקסימלית חייבת להכיל לפחות 4 צמתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו טענה על <span dir="ltr">k-core</span> מופיעה בשקפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההכלה הפוכה: הליבה הגבוהה יותר נמצאת בתוך הנמוכה."><span dir="ltr">k-core ⊆ (k+1)-core</span></button></li>
+        <li><button data-feedback="זו הגדרה של קליקה, לא של k-core. ב-k-core מספיק שכל צומת יחובר ל-k צמתים בקבוצה.">כל צומת ב-<span dir="ltr">k-core</span> מחובר לכל שאר הצמתים בו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ככל ש-k גדל, הליבה קטנה ויושבת בתוך הליבה הקודמת."><span dir="ltr">(k+1)-core ⊆ k-core</span></button></li>
+        <li><button data-feedback="מספר הליבה הוא ה-k הגבוה ביותר שבו הצומת עדיין בליבה, ולא בהכרח שווה לדרגה.">מספר הליבה של צומת שווה תמיד לדרגה שלו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במועדון הקראטה של <span dir="ltr">Zachary</span>, כמה קליקות מקסימליות בגודל 3 יש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="11 הוא מספר הקליקות המקסימליות בגודל 2.">11</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 11 בגודל 2, 21 בגודל 3, 2 בגודל 4 ו-2 בגודל 5.">21</button></li>
+        <li><button data-feedback="2 הוא מספר הקליקות בגודל 4, וגם בגודל 5.">2</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

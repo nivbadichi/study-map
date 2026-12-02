@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בניית עץ החלטה: האם לשחק גולף היום?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="05-decision-trees">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לשאול קודם את השאלה הכי מועילה</h2>
+    <p>
+      <span class="term" data-term="decision-tree">עץ החלטה</span> (<span dir="ltr">Decision Tree</span>) הוא סדרה של שאלות: בכל צומת שואלים על עמודה אחת בנתונים,
+      יורדים בענף שמתאים לתשובה, ובסוף מגיעים לתשובה הסופית. כאן התשובה היא "האם אפשר לשחק גולף היום?".
+    </p>
+    <p>
+      השאלה הגדולה היא באיזה סדר לשאול. הכלל: בכל שלב בוחרים את העמודה שמורידה הכי הרבה אי-ודאות לגבי התשובה.
+      את האי-ודאות מודדים ב<span class="term" data-term="entropy">אנטרופיה</span> (מהפרק הקודם), ואת הירידה בה מודדים ב<span class="term" data-term="information-gain">רווח מידע</span> (<span dir="ltr">Information Gain</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>בכל צומת: מחשבים רווח מידע לכל עמודה שנשארה, ובוחרים את העמודה עם הרווח הגדול ביותר.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>חישובי האנטרופיה ורווח המידע הם לב התרגול בפרק הזה. בשקפים המרצה מקיפה באדום את התכונה שנבחרה בכל שלב. שווה לפתור כל שלב לבד לפני שפותחים את הפתרון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 9–28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הנתונים: 14 ימים של גולף</h2>
+    <p>
+      תרגיל 3 בהרצאה: "האם אני יכול לשחק גולף היום?". בטבלה ארבע
+      <span class="term" data-term="condition-attributes">תכונות תנאי בלתי תלויות</span> (<span dir="ltr">Independent condition attributes</span>):
+      מזג האוויר (<span dir="ltr">outlook</span>), טמפרטורה (<span dir="ltr">temperature</span>), לחות (<span dir="ltr">humidity</span>) ורוח (<span dir="ltr">windy</span>).
+      העמודה האחרונה היא <span class="term" data-term="decision-attribute">תכונת ההחלטה</span> (<span dir="ltr">Decision attribute, dependent</span>): האם שיחקו (<span dir="ltr">play</span>).
+    </p>
+    <table>
+      <thead><tr><th>#</th><th dir="ltr">outlook</th><th dir="ltr">temperature</th><th dir="ltr">humidity</th><th dir="ltr">windy</th><th dir="ltr">play</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td dir="ltr">sunny</td><td dir="ltr">hot</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">no</td></tr>
+        <tr><td>2</td><td dir="ltr">sunny</td><td dir="ltr">hot</td><td dir="ltr">high</td><td dir="ltr">TRUE</td><td dir="ltr">no</td></tr>
+        <tr><td>3</td><td dir="ltr">overcast</td><td dir="ltr">hot</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td>4</td><td dir="ltr">rainy</td><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td>5</td><td dir="ltr">rainy</td><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td>6</td><td dir="ltr">rainy</td><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">TRUE</td><td dir="ltr">no</td></tr>
+        <tr><td>7</td><td dir="ltr">overcast</td><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">TRUE</td><td dir="ltr">yes</td></tr>
+        <tr><td>8</td><td dir="ltr">sunny</td><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">no</td></tr>
+        <tr><td>9</td><td dir="ltr">sunny</td><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td>10</td><td dir="ltr">rainy</td><td dir="ltr">mild</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td>11</td><td dir="ltr">sunny</td><td dir="ltr">mild</td><td dir="ltr">normal</td><td dir="ltr">TRUE</td><td dir="ltr">yes</td></tr>
+        <tr><td>12</td><td dir="ltr">overcast</td><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">TRUE</td><td dir="ltr">yes</td></tr>
+        <tr><td>13</td><td dir="ltr">overcast</td><td dir="ltr">hot</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td>14</td><td dir="ltr">rainy</td><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">TRUE</td><td dir="ltr">no</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>מספרי השורות הוספנו כדי שיהיה קל להפנות אליהן; בשקף אין מספרים. בסך הכול 9 ימים של <span dir="ltr">yes</span> ו-5 ימים של <span dir="ltr">no</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שלב 1: כמה אי-ודאות יש בהתחלה?</h2>
+    <p>
+      לפני שבוחרים שאלה, מודדים כמה קשה לנחש את התשובה בלי לדעת כלום. זה
+      <span class="term" data-term="expected-information">המידע הצפוי</span> (<span dir="ltr">Expected information</span>), כלומר האנטרופיה של עמודת <span dir="ltr">play</span>:
+    </p>
+<pre><code>Info(play) = −Σ_i P_i · log2 P_i = −p(Yes)·log p(Yes) − p(No)·log p(No)</code></pre>
+    <p><strong>נסו בעצמכם</strong> לפני שפותחים: <span dir="ltr">p(Yes) = 9/14</span>, <span dir="ltr">p(No) = 5/14</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">p(Yes) ≈ 0.64</span>, <span dir="ltr">p(No) ≈ 0.36</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">−log<sub>2</sub> 0.64 ≈ 0.644</span>, <span dir="ltr">−log<sub>2</sub> 0.36 ≈ 1.474</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">Info(play) = 0.64·0.644 + 0.36·1.474 = 0.94</span></div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">Info(play) = 0.94</span>. זה המספר שממנו מחסירים בכל חישובי הרווח בשורש העץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שלב 2: רווח המידע של מזג האוויר (outlook)</h2>
+    <p>
+      הרעיון: מחלקים את 14 הימים לפי ערכי <span dir="ltr">outlook</span>, מחשבים את האנטרופיה בתוך כל קבוצה, ולוקחים ממוצע משוקלל לפי גודל הקבוצה.
+      זו האי-ודאות שנשארת <em>אחרי</em> ששאלנו על מזג האוויר. הרווח הוא כמה אי-ודאות ירדה.
+    </p>
+<pre><code>Gain(outlook) = Info(play) − Info_outlook(play)
+Info_outlook(play) = Info(play | outlook) = Σ_j P(outlook = v_j) · Info(play | outlook = v_j)</code></pre>
+    <table>
+      <thead><tr><th><span dir="ltr">v<sub>j</sub></span></th><th>ימים (yes / no)</th><th><span dir="ltr">P(outlook = v<sub>j</sub>)</span></th><th><span dir="ltr">Info(play | outlook = v<sub>j</sub>)</span></th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">sunny</td><td>5 (2 / 3)</td><td>0.36</td><td><span dir="ltr">0.6log0.6+0.4log0.4 = 0.6·0.74+0.4·1.32 = 0.97</span></td></tr>
+        <tr><td dir="ltr">overcast</td><td>4 (4 / 0)</td><td>0.28</td><td>0</td></tr>
+        <tr><td dir="ltr">rainy</td><td>5 (3 / 2)</td><td>0.36</td><td><span dir="ltr">0.6log0.6+0.4log0.4 = 0.6·0.74+0.4·1.32 = 0.97</span></td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><span dir="ltr">Info<sub>outlook</sub>(play) = 0.36·0.97 + 0.36·0.97 = 0.698</span></li>
+      <li><span dir="ltr">Gain(outlook) = 0.94 − 0.698 = 0.242</span></li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/05-decision-trees/gain-outlook.png" alt="שקף חישוב רווח המידע של outlook: טבלה עם sunny, overcast ו-rainy, ההסתברויות 0.36, 0.28, 0.36 והאנטרופיות 0.97, 0, 0.97, ובתחתית Gain(outlook) = 0.242" loading="lazy">
+      <figcaption>חישוב רווח המידע של <span dir="ltr">outlook</span> כפי שהוא בשקף · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        עמודת הימים (yes / no) הוספנו מתוך הטבלה כדי שיהיה ברור מאיפה באות ההסתברויות; בשקף היא לא מופיעה.
+        בתא של <span dir="ltr">sunny</span> כתוב <span dir="ltr">0.6log0.6+0.4log0.4</span> בלי מינוס, אבל המספרים שבשורה (<span dir="ltr">0.74</span> ו-<span dir="ltr">1.32</span>) הם כבר הערכים החיוביים של <span dir="ltr">−log<sub>2</sub></span>, כך שהתוצאה חיובית.
+        ההסתברויות מעוגלות: <span dir="ltr">P(overcast) = 4/14</span> נכתב 0.28.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב סימן מינוס לפני הסכום: <span dir="ltr">Info<sub>outlook</sub>(play) = −Σ<sub>j</sub> P(outlook=v<sub>j</sub>) Info(play | outlook=v<sub>j</sub>)</span>. אבל זה ממוצע משוקלל של מספרים חיוביים, בלי מינוס, וכך גם השקף עצמו מחשב: <span dir="ltr">0.36·0.97 + 0.36·0.97 = 0.698</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ענף שבו כל הימים באותה תשובה (כאן <span dir="ltr">overcast</span>: 4 מתוך 4 <span dir="ltr">yes</span>) הוא בעל אנטרופיה 0, ולא תורם כלום לאי-הוודאות שנשארת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. תורכם: רווח המידע של שלוש התכונות האחרות</h2>
+    <p>אותה שיטה בדיוק. לכל תכונה נתונה ספירת הימים; חשבו את רווח המידע ורק אז פתחו את הפתרון שבשקף.</p>
+
+    <h3>טמפרטורה (<span dir="ltr">temperature</span>)</h3>
+    <p><span dir="ltr">hot</span>: 4 ימים (2 yes, 2 no) · <span dir="ltr">mild</span>: 6 ימים (4 yes, 2 no) · <span dir="ltr">cool</span>: 4 ימים (3 yes, 1 no)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th><span dir="ltr">v<sub>j</sub></span></th><th><span dir="ltr">P(temperature = v<sub>j</sub>)</span></th><th><span dir="ltr">Info(play | temperature = v<sub>j</sub>)</span></th></tr></thead>
+          <tbody>
+            <tr><td dir="ltr">hot</td><td>0.28</td><td>1</td></tr>
+            <tr><td dir="ltr">mild</td><td>0.43</td><td><span dir="ltr">0.67log0.67+0.33log0.33 = 0.67·0.58+0.33·1.6 = 0.92</span></td></tr>
+            <tr><td dir="ltr">cool</td><td>0.28</td><td><span dir="ltr">0.75log0.75+0.25log0.25 = 0.75·0.42+0.25·2 = 0.82</span></td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step"><strong>ממוצע משוקלל:</strong> <span dir="ltr">Info<sub>temperature</sub>(play) = 0.28·1 + 0.43·0.92 + 0.28·0.82 = 0.91</span></div>
+        <div class="reveal-step"><strong>רווח:</strong> <span dir="ltr">Gain(temperature) = 0.94 − 0.91 = 0.03</span></div>
+      </div>
+    </div>
+
+    <h3>לחות (<span dir="ltr">humidity</span>)</h3>
+    <p><span dir="ltr">high</span>: 7 ימים (3 yes, 4 no) · <span dir="ltr">normal</span>: 7 ימים (6 yes, 1 no)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th><span dir="ltr">v<sub>j</sub></span></th><th><span dir="ltr">P(humidity = v<sub>j</sub>)</span></th><th><span dir="ltr">Info(play | humidity = v<sub>j</sub>)</span></th></tr></thead>
+          <tbody>
+            <tr><td dir="ltr">high</td><td>0.5</td><td><span dir="ltr">0.57log0.57+0.43log0.43 = 0.57·0.8+0.43·1.22 = 0.98</span></td></tr>
+            <tr><td dir="ltr">normal</td><td>0.5</td><td><span dir="ltr">0.86log0.86+0.14log0.14 = 0.86·0.22+0.14·2.8 = 0.58</span></td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step"><strong>ממוצע משוקלל:</strong> <span dir="ltr">Info<sub>humidity</sub>(play) = 0.5·0.98 + 0.5·0.58 = 0.78</span></div>
+        <div class="reveal-step"><strong>רווח:</strong> <span dir="ltr">Gain(humidity) = 0.94 − 0.78 = 0.16</span></div>
+      </div>
+    </div>
+
+    <h3>רוח (<span dir="ltr">windy</span>)</h3>
+    <p><span dir="ltr">FALSE</span>: 8 ימים (6 yes, 2 no) · <span dir="ltr">TRUE</span>: 6 ימים (3 yes, 3 no)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th><span dir="ltr">v<sub>j</sub></span></th><th><span dir="ltr">P(windy = v<sub>j</sub>)</span></th><th><span dir="ltr">Info(play | windy = v<sub>j</sub>)</span></th></tr></thead>
+          <tbody>
+            <tr><td dir="ltr">FALSE</td><td>0.57</td><td><span dir="ltr">0.75log0.75+0.25log0.25 = 0.75·0.42+0.25·2 = 0.815</span></td></tr>
+            <tr><td dir="ltr">TRUE</td><td>0.43</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step"><strong>ממוצע משוקלל:</strong> <span dir="ltr">Info<sub>windy</sub>(play) = 0.57·0.815 + 0.43 = 0.89</span> (ה-0.43 הוא <span dir="ltr">0.43·1</span>).</div>
+        <div class="reveal-step"><strong>רווח:</strong> <span dir="ltr">Gain(windy) = 0.94 − 0.89 = 0.05</span></div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>ענף שבו חצי <span dir="ltr">yes</span> וחצי <span dir="ltr">no</span> (כמו <span dir="ltr">hot</span> או <span dir="ltr">TRUE</span> כאן) הוא כמו מטבע הוגן: האנטרופיה שלו 1, בלי לחשב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 12–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בחירת השורש והרמה הראשונה של העץ</h2>
+    <table>
+      <thead><tr><th>תכונה</th><th>החישוב</th><th>רווח מידע</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr"><strong>outlook</strong></td><td><span dir="ltr">0.94 − 0.698</span></td><td><strong>0.242</strong></td></tr>
+        <tr><td dir="ltr">temperature</td><td><span dir="ltr">0.94 − 0.91</span></td><td>0.03</td></tr>
+        <tr><td dir="ltr">humidity</td><td><span dir="ltr">0.94 − 0.78</span></td><td>0.16</td></tr>
+        <tr><td dir="ltr">windy</td><td><span dir="ltr">0.94 − 0.89</span></td><td>0.05</td></tr>
+      </tbody>
+    </table>
+    <p>
+      לרווח הגדול ביותר יש <span dir="ltr">outlook</span>, ולכן בשקף: <span dir="ltr">Selected Attribute outlook</span>. מזג האוויר הוא שורש העץ, ויוצאים ממנו שלושה ענפים:
+    </p>
+    <ul>
+      <li><span dir="ltr">overcast</span>: כל 4 הימים <span dir="ltr">yes</span>, אז הענף נגמר בתשובה <strong><span dir="ltr">Yes</span></strong>. אין מה לשאול יותר.</li>
+      <li><span dir="ltr">sunny</span>: 5 ימים מעורבים (2 yes, 3 no). צריך לשאול עוד שאלה.</li>
+      <li><span dir="ltr">rainy</span>: 5 ימים מעורבים (3 yes, 2 no). צריך לשאול עוד שאלה.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/05-decision-trees/tree-level1.png" alt="הרמה הראשונה של העץ: שורש Outlook, ענף overcast שמוביל לעלה Yes, וענפי sunny ו-rainy שמובילים כל אחד לטבלה של חמש שורות" loading="lazy">
+      <figcaption>הרמה הראשונה של העץ, עם טבלאות <span dir="ltr">sunny</span> ו-<span dir="ltr">rainy</span> שעוד צריך לפצל · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>בשקף הסיכום המרצה מקיפה באדום את <span dir="ltr">Gain(outlook) = 0.242</span> ומסמנת באדום <span dir="ltr">Selected Attribute outlook</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הענף sunny: מה שואלים אחרי "שמשי"?</h2>
+    <p>עכשיו עובדים רק עם 5 הימים השמשיים, ובודקים את שלוש התכונות שנשארו.</p>
+    <table>
+      <thead><tr><th dir="ltr">temperature</th><th dir="ltr">humidity</th><th dir="ltr">windy</th><th dir="ltr">play</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">hot</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">no</td></tr>
+        <tr><td dir="ltr">hot</td><td dir="ltr">high</td><td dir="ltr">TRUE</td><td dir="ltr">no</td></tr>
+        <tr><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">no</td></tr>
+        <tr><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td dir="ltr">mild</td><td dir="ltr">normal</td><td dir="ltr">TRUE</td><td dir="ltr">yes</td></tr>
+      </tbody>
+    </table>
+    <p><strong>נסו בעצמכם:</strong> חשבו את <span dir="ltr">Info(play)</span> של הענף, ואת רווח המידע של <span dir="ltr">temperature</span>, <span dir="ltr">humidity</span> ו-<span dir="ltr">windy</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>האנטרופיה של הענף:</strong> 2 yes ו-3 no, כלומר <span dir="ltr">p(Yes) = 0.4</span>, <span dir="ltr">p(No) = 0.6</span>:
+          <span dir="ltr">Info(play) = 0.4·1.322 + 0.6·0.737 = 0.971</span></div>
+        <div class="reveal-step"><strong>temperature:</strong>
+          <span dir="ltr">hot</span> (0.4): 2 no, אנטרופיה 0 · <span dir="ltr">mild</span> (0.4): 1 yes ו-1 no, <span dir="ltr">0.5·1+0.5·1 = 1</span> · <span dir="ltr">cool</span> (0.2): 1 yes, אנטרופיה 0.
+          <br><span dir="ltr">Info<sub>temperature</sub>(play) = 0.4</span>, <span dir="ltr">Gain(temperature) = 0.971 − 0.4 = 0.571</span></div>
+        <div class="reveal-step"><strong>humidity:</strong>
+          <span dir="ltr">high</span> (0.6): 3 no, אנטרופיה 0 · <span dir="ltr">normal</span> (0.4): 2 yes, אנטרופיה 0.
+          <br><span dir="ltr">Info<sub>humidity</sub>(play) = 0</span>, <span dir="ltr">Gain(humidity) = 0.971 − 0 = 0.971</span></div>
+        <div class="reveal-step"><strong>windy:</strong>
+          <span dir="ltr">FALSE</span> (0.6): 2 no ו-1 yes, <span dir="ltr">0.67·0.58+0.33·1.6 = 0.9166</span> · <span dir="ltr">TRUE</span> (0.4): 1 no ו-1 yes, אנטרופיה 1.
+          <br><span dir="ltr">Info<sub>windy</sub>(play) = 0.6·0.9166 + 0.4 = 0.95</span>, <span dir="ltr">Gain(windy) = 0.971 − 0.95 = 0.021</span></div>
+        <div class="reveal-step"><strong>הבחירה:</strong> הרווח הגדול ביותר הוא של <span dir="ltr">humidity</span> (0.971), ולכן <span dir="ltr">Selected Attribute humidity</span>.</div>
+      </div>
+    </div>
+    <p>
+      שימו לב למה <span dir="ltr">humidity</span> מושלמת כאן: היא מפרידה את הענף לגמרי. לחות גבוהה תמיד <span dir="ltr">no</span>, לחות רגילה תמיד <span dir="ltr">yes</span>.
+      כשאחרי השאלה לא נשארת שום אי-ודאות, הרווח שווה לכל האנטרופיה של הענף.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/05-decision-trees/tree-sunny.png" alt="העץ אחרי פיצול הענף sunny: Outlook, ומתחת ל-sunny צומת Humidity עם high שמוביל ל-No ו-normal שמוביל ל-Yes; ענף rainy עדיין טבלה" loading="lazy">
+      <figcaption>העץ אחרי שהענף <span dir="ltr">sunny</span> פוצל לפי לחות · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 17–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. הענף rainy והעץ הסופי</h2>
+    <p>אותו תהליך על 5 הימים הגשומים:</p>
+    <table>
+      <thead><tr><th dir="ltr">temperature</th><th dir="ltr">humidity</th><th dir="ltr">windy</th><th dir="ltr">play</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td dir="ltr">cool</td><td dir="ltr">normal</td><td dir="ltr">TRUE</td><td dir="ltr">no</td></tr>
+        <tr><td dir="ltr">mild</td><td dir="ltr">normal</td><td dir="ltr">FALSE</td><td dir="ltr">yes</td></tr>
+        <tr><td dir="ltr">mild</td><td dir="ltr">high</td><td dir="ltr">TRUE</td><td dir="ltr">no</td></tr>
+      </tbody>
+    </table>
+    <p><strong>נסו בעצמכם</strong> לפני שפותחים: איזו תכונה תיבחר כאן?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>האנטרופיה של הענף:</strong> 3 yes ו-2 no, <span dir="ltr">Info(play) = 0.971</span>.</div>
+        <div class="reveal-step"><strong>temperature:</strong>
+          <span dir="ltr">hot</span> (0): אין ימים · <span dir="ltr">mild</span> (0.6): 2 yes ו-1 no, <span dir="ltr">0.9166</span> · <span dir="ltr">cool</span> (0.4): 1 yes ו-1 no, אנטרופיה 1.
+          <br><span dir="ltr">Info<sub>temperature</sub>(play) = 0.4 + 0.55 = 0.95</span>, <span dir="ltr">Gain(temperature) = 0.971 − 0.95 = 0.021</span></div>
+        <div class="reveal-step"><strong>humidity:</strong>
+          <span dir="ltr">high</span> (0.4): 1 yes ו-1 no, אנטרופיה 1 · <span dir="ltr">normal</span> (0.6): 2 yes ו-1 no, <span dir="ltr">0.9166</span>.
+          <br><span dir="ltr">Info<sub>humidity</sub>(play) = 0.4 + 0.55 = 0.95</span>, <span dir="ltr">Gain(humidity) = 0.971 − 0.95 = 0.021</span></div>
+        <div class="reveal-step"><strong>windy:</strong>
+          <span dir="ltr">FALSE</span> (0.6): 3 yes, אנטרופיה 0 · <span dir="ltr">TRUE</span> (0.4): 2 no, אנטרופיה 0.
+          <br><span dir="ltr">Info<sub>windy</sub>(play) = 0</span>, <span dir="ltr">Gain(windy) = 0.971 − 0 = 0.971</span></div>
+        <div class="reveal-step"><strong>הבחירה:</strong> <span dir="ltr">Selected Attribute windy</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>בשקף של הענף הגשום כתוב <span dir="ltr">0.4·1.322 + 0.6·0.737 = 0.971</span>, אותה שורה כמו בענף השמשי. אבל כאן <span dir="ltr">p(Yes) = 0.6</span> ו-<span dir="ltr">p(No) = 0.4</span>, אז החישוב הנכון הוא <span dir="ltr">0.6·0.737 + 0.4·1.322</span>. התוצאה זהה: 0.971.</p>
+    </aside>
+    <p>העץ הסופי:</p>
+    <ul>
+      <li><span dir="ltr">outlook = overcast</span> ← <span dir="ltr">Yes</span></li>
+      <li><span dir="ltr">outlook = sunny</span> ← לפי לחות: <span dir="ltr">high</span> ← <span dir="ltr">No</span>, <span dir="ltr">normal</span> ← <span dir="ltr">Yes</span></li>
+      <li><span dir="ltr">outlook = rainy</span> ← לפי רוח: <span dir="ltr">TRUE</span> ← <span dir="ltr">No</span>, <span dir="ltr">FALSE</span> ← <span dir="ltr">Yes</span></li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/05-decision-trees/tree-final.png" alt="העץ הסופי: Outlook בשורש; sunny מוביל ל-Humidity (high ל-No, normal ל-Yes); rainy מוביל ל-Windy (TRUE ל-No, FALSE ל-Yes); overcast מוביל ל-Yes" loading="lazy">
+      <figcaption>העץ הסופי של תרגיל הגולף (כותרת השקף נשארה "<span dir="ltr">First level of the tree</span>") · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>בשני הענפים המרצה מקיפה באדום את הרווח 0.971: <span dir="ltr">humidity</span> מתחת ל-<span dir="ltr">sunny</span>, ו-<span dir="ltr">windy</span> מתחת ל-<span dir="ltr">rainy</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 23–28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. השיטה כולה בשבעה צעדים</h2>
+    <p>כך נבנה העץ בדוגמה, צעד אחרי צעד:</p>
+    <ol>
+      <li>מחשבים את האנטרופיה של עמודת ההחלטה: <span dir="ltr">Info(play)</span>.</li>
+      <li>לכל תכונה מחלקים את השורות לפי הערכים שלה <span dir="ltr">v<sub>j</sub></span>, ולכל ערך מחשבים <span dir="ltr">P(attribute = v<sub>j</sub>)</span> ו-<span dir="ltr">Info(play | attribute = v<sub>j</sub>)</span>.</li>
+      <li>ממוצע משוקלל: <span dir="ltr">Info<sub>attribute</sub>(play) = Σ<sub>j</sub> P(attribute = v<sub>j</sub>) · Info(play | attribute = v<sub>j</sub>)</span>.</li>
+      <li>רווח: <span dir="ltr">Gain(attribute) = Info(play) − Info<sub>attribute</sub>(play)</span>.</li>
+      <li>בוחרים את התכונה עם הרווח הגדול ביותר ושמים אותה בצומת.</li>
+      <li>ענף שכל השורות בו באותה תשובה (אנטרופיה 0) נגמר בתשובה, כמו <span dir="ltr">overcast</span> ← <span dir="ltr">Yes</span>.</li>
+      <li>חוזרים על הכול בכל ענף שנשאר מעורב, רק עם השורות שלו ועם התכונות שעוד לא נבחרו.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>רווח מידע = האנטרופיה לפני השאלה פחות האנטרופיה הממוצעת אחריה. תכונה שמפרידה את השורות לקבוצות "טהורות" מקבלת את הרווח הגבוה ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 10–28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. תרגילים 4 ו-5: שלבי ה-KDD על נתונים רפואיים</h2>
+    <p>
+      אחרי הגולף מגיעים שני תרגילים שעוברים על ששת שלבי תהליך
+      <span class="term" data-term="kdd">גילוי ידע במאגרי נתונים</span> (<span dir="ltr">KDD</span>) על טבלאות "נתוני אימון". בשניהם יש בכוונה בעיות בנתונים.
+    </p>
+
+    <h3>תרגיל 4: ניבוי מצב לחץ דם</h3>
+    <figure class="pdf-figure">
+      <img src="../figures/05-decision-trees/blood-pressure-table.png" alt="טבלת נתוני האימון של תרגיל 4: מספר נבדק, גיל, מין, BMI, כולסטרול, סוכר ולחץ דם לתשעה נבדקים, עם תאים מסומנים בצהוב" loading="lazy">
+      <figcaption>טבלת נתוני האימון של תרגיל 4, עם התאים שהמרצה סימנה בצהוב · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 29</figcaption>
+    </figure>
+
+    <h3>תרגיל 5: המלצה על דיאטה</h3>
+    <table>
+      <thead><tr><th>מס׳ לקוח</th><th>גיל</th><th>מגדר</th><th dir="ltr">BMI</th><th>רמת כולסטרול</th><th>יתר לחץ דם</th><th>רמת סוכר</th><th>רמת טריגליצרידים</th><th>סוג דיאטה</th></tr></thead>
+      <tbody>
+        <tr><td>001</td><td>24</td><td>נ</td><td>35.3</td><td>288</td><td>תקין</td><td>78</td><td>תקינה</td><td>חלבונים</td></tr>
+        <tr><td>002</td><td>34</td><td>?</td><td>31.2</td><td>328</td><td>תקין</td><td>133</td><td>גבוהה</td><td>קטוגנית</td></tr>
+        <tr><td>003</td><td dir="ltr">AA</td><td>ז</td><td>42.4</td><td>293</td><td>תקין</td><td>158</td><td>גבוהה</td><td>קטוגנית</td></tr>
+        <tr><td>004</td><td>45</td><td>ז</td><td>21.8</td><td>324</td><td>גבוה</td><td>?</td><td>גבוהה</td><td>ים תיכוני</td></tr>
+        <tr><td>005</td><td>22</td><td>ז</td><td>27.5</td><td>296</td><td>גבוה</td><td>82</td><td>גבוהה</td><td>ים תיכוני</td></tr>
+        <tr><td>006</td><td>21</td><td>נ</td><td>28.2</td><td>262</td><td>גבוה</td><td>185</td><td>גבוהה</td><td>קטוגנית</td></tr>
+        <tr><td>007</td><td>33</td><td>ז</td><td>43.4</td><td>176</td><td>תקין</td><td>85</td><td>תקינה</td><td>חלבונים</td></tr>
+        <tr><td>008</td><td>44</td><td>נ</td><td>20.8</td><td>268</td><td>גבוה</td><td>96</td><td>גבוהה</td><td>ים תיכוני</td></tr>
+        <tr><td>009</td><td>42</td><td>נ</td><td>36.8</td><td>283</td><td>גבוה</td><td>85</td><td>?</td><td>ים תיכוני</td></tr>
+        <tr><td>010</td><td>44</td><td>נ</td><td>29.8</td><td>320</td><td>תקין</td><td>89</td><td>תקינה</td><td>חלבונים</td></tr>
+        <tr><td>011</td><td>32</td><td>ז</td><td>23.3</td><td>245</td><td>?</td><td>152</td><td>גבוהה</td><td>קטוגנית</td></tr>
+        <tr><td>012</td><td>25</td><td>נ</td><td>32.4</td><td>321</td><td>תקין</td><td>92</td><td>תקינה</td><td dir="ltr">AA</td></tr>
+      </tbody>
+    </table>
+
+    <h3>השאלות בכל שלב</h3>
+    <table>
+      <thead><tr><th>שלב</th><th>מה עושים (לשני התרגילים)</th><th>השאלה בתרגיל 4</th><th>השאלה בתרגיל 5</th></tr></thead>
+      <tbody>
+        <tr><td>1. בחירת נתונים (<span dir="ltr">Selection</span>)</td><td>בוחרים אילו עמודות רלוונטיות לשאלה. אילו שדות תשתמשו בהם ולמה?</td><td>"מה מצב לחץ הדם של הלקוח? תקין/גבוה/גבוה מאוד"</td><td>"איזו דיאטה רצוי להמליץ לאדם?"</td></tr>
+        <tr><td>2. ניקוי הנתונים (<span dir="ltr">Preprocessing</span>)</td><td>בודקים אם חסרים ערכים או נתונים חריגים. אילו בעיות יכולות להיות בנתונים?</td><td colspan="2">אותה שאלה בשני התרגילים</td></tr>
+        <tr><td>3. שינוי נתונים (<span dir="ltr">Transformation</span>)</td><td>באיזה אופן נוסף ניתן לייצג את העמודות המספריות, וכיצד זה יכול לסייע לקבלת התשובה?</td><td colspan="2">אותה שאלה בשני התרגילים</td></tr>
+        <tr><td>4. גילוי דפוסים (<span dir="ltr">Data Mining</span>)</td><td>מחפשים תבניות</td><td>מה מאפיין אנשים בעלי לחץ דם גבוה מאוד? ומה מאפיין אנשים בעלי לחץ דם נמוך?</td><td>מה מאפיין אנשים שמומלצת להם דיאטה קטוגנית? ודיאטה ים תיכונית?</td></tr>
+        <tr><td>5. הערכת התובנות (<span dir="ltr">Evaluation</span>)</td><td>בודקים אם הדפוסים אמיתיים או מקריים; אפשר להשוות לקבוצות אחרות בנתונים. האם יש מספיק נתונים כדי להסיק מסקנה אמינה?</td><td colspan="2">אותה שאלה בשני התרגילים</td></tr>
+        <tr><td>6. הצגת הידע (<span dir="ltr">Presentation</span>)</td><td>חושבים על דרך גרפית או טבלאית להציג את התוצאות</td><td colspan="2">אותה שאלה בשני התרגילים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בשקפים של שני התרגילים יש רק שאלות, בלי תשובות. אלה תרגילים לעבודה בכיתה. הפתרון היחיד שאפשר לקרוא מהשקפים עצמם הוא אילו תאים בעייתיים, בשלב הניקוי.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> מצאו את כל התאים הבעייתיים בשתי הטבלאות.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>תרגיל 4 (מה שהמרצה סימנה בצהוב בשקף):</strong> שלושה ערכים חסרים (<span dir="ltr">?</span>): סוכר של נבדק 3000, לחץ דם של נבדק 4000 ו-<span dir="ltr">BMI</span> של נבדק 5000. גיל <span dir="ltr">1555</span> של נבדק 7000, ערך בלתי אפשרי. מין <span dir="ltr">ddd</span> של נבדק 8000, ערך לא חוקי.</div>
+        <div class="reveal-step"><strong>תרגיל 5 (פתרון שלנו, לא מהשקפים; כאן אין סימון בשקף):</strong> ערכים חסרים (<span dir="ltr">?</span>): מגדר של 002, רמת סוכר של 004, רמת טריגליצרידים של 009 ויתר לחץ דם של 011. ערך לא חוקי <span dir="ltr">AA</span>: גיל של 003 וסוג דיאטה של 012.</div>
+        <div class="reveal-step">איך מטפלים בערכים כאלה? זה הנושא של <a href="06-data-cleaning.html">הפרק על סוגי נתונים וניקוי נתונים</a>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>בשקף 40 כתובה הכותרת "תרגיל 4: ניבוי מצב לחץ דם", אבל התוכן שלו (דיאטה קטוגנית וים תיכונית) שייך לתרגיל 5. זו כותרת שנשארה בטעות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 29–42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. מה לקחת מכאן על KDD</h2>
+    <p>שקף הסיכום של החלק הזה בהרצאה (<span dir="ltr">Key Takeaways</span>):</p>
+    <ul>
+      <li>KDD הופך נתונים גולמיים לידע שאפשר לפעול לפיו (<span dir="ltr">actionable knowledge</span>).</li>
+      <li>זה תהליך רב-שלבי ואיטרטיבי: חוזרים אחורה ומשפרים.</li>
+      <li>הוא חיוני לקבלת החלטות מבוססת נתונים בימינו.</li>
+      <li>השימושים שלו חוצים את כל התעשיות.</li>
+      <li>לפי השקף, העתיד צופן אפשרויות מרגשות בשילוב עם בינה מלאכותית.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>עץ ההחלטה של הגולף הוא דוגמה לשלב גילוי הדפוסים (<span dir="ltr">Data Mining</span>); תרגילים 4 ו-5 מראים שלפניו ואחריו יש עוד חמישה שלבים, ושנתונים אמיתיים צריך קודם לנקות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מהו <span dir="ltr">Info(play)</span> של כל 14 הימים בנתוני הגולף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.971 היא האנטרופיה של ענף sunny או rainy (5 ימים), לא של כל הנתונים.">0.971</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 9 yes ו-5 no: 0.64·0.644 + 0.36·1.474 = 0.94.">0.94</button></li>
+        <li><button data-feedback="0.242 הוא רווח המידע של outlook, לא האנטרופיה של עמודת play.">0.242</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו תכונה נבחרה לשורש העץ, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לחות קיבלה רווח 0.16 בשורש, פחות מ-outlook.">humidity, כי הרווח שלה 0.16</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 0.242 הוא הרווח הגבוה מבין ארבע התכונות (0.03, 0.16, 0.05).">outlook, כי הרווח שלה 0.242 הוא הגבוה ביותר</button></li>
+        <li><button data-feedback="0.03 הוא הרווח הנמוך ביותר. בוחרים את הגבוה ביותר, לא את הנמוך.">temperature, כי הרווח שלה 0.03 הוא הנמוך ביותר</button></li>
+        <li><button data-feedback="רוח קיבלה רווח 0.05 בשורש. היא נבחרה רק מאוחר יותר, בענף rainy.">windy, כי הרווח שלה 0.05</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה הענף <span dir="ltr">overcast</span> נגמר מיד בתשובה <span dir="ltr">Yes</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. 4 מתוך 4 ימים הם yes, ולכן Info(play | outlook = overcast) = 0 ואין מה לשאול יותר.">כי כל 4 הימים בו הם yes, והאנטרופיה שלו 0</button></li>
+        <li><button data-feedback="לא. ההסתברות של overcast (0.28) היא כמה ימים בענף, והיא לא קובעת אם הענף נגמר.">כי ההסתברות שלו הקטנה ביותר</button></li>
+        <li><button data-feedback="לא. גם בענף הזה היו נשארות תכונות לשאול עליהן; עוצרים כי אין בו אי-ודאות.">כי לא נשארו תכונות לשאול עליהן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הנוסחה של רווח המידע של תכונה <span dir="ltr">A</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסדר הפוך: כך יוצא מספר שלילי. מחסירים את האנטרופיה שאחרי מהאנטרופיה שלפני.">Info<sub>A</sub>(play) − Info(play)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Gain(A) = Info(play) − Info_A(play): כמה אי-ודאות ירדה בזכות השאלה על A.">Info(play) − Info<sub>A</sub>(play)</button></li>
+        <li><button data-feedback="לא. Info_A(play) הוא האי-ודאות שנשארת, לא הרווח.">Info<sub>A</sub>(play) בלבד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בענף <span dir="ltr">sunny</span>, איזו תכונה נבחרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="temperature קיבלה 0.571 בענף הזה, פחות מלחות.">temperature</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Gain(humidity) = 0.971 − 0 = 0.971: לחות גבוהה תמיד no, רגילה תמיד yes.">humidity</button></li>
+        <li><button data-feedback="windy קיבלה רק 0.021 בענף sunny. היא נבחרה בענף rainy.">windy</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בענף <span dir="ltr">rainy</span>, מה רווח המידע של <span dir="ltr">windy</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.021 הוא הרווח של temperature ושל humidity בענף הזה.">0.021</button></li>
+        <li><button data-feedback="0.05 הוא הרווח של windy בשורש, על כל 14 הימים.">0.05</button></li>
+        <li><button data-correct="true" data-feedback="נכון. FALSE תמיד yes ו-TRUE תמיד no, אז Info_windy(play) = 0 והרווח הוא 0.971 − 0 = 0.971.">0.971</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי העץ הסופי, מה התשובה ליום גשום (<span dir="ltr">rainy</span>) עם רוח (<span dir="ltr">windy = TRUE</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. rainy מוביל לצומת Windy, ו-TRUE מוביל ל-No.">No</button></li>
+        <li><button data-feedback="Yes הוא התשובה ליום גשום בלי רוח (FALSE).">Yes</button></li>
+        <li><button data-feedback="ביום גשום לא שואלים על לחות; העץ שואל שם על רוח.">צריך לבדוק גם את הלחות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נותנים השקפים כפתרון לשלבי ה-KDD בתרגילים 4 ו-5?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. השקפים לא מציגים עץ החלטה לתרגילים האלה.">עץ החלטה מלא לכל תרגיל</button></li>
+        <li><button data-feedback="לא. בשקפים אין חישובי אנטרופיה לתרגילים האלה.">חישוב רווח מידע לכל עמודה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכל שלב יש רק שאלות לעבודה בכיתה. בתרגיל 4 המרצה גם סימנה בצהוב את התאים הבעייתיים.">רק שאלות לכל שלב, בלי תשובות</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

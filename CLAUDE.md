@@ -1,7 +1,19 @@
-# Study Hub — how to build a course
+# Study Map — how to build a course
+
+Live at https://nivbadichi.github.io/study-map/ (GitHub Pages from `main`; a push publishes).
+Idea and inspiration: the study-hub site by niv1999 (https://niv1999.github.io/study-hub/); keep the
+credit in the home page footer and the README.
 
 This repo is a static study site (Hebrew, right-to-left) with one site per university course.
 It is served as plain files (GitHub Pages, or `START-HERE.bat` locally). No build step, no packages.
+
+## Hebrew everywhere (the owner's order, 2026-12-02)
+
+Everything a reader sees is Hebrew and right-to-left, like the classmate's site it is modelled on:
+headings, chapters, quizzes, glossary definitions, buttons. The slides are mostly in English, so
+explain in Hebrew and give the lecturer's English term once in brackets, e.g. אנטרופיה (Entropy),
+wrapped in `<span dir="ltr">`. Only code, formulas and file names stay in English. `titleEn` in
+course.js is kept for search only and is not shown.
 
 ## The rule that matters most
 
@@ -48,15 +60,34 @@ A lesson page holds only its `<section class="lesson-block">` blocks.
    exercises with the solution behind a `reveal`, a `callout-exam` where the lecturer stressed
    something, slide figures where a picture explains better, and 6–8 quiz questions at the end.
 5. Fill `glossary.js` with every term the lessons mark as `<span class="term" data-term="slug">`.
-6. Add the course to `courses.js` under its semester (newest semester first).
+6. Add the course to `courses.js` under its semester (newest semester first), with `chapters:` set
+   to the number of real (not "soon") chapters, so its card shows progress before it is first
+   opened. The checker fails if that number and `course.js` disagree; update it with each lecture.
 7. `node tools/check.mjs` must end with 0 errors. Then open the pages in a browser.
+
+## A course that is still running
+
+Most courses are added while the semester is on. Lay out the whole course from day one:
+
+- Every syllabus meeting not taught yet is a chapter with `soon: true` (and `when: 'מפגש 8'`) and the
+  syllabus wording as `desc`. It needs no `id` and no page. The engine shows it on the course map and in
+  the side menu as "בקרוב" (an outline, not clickable) and leaves it out of progress, search and
+  previous/next. Never write content for it from outside knowledge.
+- When the owner sends a new lecture: copy it to `sources/` (`lecture-NN.pdf`), read all of it, then turn
+  its `soon` chapter(s) into real ones (give each an `id`, remove `soon`, write `topics/<id>.html`), add
+  its terms to `glossary.js` and the file to `resources`. A lecture that covers more or less than the
+  syllabus said gets the chapters it really teaches; move or rename the `soon` ones to match.
+- New material for a chapter that already exists (exercise solutions, a past exam, a recording) goes
+  into that chapter or the exam-prep unit; never change a fact without the new file saying so.
+- Saved progress is kept by chapter `id`, so never rename an `id` once a chapter is published.
+- `node tools/check.mjs` warns when a `soon` chapter already has a page (forgot to remove `soon`).
 
 ## Components (all in the template)
 
 | Markup | What it is |
 |---|---|
 | `section.lesson-block > h2` | a block; its `h2` also feeds the in-page contents on wide screens |
-| `aside.callout.callout-key / -note / -warn / -exam` | key idea / note / watch out / important for the exam |
+| `aside.callout.callout-key / -note / -warn / -exam` | key idea / note / watch out / important for the exam; the engine adds the label and icon, so do not write "רעיון מרכזי:" in the text |
 | `div.reveal > button.reveal-btn + div.reveal-body[hidden]` | hidden solution; `div.reveal-step` for steps |
 | `div.quiz > p.quiz-q + ul.quiz-opts > li > button` | instant question; exactly one `data-correct="true"`, every option gets `data-feedback` |
 | `div.exam > ol.exam-q-list > li.exam-q` | practice exam: `h3.exam-q-title` + `ul.quiz-opts.exam-opts`; graded on submit |
@@ -71,6 +102,26 @@ Text that is English or code inside Hebrew: wrap it in `<span dir="ltr">`. Code 
 
 ## Design
 
-Warm cream palette, Heebo, one accent colour per unit (eight, then they repeat), light and dark
-themes. All colours are tokens in `assets/style.css`; never hard-code a colour in a lesson or viz.
-Change the look in `assets/style.css` only, and it changes for every course at once.
+"Highlighter night" (chosen by the owner on 2026-12-02): a dark navy frame (the side menu, the
+course and home heroes, flashcard fronts) around pale blue pages; a lime highlighter that marks
+what matters (where you are in the menu, key words, section titles, right answers, the main
+button); one bold colour per unit (eight, then they repeat) used as full colour fields: the
+lesson cover, the unit bands on the map, the course card covers. Rubik for headings, IBM Plex
+Sans Hebrew for text, JetBrains Mono for code and terms. Drawn line icons, no emoji in the
+interface. Main buttons are "chunky": a darker edge underneath that you press into. All colours
+are tokens in `assets/style.css`; never hard-code a colour in a lesson or viz. Change the look in
+`assets/style.css` only (the fonts load from there too), and it changes for every course at once.
+
+The engine also gives every course, with no work per course: search over chapters, terms and
+pages inside the course (Ctrl+K or "/"; the home page has no search, the owner's call of
+2026-12-02), the course map as a path with "next up", progress as one segment per chapter in its
+unit colour, "continue where you stopped" on the map. The home page has no overall progress:
+progress belongs to each course, so each course card carries its own (percent, chapters done,
+segments) and its own "continue where you stopped"; a semester with one course shows one wide
+card. A week
+strip of the days you studied (kept in the browser), flashcards built from `glossary.js`,
+lettered quiz options (א ב ג ד) with a running tally, a reading-progress line, question pips in
+practice exams, and confetti with a short message when a chapter is finished. Motion follows one
+rule: nothing animates on keyboard actions; the highlighter stroke under a section title the
+first time you reach it, the flashcard flip and the confetti are the moments that move; clickable
+cards light up softly under the mouse; everything respects reduced motion.

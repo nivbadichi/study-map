@@ -7,21 +7,87 @@
 - Built the shared design (`assets/style.css`) and engine (`assets/hub.js`), the home page, the starter
   course (`courses/_template`), the checker and the new-course tool, run files (START-HERE.bat, Docker),
   and the guide for adding courses (`CLAUDE.md`). Why one shared engine: `docs/decisions.md`.
+- Redesign, same day ("make it way better"): the "study desk" look (paper with dot grid and grain,
+  Frank Ruhl Libre headings, drawn icons instead of emoji, softer callouts without the coloured side
+  bar), and new study tools in the engine: search (Ctrl+K or "/"), the course map as a path with
+  "next up" and a continue button, "continue where you stopped" on the home page, flashcards from
+  the glossary with "I knew it" saved per term, a quiz tally per chapter, a reading-progress line,
+  question pips and a score ring in practice exams, a toast and a small burst when a chapter is done,
+  a greeting by time of day on the home page. Precedents: learning paths (Duolingo, Brilliant),
+  the command menu (shadcn/cmdk, Raycast), flashcards (Anki, Quizlet); ideas only, no code taken.
+
+- Second redesign, same day ("way too simple ... more approachable"): after looking at component
+  libraries (Magic UI's demos: the cursor spotlight card, the dock; ideas only, no code taken) and
+  real learning products (Duolingo and Brilliant style paths, Codecademy, Khan), the owner picked
+  "Highlighter night" from three directions. Navy frame, lime highlighter, bold unit colours,
+  Rubik and IBM Plex Sans Hebrew, chunky press buttons, lesson covers in the unit colour, unit
+  bands on the map, segmented progress, a week strip of study days, lettered quiz options,
+  confetti on finishing a chapter, a highlighter stroke under section titles, and a soft light
+  under the mouse on clickable cards. The grain and dot grid are gone. The study-desk look was
+  never saved in git, so its only copy is a temporary backup on this computer.
 
 ## Proven
 - `node tools/check.mjs`: 0 errors on the starter course; a deliberately broken copy was flagged
   (wrong id, missing glossary word, quiz with no right answer, broken link, missing script).
-- In a browser over a local server: course map, lesson page, quiz, hidden solution, mark-as-done and
-  progress, glossary hover and glossary page with search and filter, practice exam with score and best
-  score, materials page, home page empty and with cards, dark mode, phone layout with the menu open.
+- In a browser over a local server, after the redesign: the course map path with done, next and
+  ahead stations (with a temporary six-chapter course, removed after), the lesson header, mark-done
+  with the burst and toast, quiz feedback and tally, search with highlighted matches, flashcards
+  flip and answer, home page empty and with cards, resume card and overall ring, practice exam
+  grading with pips and ring, dark mode, and a phone width (375px) with no sideways scrolling.
+  The browser console showed no errors.
+- After the second redesign, with a temporary six-chapter course (removed after): course map,
+  lesson cover, highlighter stroke, quiz letters and feedback, mark-done with confetti and the
+  message, home page with cards, resume and overall progress, the empty home page, flashcards,
+  the week strip with three study days, dark mode, and a phone width (375px) with no sideways
+  scrolling. No console errors. The checker: 0 errors.
+
+## First real course (2026-12-02): שיטות בגילוי ידע, ד״ר שולה שצמן
+- Folder `courses/knowledge-discovery`. Sources: the syllabus, the first-meeting deck (intro-kdd.pdf),
+  lectures 2 to 6, the Colab guide. 23 chapters in 7 units, 115 slide pictures (shrunk to 11.4 MB;
+  originals were only in a temporary backup), a glossary of 294 terms, and six "coming soon"
+  chapters (meetings 8 to 13, from the syllabus) in an eighth unit.
+- The owner's order: the course is still running, so each new lecture is added as it comes, and the
+  same for future courses. How: `CLAUDE.md`, "A course that is still running". The engine shows
+  soon chapters greyed with a clock on the map and in the side menu, and leaves them out of progress.
+- The whole site is Hebrew and right-to-left (his order, `CLAUDE.md` "Hebrew everywhere"). The
+  glossary keeps the English term from the slides as the headword, with the Hebrew explanation under
+  it, so a word seen on a slide can be looked up.
+- Slide mistakes keep the slide's value with a warning box beside it; our own worked answers are
+  marked "פתרון שלנו, לא מהשקפים". Guest lecturers are named in the source tags.
+- Grading: the owner ruled on 2026-12-02 that the syllabus is current (exam 40%, exercises 40%,
+  project 20%, pass with 60). The first-meeting slide's other split was removed from the banner.
+- Left out: the YouTube link on intro-kdd.pdf p59 (its last character could not be read).
+- Proven in a browser over a local server: the course map with the soon unit and the banner note,
+  chapter pages (pictures load and stay sharp, quizzes answer, hover terms, h3 subheadings), the
+  glossary, the home page card, dark mode, a 375px phone width with no sideways scrolling, no
+  console errors. The checker: 0 errors, 0 warnings. Every picture path in the chapters exists.
+- Not proven: every one of the 23 chapters opened by hand (three were); the facts in each chapter
+  against the slides were checked by the writers only.
+
+## Home page redesign and going public (2026-12-02)
+- His words: "drop the search bar, and the global progress bar, a progress bar is individual for each
+  course". The home page has no search and no all-courses progress. Each course card carries its own
+  progress (percent on the colour field, chapters done, one segment per chapter) and its own
+  "continue where you stopped" (kept per course in the browser). A semester with one course shows one
+  wide card. `courses.js` gives each course `chapters:` so the card shows progress before the course
+  is opened; the checker fails if it disagrees with `course.js`. Search inside a course is kept.
+- Precedents: Coursera's "My learning" and Khan Academy's course list (a progress bar and a "continue"
+  per course, no total); ideas only.
+- Published on his word ("public give it a diffrent name, and give credits ... to the user that
+  invented the OG studyhub"; hosting: "which ever doesnt cost money"): public repo
+  https://github.com/nivbadichi/study-map, served free by GitHub Pages at
+  https://nivbadichi.github.io/study-map/. The course files in `sources/` are public with it; he
+  chose that knowingly. Credit to niv1999 in the home footer and the README.
+- Proven: the home page in a browser at desktop, phone (375px) and dark mode, the card's link and its
+  continue button go to the right pages, no console errors, the checker 0 errors.
 
 ## Not checked yet
 - Opening pages by double-click (file://) in a real browser.
 - The Docker image was not built (it would download the nginx image).
-- The GitHub check workflow has not run (nothing is on GitHub).
+- A real phone (only a phone-sized window was tried); Safari.
 
 ## Next
-1. The owner gives the first course: its name, semester, and the course files (slides, exercises,
-   solutions, exams, syllabus). Then follow `CLAUDE.md` "Adding a course".
-2. Ask the owner before putting it on GitHub. GitHub Pages on a free account needs a public repo, and
-   the course files in `sources/` would then be public too.
+1. When lecture 7 or later arrives: follow `CLAUDE.md` "A course that is still running" (turn the
+   matching soon chapter into a real one; never rename a chapter id), update `chapters:` in
+   `courses.js`, run the checker, commit and push (the push publishes the site).
+2. A new course: follow `CLAUDE.md` "Adding a course".

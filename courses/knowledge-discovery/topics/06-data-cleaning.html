@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סוגי נתונים וניקוי נתונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="06-data-cleaning">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: להכיר את הנתונים לפני שכורים אותם</h2>
+    <p>
+      בעץ הגולף הנתונים היו נקיים ומסודרים. בתרגילי לחץ הדם והדיאטה כבר ראינו את המציאות: סימני שאלה במקום ערכים, גיל 1555, מין "<span dir="ltr">ddd</span>".
+      לפני שמחפשים דפוסים צריך לדעת שני דברים: <strong>איזה סוג נתון</strong> יש בכל עמודה (כי זה קובע מה מותר לחשב עליה),
+      ו<strong>איך מתקנים</strong> נתונים חסרים, שגויים או רועשים.
+    </p>
+    <p>זה החלק של הכנת הנתונים בתהליך ה-<span dir="ltr">KDD</span>: שלב הניקוי (<span dir="ltr">Preprocessing</span>) שלפני הכרייה.</p>
+    <aside class="callout callout-key">
+      <p>סוג התכונה קובע איזה ממוצע מותר לחשב עליה; ניקוי הנתונים קובע אם אפשר לסמוך על מה שנמצא בהם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 29, 44–54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. אובייקטים ותכונות</h2>
+    <p>
+      מאגר נתונים בנוי מ<span class="term" data-term="data-object">אובייקטי נתונים</span> (<span dir="ltr">Data objects</span>). כל אובייקט מייצג ישות:
+      לקוחות במאגר מכירות, מטופלים במאגר רפואי, סטודנטים במאגר של אוניברסיטה. שמות נוספים לאותו דבר: <span dir="ltr">samples, examples, instances, data points, objects</span>.
+      במסד נתונים, אובייקט הוא שורה (<span dir="ltr">tuple</span>).
+    </p>
+    <p>
+      את האובייקטים מתארות <span class="term" data-term="attribute">תכונות</span> (<span dir="ltr">Attributes</span>): שדה נתונים שמייצג מאפיין של האובייקט, למשל
+      <span dir="ltr">customer_ID, name, address</span>. במסד נתונים, תכונה היא עמודה. לאותו מושג יש שמות שונים בתחומים שונים:
+    </p>
+    <table>
+      <thead><tr><th>תחום</th><th>השם לתכונה</th></tr></thead>
+      <tbody>
+        <tr><td>מחסני נתונים (<span dir="ltr">data warehousing</span>)</td><td dir="ltr">Dimension</td></tr>
+        <tr><td>למידת מכונה (<span dir="ltr">machine learning</span>)</td><td dir="ltr">Feature</td></tr>
+        <tr><td>סטטיסטיקה (<span dir="ltr">statistics</span>)</td><td dir="ltr">Variable</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>הערכים שנמדדו בפועל נקראים תצפיות (<span dir="ltr">observations</span>).</li>
+      <li>אוסף התכונות של אובייקט נקרא <span class="term" data-term="feature-vector">וקטור תכונות</span> (<span dir="ltr">attribute vector / feature vector</span>).</li>
+      <li>התפלגות של תכונה אחת נקראת חד-משתנית (<span dir="ltr">univariate</span>), ושל שתי תכונות דו-משתנית (<span dir="ltr">bivariate</span>).</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>בטבלת הגולף מהפרק הקודם: כל יום הוא אובייקט (שורה), ו-<span dir="ltr">outlook</span>, <span dir="ltr">temperature</span>, <span dir="ltr">humidity</span>, <span dir="ltr">windy</span> ו-<span dir="ltr">play</span> הן התכונות (עמודות).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 45–46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תכונות שמיות ובינאריות</h2>
+    <p>
+      <span class="term" data-term="nominal-attribute">תכונה שמית</span> (<span dir="ltr">Nominal</span>, "קשור לשמות"): הערכים הם סמלים או שמות של דברים, כלומר קטגוריות, קודים או מצבים.
+      לכן קוראים לה גם תכונה קטגוריאלית. <strong>אין לערכים סדר בעל משמעות.</strong>
+    </p>
+    <ul>
+      <li>דוגמאות מהשקף: <span dir="ltr">hair_color</span> (שחור, חום, בלונד, ג׳ינג׳י…), <span dir="ltr">marital_status</span> (רווק, נשוי, גרוש, אלמן), <span dir="ltr">occupation</span> (מורה, רופא שיניים, מתכנת, חקלאי).</li>
+      <li>אפשר לייצג אותם במספרים, אבל לא להשתמש במספרים כמו בכמויות.</li>
+      <li>מדד המרכז היחיד: <strong>השכיח</strong> (<span dir="ltr">mode</span>), הערך הנפוץ ביותר.</li>
+    </ul>
+    <p>
+      <span class="term" data-term="binary-attribute">תכונה בינארית</span> (<span dir="ltr">Binary</span>) היא תכונה שמית עם שתי קטגוריות בלבד: 0 או 1 (0 = לא קיים, 1 = קיים).
+      תכונה בוליאנית היא תכונה בינארית עם המצבים אמת ושקר. דוגמאות: <span dir="ltr">smoker</span> (1 מעשן, 0 לא מעשן), <span dir="ltr">medical_test</span> (1 חיובי, 0 שלילי).
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה זה אומר</th><th>דוגמה בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>סימטרית (<span dir="ltr">Symmetric</span>)</td><td>לשני המצבים אותה חשיבות</td><td>מגדר</td></tr>
+        <tr><td>א-סימטרית (<span dir="ltr">Asymmetric</span>)</td><td>המצבים לא חשובים באותה מידה. המוסכמה: מקודדים כ-1 את התוצאה הנדירה או החשובה יותר</td><td>בדיקת <span dir="ltr">HIV</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בשקף כתוב "<span dir="ltr">1 (sekoms)</span>": זו שגיאת הקלדה של <span dir="ltr">smokes</span>, מעשן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 47–48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תכונות סודרות ומספריות</h2>
+    <p>
+      <span class="term" data-term="ordinal-attribute">תכונה סודרת</span> (<span dir="ltr">Ordinal</span>): לערכים <strong>יש סדר</strong> בעל משמעות, אבל <strong>הגודל של המרווח</strong> בין ערך לערך לא ידוע.
+      דוגמאות: גודל משקה (<span dir="ltr">small, medium, large</span>), ציון (<span dir="ltr">A+, A, A-, B+</span>…), דרגה אקדמית (<span dir="ltr">assistant, associate, full</span>),
+      שביעות רצון של לקוח מ-1 (מאוד לא מרוצה) עד 5 (מאוד מרוצה). תכונה כזו יכולה להיווצר גם מחלוקה לתחומים (דיסקרטיזציה) של מספרים.
+      מדדי מרכז: <strong>שכיח וחציון, לא ממוצע</strong>.
+    </p>
+    <p>תכונות מספריות (<span dir="ltr">Numeric</span>) הן מדידות כמותיות, מספרים שלמים או ממשיים, ויש מהן שני סוגים:</p>
+    <table>
+      <thead><tr><th></th><th><span class="term" data-term="interval-scaled">סולם רווחים</span> (<span dir="ltr">Interval-scaled</span>)</th><th><span class="term" data-term="ratio-scaled">סולם מנה</span> (<span dir="ltr">Ratio-scaled</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>נקודת אפס</td><td>אין אפס אמיתי, ולכן אי אפשר לדבר על יחסים ("פי שניים")</td><td>יש אפס מובנה, ולכן ערך יכול להיות כפולה או יחס של ערך אחר</td></tr>
+        <tr><td>מה עוד</td><td>יחידות בגודל שווה; ערכים חיוביים, 0 או שליליים; אפשר להשוות ולמדוד הפרשים</td><td>ספירות ומדידות פיזיות</td></tr>
+        <tr><td>דוגמאות</td><td>טמפרטורה במעלות צלזיוס או פרנהייט, תאריכים בלוח השנה</td><td>טמפרטורה בקלווין, <span dir="ltr">years_of_experience</span>, <span dir="ltr">number_of_words</span>, משקל, גובה, מהירות, סכומי כסף</td></tr>
+        <tr><td>מדדי מרכז</td><td>ממוצע, חציון, שכיח</td><td>ממוצע, חציון, שכיח</td></tr>
+      </tbody>
+    </table>
+    <p>סיכום ארבעת הסוגים:</p>
+    <table>
+      <thead><tr><th>סוג</th><th>יש סדר?</th><th>מדד מרכז</th></tr></thead>
+      <tbody>
+        <tr><td>שמית (<span dir="ltr">Nominal</span>)</td><td>אין סדר בעל משמעות</td><td>שכיח</td></tr>
+        <tr><td>סודרת (<span dir="ltr">Ordinal</span>)</td><td>יש סדר, המרווחים לא ידועים</td><td>שכיח וחציון (לא ממוצע)</td></tr>
+        <tr><td>סולם רווחים (<span dir="ltr">Interval</span>)</td><td>סדר ויחידות שוות, בלי אפס אמיתי</td><td>ממוצע, חציון, שכיח</td></tr>
+        <tr><td>סולם מנה (<span dir="ltr">Ratio</span>)</td><td>יש אפס מובנה, יחסים בעלי משמעות</td><td>ממוצע, חציון, שכיח</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>טמפרטורה בצלזיוס היא סולם רווחים (אין אפס אמיתי), טמפרטורה בקלווין היא סולם מנה (יש אפס אמיתי). אותה מדידה, סוג שונה, בגלל נקודת האפס.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> מה הסוג של כל אחת מהעמודות האלה בטבלת לחץ הדם של תרגיל 4: מין, לחץ דם (תקין / גבוה / גבוה מאוד), כולסטרול?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (לפי ההגדרות שבשקפים):</div>
+        <div class="reveal-step"><strong>מין:</strong> שמית עם שני ערכים, כלומר בינארית; ובשקף מגדר הוא הדוגמה לבינארית סימטרית.</div>
+        <div class="reveal-step"><strong>לחץ דם:</strong> סודרת. "גבוה מאוד" מעל "גבוה" מעל "תקין", אבל המרחק בין הדרגות לא מוגדר.</div>
+        <div class="reveal-step"><strong>כולסטרול:</strong> מספרית. זו מדידה עם אפס מובנה, כמו משקל וגובה בשקף, ולכן סולם מנה.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 49–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. בדידה מול רציפה</h2>
+    <p>חלוקה נוספת, שחוצה את הקודמת:</p>
+    <table>
+      <thead><tr><th><span class="term" data-term="discrete-attribute">תכונה בדידה</span> (<span dir="ltr">Discrete</span>)</th><th><span class="term" data-term="continuous-attribute">תכונה רציפה</span> (<span dir="ltr">Continuous</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>קבוצה סופית של ערכים, או אינסופית אבל בת מנייה</td><td>כל מה שאינו בדיד</td></tr>
+        <tr><td>יכולה להיות מיוצגת במספרים שלמים, ויכולה שלא</td><td>לרוב מיוצגת כמשתנה נקודה צפה (<span dir="ltr">floating-point</span>)</td></tr>
+        <tr><td>דוגמאות: <span dir="ltr">hair_color, smoker, medical_test</span>; גם ערכים מספריים כמו גיל 0–110</td><td>משתמשים במונח לעיתים קרובות כשם נרדף ל"תכונה מספרית"</td></tr>
+        <tr><td>אינסופיות בנות מנייה: <span dir="ltr">customer_ID</span>, מיקודים</td><td>בפועל מיוצגת במספר סופי של ספרות</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>"בדידה" לא אומר "לא מספרית": גיל 0–110 הוא בדיד ומספרי בבת אחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. למה צריך לנקות נתונים, ומאיפה באים ערכים חסרים</h2>
+    <p>לפי השקף, נתונים מהעולם האמיתי נוטים להיות:</p>
+    <ul>
+      <li><strong>חסרים</strong> (<span dir="ltr">Incomplete</span>): ערכים חסרים.</li>
+      <li><strong>רועשים</strong> (<span dir="ltr">Noisy</span>): שגיאות אקראיות או שונות.</li>
+      <li><strong>לא עקביים</strong> (<span dir="ltr">Inconsistent</span>): סתירות בתוך הנתונים.</li>
+    </ul>
+    <p>
+      <span class="term" data-term="data-cleaning">ניקוי נתונים</span> (<span dir="ltr">Data cleaning / cleansing</span>) עונה על שלושתם: ממלא ערכים חסרים, מחליק רעש תוך זיהוי ערכים חריגים, ומתקן סתירות.
+      זה שלב קריטי בהכנת הנתונים, לפני הניתוח.
+    </p>
+    <p>הבעיה הראשונה, <span class="term" data-term="missing-values">ערכים חסרים</span> (<span dir="ltr">Missing values</span>): מאיפה הם באים ומה הם עושים.</p>
+    <table>
+      <thead><tr><th>למה חסרים ערכים</th><th>מה זה עושה לניתוח</th></tr></thead>
+      <tbody>
+        <tr><td>תקלות בציוד</td><td>איכות ניתוח נמוכה יותר</td></tr>
+        <tr><td>הנתון לא נרשם בגלל אי-הבנה</td><td>תוצאות מוטות</td></tr>
+        <tr><td>הנתון לא נחשב חשוב בזמן ההזנה</td><td>ניצול פחות יעיל של הנתונים</td></tr>
+        <tr><td>הנתון הוסתר בכוונה (למשל אין מספר רישיון נהיגה)</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 54–55</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שש שיטות לטפל בערכים חסרים</h2>
+    <table>
+      <thead><tr><th>#</th><th>השיטה</th><th>מתי ואיך</th><th>החיסרון</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>להתעלם מהשורה (<span dir="ltr">Ignore the tuple</span>)</td><td>כשחסרה תווית המחלקה</td><td>לא יעיל כשאחוז החסרים משתנה בין תכונות; מבזבז תכונות אחרות בשורה שהיו יכולות להועיל</td></tr>
+        <tr><td>2</td><td>למלא ידנית (<span dir="ltr">Fill in manually</span>)</td><td>ממלאים בעצמנו</td><td>גוזל זמן; לא אפשרי במאגרים גדולים</td></tr>
+        <tr><td>3</td><td>קבוע גלובלי (<span dir="ltr">Use global constant</span>)</td><td>מחליפים בערך כמו <span dir="ltr">"Unknown"</span> או <span dir="ltr">−∞</span></td><td>פשוט אבל לא חסין: עלול ליצור דפוסים מלאכותיים, כי <span dir="ltr">"Unknown"</span> עלול להיחשב למושג בפני עצמו</td></tr>
+        <tr><td>4</td><td>מדד מרכז (<span dir="ltr">Measure of central tendency</span>)</td><td>בהתפלגות סימטרית: ממוצע; בהתפלגות מוטה: חציון. דוגמה: להחליף הכנסה חסרה בהכנסה הממוצעת, 56,000 דולר</td><td></td></tr>
+        <tr><td>5</td><td>מדד מרכז לפי מחלקה (<span dir="ltr">Class-specific central tendency</span>)</td><td>ממוצע או חציון מתוך המחלקה של אותה שורה. דוגמה: ללקוחות בקטגוריית "סיכון בינוני", ההכנסה הממוצעת של הקטגוריה הזאת</td><td></td></tr>
+        <tr><td>6</td><td>הערך הסביר ביותר (<span dir="ltr">Most probable value</span>)</td><td>נקבע ברגרסיה, בשיטות בייסיאניות או בעצי החלטה. הגישה המתוחכמת ביותר: שומרת על הקשרים בין התכונות ומשתמשת בהכי הרבה מידע מהנתונים הקיימים</td><td></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>המרצה כתבה: "<span dir="ltr">Methods 3-6 introduce bias but Method 6 is preferred</span>". שיטות 3 עד 6 מכניסות הטיה, אבל שיטה 6 (הערך הסביר ביותר) היא המועדפת. ועוד: "<span dir="ltr">Prevention is best</span>", מניעה היא הדרך הטובה ביותר.</p>
+    </aside>
+    <p>עוד שני דברים מהשקף:</p>
+    <ul>
+      <li><strong>ערך חסר הוא לא תמיד שגיאה.</strong> יש שדות שפשוט לא רלוונטיים לכל רשומה; טפסים צריכים לאפשר "לא רלוונטי"; ולפעמים משאירים ערך ריק בכוונה לשלב מאוחר יותר.</li>
+      <li><strong>מניעה:</strong> תכנון טוב של מסד הנתונים, נהלי הזנה נכונים, וכללים לטיפול בערכי <span dir="ltr">null</span>.</li>
+    </ul>
+    <p><strong>נסו בעצמכם:</strong> התפלגות ההכנסות במאגר מוטה מאוד (מעט אנשים עם הכנסה גבוהה מאוד). לפי שיטה 4, במה כדאי למלא הכנסה חסרה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">בחציון. לפי השקף, ממוצע מתאים להתפלגות סימטרית, וחציון להתפלגות מוטה (<span dir="ltr">skewed</span>).</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 56–58</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. רעש, והחלקה שלו</h2>
+    <p>
+      <span class="term" data-term="noise">רעש</span> (<span dir="ltr">Noise</span>) הוא שגיאה אקראית או שונות במשתנים שנמדדו. הוא מעוות את הערכים האמיתיים.
+      מקורות: מכשירי איסוף פגומים, טעויות אנוש בהזנה, בעיות בהעברת נתונים, ומגבלות טכנולוגיה.
+      התוצאה: דפוסים ותובנות מטעים, ומודלים חזויים פחות מדויקים.
+    </p>
+    <p>שיטות להפחתת רעש (<span class="term" data-term="data-smoothing">החלקת נתונים</span>, <span dir="ltr">Data Smoothing</span>):</p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="binning">חלוקה לסלים</span> (<span dir="ltr">Binning</span>)</td><td>ממיינים את הנתונים ומחלקים לסלים (לרוב בשכיחות שווה); מחליקים לפי ממוצע הסל, חציון הסל או גבולות הסל</td></tr>
+        <tr><td>רגרסיה (<span dir="ltr">Regression</span>)</td><td>מתאימים את הנתונים לפונקציה (ליניארית, מרובה וכו׳)</td></tr>
+        <tr><td>אשכולות (<span dir="ltr">Clustering</span>)</td><td>מזהים <span class="term" data-term="outlier">ערכים חריגים</span> (<span dir="ltr">outliers</span>) ומסירים אותם</td></tr>
+        <tr><td>שילוב (<span dir="ltr">Combined</span>)</td><td>כמה שיטות יחד; או בדיקה משולבת של מחשב ואדם: המחשב מאתר ערכים חשודים ואדם בודק אותם</td></tr>
+      </tbody>
+    </table>
+    <h3>ניקוי כתהליך</h3>
+    <p>ניקוי נתונים הוא תהליך איטרטיבי, לא משימה של פעם אחת:</p>
+    <ol>
+      <li>זיהוי אי-התאמות (<span dir="ltr">Discrepancy detection</span>): מאתרים חריגות.</li>
+      <li>מגדירים תהליך וכללים של טרנספורמציה.</li>
+      <li>מפעילים את הטרנספורמציות על הנתונים.</li>
+      <li>בודקים את התוצאות ומוודאים שיש שיפור.</li>
+      <li>חוזרים עד שעומדים בקריטריוני האיכות.</li>
+    </ol>
+    <p>
+      חשוב לתעד כל שלב כדי שאפשר יהיה לשחזר אותו, ולאזן בין אוטומציה לבדיקה ידנית.
+      ההמלצות בשקף: להתחיל בפרופיל של הנתונים (<span dir="ltr">data profiling</span>) כדי להבין מבנה וחריגות; לנקות ברמה המתאימה (שדה, רשומה או מאגר);
+      לשמור את הנתונים המקוריים וליצור גרסאות נקיות; לקבוע מדדי איכות; ליצור תהליכים שאפשר לחזור עליהם; לאזן בין יסודיות לזמן; ולנטר את האיכות גם אחרי הניקוי הראשון.
+    </p>
+    <aside class="callout callout-key">
+      <p>ארבע דרכים להחליק רעש: סלים, רגרסיה, אשכולות, ושילוב (כולל בדיקה של אדם). ניקוי הוא מעגל שחוזר על עצמו, ושומרים תמיד את המקור.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 59–63</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. היסטוגרמה וחלוקה לסלים: דוגמת המחירים</h2>
+    <p>יש שתי דרכים לחלק לסלים:</p>
+    <ul>
+      <li><span class="term" data-term="equal-width-bins">רוחב שווה</span> (<span dir="ltr">Equal width</span>): כל סל מכסה טווח ערכים באותו רוחב, ומספר הערכים בכל סל משתנה.</li>
+      <li><span class="term" data-term="equal-frequency-bins">שכיחות שווה</span> (<span dir="ltr">Equal frequency</span>): בכל סל אותו מספר ערכים, והטווחים משתנים.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/06-data-cleaning/equal-width-frequency.png" alt="שתי היסטוגרמות: ברוחב שווה הסלים עד 10, 10 עד 20 ומעל 20 בגבהים 2, 4 ו-3; בשכיחות שווה הסלים עד 14, 14 עד 21 ומעל 21, כולם בגובה 3" loading="lazy">
+      <figcaption>רוחב שווה מול שכיחות שווה · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 64</figcaption>
+    </figure>
+    <p>הדוגמה המחושבת בשקף: מחירים (בדולרים), ממוינים: <span dir="ltr">4, 8, 15, 21, 21, 24, 25, 28, 34</span>.</p>
+    <p><strong>נסו בעצמכם:</strong> חלקו ל-3 סלים בשכיחות שווה, והחליקו פעם לפי ממוצע הסל ופעם לפי גבולות הסל (כל ערך מוחלף בגבול הקרוב אליו, המינימום או המקסימום של הסל).</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th>סל</th><th>הערכים</th><th>החלקה לפי ממוצע</th><th>החלקה לפי גבולות</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td dir="ltr">4, 8, 15</td><td dir="ltr">9, 9, 9</td><td dir="ltr">4, 4, 15</td></tr>
+            <tr><td>2</td><td dir="ltr">21, 21, 24</td><td dir="ltr">22, 22, 22</td><td dir="ltr">21, 21, 24</td></tr>
+            <tr><td>3</td><td dir="ltr">25, 28, 34</td><td dir="ltr">29, 29, 29</td><td dir="ltr">25, 25, 34</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step"><strong>ממוצע:</strong> <span dir="ltr">(4+8+15)/3 = 9</span>, <span dir="ltr">(21+21+24)/3 = 22</span>, <span dir="ltr">(25+28+34)/3 = 29</span>.</div>
+        <div class="reveal-step"><strong>גבולות:</strong> ב-8, הגבול 4 קרוב יותר מ-15, אז 8 הופך ל-4. ב-28, הגבול 25 קרוב יותר מ-34, אז 28 הופך ל-25.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/06-data-cleaning/price-binning.png" alt="דוגמת המחירים: חלוקה לשלושה סלים בשכיחות שווה, החלקה לפי ממוצעים 9, 22, 29 והחלקה לפי גבולות" loading="lazy">
+      <figcaption>הפתרון כפי שהוא בשקף · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 65</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>ההסבר "הגבול הקרוב ביותר" הוא שלנו, כדי להסביר את המספרים; השקף מציג רק את התוצאה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 60, 63–65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. תרגיל: החלקת גילאים</h2>
+    <p>התרגיל מהשקף (27 ערכים של התכונה <span dir="ltr">age</span>, ממוינים):</p>
+<pre><code>13, 15, 16, 16, 19, 20, 20, 21, 22, 22, 25, 25, 25, 25, 30, 33, 33, 35, 35, 35, 35, 36, 40, 45, 46, 52, 70</code></pre>
+    <ol>
+      <li>החליקו את הנתונים לפי ממוצעים (<span dir="ltr">smoothing by means</span>), בעומק סל 3. הראו את השלבים, והעירו על השפעת השיטה על הנתונים האלה.</li>
+      <li>איך אפשר לזהות ערכים חריגים בנתונים?</li>
+      <li>אילו שיטות נוספות יש להחלקת נתונים?</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>בשקף שני הסעיפים הראשונים מסומנים שניהם "(<span dir="ltr">a</span>)", והשלישי "(<span dir="ltr">b</span>)". כאן מספרנו אותם 1–3.</p>
+    </aside>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון לסעיף 1</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, חלוקה:</strong> עומק 3 פירושו 3 ערכים בכל סל, כלומר 9 סלים בשכיחות שווה.</div>
+        <table>
+          <thead><tr><th>סל</th><th>ערכים</th><th>ממוצע (מעוגל)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td dir="ltr">13, 15, 16</td><td>15</td></tr>
+            <tr><td>2</td><td dir="ltr">16, 19, 20</td><td>18</td></tr>
+            <tr><td>3</td><td dir="ltr">20, 21, 22</td><td>21</td></tr>
+            <tr><td>4</td><td dir="ltr">22, 25, 25</td><td>24</td></tr>
+            <tr><td>5</td><td dir="ltr">25, 25, 30</td><td>27</td></tr>
+            <tr><td>6</td><td dir="ltr">33, 33, 35</td><td>34</td></tr>
+            <tr><td>7</td><td dir="ltr">35, 35, 35</td><td>35</td></tr>
+            <tr><td>8</td><td dir="ltr">36, 40, 45</td><td>40</td></tr>
+            <tr><td>9</td><td dir="ltr">46, 52, 70</td><td>56</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step"><strong>שלב 2, החלקה:</strong> כל ערך מוחלף בממוצע של הסל שלו. בשקף הפתרון מופיע כהיסטוגרמה: תשעה עמודים, <span dir="ltr">15, 18, 21, 24, 27, 34, 35, 40, 56</span>, כל אחד בגובה 3.</div>
+        <div class="reveal-step"><strong>ההשפעה (פתרון שלנו, לא מהשקפים):</strong> ההבדלים הקטנים בתוך כל סל נעלמים, וההיסטוגרמה המקורית, עם הגבהים 1, 2 ו-4, הופכת לתשעה עמודים שווים. הערך הקיצוני 70 "נבלע" בממוצע 56 יחד עם 46 ו-52.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/06-data-cleaning/age-solution.png" alt="שקף הפתרון: היסטוגרמת הגילאים המקורית, היסטוגרמה אחרי חלוקה לסלים של 3 בשכיחות שווה והחלקה לפי ממוצעים, והיסטוגרמה בחלוקה לסלים ברוחב 3" loading="lazy">
+      <figcaption>שקף הפתרון: היסטוגרמה מקורית, שכיחות שווה עם החלקה לפי ממוצעים, ורוחב שווה · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 67</figcaption>
+    </figure>
+    <p>
+      הגרף השלישי בשקף מחלק את אותם גילאים לסלים ברוחב 3. לפי הקריאה שלנו של הגרף, כל עמוד מסומן בגבול העליון של הסל שלו:
+      העמוד "22" סופר את <span dir="ltr">20, 20, 21, 22, 22</span> (גובה 5), והעמוד "37" סופר את <span dir="ltr">35, 35, 35, 35, 36</span> (גובה 5).
+      רואים שם את מה שהחלוקה לשכיחות שווה מסתירה: רוב הסלים הרחוקים ריקים, ו-70 עומד לבדו רחוק מכולם.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון לסעיפים 2 ו-3</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">בשקף הפתרון אין תשובה כתובה לסעיפים האלה, רק גרפים. התשובות כאן מבוססות על השקפים הקודמים בהרצאה (עמ׳ 60 ו-63).</div>
+        <div class="reveal-step"><strong>סעיף 2, ערכים חריגים (פתרון שלנו):</strong> באשכולות, שמזהים ערכים חריגים ומסירים אותם; או בבדיקה משולבת של מחשב ואדם, שבה המחשב מאתר ערכים חשודים ואדם בודק אותם. בנתונים האלה הערך 70 הוא המועמד הבולט, כפי שרואים בהיסטוגרמה ברוחב שווה.</div>
+        <div class="reveal-step"><strong>סעיף 3, שיטות נוספות:</strong> החלקה לפי חציון הסל או לפי גבולות הסל; רגרסיה; אשכולות; ושילוב של כמה שיטות.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>זה התרגיל היחיד בחלק הזה של ההרצאה שיש לו שקף פתרון מלא. בחלוקה לסלים חשוב לזכור את ההבדל בין שכיחות שווה (3 ערכים בכל סל) לבין רוחב שווה (טווח של 3 בכל סל).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 66–67</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">באילו מדדי מרכז מותר להשתמש בתכונה סודרת (<span dir="ltr">Ordinal</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ממוצע דורש מרווחים ידועים בין הערכים, ובתכונה סודרת הם לא ידועים.">ממוצע, חציון ושכיח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף: mode and median (not mean).">שכיח וחציון, לא ממוצע</button></li>
+        <li><button data-feedback="רק שכיח זה הכלל לתכונה שמית, שאין לה סדר. לתכונה סודרת יש סדר, ולכן גם חציון.">רק שכיח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">טמפרטורה במעלות צלזיוס היא תכונה:</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. יחידות שוות, בלי אפס אמיתי, ולכן אי אפשר לדבר על יחסים.">בסולם רווחים (<span dir="ltr">Interval-scaled</span>)</button></li>
+        <li><button data-feedback="סולם מנה דורש אפס אמיתי. בשקף, טמפרטורה בקלווין היא הדוגמה לסולם מנה.">בסולם מנה (<span dir="ltr">Ratio-scaled</span>)</button></li>
+        <li><button data-feedback="לטמפרטורה בצלזיוס יש סדר ומרווחים שווים, אז היא מספרית ולא שמית.">שמית (<span dir="ltr">Nominal</span>)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדיקת <span dir="ltr">HIV</span> (חיובי / שלילי) היא דוגמה בשקף ל:</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בסימטרית לשני המצבים אותה חשיבות; הדוגמה בשקף לכך היא מגדר.">תכונה בינארית סימטרית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המצבים לא חשובים באותה מידה, ומקודדים כ-1 את התוצאה הנדירה או החשובה יותר.">תכונה בינארית א-סימטרית</button></li>
+        <li><button data-feedback="לשני המצבים אין סדר של גודל, ויש רק שניים: זו תכונה בינארית.">תכונה סודרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו שיטה לטיפול בערכים חסרים המרצה מגדירה כמועדפת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="התעלמות מהשורה מבזבזת את שאר התכונות בה, ומתאימה בעיקר כשחסרה תווית המחלקה.">שיטה 1: להתעלם מהשורה</button></li>
+        <li><button data-feedback="קבוע גלובלי עלול ליצור דפוס מלאכותי, כי Unknown עלול להיחשב מושג בפני עצמו.">שיטה 3: קבוע גלובלי כמו Unknown</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Methods 3-6 introduce bias but Method 6 is preferred: הערך הסביר ביותר, ברגרסיה, בשיטות בייסיאניות או בעץ החלטה.">שיטה 6: הערך הסביר ביותר</button></li>
+        <li><button data-feedback="מילוי ידני גוזל זמן ולא אפשרי במאגרים גדולים.">שיטה 2: מילוי ידני</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">התפלגות ההכנסות מוטה. במה כדאי למלא ערך חסר לפי שיטה 4?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ממוצע מתאים להתפלגות סימטרית. בהתפלגות מוטה השקף ממליץ על חציון.">בממוצע</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף: for skewed distributions use median.">בחציון</button></li>
+        <li><button data-feedback="0 הוא לא מדד מרכז, והוא היה מעוות את הנתונים.">באפס</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מחירים בסל אחד: <span dir="ltr">4, 8, 15</span>. מה יוצא בהחלקה לפי ממוצע הסל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו ההחלקה לפי גבולות הסל, לא לפי ממוצע.">4, 4, 15</button></li>
+        <li><button data-correct="true" data-feedback="נכון. (4+8+15)/3 = 9, וכל ערך בסל מוחלף ב-9.">9, 9, 9</button></li>
+        <li><button data-feedback="8 הוא החציון של הסל. בהחלקה לפי ממוצע מקבלים 9.">8, 8, 8</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהי חלוקה לסלים בשכיחות שווה (<span dir="ltr">Equal frequency</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו חלוקה ברוחב שווה (Equal width).">כל סל מכסה טווח ערכים באותו רוחב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. למשל בדוגמת המחירים: 3 ערכים בכל אחד משלושת הסלים.">בכל סל אותו מספר ערכים</button></li>
+        <li><button data-feedback="לא. בשכיחות שווה הקובע הוא מספר הערכים בכל סל; בדוגמת המחירים 21 מופיע פעמיים באותו סל.">סל נפרד לכל ערך שונה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי השקפים, איזו שיטת החלקה משמשת גם לזיהוי ערכים חריגים והסרתם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רגרסיה מתאימה את הנתונים לפונקציה; בשקף היא לא מוצגת ככלי להסרת חריגים.">רגרסיה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Clustering: detect and remove outliers.">אשכולות</button></li>
+        <li><button data-feedback="סלים מחליקים ערכים לפי ממוצע, חציון או גבולות, אבל לא מסירים חריגים.">חלוקה לסלים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

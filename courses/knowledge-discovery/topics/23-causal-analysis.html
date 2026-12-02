@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניתוח סיבתי ו-DAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="23-causal-analysis">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מתאם הוא לא סיבתיות</h2>
+    <p>
+      כריית נתונים מוצאת דברים שקורים יחד. אבל כשרוצים להחליט מה לעשות, למשל איזו מדיניות אבטחה להפעיל, צריך לדעת מה <b>גורם</b> למה.
+      זה ההבדל בין <span class="term" data-term="correlation-causation">מתאם לסיבתיות</span> (<span dir="ltr">Correlation</span> ו-<span dir="ltr">Causation</span>).
+    </p>
+    <p>
+      הדוגמה מהשקף: ככל שמספר כיבויי האש גדל, כך גדל הנזק. אבל כיבוי האש לא גרם לנזק. השריפה גרמה לשניהם.
+    </p>
+    <aside class="callout callout-exam">
+      <p><span dir="ltr">Correlation ≠ Causation</span>: מודגש בתיבה צהובה בשקף, יחד עם דוגמת כיבוי האש.</p>
+    </aside>
+    <p>השימושים של ניתוח סיבתי לפי השקף:</p>
+    <ul>
+      <li>הערכת מדיניות (<span dir="ltr">Policy evaluation</span>)</li>
+      <li>השפעות של טיפול (<span dir="ltr">Treatment effects</span>)</li>
+      <li>אופטימיזציה של מערכות (<span dir="ltr">System optimization</span>)</li>
+      <li>ניתוח סיכונים (<span dir="ltr">Risk analysis</span>)</li>
+    </ul>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 109</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. גרף מכוון ללא מעגלים (DAG)</h2>
+    <p>
+      הכלי המרכזי לתיאור סיבתיות הוא <span class="term" data-term="dag">גרף מכוון ללא מעגלים</span> (<span dir="ltr">Directed Acyclic Graph, DAG</span>): ייצוג גרפי של יחסים סיבתיים בין משתנים.
+      הדוגמה בשקף היא שרשרת של שלושה משתנים:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/23-causal-analysis/dag-basic.png" alt="שקף DAG: שלוש קופסאות כחולות Z, Y, X עם חצים מ-Z ל-Y ומ-Y ל-X, ומתחת ארבע התכונות של DAG" loading="lazy">
+      <figcaption>שרשרת <span dir="ltr">Z → Y → X</span> והתכונות של <span dir="ltr">DAG</span> · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 110</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>תכונה</th><th>מה היא אומרת</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Directed</span> (מכוון)</td><td>החצים מצביעים לכיוון הסיבתיות</td></tr>
+        <tr><td><span dir="ltr">Acyclic</span> (ללא מעגלים)</td><td>אין מחזורים: לא ייתכן <span dir="ltr">X→Y→X</span></td></tr>
+        <tr><td><span dir="ltr">Nodes</span> (צמתים)</td><td>המשתנים</td></tr>
+        <tr><td><span dir="ltr">Edges</span> (קשתות)</td><td>יחסים סיבתיים ישירים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>חץ ב-<span dir="ltr">DAG</span> אומר "משפיע ישירות על". ובגלל שאין מעגלים, משתנה לא יכול להיות, דרך שרשרת, הסיבה של עצמו.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בדוגמאות ה-<span dir="ltr">DAG</span> בהרצאה אין מספרים: אין הסתברויות ואין גודל השפעה. הן מראות רק את המבנה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 110</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. משתנה מבלבל ומשתנה מתווך</h2>
+    <p>שני מבנים ב-<span dir="ltr">DAG</span> חשוב להכיר, כי הם נראים דומים אבל אומרים דברים שונים לגמרי:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/23-causal-analysis/confounder-mediator.png" alt="שני כרטיסים: Confounder (C) עם חצים מ-C ל-X ול-Y ומ-X ל-Y, ו-Mediator (M) עם השרשרת X ל-M ל-Y" loading="lazy">
+      <figcaption>משתנה מבלבל מול משתנה מתווך · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 111</figcaption>
+    </figure>
+    <ul>
+      <li>
+        <span class="term" data-term="confounder">משתנה מבלבל</span> (<span dir="ltr">Confounder, C</span>): משתנה שמשפיע גם על <span dir="ltr">X</span> וגם על <span dir="ltr">Y</span>, ויוצר מתאם כוזב ביניהם.
+        בציור: <span dir="ltr">C → X</span>, <span dir="ltr">C → Y</span>, וגם <span dir="ltr">X → Y</span>.
+      </li>
+      <li>
+        <span class="term" data-term="mediator">משתנה מתווך</span> (<span dir="ltr">Mediator, M</span>): משתנה שדרכו <span dir="ltr">X</span> משפיע על <span dir="ltr">Y</span>.
+        בציור: <span dir="ltr">X → M → Y</span>.
+      </li>
+    </ul>
+    <p>חזרו לדוגמת כיבוי האש מהבלוק הראשון. מה התפקיד של השריפה שם?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">פתרון שלנו, לפי ההגדרות מהשקפים.</div>
+        <div class="reveal-step">השריפה משפיעה גם על מספר כיבויי האש וגם על הנזק, ויוצרת ביניהם מתאם שאינו סיבתי. זו בדיוק ההגדרה של משתנה מבלבל (<span dir="ltr">Confounder</span>).</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>מבלבל יושב <b>מעל</b> <span dir="ltr">X</span> ו-<span dir="ltr">Y</span> ומשפיע על שניהם; מתווך יושב <b>בדרך</b> בין <span dir="ltr">X</span> ל-<span dir="ltr">Y</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 109, 111</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. זיהוי סיבתיות מנתונים</h2>
+    <p>איך מוציאים יחס סיבתי מנתונים, כשיש משתנים מבלבלים ומתווכים? השקף מונה ארבע שיטות עיקריות:</p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מה היא עושה (לפי השקף)</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="back-door-criterion">קריטריון הדלת האחורית</span> (<span dir="ltr">Back-door criterion</span>)</td><td>שולטים במשתנים המבלבלים כדי לחסום נתיבים כוזבים</td></tr>
+        <tr><td><span class="term" data-term="front-door-criterion">קריטריון הדלת הקדמית</span> (<span dir="ltr">Front-door criterion</span>)</td><td>מזהים סיבתיות דרך משתנים מתווכים</td></tr>
+        <tr><td><span class="term" data-term="do-calculus">Do-calculus</span></td><td>המודל הפורמלי של <span dir="ltr">Pearl</span> להסקה סיבתית</td></tr>
+        <tr><td><span class="term" data-term="instrumental-variables">משתני עזר</span> (<span dir="ltr">Instrumental variables</span>)</td><td>משתנים חיצוניים שעוזרים לזהות סיבתיות</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>שימו לב לזוגות: הדלת האחורית מטפלת ב<b>מבלבלים</b>, הדלת הקדמית עוברת דרך <b>מתווכים</b>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 112</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מסגרת לניתוח מדיניות</h2>
+    <p>
+      <span class="term" data-term="policy-analysis">ניתוח מדיניות</span> (<span dir="ltr">Policy Analysis</span>) הוא שימוש בניתוח סיבתי כדי להעריך מה ההשפעה של מדיניות.
+      השקף נותן שישה שלבים, בסדר הזה:
+    </p>
+    <ol>
+      <li><span dir="ltr">Define treatment</span>: מגדירים את המדיניות, כלומר את ה"טיפול".</li>
+      <li><span dir="ltr">Identify outcomes</span>: מזהים את התוצאות שמעניינות אותנו.</li>
+      <li><span dir="ltr">Build causal model</span>: בונים <span dir="ltr">DAG</span> של הבעיה.</li>
+      <li><span dir="ltr">Identify confounders</span>: מזהים משתנים מבלבלים.</li>
+      <li><span dir="ltr">Estimate effect</span>: מעריכים את ההשפעה של המדיניות.</li>
+      <li><span dir="ltr">Sensitivity analysis</span>: בודקים כמה התוצאות חסינות.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>ה-<span dir="ltr">DAG</span> נבנה <b>לפני</b> שמעריכים השפעה: קודם מבינים את המבנה הסיבתי, ורק אז מחשבים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 113</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. סוגי השפעת טיפול</h2>
+    <p>כשמעריכים את ההשפעה של טיפול או מדיניות, צריך להחליט על <b>מי</b> מודדים אותה. השקף מבחין בין ארבעה סוגים של <span class="term" data-term="treatment-effect">השפעת טיפול</span> (<span dir="ltr">Treatment Effect</span>):</p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה הוא מודד</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">ATE (Average Treatment Effect)</span></td><td>ממוצע ההשפעה על כל האוכלוסייה</td></tr>
+        <tr><td><span dir="ltr">ATT (Average Treatment on Treated)</span></td><td>ממוצע ההשפעה על הקבוצה שקיבלה טיפול</td></tr>
+        <tr><td><span dir="ltr">CATE (Conditional ATE)</span></td><td>ממוצע ההשפעה בתת-קבוצות מסוימות</td></tr>
+        <tr><td><span dir="ltr">HTE (Heterogeneous Treatment Effect)</span></td><td>השונות בהשפעה בין פרטים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>בתיבה צהובה בשקף, תחת "חשוב": להבחין בין השפעה <b>ממוצעת</b> לבין ההשפעה על <b>אדם מסוים</b>.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקפים אין נוסחאות לסוגי ההשפעה האלה, רק השם והתיאור.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 114</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שיטות להערכת סיבתיות</h2>
+    <p>ואחרי שיודעים מה רוצים למדוד, איך מעריכים את זה בפועל? חמש השיטות העיקריות מהשקף:</p>
+    <table>
+      <thead><tr><th>שיטה</th><th>הרעיון</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="propensity-score-matching">התאמה לפי ציון נטייה</span> (<span dir="ltr">Propensity Score Matching</span>)</td><td>מתאימים בין יחידות דומות</td></tr>
+        <tr><td><span dir="ltr">Regression Adjustment</span></td><td>מתאימים את התוצאה כתלות במשתני בקרה</td></tr>
+        <tr><td><span dir="ltr">Doubly Robust Estimation</span></td><td>משלבים <span dir="ltr">propensity score</span> ורגרסיה</td></tr>
+        <tr><td><span class="term" data-term="inverse-probability-weighting">שקלול בהסתברות הפוכה</span> (<span dir="ltr">Inverse Probability Weighting, IPW</span>)</td><td>שוקלים כל יחידה לפי ההופכי של ההסתברות לקבל טיפול</td></tr>
+        <tr><td><span class="term" data-term="difference-in-differences">הפרש ההפרשים</span> (<span dir="ltr">Difference-in-Differences</span>)</td><td>משווים בין קבוצות לאורך זמן</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">Doubly Robust</span> הוא שילוב של שתי שיטות אחרות מהרשימה: <span dir="ltr">propensity score</span> ו-<span dir="ltr">regression</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 115</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. הסקה סיבתית באבטחת סייבר, ואתגרים</h2>
+    <p>השקף מחבר את שני חלקי ההרצאה: ניתוח סיבתי לשיפור האבטחה.</p>
+    <table>
+      <thead><tr><th>יישום</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Policy effectiveness</span></td><td>מעריכים את ההשפעה של מדיניות האבטחה</td></tr>
+        <tr><td><span dir="ltr">Attack analysis</span></td><td>מבינים את רצף האירועים בהתקפה</td></tr>
+        <tr><td><span dir="ltr">Vulnerability assessment</span></td><td>מזהים סיבות והשפעות של חולשות</td></tr>
+        <tr><td><span dir="ltr">Risk management</span></td><td>מתכננים אסטרטגיות מניעה</td></tr>
+        <tr><td><span dir="ltr">Incident investigation</span></td><td>מנתחים את שורש הגורם לתקלות</td></tr>
+      </tbody>
+    </table>
+    <p>ולצד זה, האתגרים והמגבלות לפי השקף:</p>
+    <ul>
+      <li><b>בניתוח סיבתי:</b> משתנים מבלבלים שלא נמדדו (<span dir="ltr">Unobserved confounding</span>); קושי לבחור את ה-<span dir="ltr">DAG</span> הנכון (<span dir="ltr">DAG specification</span>); מעט מדי דוגמאות (<span dir="ltr">Limited data</span>); ולא תמיד אפשר בכלל לחלץ סיבתיות מהנתונים (<span dir="ltr">Identifiability</span>).</li>
+      <li><b>באבטחת סייבר:</b> איומים דינמיים שמשתנים מהר (<span dir="ltr">Dynamic threats</span>); והתרעות שווא (<span dir="ltr">False positives</span>) בשיטות הזיהוי.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>משתנה מבלבל שלא נמדד הוא בעיה מיוחדת: אם לא מדדנו אותו, אי אפשר לשלוט בו, כמו שעושים בשיטת הדלת האחורית.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשורת <span dir="ltr">Vulnerability assessment</span> הניסוח העברי בשקף משובש; כתבנו את הכוונה הכללית לפי השם באנגלית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 116–117</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. דוגמה: DAG על מערך הנתונים KDD Cup 99</h2>
+    <p>
+      ההרצאה נסגרת בדוגמה שמחברת הכול: ניתוח סיבתי לזיהוי סוגי התקפות במערך <span dir="ltr">KDD Cup 99</span>.
+      המערך נוצר לתחרות הבינלאומית השלישית לגילוי ידע וכריית נתונים (<span dir="ltr">KDD-99</span>), ומכיל נתוני תעבורת רשת ממערכת צבאית מדומה, עם סוגים שונים של התקפות והתנהגות רגילה.
+      הוא נבנה מנתונים שנאספו בסימולציה של <span dir="ltr">DARPA</span> ב-1998, ומטרתו לסווג חיבורי רשת כ"רגיל" או "התקפה".
+      מקור הנתונים: <a href="https://kdd.ics.uci.edu/databases/kddcup99/kddcup99.html"><span dir="ltr">kdd.ics.uci.edu</span></a>.
+    </p>
+    <table>
+      <thead><tr><th>מה במערך</th><th>פרטים</th></tr></thead>
+      <tbody>
+        <tr><td>גודל</td><td>כ-4,900,000 רשומות (חיבורים)</td></tr>
+        <tr><td>תכונות</td><td>41 תכונות לכל רשומה</td></tr>
+        <tr><td>תכונות בסיס</td><td><span dir="ltr">protocol_type</span> (<span dir="ltr">TCP / UDP / ICMP</span>), <span dir="ltr">service</span> (<span dir="ltr">http, ftp, telnet, smtp</span>...), <span dir="ltr">flag</span> (מצב החיבור), <span dir="ltr">src_bytes</span>, <span dir="ltr">dst_bytes</span>, <span dir="ltr">duration</span></td></tr>
+        <tr><td>תכונות תוכן</td><td>למשל מספר ניסיונות כניסה שנכשלו, מספר חבילות חריגות, דפוסים שעשויים להעיד על סריקה</td></tr>
+        <tr><td>תכונות תעבורה</td><td>למשל מספר חיבורים דומים ב-2 הדקות האחרונות, כמות חיבורים חריגים ליעד מסוים</td></tr>
+        <tr><td>תווית (<span dir="ltr">Label</span>)</td><td><span dir="ltr">"normal"</span> לחיבור תקין, או סוג התקפה: <span dir="ltr">DoS, Probe, U2R, R2L</span> ועוד</td></tr>
+      </tbody>
+    </table>
+    <p>למה לבנות <span dir="ltr">DAG</span> על המערך הזה? שלוש סיבות מהשקף:</p>
+    <ol>
+      <li><b>להבין תלות בין תכונות.</b> למשל, סוג הפרוטוקול משפיע על סוג השירות (<span dir="ltr">UDP</span> קשור בעיקר לשירות <span dir="ltr">DNS</span>), ודגלי החיבור והתעבורה מושפעים מהשירותים ומתעבורה קודמת.</li>
+      <li><b>לראות קשרים בין התכונות לתווית.</b> ה-<span dir="ltr">DAG</span> מראה אילו משתנים משפיעים על התווית ישירות ואילו רק בעקיפין, למשל <span dir="ltr">protocol_type → service → dst_bytes → label</span>.</li>
+      <li><b>ויזואליזציה ומסגרת לניתוח.</b> תמונה ברורה של איך התכונות קשורות זו לזו, שעוזרת לנתח תכונות חשובות, למצוא דפוסים ולהבין דפוסי התקפה.</li>
+    </ol>
+    <p>וזה ה-<span dir="ltr">DAG</span> המופשט מהשקף:</p>
+<pre><code>protocol_type → service → dst_bytes → label
+                    ↘
+                     flag → label
+src_bytes → duration → label</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/23-causal-analysis/kdd99-dag.png" alt="שקף הדוגמה: DAG מופשט עם protocol_type, service, dst_bytes, flag, src_bytes ו-duration שמובילים ל-label, ומתחתיו הסבר של כל קשר" loading="lazy">
+      <figcaption>ה-<span dir="ltr">DAG</span> המופשט ל-<span dir="ltr">KDD Cup 99</span> וההסבר של כל קשר · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 122</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>קשר</th><th>ההסבר בשקף</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">protocol_type → service</span></td><td>סוג הפרוטוקול משפיע על סוג השירות</td></tr>
+        <tr><td><span dir="ltr">service → dst_bytes</span></td><td>שירותים שונים שולחים כמויות שונות של נתונים</td></tr>
+        <tr><td><span dir="ltr">service → flag → label</span></td><td>השירות משפיע על דגל החיבור, שמצביע על חריגה או בעיה</td></tr>
+        <tr><td><span dir="ltr">dst_bytes → label</span></td><td>כמות הנתונים ליעד משפיעה על ההסתברות להתקפה</td></tr>
+        <tr><td><span dir="ltr">src_bytes → duration → label</span></td><td>דפוסי נתונים לאורך זמן משפיעים על הסיווג</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>הדוגמה נעצרת בציור ה-<span dir="ltr">DAG</span>. אין בה מספרים (הסתברויות, ספירות או גודל השפעה), ואין בשקפים חישוב סיבתי על הנתונים עצמם.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">DAG</span> הזה <span dir="ltr">service</span> משפיע על <span dir="ltr">label</span> רק בעקיפין, דרך <span dir="ltr">dst_bytes</span> ודרך <span dir="ltr">flag</span>. לפי ההגדרה מבלוק 3, אלה משתנים מתווכים בין השירות לתווית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 119–122</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. סיכום ההרצאה</h2>
+    <p>שקף הסיכום מסדר את שני הפרקים האחרונים בשש שורות:</p>
+    <table>
+      <thead><tr><th>נושא</th><th>הלקח</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">KDD</span></td><td>כלי חזק לחיפוש ידע בנתונים גדולים בתחום הביטחון</td></tr>
+        <tr><td><span dir="ltr">IDS</span></td><td>מערכות לזיהוי חדירות שמשתמשות בכריית נתונים</td></tr>
+        <tr><td><span dir="ltr">Malware Analysis</span></td><td>סיווג וניתוח של קוד זדוני בעזרת למידת מכונה</td></tr>
+        <tr><td><span dir="ltr">Causal Analysis</span></td><td>הבנה של סיבתיות, לא רק של מתאם</td></tr>
+        <tr><td><span dir="ltr">DAGs</span></td><td>כלי חיוני לתיאור ולזיהוי של יחסים סיבתיים</td></tr>
+        <tr><td><span dir="ltr">Policy Analysis</span></td><td>הערכת ההשפעה של החלטות מדיניות</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 118</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת השקף, מספר כיבויי האש והנזק עולים יחד. מה גורם לשניהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו בדיוק הטעות שהשקף מזהיר ממנה: יש מתאם, אבל כיבוי האש לא גרם לנזק.">כיבוי האש גורם לנזק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השריפה משפיעה על שניהם, ולכן היא משתנה מבלבל שיוצר מתאם כוזב.">השריפה</button></li>
+        <li><button data-feedback="אין קשר סיבתי ישיר מהנזק לכיבויים בדוגמה. שניהם תוצאה של אותו גורם.">הנזק גורם לכיבויי אש</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה אסור שיופיע ב-<span dir="ltr">DAG</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="חצים הם חלק מה-DAG: הם מצביעים לכיוון הסיבתיות.">חצים בין משתנים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Acyclic: אין מחזורים, ולא ייתכן X→Y→X.">מעגל, כמו <span dir="ltr">X→Y→X</span></button></li>
+        <li><button data-feedback="משתנה יכול להשפיע על כמה משתנים, למשל משתנה מבלבל שמשפיע על X ועל Y.">משתנה שמשפיע על שני משתנים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מבנה מתאר משתנה מתווך (<span dir="ltr">Mediator</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מתווך הוא משתנה ש-X משפיע דרכו על Y."><span dir="ltr">X → M → Y</span></button></li>
+        <li><button data-feedback="זה מבנה של משתנה מבלבל: C משפיע גם על X וגם על Y."><span dir="ltr">C → X, C → Y</span></button></li>
+        <li><button data-feedback="זה מעגל, ומעגל אסור ב-DAG."><span dir="ltr">X → M → X</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו שיטה מזהה סיבתיות דרך משתנים מתווכים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Back-door criterion שולט במשתנים המבלבלים כדי לחסום נתיבים כוזבים.">Back-door criterion</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Front-door criterion מזהה סיבתיות דרך mediators.">Front-door criterion</button></li>
+        <li><button data-feedback="Instrumental variables משתמשים במשתנים חיצוניים, לא במתווכים.">Instrumental variables</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מודד <span dir="ltr">ATT</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה ATE: ממוצע ההשפעה על כל האוכלוסייה.">את ממוצע ההשפעה על כל האוכלוסייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ATT הוא Average Treatment on Treated: ממוצע ההשפעה על הקבוצה שקיבלה טיפול.">את ממוצע ההשפעה על הקבוצה שקיבלה את הטיפול</button></li>
+        <li><button data-feedback="זה HTE: השונות בהשפעה בין פרטים.">את השונות בהשפעה בין פרטים</button></li>
+        <li><button data-feedback="זה CATE: ממוצע ההשפעה בתת-קבוצות מסוימות.">את ממוצע ההשפעה בתת-קבוצה מסוימת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במסגרת ניתוח המדיניות, מה בא מיד אחרי בניית ה-<span dir="ltr">DAG</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הערכת ההשפעה באה רק אחרי זיהוי המבלבלים.">הערכת ההשפעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסדר: Define treatment, Identify outcomes, Build causal model, Identify confounders, Estimate effect, Sensitivity analysis.">זיהוי המשתנים המבלבלים</button></li>
+        <li><button data-feedback="ניתוח הרגישות הוא השלב האחרון, אחרי הערכת ההשפעה.">ניתוח רגישות</button></li>
+        <li><button data-feedback="הגדרת הטיפול היא השלב הראשון, עוד לפני ה-DAG.">הגדרת הטיפול</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה תכונות יש לכל רשומה במערך <span dir="ltr">KDD Cup 99</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-DAG המופשט מופיעות 6 תכונות, אבל במערך כולו יש יותר.">6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 41 תכונות לכל רשומה, בשלוש קבוצות: בסיס, תוכן ותעבורה.">41</button></li>
+        <li><button data-feedback="4 הוא מספר סוגי ההתקפה שהשקף מונה (DoS, Probe, U2R, R2L), לא מספר התכונות.">4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">DAG</span> של <span dir="ltr">KDD Cup 99</span>, איך <span dir="ltr">protocol_type</span> משפיע על <span dir="ltr">label</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אין חץ ישיר מ-protocol_type ל-label בדוגמה.">ישירות, בחץ אחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. protocol_type → service → dst_bytes → label (וגם דרך flag). זו השפעה עקיפה.">בעקיפין, דרך <span dir="ltr">service</span> ומשם דרך <span dir="ltr">dst_bytes</span> או <span dir="ltr">flag</span></button></li>
+        <li><button data-feedback="protocol_type מחובר ל-service, ומשם יש נתיבים ל-label, ולכן יש השפעה.">אין לו השפעה על התווית</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

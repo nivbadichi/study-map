@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מטריצת בלבול ומדדי הערכה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="07-evaluation-metrics">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: כמה טוב המודל באמת מנבא?</h2>
+    <p>
+      בנינו מסווג (<span dir="ltr">classifier</span>), למשל עץ החלטה. הוא מקבל דוגמה ומחליט לאיזו מחלקה היא שייכת.
+      עכשיו צריך לדעת עד כמה אפשר לסמוך עליו. לא מספיק לשאול "כמה פעמים הוא צדק", כי יש שני סוגים שונים של טעויות,
+      ולפעמים טעות אחת יקרה הרבה יותר מהשנייה.
+    </p>
+    <p>
+      המרצה פותחת את הנושא (<span dir="ltr">Evaluation Techniques</span>) עם מסווג מסוג
+      <span class="term" data-term="svm">SVM</span> (<span dir="ltr">Support Vector Machines</span>).
+      לפי השקף, SVM מקבל קלט ומנבא לאיזו משתי מחלקות אפשריות הוא שייך, והדוגמאות שעליהן הוא מתאמן מיוצגות כווקטורים במרחב.
+      בדוגמה שלה המסווג מבדיל בין חלבונים שנקשרים ל-<span dir="ltr">DNA</span> לבין חלבונים שנקשרים ל-<span dir="ltr">RNA</span>,
+      ומקבל מבנה חלבון חדש ושואל לאיזו קבוצה הוא שייך.
+    </p>
+    <p>
+      בשקף הבא יש שלושה קווים שמפרידים בין שתי קבוצות נקודות, <span dir="ltr">H1</span>, <span dir="ltr">H2</span> ו-<span dir="ltr">H3</span>,
+      והמסקנה שכתובה עליו: <span dir="ltr">H2</span> הוא מישור ההפרדה (<span dir="ltr">hyper plane</span>) הטוב ביותר.
+      מכאן והלאה השאלה היא איך מודדים את התוצאות של מסווג כזה. בפרק הזה נלמד את הכלים: מטריצת הבלבול, ששת המדדים, ועקומת ROC.
+    </p>
+    <aside class="callout callout-key">
+      <p>כדי להעריך מסווג סופרים ארבעה סוגי תוצאות (שתי פגיעות ושתי טעויות), ומהם מחשבים את כל המדדים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>בשקף לא מוסבר למה <span dir="ltr">H2</span> עדיף. ההסבר המקובל ב-SVM: הקו הטוב הוא זה שמשאיר את המרווח הרחב ביותר בינו לבין הנקודות הקרובות ביותר משתי הקבוצות.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 68–70</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ארבע התוצאות האפשריות: הרועה והזאב</h2>
+    <p>
+      המרצה משתמשת בסיפור "הילד שצעק זאב". הרועה הוא המסווג: הוא מסתכל על המציאות ומכריז "זאב" (חיובי) או "אין זאב" (שלילי).
+      כל הכרזה שלו נופלת לאחת מארבע משבצות:
+    </p>
+    <table>
+      <thead><tr><th>משבצת</th><th>המציאות</th><th>מה הרועה אמר</th><th>מה קרה</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="true-positive">חיובי אמיתי</span> (<span dir="ltr">TP</span>)</td><td>זאב איים</td><td>"זאב"</td><td>הרועה גיבור</td></tr>
+        <tr><td><span class="term" data-term="false-positive">חיובי שגוי</span> (<span dir="ltr">FP</span>)</td><td>לא היה זאב</td><td>"זאב"</td><td>תושבי הכפר כועסים שהעירו אותם</td></tr>
+        <tr><td><span class="term" data-term="false-negative">שלילי שגוי</span> (<span dir="ltr">FN</span>)</td><td>זאב איים</td><td>"אין זאב"</td><td>הזאב אכל את כל הכבשים</td></tr>
+        <tr><td><span class="term" data-term="true-negative">שלילי אמיתי</span> (<span dir="ltr">TN</span>)</td><td>לא היה זאב</td><td>"אין זאב"</td><td>כולם בסדר</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-evaluation-metrics/wolf-grid.png" alt="טבלה של ארבע משבצות: TP ו-TN בירוק, FP ו-FN באדום, עם סיפור הרועה והזאב בכל משבצת" loading="lazy">
+      <figcaption>ארבע התוצאות בסיפור הרועה והזאב · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 71</figcaption>
+    </figure>
+    <p>
+      כשמסדרים את ארבע הספירות בטבלה מקבלים <span class="term" data-term="confusion-matrix">מטריצת בלבול</span>
+      (<span dir="ltr">Confusion Matrix</span>). בשקפים שלה השורות הן המחלקה האמיתית והעמודות הן התחזית:
+    </p>
+    <table>
+      <thead><tr><th></th><th>תחזית: חיובי</th><th>תחזית: שלילי</th></tr></thead>
+      <tbody>
+        <tr><th>במציאות: חיובי</th><td><span dir="ltr">TP</span></td><td><span dir="ltr">FN</span></td></tr>
+        <tr><th>במציאות: שלילי</th><td><span dir="ltr">FP</span></td><td><span dir="ltr">TN</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>המילה הראשונה (<span dir="ltr">True / False</span>) אומרת אם התחזית צדקה. המילה השנייה (<span dir="ltr">Positive / Negative</span>) אומרת מה המודל חזה. כך <span dir="ltr">FN</span> הוא "המודל אמר שלילי, וטעה".</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>האלכסון של הטבלה (<span dir="ltr">TP</span> ו-<span dir="ltr">TN</span>) הוא הפגיעות. שתי המשבצות האחרות הן טעויות, ובסיפור רואים שהן לא שוות: אזעקת שווא מרגיזה, אבל זאב שלא זוהה עולה בכל העדר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 71–72, 90</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ששת המדדים והנוסחאות</h2>
+    <p>כל המדדים הם יחסים בין ספירות מתוך מטריצת הבלבול. כל אחד עונה על שאלה אחרת:</p>
+    <table>
+      <thead><tr><th>מדד</th><th>נוסחה</th><th>על איזו שאלה הוא עונה</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="sensitivity">רגישות</span> (<span dir="ltr">Sensitivity</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך מי שבאמת חולה, כמה יצאו חיוביים בבדיקה?</td></tr>
+        <tr><td><span class="term" data-term="specificity">סגוליות</span> (<span dir="ltr">Specificity</span>)</td><td><span dir="ltr">TN / (TN + FP)</span></td><td>מתוך מי שבאמת בריא, כמה יצאו שליליים בבדיקה?</td></tr>
+        <tr><td><span class="term" data-term="precision">דיוק חיובי</span> (<span dir="ltr">Precision</span>)</td><td><span dir="ltr">TP / (TP + FP)</span></td><td>מתוך כל התחזיות החיוביות, כמה היו נכונות?</td></tr>
+        <tr><td><span class="term" data-term="recall">כיסוי</span> (<span dir="ltr">Recall</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך כל החיוביים האמיתיים, כמה תפסנו?</td></tr>
+        <tr><td><span class="term" data-term="accuracy">נכונות</span> (<span dir="ltr">Accuracy</span>)</td><td><span dir="ltr">(TP + TN) / (TP + TN + FP + FN)</span></td><td>מכל התחזיות, כמה נכונות בסך הכול?</td></tr>
+        <tr><td><span class="term" data-term="f1-score">ציון F1</span> (<span dir="ltr">F1 Score</span>)</td><td><span dir="ltr">2 × (Precision × Recall) / (Precision + Recall)</span></td><td>הממוצע ההרמוני של <span dir="ltr">Precision</span> ו-<span dir="ltr">Recall</span>: מספר אחד ששוקל את שניהם</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">Sensitivity</span> ו-<span dir="ltr">Recall</span> הם אותה נוסחה בדיוק: <span dir="ltr">TP / (TP + FN)</span>. ההבדל הוא רק בשם: בשקפים של עקומת ROC, שבאים מעולם הבדיקות הרפואיות, משתמשים בשם <span dir="ltr">Sensitivity</span>.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>איך לא להתבלבל בין <span dir="ltr">Precision</span> ל-<span dir="ltr">Recall</span>: בשניהם <span dir="ltr">TP</span> במונה. ב-<span dir="ltr">Precision</span> מחלקים בכל מה שהמודל <b>אמר</b> שהוא חיובי (<span dir="ltr">TP + FP</span>). ב-<span dir="ltr">Recall</span> מחלקים בכל מה <b>שבאמת</b> חיובי (<span dir="ltr">TP + FN</span>).</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף של הדוגמה כתוב <span dir="ltr">Accuracy = TP+TN/TP+FP+TN+FN</span> בלי סוגריים. הכוונה היא <span dir="ltr">(TP+TN) / (TP+FP+TN+FN)</span>, כמו שכתוב בשקף הסיכום של אותה הרצאה (עמ׳ 90), וכך גם יוצא המספר 62/77 שבשקף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 72, 74, 90</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תרגיל: מחשבים את כל המדדים</h2>
+    <p>
+      זו הדוגמה מהשקף של המרצה. המסווג מבדיל בין חלבונים שנקשרים ל-<span dir="ltr">DNA</span> (מחלקה <span dir="ltr">C1</span>, החיובית)
+      לבין חלבונים שנקשרים ל-<span dir="ltr">RNA</span> (מחלקה <span dir="ltr">C2</span>). השורות הן המחלקה האמיתית, העמודות הן התחזית:
+    </p>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">C1</span></th><th><span dir="ltr">C2</span></th></tr></thead>
+      <tbody>
+        <tr><th><span dir="ltr">C1 (DNA)</span></th><td><span dir="ltr">TP = 42</span></td><td><span dir="ltr">FN = 10</span></td></tr>
+        <tr><th><span dir="ltr">C2 (RNA)</span></th><td><span dir="ltr">FP = 5</span></td><td><span dir="ltr">TN = 20</span></td></tr>
+      </tbody>
+    </table>
+    <p>נסו לבד לפני שפותחים: חשבו <span dir="ltr">Sensitivity</span>, <span dir="ltr">Specificity</span>, <span dir="ltr">Precision</span>, <span dir="ltr">Recall</span>, <span dir="ltr">Accuracy</span> ו-<span dir="ltr">F1</span>. עגלו לשתי ספרות אחרי הנקודה.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, סכומים שימושיים:</strong> חיוביים אמיתיים <span dir="ltr">TP + FN = 42 + 10 = 52</span>. שליליים אמיתיים <span dir="ltr">TN + FP = 20 + 5 = 25</span>. תחזיות חיוביות <span dir="ltr">TP + FP = 42 + 5 = 47</span>. סך הכול <span dir="ltr">77</span> דוגמאות.</div>
+        <div class="reveal-step"><strong>שלב 2, רגישות:</strong> <span dir="ltr">Sensitivity = TP/(TP+FN) = 42/52 = 0.8</span></div>
+        <div class="reveal-step"><strong>שלב 3, סגוליות:</strong> <span dir="ltr">Specificity = TN/(TN+FP) = 20/25 = 0.8</span></div>
+        <div class="reveal-step"><strong>שלב 4, דיוק חיובי:</strong> <span dir="ltr">Precision = TP/(TP+FP) = 42/47 = 0.89</span></div>
+        <div class="reveal-step"><strong>שלב 5, כיסוי:</strong> <span dir="ltr">Recall = TP/(TP+FN) = 42/52 = 0.8</span> (אותו חישוב כמו הרגישות)</div>
+        <div class="reveal-step"><strong>שלב 6, נכונות:</strong> <span dir="ltr">Accuracy = (TP+TN)/(TP+FP+TN+FN) = 62/77 = 0.81</span></div>
+        <div class="reveal-step"><strong>שלב 7, F1:</strong> <span dir="ltr">F1 = 2 × (0.89 × 0.8)/(0.89 + 0.8) = 0.84</span></div>
+        <figure class="pdf-figure">
+          <img src="../figures/07-evaluation-metrics/worked-example.png" alt="השקף של המרצה: מטריצת הבלבול עם TP=42, FN=10, FP=5, TN=20 וכל ששת המדדים מחושבים" loading="lazy">
+          <figcaption>הפתרון כפי שהוא בשקף · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 72</figcaption>
+        </figure>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>על העיגול: <span dir="ltr">42/52</span> הוא בערך <span dir="ltr">0.808</span>, ובשקף הוא נכתב <span dir="ltr">0.8</span>. ה-F1 בשקף חושב מהערכים המעוגלים <span dir="ltr">0.89</span> ו-<span dir="ltr">0.8</span> ולכן יצא <span dir="ltr">0.84</span>. חישוב בלי עיגול בדרך נותן בערך <span dir="ltr">0.85</span> (חישוב שלנו, לא מהשקפים). במבחן כדאי לכתוב את השלבים, כדי שיהיה ברור מאיפה הגיע כל מספר.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>קודם מזהים את ארבע הספירות במטריצה, ורק אחר כך מציבים. רוב הטעויות קורות כשמחליפים בין <span dir="ltr">FP</span> ל-<span dir="ltr">FN</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 72</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. סף ההחלטה: למה הרגישות והסגוליות זזות</h2>
+    <p>
+      לפי המרצה, הרגישות והסגוליות של בדיקה תלויות לא רק ב"איכות" הבדיקה, אלא גם בהגדרה מה נחשב תוצאה לא תקינה.
+      כדי להבין למה, היא מראה גרף אידיאלי: מספר המטופלים עם המחלה ובלי המחלה, לפי הערך שיצא להם בבדיקה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/07-evaluation-metrics/overlap-cutpoint.png" alt="שתי עקומות פעמון חופפות: בריאים (Normal) סביב ערך 4 וחולים (Disease) סביב ערך 7, קו אנכי ליד 5 שמחלק את השטח ל-TN, FP, FN ו-TP" loading="lazy">
+      <figcaption>התפלגות הבריאים והחולים לפי ערך הבדיקה, והסף שמחלק ביניהם · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 75</figcaption>
+    </figure>
+    <p>
+      שתי ההתפלגויות חופפות. כמו רוב הבדיקות, הבדיקה הזו לא מבדילה בין בריא לחולה בדיוק של 100%.
+      אזור החפיפה הוא בדיוק המקום שבו הבדיקה לא מצליחה להבדיל ביניהם.
+    </p>
+    <p>
+      בפועל בוחרים <span class="term" data-term="cutpoint">סף</span> (<span dir="ltr">cutpoint</span>), הקו האנכי השחור:
+      מעליו התוצאה נחשבת לא תקינה (חיובי), ומתחתיו תקינה (שלילי). המיקום של הסף קובע כמה יהיו <span dir="ltr">TP</span>, <span dir="ltr">TN</span>, <span dir="ltr">FP</span> ו-<span dir="ltr">FN</span>.
+      במצבים קליניים שונים אפשר לבחור סף אחר, אם רוצים להקטין דווקא סוג אחד של טעות.
+    </p>
+    <aside class="callout callout-exam">
+      <p>בשקפים של <span dir="ltr">ROC</span> המרצה כתבה את <span dir="ltr">Sensitivity</span> ו-<span dir="ltr">Specificity</span> באדום. צריך לדעת את שתי ההגדרות בעל פה: רגישות היא החלק מהחולים שיצא חיובי, <span dir="ltr">TP/(TP+FN)</span>; סגוליות היא החלק מהבריאים שיצא שלילי, <span dir="ltr">TN/(TN+FP)</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אין סף אחד "נכון". הזזת הסף מחליפה סוג אחד של טעות בסוג השני.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 73–77</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. דוגמת T4: אותה בדיקה, שלושה ספים</h2>
+    <p>
+      <span dir="ltr">T4</span> (תירוקסין) הוא ההורמון העיקרי שמייצרת בלוטת התריס. השאלה של המרצה: איך משתנות הרגישות והסגוליות
+      לפי רמת ה-<span dir="ltr">T4</span> שנבחר כדי להגדיר תת-פעילות של בלוטת התריס (<span dir="ltr">Hypothyroid</span>)?
+      בטבלה רואים שרוב החולים נמצאים בערכים הנמוכים, ולכן בשקפים "חיובי" הוא מי שנמצא בצד הנמוך של הסף. הנתונים:
+    </p>
+    <table>
+      <thead><tr><th>ערך <span dir="ltr">T4</span></th><th>תת-פעילות (<span dir="ltr">Hypothyroid</span>)</th><th>תקין (<span dir="ltr">Euthyroid</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>5 או פחות</td><td>18</td><td>1</td></tr>
+        <tr><td><span dir="ltr">5.1 - 7</span></td><td>7</td><td>17</td></tr>
+        <tr><td><span dir="ltr">7.1 - 9</span></td><td>4</td><td>36</td></tr>
+        <tr><td>9 או יותר</td><td>3</td><td>39</td></tr>
+        <tr><th>סך הכול</th><th>32</th><th>93</th></tr>
+      </tbody>
+    </table>
+    <p>עם סף 5 הטבלה מתקפלת לשתי שורות: 5 או פחות (חיובי) מול מעל 5 (שלילי):</p>
+    <table>
+      <thead><tr><th>ערך <span dir="ltr">T4</span></th><th><span dir="ltr">Hypothyroid</span></th><th><span dir="ltr">Euthyroid</span></th></tr></thead>
+      <tbody>
+        <tr><td>5 או פחות</td><td>18</td><td>1</td></tr>
+        <tr><td>מעל 5</td><td>14</td><td>92</td></tr>
+        <tr><th>סך הכול</th><th>32</th><th>93</th></tr>
+      </tbody>
+    </table>
+    <p>
+      הרגישות היא החולים שזוהו מתוך כל החולים: <span dir="ltr">18/32 = 0.56</span>. הסגוליות היא הבריאים שיצאו שליליים מתוך כל הבריאים: <span dir="ltr">92/93 = 0.99</span>.
+      בשקף כתוב "אתם אמורים להיות מסוגלים לאמת" את המספרים האלה, אז עכשיו תורכם.
+    </p>
+    <p><strong>תרגיל:</strong> חשבו רגישות וסגוליות עבור סף 7 ועבור סף 9. רמז: עבור סף 7 צריך לחבר את שתי השורות הראשונות בטבלה המקורית.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>סף 7, הטבלה:</strong> 7 או פחות: <span dir="ltr">18 + 7 = 25</span> חולים ו-<span dir="ltr">1 + 17 = 18</span> בריאים. מעל 7: <span dir="ltr">7</span> חולים ו-<span dir="ltr">75</span> בריאים.</div>
+        <div class="reveal-step"><strong>סף 7, המדדים:</strong> רגישות <span dir="ltr">25/32 = 0.78</span>, סגוליות <span dir="ltr">75/93 = 0.81</span>.</div>
+        <div class="reveal-step"><strong>סף 9, הטבלה:</strong> מתחת ל-9: <span dir="ltr">29</span> חולים ו-<span dir="ltr">54</span> בריאים. 9 או יותר: <span dir="ltr">3</span> חולים ו-<span dir="ltr">39</span> בריאים.</div>
+        <div class="reveal-step"><strong>סף 9, המדדים:</strong> רגישות <span dir="ltr">29/32 = 0.91</span>, סגוליות <span dir="ltr">39/93 = 0.42</span>.</div>
+      </div>
+    </div>
+    <p>טבלת הסיכום מהשקף:</p>
+    <table>
+      <thead><tr><th>סף</th><th>רגישות</th><th>סגוליות</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>0.56</td><td>0.99</td></tr>
+        <tr><td>7</td><td>0.78</td><td>0.81</td></tr>
+        <tr><td>9</td><td>0.91</td><td>0.42</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>ככל שהסף עולה מ-5 ל-9, תופסים יותר חולים (הרגישות עולה מ-0.56 ל-0.91), אבל גם יותר בריאים מסומנים בטעות כחולים (הסגוליות יורדת מ-0.99 ל-0.42).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 78–80</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. עקומת ROC</h2>
+    <p>
+      במקום להסתכל על שלוש טבלאות, מציירים את כל הספים בגרף אחד. זו
+      <span class="term" data-term="roc-curve">עקומת ROC</span> (<span dir="ltr">Receiver Operating Characteristic curve</span>):
+      לפי הגדרת המרצה, גרף של שיעור החיוביים האמיתיים (רגישות) מול שיעור החיוביים השגויים (<span dir="ltr">1 - Specificity</span>), עבור כל הספים האפשריים של הבדיקה.
+    </p>
+    <ul>
+      <li>ציר y: שיעור החיוביים האמיתיים (<span dir="ltr">True positive rate</span>) = רגישות.</li>
+      <li>ציר x: שיעור החיוביים השגויים (<span dir="ltr">False positive rate</span>) = <span dir="ltr">1 - specificity</span>.</li>
+    </ul>
+    <p>בדוגמת <span dir="ltr">T4</span>, כל סף הופך לנקודה אחת על הגרף:</p>
+    <table>
+      <thead><tr><th>סף</th><th>חיוביים אמיתיים (רגישות)</th><th>חיוביים שגויים (<span dir="ltr">1 - סגוליות</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>0.56</td><td>0.01</td></tr>
+        <tr><td>7</td><td>0.78</td><td>0.19</td></tr>
+        <tr><td>9</td><td>0.91</td><td>0.58</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-evaluation-metrics/roc-t4.png" alt="טבלאות הספים 5, 7, 9 ולידן עקומת ROC של T4: הנקודות 5, 7, 9 מעל הקו האלכסוני" loading="lazy">
+      <figcaption>עקומת <span dir="ltr">ROC</span> של <span dir="ltr">T4</span>, עם הנקודות של שלושת הספים · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 82</figcaption>
+    </figure>
+    <p>לפי המרצה, עקומת ROC מראה כמה דברים:</p>
+    <ul>
+      <li>את הפשרה בין רגישות לסגוליות: כל עלייה ברגישות באה עם ירידה בסגוליות.</li>
+      <li>ככל שהעקומה צמודה יותר לגבול השמאלי ואז לגבול העליון של הגרף, הבדיקה מדויקת יותר.</li>
+      <li>ככל שהעקומה קרובה יותר לאלכסון של 45 מעלות, הבדיקה פחות מדויקת.</li>
+      <li>השטח מתחת לעקומה הוא מדד לדיוק הבדיקה (הבלוק הבא).</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/07-evaluation-metrics/roc-better.png" alt="גרף ROC מצויר ביד: מסווג מושלם לאורך הגבול השמאלי והעליון, מסווג אקראי כקו אלכסוני מקווקו, וחץ BETTER שמצביע לפינה השמאלית העליונה" loading="lazy">
+      <figcaption>מסווג מושלם, מסווג אקראי, וכיוון ה"טוב יותר" · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 85</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>עקומה טובה מטפסת מהר לפינה השמאלית העליונה (הרבה פגיעות, מעט אזעקות שווא). האלכסון הוא מסווג אקראי.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>מאיפה השם? ניתוח <span dir="ltr">ROC</span> שייך לתחום שנקרא <span class="term" data-term="signal-detection-theory">תורת גילוי האותות</span> (<span dir="ltr">Signal Detection Theory</span>), שפותח במלחמת העולם השנייה לניתוח תמונות מכ״ם. מפעילי המכ״ם היו צריכים להחליט אם נקודה על המסך היא מטרת אויב, ספינה ידידותית או סתם רעש, והיכולת שלהם לעשות את ההבחנה הזו נקראה <span dir="ltr">Receiver Operating Characteristics</span>. רק בשנות ה-70 הבינו שהתורה הזו שימושית גם לפענוח בדיקות רפואיות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 81–83, 85–86</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. השטח מתחת לעקומה (AUC) וסולם הציונים</h2>
+    <p>
+      <span class="term" data-term="auc">השטח מתחת לעקומת ROC</span> (<span dir="ltr">AUC, Area Under the ROC Curve</span>) מסכם את כל העקומה במספר אחד.
+      המרצה נותנת סולם ציונים, כמו ציונים בבית ספר:
+    </p>
+    <table>
+      <thead><tr><th>AUC</th><th>הערכה</th><th>ציון</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">.90 - 1</span></td><td>מצוין (<span dir="ltr">excellent</span>)</td><td><span dir="ltr">A</span></td></tr>
+        <tr><td><span dir="ltr">.80 - .90</span></td><td>טוב (<span dir="ltr">good</span>)</td><td><span dir="ltr">B</span></td></tr>
+        <tr><td><span dir="ltr">.70 - .80</span></td><td>סביר (<span dir="ltr">fair</span>)</td><td><span dir="ltr">C</span></td></tr>
+        <tr><td><span dir="ltr">.60 - .70</span></td><td>חלש (<span dir="ltr">poor</span>)</td><td><span dir="ltr">D</span></td></tr>
+        <tr><td><span dir="ltr">.50 - .60</span></td><td>נכשל (<span dir="ltr">fail</span>)</td><td><span dir="ltr">F</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-evaluation-metrics/auc-scale.png" alt="סולם הציונים של AUC ולידו גרף של שלוש עקומות ROC: חסרת ערך (האלכסון), טובה ומצוינת" loading="lazy">
+      <figcaption>סולם ה-<span dir="ltr">AUC</span> והשוואה בין עקומה חסרת ערך, טובה ומצוינת · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 84</figcaption>
+    </figure>
+    <p>
+      בגרף של המרצה העקומה "חסרת הערך" (<span dir="ltr">Worthless</span>) היא האלכסון עצמו, העקומה ה"מצוינת" (<span dir="ltr">Excellent</span>) צמודה לפינה השמאלית העליונה,
+      והעקומה ה"טובה" (<span dir="ltr">Good</span>) באמצע.
+    </p>
+    <aside class="callout callout-key">
+      <p>ככל שה-<span dir="ltr">AUC</span> קרוב יותר ל-1 הבדיקה טובה יותר. מתחת ל-0.6 היא "נכשלת".</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>הסולם בשקף מתחיל ב-0.5 כי זה השטח מתחת לאלכסון, כלומר מסווג שמנחש באקראי. שטח של 1 הוא מסווג מושלם.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 83–84</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בסיפור הרועה והזאב, מה מתאר שלילי שגוי (<span dir="ltr">FN</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה חיובי שגוי (FP): הרועה צעק זאב, אבל לא היה זאב.">לא היה זאב, והרועה צעק "זאב"</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המודל אמר שלילי (אין זאב) וטעה, כי הזאב באמת הגיע. התוצאה: הזאב אכל את כל הכבשים.">זאב איים, והרועה אמר "אין זאב"</button></li>
+        <li><button data-feedback="זה חיובי אמיתי (TP): התחזית חיובית ונכונה, והרועה גיבור.">זאב איים, והרועה צעק "זאב"</button></li>
+        <li><button data-feedback="זה שלילי אמיתי (TN): התחזית שלילית ונכונה, וכולם בסדר.">לא היה זאב, והרועה אמר "אין זאב"</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה שני מדדים מחושבים באותה נוסחה בדיוק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Precision הוא TP/(TP+FP) ו-Specificity הוא TN/(TN+FP). אלה נוסחאות שונות.">Precision ו-Specificity</button></li>
+        <li><button data-feedback="Accuracy סופר את כל הפגיעות (TP+TN) מכל הדוגמאות, ו-F1 הוא ממוצע הרמוני של Precision ו-Recall.">Accuracy ו-F1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שניהם TP/(TP+FN): מתוך כל החיוביים האמיתיים, כמה תפסנו. בשקף של הדוגמה שניהם יוצאים 42/52 = 0.8.">Sensitivity ו-Recall</button></li>
+        <li><button data-feedback="Precision מחלק ב-TP+FP (כל מה שנחזה חיובי), ו-Recall מחלק ב-TP+FN (כל מה שבאמת חיובי).">Precision ו-Recall</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במטריצה <span dir="ltr">TP=42, FN=10, FP=5, TN=20</span>, מה ה-<span dir="ltr">Precision</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.8 הוא 42/52, כלומר Recall. ב-Precision מחלקים ב-TP+FP, לא ב-TP+FN.">0.8</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Precision = TP/(TP+FP) = 42/(42+5) = 42/47 = 0.89.">0.89</button></li>
+        <li><button data-feedback="0.81 הוא ה-Accuracy: (42+20)/77 = 62/77.">0.81</button></li>
+        <li><button data-feedback="0.84 הוא ה-F1 שבשקף, לא ה-Precision.">0.84</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הנוסחה של סגוליות (<span dir="ltr">Specificity</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. החלק מבין הבריאים (כל השליליים האמיתיים, TN+FP) שהבדיקה סימנה כשליליים.">TN / (TN + FP)</button></li>
+        <li><button data-feedback="זו הרגישות (Sensitivity): החלק מבין החולים שיצאו חיוביים.">TP / (TP + FN)</button></li>
+        <li><button data-feedback="זה ה-Precision: מתוך התחזיות החיוביות, כמה נכונות.">TP / (TP + FP)</button></li>
+        <li><button data-feedback="זה מחלק את השליליים הנכונים בכל השליליים שנחזו, וזה לא אחד המדדים שבשקפים. בסגוליות מחלקים בכל מי שבאמת שלילי: TN+FP.">TN / (TN + FN)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מוצג על שני הצירים של עקומת <span dir="ltr">ROC</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Precision ו-Recall לא נמצאים על הצירים של ROC בשקפים של המרצה.">Precision מול Recall</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי ההגדרה בשקף: שיעור החיוביים האמיתיים (רגישות) מול שיעור החיוביים השגויים (1 פחות סגוליות), לכל הספים.">רגישות מול 1 פחות סגוליות</button></li>
+        <li><button data-feedback="ציר x הוא 1 פחות סגוליות, לא הסגוליות עצמה. כך הפינה הטובה היא השמאלית העליונה.">רגישות מול סגוליות</button></li>
+        <li><button data-feedback="ערך הבדיקה מופיע בגרף ההתפלגויות (עמ׳ 75), לא בעקומת ROC. בעקומה כל סף הוא נקודה.">ערך הבדיקה מול מספר המטופלים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת <span dir="ltr">T4</span>, מה קורה כשמזיזים את הסף מ-5 ל-9?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שניהם לא יכולים לעלות יחד בדוגמה הזו: לפי השקף כל עלייה ברגישות באה עם ירידה בסגוליות.">הרגישות והסגוליות עולות</button></li>
+        <li><button data-feedback="הפוך: עם סף 9 יותר חולים נמצאים מתחת לסף, ולכן הרגישות עולה.">הרגישות יורדת והסגוליות עולה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הרגישות עולה מ-0.56 ל-0.91, והסגוליות יורדת מ-0.99 ל-0.42.">הרגישות עולה מ-0.56 ל-0.91 והסגוליות יורדת מ-0.99 ל-0.42</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לבדיקה יש <span dir="ltr">AUC = 0.85</span>. איך מדרגים אותה לפי הסולם של המרצה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מצוין (A) הוא מ-0.90 עד 1.">מצוין (A)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 0.80 עד 0.90 הוא טוב (B).">טוב (B)</button></li>
+        <li><button data-feedback="סביר (C) הוא 0.70 עד 0.80.">סביר (C)</button></li>
+        <li><button data-feedback="נכשל (F) הוא 0.50 עד 0.60.">נכשל (F)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מאיפה הגיע השם <span dir="ltr">Receiver Operating Characteristic</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השימוש ברפואה הגיע מאוחר יותר: רק בשנות ה-70 הבינו שהשיטה מתאימה לבדיקות רפואיות.">מבדיקות דם לבלוטת התריס בשנות ה-70</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מתורת גילוי האותות (Signal Detection Theory), שפותחה במלחמת העולם השנייה כדי לנתח את היכולת של מפעילי מכ״ם להבחין בין אויב, ספינה ידידותית ורעש.">ממפעילי מכ״ם במלחמת העולם השנייה</button></li>
+        <li><button data-feedback="SVM מופיע בהרצאה רק כדוגמה למסווג. השם ROC בא מתחום אחר לגמרי.">מאלגוריתם SVM</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

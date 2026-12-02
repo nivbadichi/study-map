@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מנוירון ביולוגי לפרספטרון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="14-perceptron">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מחשב שלומד מדוגמאות</h2>
+    <p>
+      עד עכשיו בנינו מודלים כמו עצי החלטה. כאן מתחיל עולם אחר: <span class="term" data-term="artificial-neural-network">רשתות נוירונים מלאכותיות</span>
+      (<span dir="ltr">Artificial Neural Networks, ANN</span>). זה מודל חישובי שנבנה באנלוגיה למערכת העצבים ולמוח.
+      כמו שהמוח בנוי מהרבה תאי עצב פשוטים שמחוברים זה לזה, גם הרשת בנויה מהרבה יחידות חישוב פשוטות שמחוברות ברשתות מורכבות.
+    </p>
+    <p>
+      למה זה מעניין? כי רשתות נוירונים הן כלי חשוב לבעיות שדורשות <strong>יכולת למידה והכללה מתוך דוגמאות</strong>.
+      במקום לכתוב חוקים ביד, נותנים לרשת דוגמאות, והיא מכווננת את עצמה.
+    </p>
+    <p>השקף מונה הרבה שימושים, למשל:</p>
+    <ul>
+      <li>ראייה ממוחשבת וזיהוי תבניות (<span dir="ltr">Machine Vision, Robust Pattern Detection</span>)</li>
+      <li>סינון אותות ודחיסת נתונים (<span dir="ltr">Signal Filtering, Data Compression</span>)</li>
+      <li>כריית נתונים וכריית טקסט (<span dir="ltr">Data Mining, Text Mining</span>)</li>
+      <li>בקרה, אופטימיזציה ותזמון (<span dir="ltr">Adaptive Control, Optimization, Scheduling</span>)</li>
+    </ul>
+    <p>
+      בפרק הזה נלך בדרך של המרצה: מהנוירון הביולוגי, דרך נוירון מתמטי פשוט, אל הפרספטרון, איך הוא לומד, ואיפה הוא נתקע (בעיית ה-<span dir="ltr">XOR</span>).
+      בפרק הבא נראה איך רשת רב-שכבתית פותרת את מה שהפרספטרון לא יכול.
+    </p>
+    <aside class="callout callout-key">
+      <p>רשת נוירונים היא אוסף של יחידות חישוב פשוטות שמחוברות זו לזו, והיא לומדת מדוגמאות במקום לקבל חוקים מוכנים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 53–55</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ההשראה: הנוירון במוח</h2>
+    <p>
+      המוח בנוי מאוסף גדול של תאי עצב שנקראים <span class="term" data-term="neuron">נוירונים</span>. לכל נוירון יש חלק שמשמש כ"אנטנה" שקולטת מידע מנוירונים אחרים,
+      הוא <span class="term" data-term="dendrite">הדנדריטים</span> (<span dir="ltr">dendrites</span>), וכבל פלט שמעביר את האות הלאה, הוא
+      <span class="term" data-term="axon">האקסון</span> (<span dir="ltr">axon</span>).
+    </p>
+    <p>
+      האותות שנקלטים בדנדריטים מתורגמים לאותות חשמליים בגוף התא. <strong>אם סך הגירויים גדול מערך סף מסוים</strong>, הנוירון מפיק אות חשמלי באקסון (דחף עצבי).
+      בקצה האקסון משתחררים חומרים כימיים (נוירוטרנסמיטרים) אל המרווח שבין שני נוירונים, והנוירון הסמוך קולט אותם בדנדריטים שלו.
+      המרווח הזה נקרא <span class="term" data-term="synapse">סינאפסה</span> (<span dir="ltr">synapse</span>).
+      באדם בוגר יש כ-10<sup>15</sup> סינאפסות, וכל נוירון מקושר בממוצע לכ-1,000 נוירונים אחרים.
+    </p>
+    <p>מה המוח עושה טוב יותר ממחשב, לפי השקף:</p>
+    <ul>
+      <li><strong>עמידות לתקלות</strong>: תאי מוח מתים כל הזמן, והמערכת ממשיכה לתפקד.</li>
+      <li><strong>יכולת למידה</strong>: המוח מתאים את עצמו לסביבה, ומחשב צריך תכנות מחדש.</li>
+      <li><strong>התמודדות עם מידע רועש, לא עקבי או הסתברותי.</strong></li>
+      <li><strong>מקביליות ואסינכרוניות</strong>: החישוב קורה במקביל באזורים שונים, ואין שעון מרכזי שמסנכרן.</li>
+      <li><strong>נפח קטן וצריכת אנרגיה נמוכה.</strong></li>
+    </ul>
+    <table>
+      <thead><tr><th>מחשב אישי</th><th>המוח</th></tr></thead>
+      <tbody>
+        <tr><td>תדר שעון בסדר גודל של <span dir="ltr">GHz</span> (10<sup>9</sup> בשנייה)</td><td>קצב מיתוג של כ-1000 בשנייה</td></tr>
+        <tr><td>זיכרון בסדר גודל של <span dir="ltr">GB</span> (10<sup>10</sup> ביטים)</td><td>כ-10<sup>13</sup> נוירונים, קישוריות של 10<sup>4</sup>–10<sup>5</sup></td></tr>
+        <tr><td>מסונכרן בשעון מרכזי</td><td>לא מסונכרן</td></tr>
+        <tr><td>טוב בבעיות שאפשר לנסח פורמלית</td><td>זיהוי תמונה בכ-0.1 שנייה</td></tr>
+        <tr><td>מעבד מרכזי (אחד או מעט ליבות)</td><td>מקבילי מאוד</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/14-perceptron/neuron-bio-vs-artificial.png" alt="למעלה נוירון ביולוגי עם דנדריטים, גוף תא, אקסון וסינאפסות; למטה נוירון מלאכותי: קלטים x1 עד xn עם משקלות w1 עד wn נכנסים לסכום עם הטיה b, ואחריו פונקציית אקטיבציה" loading="lazy">
+      <figcaption>נוירון ביולוגי מול נוירון מלאכותי: סכום משוקלל של הקלטים ועוד הטיה, ואחריו פונקציית אקטיבציה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 65</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>מהמוח לוקחים רעיון אחד: נוירון סוכם את האותות שנכנסים אליו, ו"יורה" רק כשהסכום עובר סף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 56–65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. נוירון McCulloch-Pitts: הנוירון המתמטי הראשון</h2>
+    <p>
+      במודל הפשוט של רשת נוירונים, יחידת היסוד היא נוירון אידיאלי שנקרא <span class="term" data-term="mcculloch-pitts-neuron">נוירון McCulloch-Pitts</span>.
+      הוא מקבל קלטים <span dir="ltr">x<sub>1</sub>, ..., x<sub>n</sub></span>, כל קלט עם <span class="term" data-term="weight">משקל</span>
+      <span dir="ltr">w<sub>i</sub></span>, ומשווה את הסכום המשוקלל ל<span class="term" data-term="threshold">ערך סף</span> <span dir="ltr">b</span>:
+    </p>
+<pre><code>Output = { 1,  Σ_{i=1}^{n} w_i * x_i > b
+         { 0,  otherwise</code></pre>
+    <p>
+      לנוירון יש רק שני מצבים: <strong>יורה</strong> (1) או <strong>לא יורה</strong> (0). אם הסכום המשוקלל גבוה מהסף, הוא יורה; אחרת לא.
+    </p>
+    <p>
+      המודל נקרא על שם החוקרים McCulloch ו-Pitts, שהציעו אותו בשנת <strong>1943</strong>. הם הראו שאפשר לבנות רשת בעלת יכולת חישוב אוניברסלית
+      רק מיחידות כאלה. כלומר: כל יחידה פשוטה מאוד, אבל כשמחברים אותן לרשת, יש להן כוח חישובי ניכר.
+    </p>
+    <p>במה הנוירון הביולוגי שונה מהמודל הזה?</p>
+    <ul>
+      <li>נוירונים אמיתיים לא מגיבים "תגובת סף" אלא תגובה רציפה. אפשר לעבוד גם עם נוירונים בעלי ערך רציף, כמו שנראה בפרק הבא.</li>
+      <li>יש נוירונים שסוכמים את הקלט בצורה לא ליניארית: מעבר לרמה מסוימת, עוד קלט מאותו מקור כבר לא משפיע.</li>
+      <li>הפלט של נוירון ביולוגי הוא רצף של פולסים (<span dir="ltr">spiking neurons</span>) ולא ערך קבוע, והמידע יכול להיות גם באופי של סדרת הפולסים.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>נוירון McCulloch-Pitts (1943): סכום משוקלל של הקלטים, והשוואה לסף. מעל הסף: 1. אחרת: 0.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 66–71</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. איך בונים רשת ואיך היא לומדת</h2>
+    <p>תכנון רשת נוירונים כולל שני שלבים:</p>
+    <ol>
+      <li><strong>ארכיטקטורה</strong>: כמה נוירונים יש ברשת ואיך הם מחוברים.</li>
+      <li><strong>ערכי המשקלות</strong> <span dir="ltr">w<sub>ij</sub></span> על כל קשר.</li>
+    </ol>
+    <p>
+      את המשקלות אפשר לקבוע בשתי דרכים. בגישה <strong>הנדסית</strong> קובעים אותם מראש ביד, כך שהרשת תחשב את מה שרוצים.
+      בגישה השנייה משתמשים ב<strong>כללי למידה</strong>: חושפים את הרשת לדוגמאות, והיא מעדכנת את המשקלות בהדרגה.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה הדגישה: קביעת המשקלות בהדרגה בעזרת כללי למידה ודוגמאות היא הגישה המקובלת בדרך כלל.</p>
+    </aside>
+    <p>
+      למידה מדוגמאות מתאימה במיוחד לבעיות <span class="term" data-term="classification">סיווג</span> (<span dir="ltr">classification</span>):
+      הרשת צריכה להחליט לאיזו מחלקה שייכת כל תבנית שמוצגת לה. הלמידה הדרגתית: מציגים דוגמה אחרי דוגמה, והרשת מתקנת את המשקלות לפי הפלט הרצוי.
+    </p>
+    <table>
+      <thead><tr><th>סוג למידה</th><th>מה הרשת מקבלת</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="supervised-learning">למידה מונחית</span> (<span dir="ltr">supervised learning</span>)</td><td>את הפלט הנכון לכל דוגמה; המשקלות מתעדכנים לפי ההבדל בין תשובת הרשת לתשובה הנכונה</td></tr>
+        <tr><td><span class="term" data-term="reinforcement-learning">למידת חיזוק</span> (<span dir="ltr">reinforcement learning</span>)</td><td>רק ציון שאומר עד כמה התשובה טובה (השקף מציג אותה כמקרה של למידה מונחית)</td></tr>
+        <tr><td><span class="term" data-term="unsupervised-learning">למידה עצמאית</span> (<span dir="ltr">unsupervised learning</span>)</td><td>אין מורה; הרשת מחפשת תבניות מעניינות בקלט</td></tr>
+      </tbody>
+    </table>
+    <p>איך נראית למידה מונחית בפועל:</p>
+    <ul>
+      <li>בונים <span class="term" data-term="training-set">קבוצת אימון</span> (<span dir="ltr">training set</span>): רשימה של זוגות קלט-פלט שמדגימים את ההתנהגות הרצויה.</li>
+      <li>מציגים לרשת את הדוגמאות אחת אחרי השנייה, ומשווים את הפלט שלה לפלט הרצוי. אם יש הבדל, מעדכנים את המשקלות כדי להקטין אותו.</li>
+      <li>לפעמים צריך לעבור על קבוצת האימון כמה פעמים עד שהמשקלות מתכנסים. כל סבב כזה נקרא <span class="term" data-term="epoch"><span dir="ltr">epoch</span></span>.</li>
+      <li>המטרה היא <span class="term" data-term="generalization">יכולת הכללה</span> (<span dir="ltr">generalization</span>) טובה: שהרשת תטפל היטב גם בקלטים שלא היו בקבוצת האימון.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>בלמידה מונחית מציגים דוגמאות עם התשובה הנכונה, ומתקנים משקלות לפי הטעות. מעבר אחד על כל הדוגמאות הוא <span dir="ltr">epoch</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 72–76</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מודל הפרספטרון</h2>
+    <p>
+      <span class="term" data-term="perceptron">פרספטרון</span> (<span dir="ltr">perceptron</span>) הוא רשת נוירונים <strong>חד-שכבתית</strong>
+      עם <span dir="ltr">n</span> נוירוני קלט ונוירון פלט אחד. הוא יודע לסווג תבניות רק <strong>לשתי קבוצות</strong>:
+      אם התבנית <span dir="ltr">x<sub>1</sub>, ..., x<sub>n</sub></span> נותנת פלט <span dir="ltr">+1</span> היא שייכת למחלקה אחת, ואם הפלט <span dir="ltr">-1</span>, למחלקה השנייה.
+    </p>
+    <h3>פונקציית האקטיבציה</h3>
+    <p>
+      <span class="term" data-term="activation-function">פונקציית האקטיבציה</span> (<span dir="ltr">activation function</span>, נקראת גם פונקציית הסף)
+      קובעת מה יהיה הפלט של הנוירון בהינתן הסכום המשוקלל של הקלטים שלו. יש כמה אפשרויות, לפי סוג הערכים שרוצים (בינארי, בי-פולרי או רציף):
+    </p>
+    <ul>
+      <li><strong>פונקציית מדרגה</strong> (<span dir="ltr">Step</span>): 0, ומהסף <span dir="ltr">t</span> והלאה 1.</li>
+      <li><strong>פונקציית סימן</strong> (<span dir="ltr">Sign</span>): <span dir="ltr">-1</span> או <span dir="ltr">+1</span>.</li>
+      <li><strong>סיגמואיד</strong> (<span dir="ltr">Sigmoid</span>): עקומת S חלקה עד 1.</li>
+      <li><strong><span dir="ltr">ReLU</span></strong>: <span dir="ltr">R(z) = max(0, z)</span>.</li>
+    </ul>
+    <p>בפרספטרון פשוט אין חשיבות מהותית לאיזו פונקציית אקטיבציה בוחרים.</p>
+    <h3>הסף כמשקל נוסף: ה-<span dir="ltr">bias</span></h3>
+    <p>
+      טריק חשוב: במקום לשמור את הסף בנפרד, מוסיפים נוירון קלט נוסף <span dir="ltr">x<sub>0</sub></span> שערכו תמיד 1, עם משקל <span dir="ltr">w<sub>0</sub></span>.
+      הקלט הזה נקרא <span class="term" data-term="bias">הטיה</span> (<span dir="ltr">bias</span>). עכשיו הסכום מתחיל מ-<span dir="ltr">i = 0</span>, והפלט נקבע לפי הסימן שלו:
+    </p>
+<pre><code>v = Σ_{i=0}^{n} w_i x_i
+
+o = {  1    v > 0
+    { -1    otherwise</code></pre>
+    <aside class="callout callout-exam">
+      <p>מודגש בשקף: אפשר לממש את ערך הסף על ידי נוירון נוסף <span dir="ltr">x<sub>0</sub> = 1</span>. כך הרשת קובעת בעצמה את הסף המתאים, כי <span dir="ltr">w<sub>0</sub></span> מתעדכן בלמידה בדיוק כמו שאר המשקלות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 77–79</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הפרדה ליניארית: מה פרספטרון יכול ומה לא</h2>
+    <p>
+      נסתכל על כל תבנית כעל נקודה במרחב <span dir="ltr">n</span>-ממדי, ממד לכל נוירון קלט. הפרספטרון מחלק את המרחב לשני אזורים,
+      והגבול ביניהם הוא על-מישור (<span dir="ltr">hyperplane</span>) שמוגדר על ידי השוויון:
+    </p>
+<pre><code>Σ_{i=1}^{n} w_i x_i - θ = 0</code></pre>
+    <p>
+      חלוקה כזו נקראת <span class="term" data-term="linear-separation">הפרדה ליניארית</span>. המישור המפריד תמיד בממד אחד פחות ממרחב התבניות:
+      במישור (שני ממדים) הוא קו, במרחב תלת-ממדי הוא מישור. כדי שהפרספטרון יצדק על כל הקלטים, המישור (שמאונך לווקטור המשקלות <span dir="ltr">w</span>)
+      צריך להפריד בין הקלטים שצריכים פלט <span dir="ltr">+1</span> לבין אלה שצריכים <span dir="ltr">-1</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/14-perceptron/linear-separation.png" alt="מישור עם צירים x1 ו-x2; נקודות מלאות A, B, C, D בצד אחד של קו מקווקו שעובר בראשית, ונקודות ריקות E, F, G, H בצד השני; וקטור המשקלות w מאונך לקו" loading="lazy">
+      <figcaption>הפרדה ליניארית בשני ממדים: קו אחד מפריד בין הנקודות המלאות לריקות · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 81</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>מודגש בשקף: קיים פרספטרון פשוט שמסווג נכון את כל הקלטים <strong>אם ורק אם</strong> המחלקות ניתנות להפרדה ליניארית.</p>
+    </aside>
+    <p>
+      כשהמחלקות מעורבבות כך שאין קו ישר אחד שמפריד ביניהן, צריך גבול מתעקם: <strong>הפרדה לא ליניארית</strong>.
+      השקף מראה דוגמה כזו עם שני מאפיינים, נקודות אדומות וכחולות שקו כפוף מפריד ביניהן. פרספטרון יחיד לא יכול לייצר גבול כזה.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 80–82</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שערים לוגיים עם פרספטרון: AND ו-OR</h2>
+    <p>
+      הדוגמה של המרצה: שני קלטים בינאריים <span dir="ltr">x<sub>1</sub>, x<sub>2</sub></span>, סף <span dir="ltr">θ = 1</span>, והנוירון יורה (1) כשהסכום המשוקלל עובר את הסף.
+      רק המשקלות משתנים בין השערים:
+    </p>
+    <table>
+      <thead><tr><th>שער</th><th>משקל <span dir="ltr">x<sub>1</sub></span></th><th>משקל <span dir="ltr">x<sub>2</sub></span></th><th>סף</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">AND</span></td><td>0.5</td><td>0.6</td><td>1</td></tr>
+        <tr><td><span dir="ltr">OR</span></td><td>1.2</td><td>1.4</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/14-perceptron/and-or-gates.png" alt="שני פרספטרונים: שער AND עם משקלות 0.5 ו-0.6 וסף 1, ושער OR עם משקלות 1.2 ו-1.4 וסף 1, ולצד כל אחד טבלת אמת עם קו מקווקו שמפריד בין ה-1 ל-0" loading="lazy">
+      <figcaption>שערי AND ו-OR כפרספטרון; הקו המקווקו בטבלת האמת מראה שהם ניתנים להפרדה ליניארית · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 83</figcaption>
+    </figure>
+    <p>נסו לבדוק לבד: מה מוציא שער ה-<span dir="ltr">AND</span> על כל אחד מארבעת הקלטים?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הבדיקה">הצגת הבדיקה</button>
+      <div class="reveal-body" hidden>
+        <p>השקף נותן רק את המשקלות ואת טבלת האמת. החישוב הבא הוא שלנו, לפי אותו כלל:</p>
+        <div class="reveal-step"><strong><span dir="ltr">AND</span>, קלט (1,1):</strong> <span dir="ltr">0.5 + 0.6 = 1.1 &gt; 1</span>, ולכן 1.</div>
+        <div class="reveal-step"><strong><span dir="ltr">AND</span>, קלט (1,0) או (0,1):</strong> <span dir="ltr">0.5</span> או <span dir="ltr">0.6</span>, שניהם קטנים מ-1, ולכן 0. בקלט (0,0) הסכום 0, ולכן 0.</div>
+        <div class="reveal-step"><strong><span dir="ltr">OR</span>:</strong> כל קלט שיש בו 1 נותן לפחות <span dir="ltr">1.2</span> (או <span dir="ltr">1.4</span>, או <span dir="ltr">2.6</span>), יותר מ-1, ולכן 1. רק (0,0) נותן 0.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>אותו נוירון, אותו סף, משקלות אחרים: מקבלים שער לוגי אחר. המשקלות הם "התוכנה" של הנוירון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 83</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בעיית ה-XOR</h2>
+    <p>
+      <span class="term" data-term="xor-problem">שער <span dir="ltr">XOR</span></span> מחזיר 1 כשבדיוק אחד מהקלטים הוא 1: (0,1) ו-(1,0) נותנים 1, ו-(0,0) ו-(1,1) נותנים 0.
+      נסו לצייר את ארבע הנקודות במישור: אין קו ישר אחד שמשאיר את שתי נקודות ה-1 בצד אחד ואת שתי נקודות ה-0 בצד השני. צריך שני קווים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/14-perceptron/xor-not-separable.png" alt="ארבע נקודות במישור x1, x2: הנקודות (0,1) ו-(1,0) מלאות, (0,0) ו-(1,1) ריקות; שני קווים מקבילים נדרשים כדי להפריד ביניהן" loading="lazy">
+      <figcaption>ב-XOR אין קו אחד שמפריד: צריך שני קווים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 84</figcaption>
+    </figure>
+    <p>
+      ולכן, לפי מה שראינו בבלוק 6: <strong>מודל הפרספטרון לא יכול לייצג את שער ה-<span dir="ltr">XOR</span></strong>, כי הבעיה לא ניתנת להפרדה ליניארית.
+    </p>
+    <p>
+      יש דרך לעקוף את זה. שער <span dir="ltr">NAND</span> הוא שער לוגי אוניברסלי: אפשר לבטא כל פונקציה לוגית רק בעזרתו.
+      והוא ניתן להפרדה ליניארית, כלומר פרספטרון יכול לממש אותו. השקף מראה מימוש של <span dir="ltr">XOR</span> מארבעה שערי <span dir="ltr">NAND</span>,
+      אבל זה כבר דורש <strong>רשת פרספטרונים רב-שכבתית</strong>. על זה הפרק הבא.
+    </p>
+    <aside class="callout callout-exam">
+      <p>פרספטרון יחיד לא פותר <span dir="ltr">XOR</span>, כי <span dir="ltr">XOR</span> לא ניתן להפרדה ליניארית. הפתרון הוא רשת רב-שכבתית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 84–85</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. כלל הלמידה של הפרספטרון</h2>
+    <p>
+      עכשיו לשאלה החשובה: איך הפרספטרון מוצא לבד את המשקלות? בסימון של המרצה: <span dir="ltr">w<sup>i</sup></span> הוא וקטור המשקלות בשלב <span dir="ltr">i</span>,
+      <span dir="ltr">x<sup>i</sup></span> היא התבנית ה-<span dir="ltr">i</span> מקבוצת האימון, ו-<span dir="ltr">t<sup>i</sup></span> הוא הפלט הרצוי עבורה.
+    </p>
+    <ol>
+      <li>מאתחלים את המשקלות לערכים אקראיים קטנים.</li>
+      <li>עבור כל תבנית <span dir="ltr">i = 1, 2, ..., n</span>: מחשבים את הפלט <span dir="ltr">o<sup>i</sup> = Θ(w<sup>i</sup> · x<sup>i</sup>)</span>.</li>
+      <li>אם הסיווג שגוי (<span dir="ltr">o<sup>i</sup> ≠ t<sup>i</sup></span>), מעדכנים את המשקלות לפי הכלל למטה.</li>
+      <li>הלמידה מסתיימת כשעוברים על כל התבניות ואין אף עדכון.</li>
+    </ol>
+<pre><code>w^{i+1} = w^i + η(t^i − o^i)x^i
+
+Δw = η(t − o)x</code></pre>
+    <p>
+      כאן <span dir="ltr">t</span> הוא הפלט הרצוי, <span dir="ltr">o</span> הפלט בפועל, <span dir="ltr">x</span> הקלט, ו-<span dir="ltr">η</span> הוא
+      <span class="term" data-term="learning-rate">קצב הלמידה</span> (<span dir="ltr">learning rate</span>): קבוע בין 0 ל-1 שקובע כמה גדול כל צעד תיקון.
+      זה <span class="term" data-term="perceptron-learning-rule">כלל הלמידה של הפרספטרון</span>.
+    </p>
+    <h3>למה הכלל הגיוני?</h3>
+    <p>נניח שהרשת טעתה, והפלט היה צריך להיות גבוה יותר (<span dir="ltr">t &gt; o</span>, כלומר <span dir="ltr">t − o &gt; 0</span>):</p>
+    <ul>
+      <li>אם הקלט <span dir="ltr">x &gt; 0</span>: המכפלה <span dir="ltr">(t − o)x</span> חיובית, המשקל גדל, והפלט עולה.</li>
+      <li>אם הקלט <span dir="ltr">x &lt; 0</span>: המכפלה שלילית, המשקל קטן, ומכיוון ש-<span dir="ltr">x</span> שלילי, גם כך הפלט עולה.</li>
+      <li>אם הקלט 0: המשקל לא משתנה. הקלט הזה לא תרם לטעות.</li>
+    </ul>
+    <p>במקרה ההפוך (<span dir="ltr">t − o &lt; 0</span>) הכול עובד באותו אופן, בכיוון ההפוך.</p>
+    <aside class="callout callout-key">
+      <p>טעות מזיזה כל משקל בכיוון שמתקן אותה, בגודל שתלוי בטעות (<span dir="ltr">t − o</span>), בקלט (<span dir="ltr">x</span>) ובקצב הלמידה (<span dir="ltr">η</span>). כשאין טעות, אין עדכון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 86–87</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. דוגמה מחושבת: פרספטרון לבעיית ה-majority</h2>
+    <p>
+      פונקציית ה-<span dir="ltr">majority</span> מחזירה 1 אם רוב הקלטים שלה הם 1, ו-0 אם רובם 0.
+      בדוגמה יש שלושה קלטים (כחולים) ועוד קלט הטיה קבוע 1 (כתום). קצב הלמידה <span dir="ltr">η = 0.5</span>.
+      הפלט הוא 1 כשהסכום חיובי, ו-0 כשהוא שלילי.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/14-perceptron/majority-step.png" alt="פרספטרון עם קלטים 1, 1, 0 וקלט הטיה 1, משקלות 0.3, -0.4, -0.5, -0.7; הפלט -0.8 הופך ל-0 בעוד שציפינו ל-1; לצד כל משקל מחושב העדכון שלו" loading="lazy">
+      <figcaption>צעד למידה אחד בבעיית ה-majority · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 88</figcaption>
+    </figure>
+    <p>הקלט הוא <span dir="ltr">1, 1, 0</span> (רוב של אחדים, אז מצפים ל-1). המשקלות ההתחלתיים: <span dir="ltr">0.3, -0.4, -0.5</span> ולהטיה <span dir="ltr">-0.7</span>. נסו לחשב את הפלט ואת המשקלות החדשים לפני שפותחים.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, הפלט:</strong> <span dir="ltr">0.3·1 + (−0.4)·1 + (−0.5)·0 + (−0.7)·1 = −0.8</span>. הסכום שלילי, ולכן הפלט 0. ציפינו ל-1, אז <span dir="ltr">t = 1, o = 0</span>.</div>
+        <div class="reveal-step"><strong>שלב 2, העדכון:</strong> לכל משקל <span dir="ltr">w + 0.5·(1−0)·x</span>:
+          <table>
+            <thead><tr><th>קלט <span dir="ltr">x</span></th><th>משקל ישן</th><th>חישוב</th><th>משקל חדש</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><span dir="ltr">0.3</span></td><td><span dir="ltr">0.3+0.5*(1-0)*1</span></td><td><span dir="ltr">0.8</span></td></tr>
+              <tr><td>1</td><td><span dir="ltr">-0.4</span></td><td><span dir="ltr">-0.4+0.5*(1-0)*1</span></td><td><span dir="ltr">0.1</span></td></tr>
+              <tr><td>0</td><td><span dir="ltr">-0.5</span></td><td><span dir="ltr">-0.5+0.5*(1-0)*0</span></td><td><span dir="ltr">-0.5</span> (לא השתנה, הקלט 0)</td></tr>
+              <tr><td>1 (הטיה)</td><td><span dir="ltr">-0.7</span></td><td><span dir="ltr">-0.7+0.5*(1-0)*1</span></td><td><span dir="ltr">-0.2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שלב 3, בדיקה מחדש:</strong> <span dir="ltr">0.8 + 0.1 + 0 − 0.2 = 0.7</span>. הסכום חיובי, ולכן הפלט 1. בלשון השקף: "<span dir="ltr">which is OK</span>".</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>שימו לב שהמשקל של הקלט שערכו 0 לא זז. זה בדיוק מה שהכלל אומר: קלט שלא השתתף בטעות לא "נענש".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 88–89</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. תרגיל: פרספטרון שסופר אחדים</h2>
+    <p>
+      התרגיל מהשקפים: פרספטרון עם 5 נוירוני קלט ו-5 נוירוני פלט, כשכל קלט מחובר לכל פלט. הוא אמור לספור כמה פעמים מופיע הביט 1 בקלט
+      (למשל, במחרוזת <span dir="ltr">00101</span> הביט 1 מופיע פעמיים). נמקו היטב את התשובה לשני המקרים:
+    </p>
+    <table>
+      <thead><tr><th>מספר האחדים בקלט</th><th>מקרה I: הפלט</th><th>מקרה II: הפלט</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span dir="ltr">10000</span></td><td><span dir="ltr">10000</span></td></tr>
+        <tr><td>2</td><td><span dir="ltr">11000</span></td><td><span dir="ltr">01000</span></td></tr>
+        <tr><td>3</td><td><span dir="ltr">11100</span></td><td><span dir="ltr">00100</span></td></tr>
+        <tr><td>וכו׳</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p>האם אפשר לבנות פרספטרון כזה בכל אחד מהמקרים? חשבו על כל נוירון פלט בנפרד: מתי הוא צריך לירות?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת פתרון I">הצגת פתרון I</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>מה בשקף:</strong> כל קלט מחובר לנוירון פלט <span dir="ltr">j</span> באותו משקל, והכלל הוא <span dir="ltr">Σ ≥ 1 → 1</span>, <span dir="ltr">Σ &lt; 1 → 0</span>.
+          <table>
+            <thead><tr><th>נוירון פלט</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+            <tbody>
+              <tr><td>משקל מכל קלט</td><td>1</td><td>0.5</td><td>0.35</td><td>0.25</td><td>0.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>למה זה עובד (החשבון שלנו, לא מהשקף):</strong> נוירון <span dir="ltr">j</span> מקבל (מספר האחדים) כפול המשקל שלו. נוירון 2 יורה מ-2 אחדים (<span dir="ltr">2·0.5 = 1</span>), נוירון 3 מ-3 (<span dir="ltr">3·0.35 = 1.05</span>, ואילו <span dir="ltr">2·0.35 = 0.7</span> לא מספיק), נוירון 4 מ-4 (<span dir="ltr">4·0.25 = 1</span>), ונוירון 5 רק מ-5 (<span dir="ltr">5·0.2 = 1</span>). כך עם 3 אחדים יורים בדיוק נוירונים 1–3: <span dir="ltr">11100</span>.</div>
+        <div class="reveal-step"><strong>מסקנה:</strong> מקרה I אפשרי עם שכבה אחת. כל נוירון פלט הוא בעצם "יש לפחות <span dir="ltr">j</span> אחדים", וזו הפרדה ליניארית.</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת פתרון II">הצגת פתרון II</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>מה בשקף:</strong> "נמשיך מהשכבה האחרונה (הפלט) של הפתרון בשקף הקודם". מוסיפים שכבה שנייה של 5 נוירונים. נוירון <span dir="ltr">j</span> בשכבה החדשה מקבל משקל 1 מנוירון <span dir="ltr">j</span> של פתרון I, ומשקל <span dir="ltr">-1</span> מנוירון <span dir="ltr">j+1</span> (האחרון מקבל רק משקל 1). הכלל: <span dir="ltr">Σ = 1 → 1</span>, <span dir="ltr">Σ = 0 → 0</span>.</div>
+        <figure class="pdf-figure">
+          <img src="../figures/14-perceptron/count-ones-solution-2.png" alt="שתי שורות של חמישה נוירונים; כל נוירון בשורה העליונה מחובר לנוירון שמתחתיו במשקל 1, ולנוירון שמשמאל לזה במשקל -1" loading="lazy">
+          <figcaption>פתרון II: שכבה נוספת מעל הפלט של פתרון I · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 92</figcaption>
+        </figure>
+        <div class="reveal-step"><strong>דוגמה (החשבון שלנו):</strong> עם 2 אחדים, פתרון I מוציא <span dir="ltr">11000</span>. נוירון 1 החדש: <span dir="ltr">1 − 1 = 0</span>. נוירון 2: <span dir="ltr">1 − 0 = 1</span>. השאר 0. מתקבל <span dir="ltr">01000</span>, כנדרש.</div>
+        <div class="reveal-step"><strong>מה לא כתוב:</strong> השקף פותר את מקרה II בעזרת שכבה שנייה, אבל לא אומר במילים אם פרספטרון חד-שכבתי לבדו יכול לעשות זאת.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>המרצה הביאה את התרגיל הזה עם שני פתרונות, וביקשה לנמק היטב את שני המקרים. כדאי לדעת להסביר למה כל נוירון יורה בדיוק כשצריך.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 90–92</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזו שנה הציעו McCulloch ו-Pitts את מודל הנוירון שלהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף המודל הוצע בשנת 1943.">1943</button></li>
+        <li><button data-feedback="לא. השקף אומר שהמודל הוצע בשנת 1943.">1958</button></li>
+        <li><button data-feedback="לא. השקף אומר שהמודל הוצע בשנת 1943.">1986</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתי קיים פרספטרון פשוט שמסווג נכון את כל הקלטים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מספר הדוגמאות לא קובע. מה שקובע הוא אם קו (על-מישור) אחד יכול להפריד בין המחלקות.">כשיש מספיק דוגמאות אימון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה המשפט המודגש בשקף: אם ורק אם המחלקות ניתנות להפרדה ליניארית.">אם ורק אם המחלקות ניתנות להפרדה ליניארית</button></li>
+        <li><button data-feedback="לא. בפרספטרון פשוט אין חשיבות מהותית לפונקציית האקטיבציה; הבעיה היא הפרדה ליניארית.">רק כשפונקציית האקטיבציה היא סיגמואיד</button></li>
+        <li><button data-feedback="לא תמיד. XOR היא דוגמה לבעיה שאין לה פרספטרון פשוט מתאים.">תמיד, אם מריצים מספיק epochs</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">פרספטרון AND עם משקלות 0.5 ו-0.6 וסף 1 מקבל את הקלט (1,0). מה הפלט?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסכום הוא רק 0.5, כי x2 = 0. זה לא עובר את הסף 1.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 0.5·1 + 0.6·0 = 0.5, פחות מהסף 1, ולכן הנוירון לא יורה.">0</button></li>
+        <li><button data-feedback="בדוגמה הזו הפלט בינארי, 0 או 1. הסכום 0.5 קטן מהסף, ולכן 0.">-1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה פרספטרון יחיד לא יכול לממש את שער ה-XOR?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם AND ו-OR הם בעלי שני קלטים, ופרספטרון מממש אותם בלי בעיה.">כי יש לו רק שני קלטים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אין קו ישר אחד שמפריד בין (0,1),(1,0) לבין (0,0),(1,1); צריך שני קווים.">כי XOR לא ניתן להפרדה ליניארית</button></li>
+        <li><button data-feedback="קצב הלמידה משפיע על גודל הצעד, לא על מה שפרספטרון מסוגל לייצג.">כי קצב הלמידה קטן מדי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בכלל הלמידה Δw = η(t − o)x, הרשת טעתה (t = 1, o = 0), וקלט מסוים הוא x = 0. מה קורה למשקל שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המכפלה כוללת את x, ו-x = 0, אז השינוי הוא 0.">הוא גדל ב-η</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Δw = η·1·0 = 0. כך גם בדוגמת ה-majority: המשקל -0.5 של הקלט 0 נשאר -0.5.">הוא לא משתנה</button></li>
+        <li><button data-feedback="אין סיבה שיקטן: Δw = η·(1−0)·0 = 0.">הוא קטן ב-η</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה מוסיפים לפרספטרון קלט קבוע x0 = 1 עם משקל w0?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כך הסף הופך למשקל רגיל, והרשת לומדת אותו בעצמה כמו כל משקל אחר.">כדי שהרשת תלמד את ערך הסף בעצמה</button></li>
+        <li><button data-feedback="לא. קלט נוסף אחד לא הופך את הפרספטרון לרב-שכבתי ולא פותר XOR.">כדי לפתור את בעיית ה-XOR</button></li>
+        <li><button data-feedback="לא. מספר השכבות לא משתנה; זה עוד נוירון קלט בלבד.">כדי להוסיף שכבה חבויה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה זה epoch?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="עדכון משקל יחיד הוא צעד אחד בתוך epoch, לא ה-epoch כולו.">עדכון אחד של משקל אחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל סבב של מעבר על כל קבוצת האימון נקרא epoch, ולפעמים צריך כמה עד שהמשקלות מתכנסים.">מעבר אחד שלם על כל קבוצת האימון</button></li>
+        <li><button data-feedback="לא. מספר השכבות הוא חלק מהארכיטקטורה, לא מהאימון.">מספר השכבות ברשת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה טווח נמצא קצב הלמידה η בכלל הלמידה של הפרספטרון?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף η הוא קבוע שערכו בין 0 ל-1.">בין 0 ל-1</button></li>
+        <li><button data-feedback="לא. השקף מגדיר את η כקבוע בין 0 ל-1.">בין -1 ל-1</button></li>
+        <li><button data-feedback="לא. השקף מגדיר את η כקבוע בין 0 ל-1, כדי שכל צעד יהיה מתון.">כל מספר גדול מ-1</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 53–92</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>זיהוי קהילות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="21-communities">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מה זו קהילה ברשת</h2>
+    <p>
+      ברשתות אמיתיות אנשים מתקבצים: חברים מהעבודה, אוהדים של אותה קבוצה, שחקנים באותה נבחרת.
+      <span class="term" data-term="network-community">קהילה ברשת</span> (<span dir="ltr">Network community</span>) היא קבוצת צמתים שצפיפות הקשתות <b>בתוכה</b> גבוהה בהרבה מצפיפות הקשתות <b>בינה</b> לבין קבוצות אחרות.
+      זיהוי קהילות הוא חיפוש אוטומטי של הקבוצות האלה.
+    </p>
+    <p>
+      בשיעור נשאלה שאלה: האם אפשר לבנות מודל של גרף אקראי (כמו <span dir="ltr">G(n,p)</span>) שיוצר באופן טבעי גרפים עם קהילות?
+      התשובה בשקף: <span class="term" data-term="stochastic-block-model">מודל בלוקים סטוכסטי</span> (<span dir="ltr">Stochastic block model</span>).
+      יש בו <span dir="ltr">k</span> אשכולות <span dir="ltr">V<sub>1</sub>, ..., V<sub>k</sub></span>, וההסתברות לקשת בין <span dir="ltr">u ∈ V<sub>i</sub></span> ל-<span dir="ltr">v ∈ V<sub>j</sub></span> היא <span dir="ltr">p<sub>ij</sub></span>,
+      כאשר <span dir="ltr">p<sub>ii</sub> &gt; p<sub>ij</sub></span> לכל <span dir="ltr">j ≠ i</span>. כלומר, קשת בתוך אשכול סבירה יותר מקשת בין אשכולות.
+    </p>
+    <p>קהילות יכולות להיות משני סוגים:</p>
+    <table>
+      <thead><tr><th>סוג</th><th>דוגמאות מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td>לא חופפות (<span dir="ltr">Non-overlapping</span>): כל צומת בקהילה אחת</td><td>ארץ מגורים, מקום עבודה, קבוצת כדורגל אהובה</td></tr>
+        <tr><td>חופפות (<span dir="ltr">Overlapping</span>): צומת יכול להיות בכמה</td><td>תחביבים, רשימות חברים (מבית הספר, מהאוניברסיטה, מהעבודה)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      דוגמת שחקני הכדורגל בשקפים מראה את זה על רשת אחת: אפשר לחתוך אותה ל"קבוצה 1" ו"קבוצה 2", או בחיתוך אחר ל"מגינים" ו"השאר".
+      ואפשר גם לסמן קבוצות חופפות: "הנבחרת" ו"נבחרת עד גיל 21" חופפות, וכך גם "שחקנים סרבים" ו"שחקנים קרואטים".
+    </p>
+    <aside class="callout callout-exam">
+      <p>בהגדרה של קהילה בשקף, המילים "בתוך" (<span dir="ltr">inside</span>) ו"בין" (<span dir="ltr">between</span>) מודגשות. קהילה נמדדת תמיד ביחס בין הצפיפות בפנים לצפיפות בחוץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 18–26 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. איך מודדים קהילה: צפיפות ומודולריות</h2>
+    <p>
+      כדי להפוך את ההגדרה למספר, משווים צפיפויות. בסימונים של השקף: <span dir="ltr">n</span> ו-<span dir="ltr">m</span> הם מספר הצמתים והקשתות ברשת כולה,
+      <span dir="ltr">n<sub>S</sub></span> מספר הצמתים בקבוצה <span dir="ltr">S</span>, <span dir="ltr">m<sub>S</sub></span> מספר הקשתות בתוכה, ו-<span dir="ltr">m<sub>ext</sub></span> מספר הקשתות בין <span dir="ltr">S</span> לשאר הרשת.
+    </p>
+    <table>
+      <thead><tr><th>מדד</th><th>נוסחה</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="network-density">צפיפות הרשת</span> (<span dir="ltr">Network density</span>)</td><td><span dir="ltr">ρ = m / C(n,2) = 2m / (n(n−1))</span></td></tr>
+        <tr><td>צפיפות פנימית של הקהילה</td><td><span dir="ltr">δ<sub>int</sub>(S) = m<sub>S</sub> / C(n<sub>S</sub>,2) = 2m<sub>S</sub> / (n<sub>S</sub>(n<sub>S</sub>−1))</span></td></tr>
+        <tr><td>צפיפות הקשתות החיצוניות</td><td><span dir="ltr">δ<sub>ext</sub>(S) = m<sub>ext</sub> / (n<sub>S</sub>(n − n<sub>S</sub>))</span></td></tr>
+      </tbody>
+    </table>
+    <p>לקהילה מתקיים: <span dir="ltr">δ<sub>int</sub> &gt; ρ</span> וגם <span dir="ltr">δ<sub>ext</sub> &lt; ρ</span>. בפנים צפוף יותר מהממוצע, ובחוץ דליל יותר.</p>
+    <p>
+      מדד מרכזי לאיכות של חלוקה לקהילות הוא <span class="term" data-term="modularity">מודולריות</span> (<span dir="ltr">Modularity</span>):
+    </p>
+<pre><code>Q = (1/2m) Σ_ij ( A_ij − k_i k_j / 2m ) δ(c_i, c_j) = Σ_u ( e_uu − a_u² )</code></pre>
+    <ul>
+      <li><span dir="ltr">e<sub>uu</sub></span>: החלק של הקשתות שנמצאות בתוך קהילה <span dir="ltr">u</span>.</li>
+      <li><span dir="ltr">a<sub>u</sub> = Σ<sub>u</sub> e<sub>uv</sub></span>: החלק של קצוות הקשתות שמחוברים לצמתים בקהילה <span dir="ltr">u</span> (כך כתוב בשקף).</li>
+      <li><span dir="ltr">δ</span> היא "הדלתא של קרונקר": 1 אם שני הצמתים באותה קהילה, ו-0 אחרת.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>השקף לא מגדיר את <span dir="ltr">A<sub>ij</sub></span>, <span dir="ltr">k<sub>i</sub></span> ו-<span dir="ltr">c<sub>i</sub></span>. בקריאה המקובלת <span dir="ltr">A<sub>ij</sub></span> הוא האיבר במטריצת השכנויות, <span dir="ltr">k<sub>i</sub></span> הדרגה של צומת <span dir="ltr">i</span>, ו-<span dir="ltr">c<sub>i</sub></span> הקהילה של צומת <span dir="ltr">i</span>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>שני משפטים מהשקף: מודולריות גבוהה יותר פירושה קהילה טובה יותר; וכשכל הרשת היא קהילה אחת, <span dir="ltr">Q = 0</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 27–28 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. קהילות לא חופפות לפי דמיון: אשכול היררכי</h2>
+    <p>הדרך הראשונה משתמשת במדדי הדמיון מהפרק הקודם:</p>
+    <ol>
+      <li>מגדירים דמיון בין כל שני צמתים (<span dir="ltr">Jaccard</span>, <span dir="ltr">Cosine</span> ועוד).</li>
+      <li>בונים מטריצת דמיון לכל הזוגות.</li>
+      <li>מקבצים יחד צמתים עם דמיון גבוה.</li>
+    </ol>
+    <p>את הקיבוץ עושים ב<span class="term" data-term="hierarchical-clustering">אשכול היררכי מצרף</span> (<span dir="ltr">Hierarchical agglomerative clustering</span>):</p>
+    <ol>
+      <li>כל צומת מתחיל בקבוצה משלו.</li>
+      <li>מוצאים את שתי הקבוצות הדומות ביותר ומאחדים אותן.</li>
+      <li>מחשבים דמיון בין קבוצות, באחת משלוש דרכים: <span dir="ltr">Single-linkage</span> (הזוג הדומה ביותר בין הקבוצות), <span dir="ltr">Complete-linkage</span> (הזוג הכי פחות דומה), <span dir="ltr">Average-linkage</span> (הדמיון הממוצע).</li>
+      <li>חוזרים עד שהכול מאוחד לקבוצה אחת.</li>
+    </ol>
+    <p>התוצאה היא דנדרוגרמה (עץ של איחודים). בשקף מופיעה הערה: אפשר להשתמש למשל ב-<span dir="ltr">Cosine</span> או ב-<span dir="ltr">Jaccard</span> כדמיון.</p>
+    <p>
+      בדוגמת מועדון הקראטה, הדנדרוגרמה נבנתה ב-<span dir="ltr">R</span> עם <span dir="ltr">hclust</span> בקישור ממוצע (<span dir="ltr">"average"</span>).
+      חיתוך גבוה של הדנדרוגרמה נותן 2 קבוצות; חיתוך קצת נמוך יותר נותן 3:
+    </p>
+    <table>
+      <thead><tr><th>חיתוך</th><th>הקבוצות</th></tr></thead>
+      <tbody>
+        <tr><td>2 קבוצות</td><td>אדום: <span dir="ltr">1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 17, 18, 20, 22</span><br>כחול: <span dir="ltr">9, 10, 15, 16, 19, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34</span></td></tr>
+        <tr><td>3 קבוצות</td><td>האדום נשאר; מהכחול נפרדת קבוצה ירוקה: <span dir="ltr">25, 26, 33, 34</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>איפה שחותכים את הדנדרוגרמה קובע כמה קהילות מקבלים.</p>
+    </aside>
+    <p>
+      למה לא פשוט לבדוק את כל החלוקות? כי זו בעיה קומבינטורית. גם רק לחלק <span dir="ltr">n</span> צמתים לשתי קבוצות בגדלים <span dir="ltr">n<sub>1</sub></span> ו-<span dir="ltr">n<sub>2</sub></span> (כאשר <span dir="ltr">n<sub>1</sub> + n<sub>2</sub> = n</span>)
+      יש <span dir="ltr">C(n, n<sub>1</sub>) = n! / (n<sub>1</sub>! n<sub>2</sub>!)</span> אפשרויות.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 29–38 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. אלגוריתם Newman-Girvan ותיווך של קשת</h2>
+    <p>מפת הדרכים בשקפים לזיהוי קהילות: <span dir="ltr">k-core</span> (בפרק הקודם), אלגוריתם <span dir="ltr">Newman-Girvan</span> לקהילות לא חופפות, אלגוריתמים לקהילות חופפות (<span dir="ltr">CONGO</span> לחפיפות חלשות, <span dir="ltr">k-clique</span> למקרים כלליים), ו-<span dir="ltr">Label propagation</span> כגישה חלופית.</p>
+    <p>ההנחות של <span dir="ltr">Newman-Girvan</span>: גרף לא מכוון ודליל (<span dir="ltr">m ≪ n²</span>), קהילות לא חופפות (בינתיים), וכל קהילה קשירה. הפתרון המדויק הוא <span dir="ltr">NP</span>-קשה, ולכן משתמשים בהיוריסטיקות ובקירובים.</p>
+    <p>
+      הרעיון: קשתות שמחברות בין קהילות הן "גשרים", ודרכן עוברים הרבה מסלולים קצרים. מודדים את זה ב<span class="term" data-term="edge-betweenness">תיווך של קשת</span> (<span dir="ltr">Edge betweenness</span>):
+      מספר המסלולים הקצרים ביותר שעוברים דרך הקשת <span dir="ltr">e</span>.
+    </p>
+<pre><code>C_B(e) = Σ_{s≠t} σ_st(e) / σ_st</code></pre>
+    <p>כאן <span dir="ltr">σ<sub>st</sub></span> הוא מספר המסלולים הקצרים מ-<span dir="ltr">s</span> ל-<span dir="ltr">t</span>, ו-<span dir="ltr">σ<sub>st</sub>(e)</span> כמה מהם עוברים דרך <span dir="ltr">e</span> (השקף לא מפרט את הסימונים).</p>
+    <p>
+      בדוגמה בשקף יש 14 צמתים בארבעה משולשים, שמחוברים דרך הקשת המרכזית 7–8. הערכים: קשת 1–2 = 1, קשת 1–3 = 12, קשת 3–7 = 33, והגשר 7–8 = 49, הגבוה ביותר.
+    </p>
+    <p><span class="term" data-term="newman-girvan">אלגוריתם Newman-Girvan</span> (2004), כפי שהוא בשקף:</p>
+<pre><code>Input:  graph G(V,E)
+Output: Dendrogram
+repeat
+    For all e ∈ E compute edge betweenness C_B(e);
+    remove edge e_i with largest C_B(e_i);
+until no edges left;</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/21-communities/newman-girvan-steps.png" alt="ארבעה ציורים: הגרף של 14 צמתים אחרי הסרת הגשר 7-8, אחרי הסרת הקשתות 3-7, 6-7, 8-9, 8-12, אחרי הסרת כל הקשתות, ופירוק היררכי בעיגולים מקוננים" loading="lazy">
+      <figcaption>שלושת שלבי <span dir="ltr">Newman-Girvan</span> על הגרף של 14 הצמתים, והפירוק ההיררכי · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 51</figcaption>
+    </figure>
+    <ol>
+      <li>שלב 1: מסירים את הגשר 7–8, ומתקבלים שני חצאים.</li>
+      <li>שלב 2: מסירים את 3–7, 6–7, 8–9, 8–12, ומתקבלים ארבעה משולשים, ו-7 ו-8 לבד.</li>
+      <li>שלב 3: מסירים את כל השאר, ונשארים 14 צמתים בודדים.</li>
+    </ol>
+    <p>הסדר שבו הרשת מתפרקת הוא הדנדרוגרמה: שני עיגולים גדולים, ובתוך כל אחד שני משולשים.</p>
+    <aside class="callout callout-exam">
+      <p>בשקפים מודגש שזיהוי קהילות מדויק הוא <span dir="ltr">NP</span>-קשה, ולכן משתמשים בהיוריסטיקות כמו <span dir="ltr">Newman-Girvan</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 40, 47–51 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איפה לחתוך: Newman-Girvan על מועדון הקראטה</h2>
+    <p>
+      <span dir="ltr">Newman-Girvan</span> מחזיר דנדרוגרמה, אבל לא אומר איפה לחתוך אותה. כאן נכנסת המודולריות: בשקף, ליד הדנדרוגרמה של מועדון הקראטה, מצויר עקום "טיב החלוקה" (<span dir="ltr">goodness of split</span>), שהוא המודולריות <span dir="ltr">Q</span> בכל גובה חיתוך. העקום מגיע לשיא ליד קו החיתוך התחתון, בערך 0.4.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/21-communities/karate-newman-girvan.png" alt="דנדרוגרמה של Newman-Girvan על מועדון הקראטה, צבועה בחמש קבוצות, לידה עקום goodness of split ונוסחת המודולריות, ומעליה הרשת צבועה באותם צבעים" loading="lazy">
+      <figcaption>מועדון הקראטה: דנדרוגרמת <span dir="ltr">Newman-Girvan</span>, עקום המודולריות וחמש הקבוצות · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 53</figcaption>
+    </figure>
+    <p>החיתוך התחתון נותן חמש קבוצות (לפי הצבעים בציור):</p>
+    <table>
+      <thead><tr><th>צבע</th><th>צמתים</th></tr></thead>
+      <tbody>
+        <tr><td>ורוד</td><td><span dir="ltr">10</span></td></tr>
+        <tr><td>צהוב</td><td><span dir="ltr">33, 34, 30, 24, 31, 9, 23, 21, 19, 16, 15, 26, 32, 27</span></td></tr>
+        <tr><td>כחול</td><td><span dir="ltr">25, 28, 29, 3</span></td></tr>
+        <tr><td>ירוק</td><td><span dir="ltr">4, 14, 2, 1, 8, 22, 20, 18, 13, 12</span></td></tr>
+        <tr><td>סגול</td><td><span dir="ltr">7, 17, 6, 5, 11</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>את הדנדרוגרמה של <span dir="ltr">Newman-Girvan</span> חותכים בגובה שבו המודולריות <span dir="ltr">Q</span> הכי גבוהה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 52–53 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. איך מחשבים תיווך של קשת: BFS מכל צומת</h2>
+    <p>
+      הדרך הנאיבית היא למצוא את כל המסלולים הקצרים ולספור. דרך טובה יותר היא אלגוריתם שמבוסס על <span dir="ltr">BFS</span>, של <span dir="ltr">Brandes-Newman</span>. לכל צומת מקור <span dir="ltr">s</span>:
+    </p>
+    <ol>
+      <li>מריצים <span dir="ltr">BFS</span> מ-<span dir="ltr">s</span> (הגרף לא ממושקל) ובונים עץ או <span dir="ltr">DAG</span> של מסלולים קצרים ששורשו <span dir="ltr">s</span>.</li>
+      <li>מלמעלה למטה: סופרים כמה מסלולים קצרים מגיעים מ-<span dir="ltr">s</span> לכל צומת, <span dir="ltr">σ(v)</span>.</li>
+      <li>נותנים לכל צומת יחידת "קרדיט" אחת.</li>
+      <li>מלמטה למעלה: מעבירים קרדיט מהצמתים הרחוקים ביותר אל <span dir="ltr">s</span>. צומת מחלק את הקרדיט שלו בין ההורים שלו לפי מספר המסלולים הקצרים שעוברים דרך כל הורה.</li>
+      <li>מוסיפים את הקרדיט שעבר בכל קשת לערך של הקשת.</li>
+    </ol>
+    <p>
+      הדוגמה בשקפים: גרף של 6 צמתים, משולש <span dir="ltr">A-B-C</span>, קשת <span dir="ltr">C-D</span>, ומשולש <span dir="ltr">D-E-F</span>.
+      בגלל הסימטריה (<span dir="ltr">A, B, E, F</span> דומים, וגם <span dir="ltr">C, D</span>), מספיק לחשב <span dir="ltr">BFS</span> מ-<span dir="ltr">A</span> ומ-<span dir="ltr">C</span>.
+    </p>
+    <table>
+      <thead><tr><th>מקור</th><th>עץ ה-<span dir="ltr">BFS</span></th><th>משקלי הצמתים <span dir="ltr">σ</span></th><th>משקלי הקשתות (מלמטה למעלה)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">A</span></td><td><span dir="ltr">A→B, A→C; C→D; D→E, D→F</span></td><td>כולם 1</td><td><span dir="ltr">D-E = 1, D-F = 1, C-D = 3 (=1+1+1), A-C = 4 (=3+1), A-B = 1</span></td></tr>
+        <tr><td><span dir="ltr">C</span></td><td><span dir="ltr">C→A, C→D, C→B; D→E, D→F</span></td><td>כולם 1</td><td><span dir="ltr">C-A = 1, C-B = 1, C-D = 3, D-E = 1, D-F = 1</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      התיווך של קשת הוא <b>סכום המשקלים שלה בכל עצי ה-<span dir="ltr">BFS</span>, חלקי 2</b>. מחלקים ב-2 כי כל מסלול קצר בין <span dir="ltr">s</span> ל-<span dir="ltr">t</span> נספר פעמיים: פעם ב-<span dir="ltr">BFS</span> מ-<span dir="ltr">s</span> ופעם ב-<span dir="ltr">BFS</span> מ-<span dir="ltr">t</span>.
+      נסו לחשב את <span dir="ltr">EB(A,B)</span>, <span dir="ltr">EB(A,C)</span> ו-<span dir="ltr">EB(C,D)</span>.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong><span dir="ltr">EB(A,B) = (1+1)/2 = 1</span>:</strong> הקשת משמשת רק את המסלול בין A ל-B, פעם ב-BFS מ-A ופעם ב-BFS מ-B.</div>
+        <div class="reveal-step"><strong><span dir="ltr">EB(A,C) = (4+1+1+1+1)/2 = 4</span>:</strong> 4 מה-BFS מ-A, ו-1 מכל אחד מה-BFS של C, D, E, F (מ-B הקשת לא בשימוש).</div>
+        <div class="reveal-step"><strong><span dir="ltr">EB(C,D) = (3+3+3+3+3+3)/2 = 9</span>:</strong> בכל אחד משישת עצי ה-BFS הקשת מקבלת 3.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/21-communities/betweenness-totals.png" alt="הגרף של שישה צמתים A עד F עם התיווך של כל קשת: A-B 1, A-C 4, B-C 4, C-D 9, D-E 4, D-F 4, E-F 1" loading="lazy">
+      <figcaption>התוצאה הסופית: <span dir="ltr">C-D = 9</span> הוא הגשר · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 62</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>הכלל "סכום על כל עצי ה-<span dir="ltr">BFS</span>, חלקי 2" והדוגמאות המלאות מודגשים בשקפים. הקשת <span dir="ltr">C-D</span> מקבלת 9, הערך הגבוה ביותר, ולכן <span dir="ltr">Newman-Girvan</span> יסיר אותה ראשונה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 54–62 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. כשה-BFS הוא לא עץ: קרדיט שבור, זמן ריצה ו-Louvain</h2>
+    <p>
+      בדוגמה הקודמת לכל צומת היה מסלול קצר אחד מהמקור. בדוגמה הנוספת יש כמה מסלולים, וה-<span dir="ltr">BFS</span> הופך ל-<span dir="ltr">DAG</span>.
+      הגרף: <span dir="ltr">S-A, S-B, A-C, A-D, B-C, B-D, C-T, D-T</span>. משקלי הצמתים מלמעלה למטה:
+      <span dir="ltr">σ(S) = 1, σ(A) = 1, σ(B) = 1, σ(C) = 2, σ(D) = 2, σ(T) = 4</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/21-communities/fractional-credit.png" alt="שקף הדוגמה של קרדיט שבור: גרף S, A, B, C, D, T עם משקלי הקשתות 5/2, 3/4 ו-1/2, והחישוב בצד שמאל" loading="lazy">
+      <figcaption>חלוקת קרדיט בשברים ב-<span dir="ltr">DAG</span> של <span dir="ltr">BFS</span> מ-<span dir="ltr">S</span> · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 64</figcaption>
+    </figure>
+    <p>החישוב מלמטה למעלה, כמו בשקף (כל צומת מחלק את הקרדיט שלו לפי <span dir="ltr">σ</span> של ההורה):</p>
+    <ol>
+      <li><span dir="ltr">T</span> מחלק 1 בין <span dir="ltr">C</span> ל-<span dir="ltr">D</span>: <span dir="ltr">2/4 = 1/2</span> לכל אחד. לכן <span dir="ltr">C-T = D-T = 1/2</span>.</li>
+      <li><span dir="ltr">C</span> ו-<span dir="ltr">D</span> מחלקים <span dir="ltr">1 + 1/2</span> בין שני הורים: <span dir="ltr">(1/2)·(3/2) = 3/4</span> לכל קשת. לכן <span dir="ltr">A-C = A-D = B-C = B-D = 3/4</span>.</li>
+      <li><span dir="ltr">S→A</span> ו-<span dir="ltr">S→B</span> מקבלים כל אחד <span dir="ltr">1 + 3/2 = 5/2</span>.</li>
+    </ol>
+    <p>זמן הריצה של <span dir="ltr">Newman-Girvan</span>, עם <span dir="ltr">n = |V|</span> ו-<span dir="ltr">m = |E|</span>, לגרף לא ממושקל ולא מכוון:</p>
+    <table>
+      <thead><tr><th>שלב</th><th>זמן</th></tr></thead>
+      <tbody>
+        <tr><td>מקור אחד: <span dir="ltr">BFS</span> וצבירת קרדיט</td><td><span dir="ltr">O(m)</span></td></tr>
+        <tr><td>כל המקורות: חוזרים על זה לכל צומת</td><td><span dir="ltr">O(nm)</span></td></tr>
+        <tr><td>סבב הסרה אחד: מחשבים מחדש ומסירים את הקשת המקסימלית</td><td><span dir="ltr">O(nm)</span></td></tr>
+        <tr><td>הרצה מלאה במקרה הגרוע: קשת אחת בכל סבב</td><td><span dir="ltr">O(nm²)</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      בגלל העלות הזו, בפועל משתמשים לרוב ב<span class="term" data-term="louvain">אלגוריתם Louvain</span> (<span dir="ltr">Louvain Algorithm</span>), שמטרתו למצוא חלוקה עם מודולריות גבוהה:
+      כל צומת מתחיל כקהילה משלו; מעבירים צומת לקהילה שכנה אם זה מעלה את <span dir="ltr">Q</span>; כשנתקעים, מכווצים כל קהילה ל"על-צומת" (<span dir="ltr">super-node</span>) וחוזרים.
+    </p>
+    <aside class="callout callout-exam">
+      <p>זמני הריצה מפורטים בשקף שלב אחר שלב, עד <span dir="ltr">O(nm²)</span> להרצה מלאה. ועל <span dir="ltr">Louvain</span> כתוב (בכחול): זמן ריצה כמעט ליניארי ב-<span dir="ltr">n + m</span> בפועל, אבל בלי חסם למקרה הגרוע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 63–66 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. קהילות חופפות חלשות: CONGO</h2>
+    <p>
+      <span dir="ltr">Newman-Girvan</span> משייך כל צומת לקהילה אחת בלבד (בהיררכיה), ולכן מתאים למקרה הלא חופף.
+      ב<span class="term" data-term="overlapping-communities">קהילות חופפות חלשות</span> (<span dir="ltr">Weakly overlapping communities</span>) חלק מהצמתים (לא בהכרח כולם) שייכים לכמה קהילות.
+      הרעיון: לשכפל צמתים, ואז להריץ <span dir="ltr">Newman-Girvan</span>. השאלה בשקף היא <b>אילו צמתים לשכפל?</b>
+    </p>
+    <p>
+      התשובה היא <span class="term" data-term="congo">אלגוריתם CONGO</span> (<span dir="ltr">Cluster-Overlap Newman Girvan Optimized</span>).
+      בנוסף לתיווך של קשת, הוא מחשב לכל צומת <b>תיווך פיצול</b> (<span dir="ltr">Split Betweenness</span>): מפצלים את הצומת לשני עותקים עם קשת דמיונית ביניהם, ומודדים את התיווך של הקשת הדמיונית.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/21-communities/congo-split.png" alt="גרף פרפר: צומת a מחובר ל-b, c, d, e, עם קשתות b-c ו-d-e. מתחת, שלוש דרכים לפצל את a לשני עותקים, עם תיווך 8, 4 ו-4 לקשת הדמיונית" loading="lazy">
+      <figcaption>תיווך פיצול על גרף ה"פרפר" · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 70</figcaption>
+    </figure>
+    <p>
+      בדוגמה: צומת <span dir="ltr">a</span> מחובר ל-<span dir="ltr">b, c, d, e</span>, ויש קשתות <span dir="ltr">b-c</span> ו-<span dir="ltr">d-e</span>. התיווך: כל קשת של <span dir="ltr">a</span> שווה 6, ו-<span dir="ltr">b-c</span>, <span dir="ltr">d-e</span> שוות 2.
+      שלוש דרכים לפצל את <span dir="ltr">a</span>:
+    </p>
+    <table>
+      <thead><tr><th>פיצול</th><th>תיווך הקשת הדמיונית</th></tr></thead>
+      <tbody>
+        <tr><td>(b) <span dir="ltr">a<sub>bc</sub></span> ו-<span dir="ltr">a<sub>de</sub></span>: מפריד בין שני המשולשים</td><td>8, הגבוה ביותר</td></tr>
+        <tr><td>(c) <span dir="ltr">a<sub>bd</sub></span> ו-<span dir="ltr">a<sub>ce</sub></span></td><td>4</td></tr>
+        <tr><td>(d) <span dir="ltr">a<sub>be</sub></span> ו-<span dir="ltr">a<sub>cd</sub></span></td><td>4</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>הערה שלנו, לא מהשקפים: באיור הזה כל זוג צמתים נספר בשני הכיוונים, ולכן הערכים כפולים לעומת הדוגמאות הקודמות. למשל הקשת <span dir="ltr">b-c</span> משמשת רק את הזוג <span dir="ltr">b, c</span>, ומקבלת 2 ולא 1.</p>
+    </aside>
+    <p>שלבי <span dir="ltr">CONGO</span>, כמו בשקף:</p>
+    <ol>
+      <li>מחשבים תיווך לכל קשת ותיווך פיצול לכל צומת.</li>
+      <li>מוצאים את הצומת או הקשת עם התיווך המקסימלי.</li>
+      <li>מסירים את הקשת, או מפצלים את הצומת.</li>
+      <li>מחשבים שוב את שלב 1.</li>
+      <li>חוזרים עד שלא נשארות קשתות.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>הגרסה הפשטנית מנסה לפצל כל צומת בדרגה <span dir="ltr">d</span> לכל אחת מכ-<span dir="ltr">2<sup>d</sup></span> החלוקות האפשריות. זה לא מתרחב לרשתות גדולות, ולכן מימושים אמיתיים בוחרים בהיוריסטיקות חכמות רק חלק מהחלוקות.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>היתרון והחיסרון מהשקף: הכללה טבעית של <span dir="ltr">Newman-Girvan</span> (+), אבל חישוב יקר (−).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 67–72 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. חפיפות חזקות: קהילות של k-קליקות</h2>
+    <p>
+      לפעמים החפיפה חזקה: אדם אחד שייך בו זמנית לקהילה מדעית, לתחביב, למשפחה, לחברים ולחברים מבית הספר, וכל אחת מהן מתפצלת לתת-קבוצות חופפות.
+      בשביל זה יש <span class="term" data-term="k-clique-community">קהילת k-קליקות</span> (<span dir="ltr">k-clique community</span>):
+    </p>
+    <ul>
+      <li><span dir="ltr">k</span>-קליקה היא <span class="term" data-term="clique">קליקה</span> על <span dir="ltr">k</span> צמתים.</li>
+      <li>שתי <span dir="ltr">k</span>-קליקות הן <b>שכנות</b> (<span dir="ltr">adjacent</span>) אם הן חולקות <span dir="ltr">k − 1</span> צמתים.</li>
+      <li>קהילת <span dir="ltr">k</span>-קליקות היא אוסף של <span dir="ltr">k</span>-קליקות שאפשר להגיע מכל אחת לאחרת דרך שרשרת של <span dir="ltr">k</span>-קליקות שכנות.</li>
+    </ul>
+    <p>למשל, ל-<span dir="ltr">k = 3</span>: שני משולשים שחולקים קשת (2 צמתים) הם שכנים; שני משולשים שחולקים רק צומת אחד אינם שכנים. ובגרף של 10 צמתים <span dir="ltr">A</span> עד <span dir="ltr">J</span> בשקף מתקבלות שתי קהילות של 4-קליקות, אחת סביב <span dir="ltr">A–F</span> ואחת סביב <span dir="ltr">F–J</span>, והן חופפות בצומת <span dir="ltr">F</span>.</p>
+    <p>בשיעור נשאלה שאלה על 5-קליקה (5 צמתים שכולם מחוברים): כמה 4-קליקות יש בה, ומה אפשר להגיד עליהן?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>מהשקף:</strong> כל ה-4-קליקות שכנות זו לזו.</div>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים (השקף לא כותב את המספר):</strong> יש <span dir="ltr">C(5,4) = 5</span> קבוצות של 4 צמתים, וכל שתיים מהן חולקות 3 צמתים, שזה בדיוק <span dir="ltr">k − 1</span>. לכן כולן שכנות.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>התשובה בשקף כתובה בכחול: "<span dir="ltr">All 4-cliques are adjacent!</span>"</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 73–77, 80–81 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. חלחול k-קליקות ו-Bron-Kerbosch</h2>
+    <p>השיטה של <span dir="ltr">Palla et al. 2005</span>, <span class="term" data-term="clique-percolation">חלחול k-קליקות</span> (<span dir="ltr">k-clique percolation</span>):</p>
+    <ol>
+      <li>מוצאים את כל ה<span class="term" data-term="maximal-clique">קליקות המקסימליות</span>.</li>
+      <li>בונים מטריצת חפיפה של קליקות (<span dir="ltr">clique overlap matrix</span>).</li>
+      <li>מפעילים סף עם <span dir="ltr">k − 1</span>.</li>
+      <li>הקהילות הן רכיבי הקשירות.</li>
+    </ol>
+    <p>
+      את הקליקות המקסימליות מוצאים באלגוריתם <span class="term" data-term="bron-kerbosch">Bron-Kerbosch</span>. הקוד מהשקף:
+    </p>
+<pre><code>def BK(R, P, X):
+    if P is empty:
+        if X is empty:
+            output R
+    else for v in P:
+        N = neighbors of v
+        BK(R + v, P ∩ N, X ∩ N)
+        move v from P to X
+Then call
+BK(empty, V(G), empty)</code></pre>
+    <p><span dir="ltr">R</span> היא הקליקה שנבנית, <span dir="ltr">P</span> המועמדים שעוד אפשר להוסיף, ו-<span dir="ltr">X</span> צמתים שכבר טופלו. מדפיסים את <span dir="ltr">R</span> רק כשגם <span dir="ltr">P</span> וגם <span dir="ltr">X</span> ריקות: אין מה להוסיף, וגם אין צומת שכבר טופל שהיה מגדיל אותה, כלומר היא מקסימלית.</p>
+    <p>הדוגמה בשקף: <span dir="ltr">a, b, c</span> הם משולש, ויש עוד קשת <span dir="ltr">c-d</span> (0 מסמן קבוצה ריקה):</p>
+<pre><code>BK(0, abcd, 0)
+  BK(a, bc, 0)
+    BK(ab, c, 0)
+      BK(abc, 0, 0)
+      output abc
+    move b to X
+    BK(ac, 0, b)
+  move a to X
+  BK(b, c, a)
+    BK(bc, 0, a)
+  move b to X
+  BK(c, d, ab)
+    BK(cd, 0)
+    output cd
+  move c to X
+  BK(d, 0, c)</code></pre>
+    <p>התוצאה: שתי קליקות מקסימליות, <span dir="ltr">abc</span> ו-<span dir="ltr">cd</span>. הקריאות <span dir="ltr">BK(ac, 0, b)</span>, <span dir="ltr">BK(bc, 0, a)</span> ו-<span dir="ltr">BK(d, 0, c)</span> לא מדפיסות כלום, כי <span dir="ltr">X</span> לא ריקה, כלומר הקבוצה לא מקסימלית.</p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב <span dir="ltr">BK(cd, 0)</span> עם שני ארגומנטים בלבד. לפי הקוד הקריאה היא <span dir="ltr">BK(cd, 0, 0)</span>: לצומת <span dir="ltr">d</span> יש רק את השכן <span dir="ltr">c</span>, ולכן גם <span dir="ltr">P ∩ N</span> וגם <span dir="ltr">X ∩ N</span> ריקות.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>הערה בכחול בשקף: את כל הקליקות המקסימליות אפשר למצוא בזמן <span dir="ltr">O(3<sup>n/3</sup>)</span>, וזה אופטימלי [<span dir="ltr">Moon-Moser '65</span>], בעזרת <span dir="ltr">Bron &amp; Kerbosch</span> וטכניקת ציר (<span dir="ltr">pivoting</span>).</p>
+    </aside>
+    <p>
+      ועכשיו מטריצת החפיפה. בדוגמה בשקף יש גרף של 10 צמתים עם שש קליקות מקסימליות בשישה צבעים. באלכסון כתוב גודל הקליקה, ומחוץ לאלכסון כמה צמתים שתי קליקות חולקות:
+    </p>
+    <table>
+      <thead><tr><th></th><th>כחול</th><th>אדום</th><th>ירוק</th><th>מג׳נטה</th><th>צהוב</th><th>חום</th></tr></thead>
+      <tbody>
+        <tr><th>כחול</th><td>5</td><td>3</td><td>2</td><td>1</td><td>3</td><td>1</td></tr>
+        <tr><th>אדום</th><td>3</td><td>4</td><td>2</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><th>ירוק</th><td>2</td><td>2</td><td>3</td><td>2</td><td>1</td><td>2</td></tr>
+        <tr><th>מג׳נטה</th><td>1</td><td>1</td><td>2</td><td>3</td><td>0</td><td>1</td></tr>
+        <tr><th>צהוב</th><td>3</td><td>1</td><td>1</td><td>0</td><td>4</td><td>2</td></tr>
+        <tr><th>חום</th><td>1</td><td>1</td><td>2</td><td>1</td><td>2</td><td>4</td></tr>
+      </tbody>
+    </table>
+    <p>עם <span dir="ltr">k = 4</span>: באלכסון נשאר 1 לקליקה עם 4 צמתים לפחות, ומחוץ לאלכסון נשאר 1 לזוג קליקות שחולקות 3 צמתים לפחות (<span dir="ltr">k − 1</span>). נסו לבנות את המטריצה ולמצוא את הקהילות.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> באלכסון מקבלים 1 לכחול (5), אדום (4), צהוב (4) וחום (4), ו-0 לירוק ולמג׳נטה (3 בלבד).</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> מחוץ לאלכסון רק שני זוגות חולקים 3 צמתים: כחול–אדום וכחול–צהוב.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> רכיבי הקשירות: כחול, אדום וצהוב יחד הם קהילה אחת (7 צמתים); חום לבד הוא קהילה שנייה (ריבוע של 4 צמתים). הירוק והמג׳נטה נושרים.</div>
+        <figure class="pdf-figure">
+          <img src="../figures/21-communities/clique-percolation.png" alt="הגרף עם שש קליקות צבעוניות, מטריצת החפיפה, המטריצה אחרי סף k=4, ושתי הקהילות שמתקבלות" loading="lazy">
+          <figcaption>מטריצת החפיפה, הסף עם <span dir="ltr">k=4</span> ושתי הקהילות · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 85</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p>בשקפים מופיעות עוד דוגמאות: רשת אסוציאציות מילים עם <span dir="ltr">k = 4</span>, שבה המילה <span dir="ltr">PLAY</span> שייכת לכמה קהילות (מוזיקה, תיאטרון ומשחקי ילדים); רשת סמלי תוכנה עם <span dir="ltr">k = 5</span>; ורשת שיחות טלפון עם קהילות חופפות רבות.</p>
+    <aside class="callout callout-key">
+      <p>בחלחול <span dir="ltr">k</span>-קליקות, צומת יכול להיות בכמה קהילות, כי הוא יכול להיות בכמה קליקות שלא מחוברות זו לזו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 78–87 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. הפצת תוויות, SLPA ו-BigCLAM</h2>
+    <p>
+      גישה חלופית, מהירה ופשוטה: <span class="term" data-term="label-propagation">הפצת תוויות</span> (<span dir="ltr">Label propagation</span>), לקהילות לא חופפות.
+    </p>
+    <ol>
+      <li>נותנים תווית לכל הצמתים.</li>
+      <li>עוברים על הצמתים בסדר אקראי.</li>
+      <li>כל צומת מחליף את התווית שלו בתווית השכיחה ביותר אצל שכניו (שוויון נשבר באקראי).</li>
+      <li>עוצרים כשלכל צומת יש תווית שהכי הרבה משכניו נושאים.</li>
+    </ol>
+    <p>
+      בדוגמה בשקפים, על הגרף של 6 הצמתים (<span dir="ltr">A-B-C</span>, <span dir="ltr">C-D</span>, <span dir="ltr">D-E-F</span>), כל צומת מתחיל עם השם שלו כתווית:
+      <span dir="ltr">C</span> מקבל <span dir="ltr">B</span>, ואז <span dir="ltr">A</span> מקבל <span dir="ltr">B</span>; <span dir="ltr">E</span> מקבל <span dir="ltr">D</span>, ואז <span dir="ltr">F</span> מקבל <span dir="ltr">D</span>.
+      בסוף יש שתי קהילות: <span dir="ltr">{A, B, C}</span> עם התווית <span dir="ltr">B</span>, ו-<span dir="ltr">{D, E, F}</span> עם התווית <span dir="ltr">D</span>.
+      דוגמה גדולה בשקפים: מפת קווי טיסה בעולם, צבועה לפי קהילות (אמריקה, אירופה ואפריקה, אסיה).
+    </p>
+    <p>
+      להפצת תוויות יש גרסה חופפת, <span class="term" data-term="slpa">SLPA</span> (<span dir="ltr">Xie, Szymanski &amp; Liu, ICDM 2011</span>). הרעיון: צמתים אוספים כמה תוויות.
+    </p>
+    <ul>
+      <li>כל צומת שומר זיכרון של התוויות ששמע.</li>
+      <li>בכל סבב, "דוברים" שולחים תוויות, ו"מאזין" שומר אחת.</li>
+      <li>בסוף, תוויות שעוברות סף הופכות לשייכות לקהילות.</li>
+    </ul>
+    <table>
+      <thead><tr><th>צומת</th><th>הזיכרון אחרי סבבים רבים (מהשקף)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">C</span></td><td>אדום 55%, סגול 35%, ירוק 10%</td></tr>
+        <tr><td><span dir="ltr">D</span></td><td>סגול 50%, ירוק 30%, אדום 20%</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>על <span dir="ltr">SLPA</span> כתוב בשקף: בסיס מהיר ופשוט, אבל אקראי ורגיש לפרמטרים; ובכחול: שימושי כשהרשת גדולה ורוצים חלוקה חופפת מהירה.</p>
+    </aside>
+    <p>
+      השיטה האחרונה מבוססת מודל: <span class="term" data-term="bigclam">BigCLAM</span> (<span dir="ltr">Yang &amp; Leskovec, WSDM 2013</span>).
+      לכל צומת יש וקטור שייכות אי-שלילי <span dir="ltr">F<sub>u</sub></span>, ושייכויות משותפות מסבירות קשתות:
+    </p>
+<pre><code>P[(u,v) edge] = 1 − exp(−F_u · F_v)</code></pre>
+    <p>
+      מתאימים את <span dir="ltr">F</span> באופטימיזציה, ומוציאים קהילות בעזרת סף על השייכויות. בציור בשקף: מוזיקה מחוברת ל-<span dir="ltr">u</span> ול-<span dir="ltr">v</span>, ספורט ל-<span dir="ltr">v</span> ול-<span dir="ltr">w</span>, לימודים ל-<span dir="ltr">w</span> ול-<span dir="ltr">x</span>. חפיפה פירושה כמה שייכויות.
+      השיטה מעשית כשהחפיפות צפופות, ולפי השקף (בכחול) היא מתרחבת לגרפים גדולים מאוד ונמצאת בשימוש רחב בצינורות בסגנון <span dir="ltr">SNAP/CDlib</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">BigCLAM</span>, ככל ששני צמתים חולקים יותר שייכויות, המכפלה <span dir="ltr">F<sub>u</sub> · F<sub>v</sub></span> גדלה, וההסתברות לקשת ביניהם עולה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 88–97 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה המודולריות <span dir="ltr">Q</span> כשכל הרשת היא קהילה אחת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="1 היה אומר חלוקה מושלמת. בשקף כתוב שקהילה אחת נותנת Q = 0.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף: Single community - Q = 0, ומודולריות גבוהה יותר פירושה קהילה טובה יותר.">0</button></li>
+        <li><button data-feedback="ערך שלילי לא מוזכר בשקף לקהילה אחת; הערך שם הוא 0."><span dir="ltr">−1</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו קשת <span dir="ltr">Newman-Girvan</span> מסיר בכל סבב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההפך: קשת עם תיווך נמוך נמצאת בדרך כלל בתוך קהילה, ולא אותה רוצים לחתוך.">את הקשת עם התיווך הנמוך ביותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. דרך קשת עם תיווך גבוה עוברים הרבה מסלולים קצרים, וזה סימן שהיא גשר בין קהילות.">את הקשת עם התיווך הגבוה ביותר, ואחר כך מחשבים מחדש</button></li>
+        <li><button data-feedback="האלגוריתם לא בוחר באקראי; הוא בוחר לפי תיווך של קשת.">קשת אקראית</button></li>
+        <li><button data-feedback="האלגוריתם עובד על קשתות לפי תיווך, לא על צמתים לפי דרגה.">את הקשת של הצומת עם הדרגה הגבוהה ביותר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף <span dir="ltr">A</span> עד <span dir="ltr">F</span> (שני משולשים וקשת <span dir="ltr">C-D</span>), מה התיווך של <span dir="ltr">C-D</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="18 הוא הסכום לפני החלוקה ב-2. כל מסלול נספר פעמיים, פעם מכל קצה.">18</button></li>
+        <li><button data-feedback="4 הוא התיווך של A-C ושל B-C.">4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכל אחד משישת עצי ה-BFS הקשת מקבלת 3, ו-(3+3+3+3+3+3)/2 = 9.">9</button></li>
+        <li><button data-feedback="3 הוא המשקל של הקשת בעץ BFS אחד בלבד. צריך לסכם על כל העצים ולחלק ב-2.">3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה זמן הריצה של הרצה מלאה של <span dir="ltr">Newman-Girvan</span> במקרה הגרוע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="O(m) הוא זמן של BFS וצבירה ממקור אחד בלבד."><span dir="ltr">O(m)</span></button></li>
+        <li><button data-feedback="O(nm) הוא זמן של סבב הסרה אחד. במקרה הגרוע יש סבב לכל קשת."><span dir="ltr">O(nm)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל סבב עולה O(nm), ובמקרה הגרוע מסירים קשת אחת בכל סבב, כלומר m סבבים."><span dir="ltr">O(nm²)</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מאפיין את <span dir="ltr">CONGO</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. CONGO מוסיף תיווך פיצול לצמתים, ולפי השקף הוא הכללה טבעית של Newman-Girvan אבל יקר בחישוב.">הוא יכול גם לפצל צמתים לפי תיווך פיצול, ולכן מוצא חפיפות; אבל החישוב יקר</button></li>
+        <li><button data-feedback="זה מתאר את Louvain, שמזיז צמתים כדי להעלות את Q.">הוא מזיז צמתים לקהילה שכנה אם זה מעלה את המודולריות</button></li>
+        <li><button data-feedback="זו הפצת תוויות. CONGO עובד עם תיווך.">כל צומת לוקח את התווית השכיחה אצל שכניו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתי שתי <span dir="ltr">k</span>-קליקות נקראות שכנות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="צומת משותף אחד לא מספיק. למשל שני משולשים עם צומת משותף אחד אינם שכנים.">כשהן חולקות לפחות צומת אחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. למשל ל-k = 3, שני משולשים שחולקים קשת (2 צמתים).">כשהן חולקות <span dir="ltr">k − 1</span> צמתים</button></li>
+        <li><button data-feedback="אם הן חולקות k צמתים, הן אותה קליקה.">כשהן חולקות <span dir="ltr">k</span> צמתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במטריצת החפיפה מהשקף, אחרי סף עם <span dir="ltr">k = 4</span>, אילו קליקות נשארות ביחד בקהילה אחת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לירוק ולמג׳נטה יש רק 3 צמתים, ולכן הן נושרות כשהסף הוא k = 4.">ירוק ומג׳נטה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כחול חולק 3 צמתים גם עם אדום וגם עם צהוב, ולכן שלושתן ברכיב קשירות אחד. החום נשאר לבד.">כחול, אדום וצהוב</button></li>
+        <li><button data-feedback="חום וצהוב חולקים רק 2 צמתים, פחות מ-k − 1 = 3.">צהוב וחום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">BigCLAM</span>, מה ההסתברות לקשת בין <span dir="ltr">u</span> ל-<span dir="ltr">v</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ככל שהשייכויות המשותפות גדלות, F_u · F_v גדל וההסתברות מתקרבת ל-1."><span dir="ltr">1 − exp(−F_u · F_v)</span></button></li>
+        <li><button data-feedback="זו לא הנוסחה מהשקף. בנוסחה הזו מכפלה גדולה הייתה מורידה את ההסתברות, וזה הפוך מהרעיון."><span dir="ltr">exp(−F_u · F_v)</span></button></li>
+        <li><button data-feedback="p_ij הוא מהמודל של הבלוקים הסטוכסטי, לא מ-BigCLAM."><span dir="ltr">p_ij</span> לפי האשכולות של <span dir="ltr">u</span> ו-<span dir="ltr">v</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

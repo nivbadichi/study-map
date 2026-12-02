@@ -52,12 +52,14 @@ function checkQuizzes(file, html) {
 /* ---------- home page registry ---------- */
 const hub = loadScript(path.join(ROOT, 'courses.js'), 'STUDY_HUB');
 const listed = new Set();
+const listedChapters = new Map();   // slug -> the "chapters" number in courses.js (optional)
 if (!hub) err('courses.js', 'window.STUDY_HUB is missing');
 else {
   for (const sem of hub.semesters || []) {
     for (const c of sem.courses || []) {
       if (listed.has(c.slug)) err('courses.js', `course "${c.slug}" is listed twice`);
       listed.add(c.slug);
+      listedChapters.set(c.slug, c.chapters);
       if (!fs.existsSync(path.join(ROOT, 'courses', c.slug, 'course.js'))) err('courses.js', `course "${c.slug}" has no folder courses/${c.slug}/`);
     }
   }
@@ -88,11 +90,20 @@ for (const slug of folders) {
   for (const u of course.units || []) {
     if (!u.title) err(`${where}/course.js`, 'a unit has no title');
     for (const m of u.modules || []) {
+      if (m.soon) {   // a lecture not given yet: needs a title, has no page
+        if (!m.title) err(`${where}/course.js`, 'a "soon" module is missing its title');
+        if (m.id && fs.existsSync(path.join(dir, 'topics', `${m.id}.html`)))
+          warn(`${where}/course.js`, `"${m.id}" is marked soon but its page exists: remove soon: true`);
+        continue;
+      }
       if (!m.id || !m.title) { err(`${where}/course.js`, 'a module is missing id or title'); continue; }
       if (moduleIds.has(m.id)) err(`${where}/course.js`, `module id "${m.id}" is used twice`);
       moduleIds.add(m.id);
     }
   }
+  const said = listedChapters.get(slug);
+  if (said != null && said !== moduleIds.size)
+    err('courses.js', `"${slug}" says chapters: ${said}, but its course.js has ${moduleIds.size} chapters (not counting "soon" ones)`);
 
   const glossary = fs.existsSync(path.join(dir, 'glossary.js')) ? loadScript(path.join(dir, 'glossary.js'), 'COURSE_GLOSSARY') : [];
   const slugs = new Set();

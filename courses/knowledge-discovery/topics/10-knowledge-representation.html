@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ייצוג ידע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="10-knowledge-representation">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מנתונים לידע שמחשב יכול להשתמש בו</h2>
+    <p>
+      כריית נתונים מוצאת דפוסים. אבל כדי שתוכנה תשתמש בידע, הוא צריך להיות כתוב בצורה שהיא יכולה לקרוא, לשאול עליה ולהסיק ממנה.
+      זה הנושא של <span class="term" data-term="knowledge-representation">ייצוג ידע</span> (<span dir="ltr">Knowledge Representation</span>).
+      המרצה מתחילה בדוגמה רפואית שמראה את ההבדל בין נתונים, מידע וידע:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-knowledge-representation/data-to-knowledge.png" alt="שלוש תיבות: נתונים 170, 82, 6.1; מידע: מטופל 17 עם גובה, משקל ו-HbA1c; ידע: כלל שאומר מתי HbA1c מצביע על טרום סוכרת או סוכרת" loading="lazy">
+      <figcaption>מנתונים לידע · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>שלב</th><th>הדוגמה</th><th>מה זה</th></tr></thead>
+      <tbody>
+        <tr><td>נתונים (<span dir="ltr">Data</span>)</td><td><span dir="ltr">170 · 82 · 6.1</span></td><td>סמלים בלי משמעות</td></tr>
+        <tr><td>מידע (<span dir="ltr">Information</span>)</td><td><span dir="ltr">Patient 17: height 170 cm, weight 82 kg, HbA1c 6.1%</span></td><td>נתונים בתוך הקשר</td></tr>
+        <tr><td>ידע (<span dir="ltr">Knowledge</span>)</td><td><span dir="ltr">HbA1c</span> של <span dir="ltr">5.7–6.4%</span> מצביע על טרום סוכרת, <span dir="ltr">6.5%</span> ומעלה על סוכרת</td><td>כללים כלליים שמאפשרים הסקה והחלטות</td></tr>
+      </tbody>
+    </table>
+    <p>לפי <span dir="ltr">Davis, Shrobe and Szolovits (1993)</span>, לייצוג ידע יש חמישה תפקידים:</p>
+    <ol>
+      <li><strong>תחליף לעולם</strong> (<span dir="ltr">A surrogate</span>): אפשר לחשוב על דברים בלי לפעול עליהם.</li>
+      <li><strong>התחייבויות אונטולוגיות</strong> (<span dir="ltr">Ontological commitments</span>): בחירה מה קיים בתחום ומה שווה להבחין בו.</li>
+      <li><strong>תורת הסקה</strong> (<span dir="ltr">A theory of reasoning</span>): אילו מסקנות הייצוג מתיר, ואילו הוא ממליץ.</li>
+      <li><strong>אמצעי לחישוב</strong> (<span dir="ltr">A medium for computation</span>): צורת הידע קובעת כמה ביעילות אפשר להשתמש בו.</li>
+      <li><strong>אמצעי ביטוי</strong> (<span dir="ltr">A medium of expression</span>): שפה שבה אנשים אומרים דברים על העולם.</li>
+    </ol>
+    <p>
+      למה זה חשוב לגילוי ידע? ידע רקע מגביל את החיפוש ועוזר להכליל דפוסים (למשל לאורך היררכיה של מחלות);
+      הוא עוזר להסביר דפוסים שנמצאו במילים של המומחה; והוא מאפשר לחבר מקורות שונים דרך אוצר מילים משותף.
+      דוגמאות שתפגשו: <span dir="ltr">Gene Ontology</span>, <span dir="ltr">SNOMED CT</span>, <span dir="ltr">schema.org</span>, <span dir="ltr">Wikidata</span>, <span dir="ltr">Google Knowledge Graph</span>.
+    </p>
+    <p>מפת משפחות הייצוג בשקף:</p>
+    <table>
+      <thead><tr><th>משפחה</th><th>במה היא מתאפיינת</th></tr></thead>
+      <tbody>
+        <tr><td>רשתות סמנטיות ומסגרות</td><td>גרפים של מושגים ויחסים. אינטואיטיביות, משמעות לא פורמלית</td></tr>
+        <tr><td>לוגיקת פסוקים ולוגיקה מסדר ראשון</td><td>תחביר ומשמעות מדויקים. הסקה נאותה ושלמה</td></tr>
+        <tr><td>חוקים</td><td>ידע מסוג "אם–אז": <span dir="ltr">Horn clauses, Datalog, Prolog</span></td></tr>
+        <tr><td>אונטולוגיות ולוגיקות תיאור</td><td>אוצר מילים פורמלי משותף, הסקה כריעה, <span dir="ltr">OWL</span></td></tr>
+        <tr><td>מודלים הסתברותיים</td><td>ידע לא ודאי: רשתות בייסיאניות, <span dir="ltr">Markov logic</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>תוכנה יכולה להשתמש בידע רק כשהוא שמור בצורה שהיא יכולה לקרוא, לשאול עליה ולהסיק ממנה. בפרק הזה: רשתות סמנטיות, לוגיקה ואונטולוגיות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 33–38 (התמונה בעמ׳ 33 מ-<span dir="ltr">www.edureka.co</span>; חמשת התפקידים לפי <span dir="ltr">Davis, Shrobe and Szolovits, 1993</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. רשתות סמנטיות: ידע כגרף</h2>
+    <p>
+      <span class="term" data-term="semantic-network">רשת סמנטית</span> (<span dir="ltr">Semantic network</span>) היא גרף עם תוויות.
+      צמתים הם מושגים או פרטים, וקשתות עם שם הן יחסים: <span dir="ltr">is-a</span>, <span dir="ltr">part-of</span>, <span dir="ltr">has-property</span>.
+      את הרעיון הציג <span dir="ltr">Quillian (1968)</span> כמודל של הזיכרון הסמנטי של בני אדם. קל לצייר, לקרוא ולעבור עליה.
+      כל קשת היא שלשה: צומת, קשת, צומת. למשל:
+      <span dir="ltr">Canary –is-a→ Bird</span>, <span dir="ltr">Bird –has-part→ Wings</span>, <span dir="ltr">Canary –color→ Yellow</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-knowledge-representation/semantic-network.png" alt="רשת סמנטית: Animal למעלה, Bird ו-Fish מתחתיו בקשתות is-a, Canary ו-Penguin מתחת ל-Bird, ו-Tweety מופע של Canary" loading="lazy">
+      <figcaption>רשת לדוגמה: תכונות זורמות למטה לאורך קשתות <span dir="ltr">is-a</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <p>
+      התכונות "זורמות" למטה לאורך קשתות <span dir="ltr">is-a</span>: <span dir="ltr">Tweety</span> צהוב, יש לו כנפיים, הוא עף והוא נושם.
+      אבל הפינגווין דורס את ברירת המחדל: הוא שוחה ולא עף. כך עונים על שאלות ברשת:
+    </p>
+    <table>
+      <thead><tr><th>שאלה</th><th>איפה נמצאה התשובה</th><th>תוצאה</th></tr></thead>
+      <tbody>
+        <tr><td>האם <span dir="ltr">Tweety</span> נושם?</td><td><span dir="ltr">Animal</span></td><td>כן</td></tr>
+        <tr><td>האם <span dir="ltr">Tweety</span> עף?</td><td><span dir="ltr">Bird</span> (ברירת מחדל)</td><td>כן</td></tr>
+        <tr><td>האם פינגווין עף?</td><td><span dir="ltr">Penguin</span> דורס את <span dir="ltr">Bird</span></td><td>לא</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>הצומת הכי ספציפי במסלול מנצח.</li>
+      <li>ההסקה היא <span class="term" data-term="non-monotonic-reasoning">לא מונוטונית</span> (<span dir="ltr">non-monotonic</span>): הוספת הצומת <span dir="ltr">Penguin</span> מבטלת מסקנה שנגזרה מ-<span dir="ltr">Bird</span>.</li>
+      <li>ירושה מכמה הורים יכולה ליצור סתירות שהרשת עצמה לא יודעת לפתור.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>ברשת סמנטית תכונות עוברות בירושה לאורך <span dir="ltr">is-a</span>, וצומת ספציפי יכול לדרוס ברירת מחדל. בגלל זה הוספת ידע יכולה לבטל מסקנה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 39–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מסגרות, ומה שרשת לא יודעת לומר</h2>
+    <p>
+      <span class="term" data-term="frame">מסגרת</span> (<span dir="ltr">Frame</span>) היא צומת עם מבנה: יש לו "משבצות" (<span dir="ltr">slots</span>) שמחזיקות ערכים, ברירות מחדל או אילוצים.
+      הדוגמה מהשקף, המסגרת של הכנרית:
+    </p>
+    <table>
+      <thead><tr><th><span dir="ltr">Slot</span></th><th><span dir="ltr">Value</span></th><th><span dir="ltr">Facet</span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">is-a</span></td><td><span dir="ltr">Bird</span></td><td><span dir="ltr">parent frame</span></td></tr>
+        <tr><td><span dir="ltr">color</span></td><td><span dir="ltr">yellow</span></td><td><span dir="ltr">default</span></td></tr>
+        <tr><td><span dir="ltr">can-fly</span></td><td><span dir="ltr">true</span></td><td><span dir="ltr">inherited from Bird</span></td></tr>
+        <tr><td><span dir="ltr">wingspan</span></td><td><span dir="ltr">unknown</span></td><td><span dir="ltr">if-needed: measure()</span></td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>היבטים (<span dir="ltr">Facets</span>) של משבצת: ברירת מחדל, סוג וטווח, מספר ערכים (<span dir="ltr">cardinality</span>).</li>
+      <li>פרוצדורות מצורפות "נורות" כשצריך ערך או כשערך משתנה (כמו <span dir="ltr">if-needed: measure()</span>).</li>
+      <li>המסגרות הן של <span dir="ltr">Minsky (1974)</span>, והן אבות של מידול מונחה עצמים ושל לוגיקות התיאור.</li>
+    </ul>
+    <p>לרשתות יש גם חולשות. לפי השקף:</p>
+    <ul>
+      <li>לקשתות אין משמעות סטנדרטית (<span dir="ltr">Woods, 1975, "What's in a link"</span>).</li>
+      <li>כימות חלש: האם הקשת מדברת על כל החברים, על חלקם, או על החבר ה"טיפוסי"?</li>
+      <li>אין דרך ישירה לומר שלילה ("לא") או איווי ("או").</li>
+      <li>ההסקה היא מעבר אד-הוק על הגרף, ולכן המסקנות תלויות בתוכנה.</li>
+    </ul>
+    <p>
+      הדוגמה בשקף: ציור אחד, <span dir="ltr">Student —attends→ Course</span>, ושתי קריאות אפשריות:
+    </p>
+    <table>
+      <thead><tr><th>קריאה</th><th>בלוגיקה</th></tr></thead>
+      <tbody>
+        <tr><td>כל סטודנט לומד קורס כלשהו</td><td><span dir="ltr">∀x ∃y Attends(x, y)</span></td></tr>
+        <tr><td>יש קורס שכל הסטודנטים לומדים</td><td><span dir="ltr">∃y ∀x Attends(x, y)</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>רשת אחת יכולה להתפרש בשתי דרכים שונות. זו הסיבה לעבור ללוגיקה: שם לכל משפט יש משמעות אחת מדויקת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 42–43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. למה לוגיקה? ולוגיקת פסוקים</h2>
+    <p>ללוגיקה יש שלושה חלקים:</p>
+    <ul>
+      <li><strong>תחביר</strong> (<span dir="ltr">Syntax</span>): אילו מחרוזות הן משפטים תקינים.</li>
+      <li><strong>משמעות</strong> (<span dir="ltr">Semantics</span>): מה משפט אומר, כלומר מתי הוא אמת במודל.</li>
+      <li><strong>הסקה</strong> (<span dir="ltr">Inference</span>): גזירה מכנית של משפטים חדשים.</li>
+    </ul>
+    <p>שני סימנים חשובים:</p>
+    <table>
+      <thead><tr><th>סימן</th><th>המשמעות</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">KB ⊨ α</span></td><td><span class="term" data-term="entailment">נביעה</span>: <span dir="ltr">α</span> אמת בכל מודל של בסיס הידע <span dir="ltr">KB</span></td></tr>
+        <tr><td><span dir="ltr">KB ⊢ α</span></td><td>גזירה: אפשר לגזור את <span dir="ltr">α</span> מ-<span dir="ltr">KB</span> בכללי הסקה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p><span class="term" data-term="sound-complete">נאות ושלם</span>: הסקה <strong>נאותה</strong> (<span dir="ltr">Sound</span>) אם <span dir="ltr">⊢</span> גורר <span dir="ltr">⊨</span> (כל מה שגוזרים באמת נובע). הסקה <strong>שלמה</strong> (<span dir="ltr">Complete</span>) אם <span dir="ltr">⊨</span> גורר <span dir="ltr">⊢</span> (כל מה שנובע אפשר לגזור). זה מודגש בשקף.</p>
+    </aside>
+    <p>
+      ב<span class="term" data-term="propositional-logic">לוגיקת פסוקים</span> (<span dir="ltr">Propositional logic</span>) יש אטומים
+      (<span dir="ltr">P, Q, Rain, Wet</span>) וקשרים: <span dir="ltr">¬</span> לא, <span dir="ltr">∧</span> וגם, <span dir="ltr">∨</span> או,
+      <span dir="ltr">→</span> גורר, <span dir="ltr">↔</span> אם ורק אם. מודל נותן לכל אטום ערך אמת או שקר.
+    </p>
+    <p>
+      דוגמה: <span dir="ltr">Rain → Wet</span> ו-<span dir="ltr">Rain</span> יחד מובילים ל-<span dir="ltr">Wet</span>.
+      זה <span class="term" data-term="modus-ponens">מודוס פוננס</span> (<span dir="ltr">modus ponens</span>).
+      המגבלה: כדי לומר משהו על "כל הסטודנטים" צריך לפרט אותם אחד אחד.
+    </p>
+    <table>
+      <thead><tr><th><span dir="ltr">P</span></th><th><span dir="ltr">Q</span></th><th><span dir="ltr">P → Q</span></th></tr></thead>
+      <tbody>
+        <tr><td>T</td><td>T</td><td>T</td></tr>
+        <tr><td>T</td><td>F</td><td>F</td></tr>
+        <tr><td>F</td><td>T</td><td>T</td></tr>
+        <tr><td>F</td><td>F</td><td>T</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>הנחה שקרית הופכת את הגרירה לאמת. <span dir="ltr">P → Q</span> שקרי רק בשורה אחת: כש-<span dir="ltr">P</span> אמת ו-<span dir="ltr">Q</span> שקר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 44–45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. לוגיקה מסדר ראשון</h2>
+    <p>
+      <span class="term" data-term="first-order-logic">לוגיקה מסדר ראשון</span> (<span dir="ltr">First-order logic</span>) פותרת את הבעיה של "כל הסטודנטים".
+      יש בה קבועים (<span dir="ltr">alice, CS101</span>), משתנים (<span dir="ltr">x, y</span>), פונקציות (<span dir="ltr">mother(x)</span>),
+      פרדיקטים (<span dir="ltr">Student(x), Takes(x, c)</span>), כמתים (<span dir="ltr">∀</span> לכל, <span dir="ltr">∃</span> קיים) ושוויון (<span dir="ltr">x = y</span>).
+    </p>
+    <p>נסו לתרגם בעצמכם לפני שאתם פותחים:</p>
+    <ol>
+      <li>Every student is a person</li>
+      <li>Some student takes CS101</li>
+      <li>Every student takes some course</li>
+      <li>No student fails CS101</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת התרגום מהשקף</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th>אנגלית</th><th>לוגיקה מסדר ראשון</th></tr></thead>
+          <tbody>
+            <tr><td>Every student is a person</td><td><span dir="ltr">∀x (Student(x) → Person(x))</span></td></tr>
+            <tr><td>Some student takes CS101</td><td><span dir="ltr">∃x (Student(x) ∧ Takes(x, CS101))</span></td></tr>
+            <tr><td>Every student takes some course</td><td><span dir="ltr">∀x (Student(x) → ∃c (Course(c) ∧ Takes(x, c)))</span></td></tr>
+            <tr><td>No student fails CS101</td><td><span dir="ltr">¬∃x (Student(x) ∧ Fails(x, CS101))</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>המלכודת שמסומנת בשקף: <span dir="ltr">∀</span> הולך עם <span dir="ltr">→</span>, ו-<span dir="ltr">∃</span> הולך עם <span dir="ltr">∧</span>.
+      <span dir="ltr">∀x (Student(x) ∧ Person(x))</span> טוען שהכול הוא סטודנט.
+      <span dir="ltr">∃x (Student(x) → Takes(x, CS101))</span> נהיה אמת ברגע שיש משהו אחד שאינו סטודנט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 46–47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הסקה, חוקים, ועולם סגור מול עולם פתוח</h2>
+    <p>
+      איך מוכיחים ש-<span dir="ltr">alice</span> בת תמותה? השקף מראה שתי דרכים.
+      בגזירה קדימה מתחילים מהעובדות ומפעילים כללים. ב<span class="term" data-term="resolution">רזולוציה</span> (<span dir="ltr">Resolution refutation</span>)
+      כותבים הכול כפסוקיות, מוסיפים את <strong>השלילה</strong> של מה שרוצים להוכיח, ומגיעים לסתירה (הפסוקית הריקה <span dir="ltr">⊥</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-knowledge-representation/inference.png" alt="שתי עמודות: גזירה קדימה בחמישה צעדים, ורזולוציה בשבע פסוקיות שנגמרת בפסוקית הריקה" loading="lazy">
+      <figcaption>שתי דרכים להוכיח <span dir="ltr">Mortal(alice)</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 48</figcaption>
+    </figure>
+    <p>
+      שימו לב לרזולוציה: <span dir="ltr">C4</span> היא המטרה בשלילה, <span dir="ltr">¬Mortal(alice)</span>.
+      מ-<span dir="ltr">C4</span> ו-<span dir="ltr">C2</span> יוצא <span dir="ltr">¬Person(alice)</span>; משם עם <span dir="ltr">C1</span> יוצא <span dir="ltr">¬Student(alice)</span>;
+      וזה סותר את <span dir="ltr">C3</span>, <span dir="ltr">Student(alice)</span>. הסתירה מוכיחה את המטרה.
+    </p>
+    <p>חוקים ו-<span dir="ltr">Prolog</span>, הדוגמה מהשקף:</p>
+<pre><code>parent(dana, eli).
+parent(eli, fay).
+grandparent(X, Z) :-
+  parent(X, Y), parent(Y, Z).
+?- grandparent(dana, W).
+W = fay.</code></pre>
+    <ul>
+      <li><span class="term" data-term="horn-clause">פסוקית הורן</span> (<span dir="ltr">Horn clause</span>): פסוקית עם ליטרל חיובי אחד לכל היותר.</li>
+      <li>שרשור אחורה (<span dir="ltr">Backward chaining, SLD resolution</span>) עונה על שאילתה מטרה אחרי מטרה.</li>
+      <li>שרשור קדימה (<span dir="ltr">Forward chaining</span>) גוזר את כל התוצאות: חוקי ייצור, <span dir="ltr">Datalog</span>.</li>
+      <li><span class="term" data-term="negation-as-failure">שלילה ככישלון</span> (<span dir="ltr">Negation as failure</span>): מה שאי אפשר להוכיח נחשב שקר.</li>
+    </ul>
+    <p>מכאן ההבדל בין שתי הנחות על העולם. העובדה: <span dir="ltr">takes(alice, CS101)</span>. השאלה: <span dir="ltr">takes(alice, CS102)</span>?</p>
+    <table>
+      <thead><tr><th></th><th><span class="term" data-term="closed-world">עולם סגור</span></th><th><span class="term" data-term="open-world">עולם פתוח</span></th></tr></thead>
+      <tbody>
+        <tr><td>איפה</td><td>מסדי נתונים, <span dir="ltr">Prolog</span>, <span dir="ltr">Datalog</span></td><td><span dir="ltr">OWL</span>, הרשת הסמנטית (<span dir="ltr">Semantic Web</span>)</td></tr>
+        <tr><td>הכלל</td><td>מה שלא ידוע כאמת הוא שקר</td><td>מידע חסר הוא לא ידוע, לא שקר</td></tr>
+        <tr><td>התשובה</td><td><strong>לא</strong></td><td><strong>לא ידוע</strong></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>לוגיקה קלאסית היא מונוטונית: הוספת עובדות אף פעם לא מוחקת מסקנה. ברירות מחדל עם יוצאים מן הכלל, כמו הפינגווין, דורשות הסקה לא מונוטונית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 48–50</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. אונטולוגיות</h2>
+    <p>
+      ההגדרה המפורסמת, של <span dir="ltr">Gruber, 1993</span>: "<span dir="ltr">An ontology is an explicit specification of a conceptualization</span>".
+      כלומר <span class="term" data-term="ontology">אונטולוגיה</span> היא תיאור מפורש של האופן שבו אנחנו תופסים תחום.
+      השקף מציג סולם של פורמליות שהולכת וגדלה:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-knowledge-representation/ontology-scale.png" alt="חמש תיבות בשורה: מילון מונחים, תזאורוס, טקסונומיה, מודל נתונים ואונטולוגיה, מהפחות פורמלי לפורמלי ביותר" loading="lazy">
+      <figcaption>מ-<span dir="ltr">Glossary</span> עד <span dir="ltr">Ontology</span>: יותר פורמליות ויותר כוח הסקה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 51</figcaption>
+    </figure>
+    <p>
+      מילון מונחים, תזאורוס (מילים נרדפות, מונחים רחבים וצרים), <span class="term" data-term="taxonomy">טקסונומיה</span> (היררכיית <span dir="ltr">is-a</span> קשיחה),
+      מודל נתונים (מחלקות, תכונות, יחסים), ולבסוף אונטולוגיה (אקסיומות לוגיות והסקה).
+      ו<span class="term" data-term="knowledge-graph">גרף ידע</span> (<span dir="ltr">Knowledge graph</span>) הוא אוצר המילים של אונטולוגיה, מלא בהרבה מופעים.
+    </p>
+    <p>בשקף העברי המרצה מסבירה שלמילה "אונטולוגיה" יש שתי משמעויות:</p>
+    <ul>
+      <li><strong>בפילוסופיה</strong>: ענף שעוסק בשאלות כמו מה פירוש הדבר שמשהו קיים, ומה ההבדל בין עצם, תכונה, תהליך ואירוע. למשל: האם מספרים קיימים באופן עצמאי?</li>
+      <li><strong>במדעי המחשב ובבינה מלאכותית</strong>: מודל פורמלי של ידע בתחום מסוים, שמגדיר מושגים (אדם, מחלה, חלבון), תכונות (גיל, משקל, רצף חומצות אמינו), יחסים (אדם סובל ממחלה, חלבון נקשר ל-<span dir="ltr">DNA</span>) והיררכיות (מחלה גנטית היא סוג של מחלה).</li>
+    </ul>
+    <p>
+      דוגמה מעולם הרפואה: מחלה (<span dir="ltr">Disease</span>), ומתחתיה סוכרת ואוטיזם. יחסים: גן קשור למחלה; חלבון מקודד על ידי גן; תרופה מטפלת במחלה.
+      אונטולוגיות מאפשרות למחשבים להבין את המשמעות של מידע, ולא רק לאחסן אותו. משתמשים בהן ב-<span dir="ltr">Semantic Web</span>, במערכות מומחה, בבסיסי ידע ובמערכות <span dir="ltr">AI</span>.
+    </p>
+    <aside class="callout callout-exam">
+      <p>ההבדל "במשפט אחד", כמו בשקף: טקסונומיה אומרת לנו כיצד לסווג דברים; אונטולוגיה מתארת מה הם הדברים וכיצד הם קשורים זה לזה.</p>
+    </aside>
+    <p>אבני הבניין של אונטולוגיה:</p>
+    <table>
+      <thead><tr><th>רכיב</th><th>משמעות</th><th>דוגמה מהאוניברסיטה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Class</span> (מחלקה)</td><td>קבוצה של דברים</td><td><span dir="ltr">Student, Course</span></td></tr>
+        <tr><td><span dir="ltr">Individual</span> (פרט)</td><td>חבר אחד במחלקה</td><td><span dir="ltr">alice, CS101</span></td></tr>
+        <tr><td><span dir="ltr">Property</span> (תכונה)</td><td>יחס בין פרטים, או בין פרט לערך</td><td><span dir="ltr">takes, teaches, hasName</span></td></tr>
+        <tr><td><span dir="ltr">Axiom</span> (אקסיומה)</td><td>טענה שחייבת להתקיים בכל מודל</td><td><span dir="ltr">Student ⊑ Person</span></td></tr>
+      </tbody>
+    </table>
+    <p>אקסיומות יכולות לומר גם שמחלקות זרות, מה התחום והטווח של תכונה, וכמה ערכים מותר.</p>
+    <p>
+      השכבות של ה-<span dir="ltr">Semantic Web</span>: <span class="term" data-term="rdf">RDF</span> שומר נתונים כשלשות נושא–יחס–מושא;
+      <span dir="ltr">RDFS</span> מוסיף מחלקות, תת-מחלקות, תחום וטווח; <span class="term" data-term="owl">OWL</span> מוסיף אקסיומות עשירות יותר, על בסיס לוגיקת תיאור;
+      ו-<span class="term" data-term="sparql">SPARQL</span> היא שפת שאילתות לגרפי <span dir="ltr">RDF</span>. הדוגמה מהשקף:
+    </p>
+<pre><code>ex:alice a ex:Student ;
+  ex:takes ex:CS101 .
+ex:CS101 ex:title "Databases" .</code></pre>
+<pre><code>SELECT ?name WHERE {
+  ?s a ex:Student ;
+    ex:takes ex:CS101 ;
+    ex:name ?name .
+}</code></pre>
+    <p>על <span dir="ltr">RDF</span> ו-<span dir="ltr">SPARQL</span> בהרחבה, עם דוגמת המרפאה, בפרק "נתונים מורכבים".</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 51–55 (ההגדרה מ-<span dir="ltr">Gruber, 1993</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. לוגיקות תיאור ו-OWL</h2>
+    <p>
+      <span class="term" data-term="description-logic">לוגיקת תיאור</span> (<span dir="ltr">Description logic</span>) היא הבסיס של <span dir="ltr">OWL</span>.
+      הידע מתחלק לשני חלקים, <span class="term" data-term="tbox-abox">TBox ו-ABox</span>:
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה יש בו</th><th>דוגמאות מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">TBox</span></td><td>מינוח: אקסיומות על מחלקות</td><td><span dir="ltr">Student ⊑ Person</span><br><span dir="ltr">Graduate ≡ Student ⊓ ∃completed.Degree</span><br><span dir="ltr">Course ⊓ Person ⊑ ⊥</span></td></tr>
+        <tr><td><span dir="ltr">ABox</span></td><td>טענות על פרטים</td><td><span dir="ltr">Student(alice)</span><br><span dir="ltr">takes(alice, CS101)</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      הבנאים: <span dir="ltr">⊓</span> וגם, <span dir="ltr">⊔</span> או, <span dir="ltr">¬</span> לא, <span dir="ltr">∃r.C</span> "יש לפחות אחד" (<span dir="ltr">some</span>), <span dir="ltr">∀r.C</span> "רק" (<span dir="ltr">only</span>).
+      משימות ההסקה: האם למושג יכולים להיות מופעים (<span dir="ltr">Satisfiability</span>); האם <span dir="ltr">C ⊑ D</span> נובע (<span dir="ltr">Subsumption</span>);
+      האם <span dir="ltr">a</span> מופע של <span dir="ltr">C</span> (<span dir="ltr">Instance checking</span>); והאם האונטולוגיה כולה עקבית (<span dir="ltr">Consistency</span>).
+      <span dir="ltr">OWL 2 DL</span> מבוסס על לוגיקת התיאור <span dir="ltr">SROIQ(D)</span>.
+    </p>
+    <p>אונטולוגיית <span dir="ltr">OWL</span> קטנה מהשקף (התחיליות <span dir="ltr">rdfs:</span> ו-<span dir="ltr">owl:</span> הושמטו בשקף כדי לחסוך מקום):</p>
+<pre><code>@prefix : &lt;http://example.org/uni#&gt; .
+:Student rdfs:subClassOf :Person .
+:Course owl:disjointWith :Person .
+:takes rdfs:domain :Student ;
+  rdfs:range :Course .
+:alice :takes :CS101 .</code></pre>
+    <p>מה מנוע ההסקה (<span dir="ltr">reasoner</span>) יסיק? נסו לפני שאתם פותחים.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת מה שהשקף מסיק</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>1.</strong> <span dir="ltr">:alice</span> היא <span dir="ltr">:Student</span>, כי התחום (<span dir="ltr">domain</span>) של <span dir="ltr">takes</span> הוא <span dir="ltr">:Student</span>.</div>
+        <div class="reveal-step"><strong>2.</strong> <span dir="ltr">:alice</span> היא <span dir="ltr">:Person</span>, בגלל אקסיומת תת-המחלקה.</div>
+        <div class="reveal-step"><strong>3.</strong> <span dir="ltr">:CS101</span> הוא <span dir="ltr">:Course</span>, כי הטווח (<span dir="ltr">range</span>) של <span dir="ltr">takes</span> הוא <span dir="ltr">:Course</span>.</div>
+        <div class="reveal-step"><strong>ואם מוסיפים</strong> <span dir="ltr">:CS101 a :Person</span>? האונטולוגיה נהיית לא עקבית, כי <span dir="ltr">Course</span> ו-<span dir="ltr">Person</span> זרות.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 105–106</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. אונטולוגיות בעולם, ואיך בונים אחת</h2>
+    <table>
+      <thead><tr><th>אונטולוגיה</th><th>מה היא</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Gene Ontology</span></td><td>אוצר מילים מבוקר לתפקידים של תוצרי גנים: תהליך ביולוגי, תפקיד מולקולרי, מרכיב בתא</td></tr>
+        <tr><td><span dir="ltr">SNOMED CT</span></td><td>מינוח קליני לרשומות רפואיות, עם בסיס פורמלי של לוגיקת תיאור</td></tr>
+        <tr><td><span dir="ltr">schema.org</span></td><td>אוצר מילים משותף לנתונים מובנים בדפי אינטרנט, שמנועי חיפוש משתמשים בו</td></tr>
+        <tr><td><span dir="ltr">Wikidata, DBpedia</span></td><td>גרפי ידע כלליים וגדולים, שאפשר לשאול עליהם ב-<span dir="ltr">SPARQL</span></td></tr>
+      </tbody>
+    </table>
+    <p>בגילוי ידע הן עוזרות להכליל תכונות לאורך ההיררכיה, לחבר מקורות נתונים שונים, ולהסביר דפוסים במונחי התחום.</p>
+    <p>שבעת השלבים לבניית אונטולוגיה, לפי השקף:</p>
+    <ol>
+      <li>לקבוע את התחום וההיקף, ולכתוב שאלות יכולת (<span dir="ltr">competency questions</span>). למשל: "<span dir="ltr">Which students take a course taught by Dana?</span>"</li>
+      <li>לשקול שימוש חוזר באונטולוגיות קיימות.</li>
+      <li>לפרט את המונחים החשובים.</li>
+      <li>להגדיר את המחלקות ואת ההיררכיה שלהן.</li>
+      <li>להגדיר את התכונות ואת האילוצים עליהן.</li>
+      <li>להגדיר היבטים: תחום, טווח, מספר ערכים.</li>
+      <li>ליצור מופעים ולהריץ מנוע הסקה.</li>
+    </ol>
+    <p>
+      כלים: <span dir="ltr">Protégé</span> (עורך אונטולוגיות), <span dir="ltr">HermiT</span> ו-<span dir="ltr">ELK</span> (מנועי הסקה ל-<span dir="ltr">OWL</span>),
+      <span dir="ltr">Apache Jena</span> ו-<span dir="ltr">rdflib</span> (ספריות ל-<span dir="ltr">RDF</span> ול-<span dir="ltr">SPARQL</span>).
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 107–108</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. השוואה: אותו ידע בשלוש דרכים</h2>
+    <table>
+      <thead><tr><th>ייצוג</th><th>כוח ביטוי</th><th>הסקה</th><th>כריעות</th><th>שימוש טיפוסי</th></tr></thead>
+      <tbody>
+        <tr><td>רשתות סמנטיות, מסגרות</td><td>לא פורמלי, מוגבל</td><td>ירושה, מעבר על הגרף</td><td>אין משמעות פורמלית</td><td>סקיצות, הוראה</td></tr>
+        <tr><td>לוגיקה מסדר ראשון</td><td>גבוה מאוד</td><td>רזולוציה, הוכחת משפטים</td><td>כריעה למחצה (<span dir="ltr">Semi-decidable</span>)</td><td>מפרט</td></tr>
+        <tr><td>חוקים (<span dir="ltr">Datalog, Prolog</span>)</td><td>בינוני: פסוקיות הורן</td><td>שרשור, <span dir="ltr">SLD resolution</span></td><td>כריע (<span dir="ltr">Datalog</span>)</td><td>מסדי נתונים דדוקטיביים</td></tr>
+        <tr><td><span dir="ltr">OWL 2 DL</span></td><td>גבוה, מוגבל</td><td>סיווג <span dir="ltr">DL</span></td><td>כריע</td><td>אונטולוגיות, נתונים מקושרים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>הפשרה: כוח ביטוי מול יכולת חישוב. ככל ששפה יכולה לומר יותר, ההסקה בה קשה יותר (<span dir="ltr">Levesque and Brachman, 1987</span>).</p>
+    </aside>
+    <p>והדוגמה המסכמת: "<span dir="ltr">Alice is a student who takes CS101. Every student is a person.</span>"</p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-knowledge-representation/three-ways.png" alt="שלוש תיבות: אותו ידע כרשת סמנטית, בלוגיקה מסדר ראשון וב-OWL, ומתחת המסקנה המשותפת: alice היא Person" loading="lazy">
+      <figcaption>אותו ידע בשלוש דרכים, ובכולן אותה מסקנה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 110</figcaption>
+    </figure>
+    <ul>
+      <li>ברשת סמנטית: הולכים לאורך קשתות <span dir="ltr">is-a</span>.</li>
+      <li>בלוגיקה מסדר ראשון: הצבה (<span dir="ltr">alice</span> במקום <span dir="ltr">x</span>) ומודוס פוננס.</li>
+      <li>ב-<span dir="ltr">OWL</span>: מנוע הסקה של לוגיקת תיאור.</li>
+    </ul>
+    <aside class="callout callout-exam">
+      <p>המסקנה בשלושתן, מודגשת בשקף: <span dir="ltr">alice is a Person</span>.</p>
+    </aside>
+    <p>
+      הסיכום של המרצה: כל ייצוג מחליף כוח ביטוי ביכולת חישוב; רשתות ומסגרות אינטואיטיביות אבל לא פורמליות; לוגיקה נותנת משמעות מדויקת והסקה נאותה;
+      ואונטולוגיות ב-<span dir="ltr">OWL</span> משלבות אוצר מילים משותף עם הסקה כריעה וכלים עשירים.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 109–110, 113 (הפשרה לפי <span dir="ltr">Levesque and Brachman, 1987</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. תרגול בכיתה: מסגרות בנושא אקלים</h2>
+    <p>
+      המשימה מהשקפים: השתמשו במודל המסגרות כדי לתאר אירועי אקלים שונים, להוסיף מופעים, ולענות על שאלות הסקה.
+      יש ארבעה שלבים. נסו כל שלב לבד, ורק אז פתחו את הפתרון של המרצה.
+    </p>
+
+    <h3>שלב 1: מסגרת בסיסית, ClimateEvent</h3>
+    <p>מלאו את המשבצות: <span dir="ltr">Category, AffectedRegions, Duration, Cause, Severity, Impact</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th><span dir="ltr">Slot</span></th><th>הערך בפתרון</th></tr></thead>
+          <tbody>
+            <tr><td><span dir="ltr">Category</span></td><td><span dir="ltr">Climate Change / Weather Extreme</span></td></tr>
+            <tr><td><span dir="ltr">AffectedRegions</span></td><td><span dir="ltr">List of regions</span></td></tr>
+            <tr><td><span dir="ltr">Duration</span></td><td><span dir="ltr">Time range</span></td></tr>
+            <tr><td><span dir="ltr">Cause</span></td><td><span dir="ltr">Environmental / Atmospheric changes</span></td></tr>
+            <tr><td><span dir="ltr">Severity</span></td><td><span dir="ltr">Medium (Default)</span></td></tr>
+            <tr><td><span dir="ltr">Impact</span></td><td><span dir="ltr">Effects on humans, nature, and infrastructure</span></td></tr>
+          </tbody>
+        </table>
+        <p>שימו לב ל-<span dir="ltr">Severity</span>: זו ברירת מחדל, בדיוק כמו <span dir="ltr">color: yellow</span> במסגרת של הכנרית.</p>
+      </div>
+    </div>
+
+    <h3>שלב 2: מסגרות לשני סוגי אירועים</h3>
+    <p>בחרו שניים (למשל גל חום, שיטפון, בצורת, שריפה, הוריקן). לכל אחד: <span dir="ltr">Instance-of: ClimateEvent</span>, <span dir="ltr">Category</span>, <span dir="ltr">Cause</span>, <span dir="ltr">TypicalDuration</span>, ולפחות שלוש השפעות (<span dir="ltr">Impact</span>).</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th><span dir="ltr">Slot</span></th><th><span dir="ltr">Heatwave</span></th><th><span dir="ltr">Flood</span></th></tr></thead>
+          <tbody>
+            <tr><td><span dir="ltr">Instance-of</span></td><td><span dir="ltr">ClimateEvent</span></td><td><span dir="ltr">ClimateEvent</span></td></tr>
+            <tr><td><span dir="ltr">Category</span></td><td><span dir="ltr">Temperature Extreme</span></td><td><span dir="ltr">Water Overflow Event</span></td></tr>
+            <tr><td><span dir="ltr">Cause</span></td><td><span dir="ltr">Prolonged high-pressure system</span></td><td><span dir="ltr">Heavy rainfall or melting snow</span></td></tr>
+            <tr><td><span dir="ltr">TypicalDuration</span></td><td><span dir="ltr">Days to Weeks</span></td><td><span dir="ltr">Hours to Days</span></td></tr>
+            <tr><td><span dir="ltr">Impact</span></td><td><span dir="ltr">Heat stress on humans, Drying of soil, Increased electricity usage</span></td><td><span dir="ltr">Property damage, Transportation disruption, Threat to life</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>שלב 3: מופעים אמיתיים</h3>
+    <p>צרו שתי מסגרות של אירועים אמיתיים, עם <span dir="ltr">Instance-of</span>, <span dir="ltr">AffectedRegions</span>, <span dir="ltr">Duration</span> ו-<span dir="ltr">Severity</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th><span dir="ltr">Slot</span></th><th><span dir="ltr">Israel_Heatwave_2023</span></th><th><span dir="ltr">Europe_Flood_2021</span></th></tr></thead>
+          <tbody>
+            <tr><td><span dir="ltr">Instance-of</span></td><td><span dir="ltr">Heatwave</span></td><td><span dir="ltr">Flood</span></td></tr>
+            <tr><td><span dir="ltr">AffectedRegions</span></td><td><span dir="ltr">Tel Aviv, Haifa</span></td><td><span dir="ltr">Germany, Belgium</span></td></tr>
+            <tr><td><span dir="ltr">Duration</span></td><td><span dir="ltr">10 days</span></td><td><span dir="ltr">5 days</span></td></tr>
+            <tr><td><span dir="ltr">Severity</span></td><td><span dir="ltr">High</span></td><td><span dir="ltr">Very High</span></td></tr>
+          </tbody>
+        </table>
+        <p>כאן המופעים דורסים את ברירת המחדל <span dir="ltr">Medium</span> של <span dir="ltr">Severity</span>, ויורשים את שאר המשבצות מהמסגרת של הסוג שלהם.</p>
+      </div>
+    </div>
+
+    <h3>שלב 4: שאלות הסקה</h3>
+    <p>ענו רק על סמך המידע במסגרות:</p>
+    <ol>
+      <li>מהי ההשפעה (<span dir="ltr">Impact</span>) המשותפת לשני סוגי האירועים?</li>
+      <li>איזה אירוע נמשך לרוב יותר זמן?</li>
+      <li>מהו ההבדל המרכזי בין הגורמים (<span dir="ltr">Cause</span>) שלהם?</li>
+      <li>האם אפשר להסיק מהמסגרות את רמת הסיכון לבני אדם? איך?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת התשובות מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>1.</strong> השפעות שליליות על בני אדם (סיכון בריאותי או סיכון לחיים).</div>
+        <div class="reveal-step"><strong>2.</strong> גל חום: ימים עד שבועות, לעומת שיטפון: שעות עד ימים. גל החום נמשך יותר.</div>
+        <div class="reveal-step"><strong>3.</strong> גל חום נובע מעלייה קיצונית בטמפרטורות; שיטפון נובע מהצטברות מים (גשמים או שלגים).</div>
+        <div class="reveal-step"><strong>4.</strong> כן. המשבצות <span dir="ltr">Severity</span> ו-<span dir="ltr">Impact</span> מצביעות על רמת סיכון אפשרית.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>זה תרגיל מלא מהכיתה, עם פתרונות, והוא מופיע פעמיים במצגת. כדאי לדעת לבנות מסגרת, להוסיף מופע ולענות על שאלת הסקה ממנה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 114–126 (עמ׳ 119–123 חוזרים על עמ׳ 114–118)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. התרגילים מסוף המצגת</h2>
+    <aside class="callout callout-note">
+      <p>בשקפים אין פתרונות לתרגילים האלה. לתרגילים 1–3 כתבנו פתרון בעצמנו, באותן שיטות שהמרצה מראה בשקפים. לתרגילים 4 ו-5 אין פתרון כאן.</p>
+    </aside>
+
+    <h3>תרגיל 1: רשת סמנטית</h3>
+    <p>"<span dir="ltr">Dana is a professor. Professors are employees. Dana teaches CS101, which is a course. Employees have a salary.</span>" ציירו את הרשת. אילו תכונות <span dir="ltr">Dana</span> יורשת? ולמרצים אורחים (<span dir="ltr">Visiting professors</span>) אין משכורת: מה משתנה, ואיזה סוג הסקה זה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הרשת:</strong> <span dir="ltr">Dana –instance-of→ Professor</span>; <span dir="ltr">Professor –is-a→ Employee</span>; <span dir="ltr">Employee –has→ Salary</span>; <span dir="ltr">Dana –teaches→ CS101</span>; <span dir="ltr">CS101 –instance-of→ Course</span>.</div>
+        <div class="reveal-step"><strong>ירושה:</strong> לאורך הקשתות, <span dir="ltr">Dana</span> היא עובדת ויש לה משכורת.</div>
+        <div class="reveal-step"><strong>מרצים אורחים:</strong> מוסיפים צומת <span dir="ltr">Visiting professor –is-a→ Professor</span> עם "אין משכורת", שדורס את ברירת המחדל, כמו הפינגווין שלא עף. הוספת הצומת מבטלת מסקנה קודמת, ולכן זו הסקה לא מונוטונית.</div>
+      </div>
+    </div>
+
+    <h3>תרגיל 2: תרגום ללוגיקה מסדר ראשון</h3>
+    <p>תרגמו: <span dir="ltr">Every course has a lecturer; Nobody takes every course; Alice takes exactly one course; Only professors teach courses.</span></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>1.</strong> <span dir="ltr">∀x (Course(x) → ∃y Teaches(y, x))</span> (כך בדיוק מנוסחת האקסיומה הראשונה בתרגיל 3 של המרצה)</div>
+        <div class="reveal-step"><strong>2.</strong> <span dir="ltr">¬∃x ∀c (Course(c) → Takes(x, c))</span></div>
+        <div class="reveal-step"><strong>3.</strong> <span dir="ltr">∃c (Course(c) ∧ Takes(alice, c) ∧ ∀d ((Course(d) ∧ Takes(alice, d)) → d = c))</span></div>
+        <div class="reveal-step"><strong>4.</strong> <span dir="ltr">∀x ∀c ((Course(c) ∧ Teaches(x, c)) → Professor(x))</span></div>
+        <div class="reveal-step">בכל המשפטים: <span dir="ltr">∀</span> הולך עם <span dir="ltr">→</span> ו-<span dir="ltr">∃</span> עם <span dir="ltr">∧</span>, לפי המלכודת שבשקף.</div>
+      </div>
+    </div>
+
+    <h3>תרגיל 3: רזולוציה</h3>
+    <p>
+      נתון: <span dir="ltr">∀x (Course(x) → ∃y Teaches(y, x))</span>; <span dir="ltr">∀x ∀y (Teaches(y, x) → Professor(y))</span>; <span dir="ltr">Course(cs101)</span>.
+      הוכיחו <span dir="ltr">∃y Professor(y)</span> ברזולוציה. רמז מהשקף: עשו סקולמיזציה (<span dir="ltr">Skolemize</span>) לאקסיומה הראשונה.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>C1.</strong> <span dir="ltr">¬Course(x) ∨ Teaches(f(x), x)</span> (ה-<span dir="ltr">y</span> הקיים הוחלף בפונקציה <span dir="ltr">f(x)</span>, "המרצה של <span dir="ltr">x</span>")</div>
+        <div class="reveal-step"><strong>C2.</strong> <span dir="ltr">¬Teaches(y, x) ∨ Professor(y)</span></div>
+        <div class="reveal-step"><strong>C3.</strong> <span dir="ltr">Course(cs101)</span></div>
+        <div class="reveal-step"><strong>C4.</strong> <span dir="ltr">¬Professor(y)</span> (המטרה בשלילה: אין אף פרופסור)</div>
+        <div class="reveal-step"><strong>C5.</strong> <span dir="ltr">¬Teaches(y, x)</span> (מ-C4, C2)</div>
+        <div class="reveal-step"><strong>C6.</strong> <span dir="ltr">¬Course(x)</span> (מ-C5, C1, עם <span dir="ltr">y = f(x)</span>)</div>
+        <div class="reveal-step"><strong>C7.</strong> <span dir="ltr">⊥</span> (מ-C6, C3, עם <span dir="ltr">x = cs101</span>). הגענו לסתירה, ולכן <span dir="ltr">∃y Professor(y)</span>.</div>
+      </div>
+    </div>
+
+    <h3>תרגיל 4: Protégé</h3>
+    <p>מדלו את תחום האוניברסיטה עם לפחות שש מחלקות, שלוש תכונות מסוג אובייקט ואקסיומת זרות אחת. הוסיפו פרטים והריצו מנוע הסקה. אחר כך הכניסו סתירה בכוונה והסבירו מה מנוע ההסקה מדווח. (אין פתרון בשקפים.)</p>
+
+    <h3>תרגיל 5: SPARQL</h3>
+    <p>כתבו שאילתה שמחזירה את שמות הסטודנטים שלומדים לפחות קורס אחד שמלמדת פרופסורית בשם <span dir="ltr">Dana</span>. האם התשובה הייתה שונה בקריאה של עולם סגור? (אין פתרון בשקפים.)</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 111–112</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>13. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">ברשת הסמנטית של השקף, האם פינגווין עף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו ברירת המחדל של Bird, אבל הצומת Penguin, שהוא ספציפי יותר, דורס אותה.">כן, כי הוא Bird וציפורים עפות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Penguin דורס את ברירת המחדל של Bird, כי הצומת הכי ספציפי במסלול מנצח.">לא, כי Penguin דורס את Bird</button></li>
+        <li><button data-feedback="ברשת יש תשובה: היא נמצאת בצומת Penguin עצמו.">אי אפשר לדעת מהרשת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה תרגום נכון ל-"Every student is a person"?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו בדיוק המלכודת מהשקף: המשפט הזה טוען שהכול הוא סטודנט."><span dir="ltr">∀x (Student(x) ∧ Person(x))</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ∀ הולך עם →: לכל x, אם x סטודנט אז x אדם."><span dir="ltr">∀x (Student(x) → Person(x))</span></button></li>
+        <li><button data-feedback="∃ אומר שיש לפחות אחד, ולא מדבר על כל הסטודנטים."><span dir="ltr">∃x (Student(x) ∧ Person(x))</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ידוע רק takes(alice, CS101). מה עונה מערכת OWL לשאלה takes(alice, CS102)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו התשובה בעולם סגור (מסדי נתונים, Prolog). OWL עובדת בעולם פתוח.">לא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. OWL מניחה עולם פתוח: מידע חסר הוא לא ידוע, ולא שקר.">לא ידוע</button></li>
+        <li><button data-feedback="אין שום עובדה שתומכת בזה, ולכן אי אפשר לענות כן.">כן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה פירוש "הסקה נאותה" (Sound)?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Sound: ⊢ גורר ⊨. כל מה שגוזרים בכללי ההסקה באמת נובע מבסיס הידע.">כל מה שאפשר לגזור באמת נובע (⊢ גורר ⊨)</button></li>
+        <li><button data-feedback="זו ההגדרה של שלמות (Complete): ⊨ גורר ⊢.">כל מה שנובע אפשר לגזור (⊨ גורר ⊢)</button></li>
+        <li><button data-feedback="נאותות לא אומרת כלום על מהירות. היא אומרת שהגזירה לא מייצרת מסקנות שגויות.">ההסקה תמיד מסתיימת מהר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל בין טקסונומיה לאונטולוגיה, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הפוך: הטקסונומיה היא שמסווגת, והאונטולוגיה מוסיפה תכונות ויחסים.">טקסונומיה מגדירה יחסים, ואונטולוגיה רק מסווגת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במשפט אחד מהשקף: טקסונומיה אומרת כיצד לסווג דברים; אונטולוגיה מתארת מה הם הדברים וכיצד הם קשורים זה לזה.">טקסונומיה מסווגת דברים; אונטולוגיה מתארת גם מה הם וכיצד הם קשורים</button></li>
+        <li><button data-feedback="בסולם של השקף הן שתי מדרגות שונות: טקסונומיה היא היררכיית is-a, ואונטולוגיה מוסיפה אקסיומות לוגיות והסקה.">אין ביניהן הבדל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באונטולוגיית ה-OWL מהשקף, למה הוספת ":CS101 a :Person" הופכת אותה ללא עקבית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="במודל פתוח אין בעיה שפרט שייך לכמה מחלקות, כל עוד הן לא זרות.">כי לפרט אסור להיות ביותר ממחלקה אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. CS101 כבר מוסק כ-Course (מהטווח של takes), ו-Course זרה ל-Person.">כי Course ו-Person מוגדרות כזרות</button></li>
+        <li><button data-feedback="ה-reasoner מסיק ש-alice היא Person; זה לא נוגע ל-CS101.">כי alice כבר מוגדרת כ-Person</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי טבלת ההשוואה, איזה ייצוג הוא "כריע למחצה" (Semi-decidable)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="OWL 2 DL כריעה; בשביל זה היא מוגבלת.">OWL 2 DL</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ללוגיקה מסדר ראשון יש כוח ביטוי גבוה מאוד, והמחיר הוא שהיא רק כריעה למחצה.">לוגיקה מסדר ראשון</button></li>
+        <li><button data-feedback="Datalog מופיעה בטבלה ככריעה.">Datalog</button></li>
+        <li><button data-feedback="לרשתות סמנטיות אין בכלל משמעות פורמלית, כך כתוב בטבלה.">רשתות סמנטיות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במסגרת ClimateEvent מהתרגיל, הערך Medium של Severity מסומן כ-Default. מה המשמעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זו ברירת מחדל: מופע יכול לדרוס אותה, כמו Israel_Heatwave_2023 עם Severity: High.">זה הערך אם המופע לא קובע אחר, ומופע יכול לדרוס אותו</button></li>
+        <li><button data-feedback="ברירת מחדל אפשר לדרוס. בשלב 3 המופעים מקבלים High ו-Very High.">כל אירוע אקלים חייב להיות בחומרה בינונית</button></li>
+        <li><button data-feedback="ערך שמחושב רק כשצריך הוא היבט if-needed, כמו wingspan בכנרית. כאן זו ברירת מחדל.">הערך מחושב בפרוצדורה בכל פעם שצריך אותו</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

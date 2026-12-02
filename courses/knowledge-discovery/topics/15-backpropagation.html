@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשת רב-שכבתית ו-Backpropagation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="15-backpropagation">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: להוסיף שכבות, ולהחזיר את הטעות אחורה</h2>
+    <p>
+      בפרק הקודם ראינו ש<span class="term" data-term="perceptron">פרספטרון</span> יחיד נתקע בבעיות שלא ניתנות
+      ל<span class="term" data-term="linear-separation">הפרדה ליניארית</span>, כמו <span class="term" data-term="xor-problem"><span dir="ltr">XOR</span></span>.
+      הפתרון: לשים שכבות של נוירונים אחת מעל השנייה. רשת כזו חזקה יותר, אבל נולדת שאלה חדשה:
+      כשהפלט שגוי, איך יודעים כמה לתקן כל משקל באמצע הרשת, שאין לו "תשובה נכונה" משלו?
+    </p>
+    <p>
+      התשובה היא <strong><span dir="ltr">back-propagation</span></strong>: מחשבים את הטעות ביציאה, ו"מחלחלים" אותה אחורה, שכבה אחרי שכבה,
+      כדי לדעת כמה כל משקל אשם בה. כדי שזה יעבוד צריך פונקציות אקטיבציה גזירות ושיטה שמורידה את השגיאה: <span dir="ltr">gradient descent</span>.
+    </p>
+    <p>
+      בפרק: מבנה הרשת, פונקציות האקטיבציה (סיגמואיד, טנגנס היפרבולי, <span dir="ltr">ReLU</span>), השגיאה והגרדיאנט, האלגוריתם,
+      דוגמה מחושבת מלאה מהשקפים, ואז הרצה אמיתית ב-<span dir="ltr">WEKA</span> וקוד פייתון.
+    </p>
+    <aside class="callout callout-key">
+      <p>רשת רב-שכבתית פותרת בעיות שפרספטרון לא יכול, ו-<span dir="ltr">back-propagation</span> הוא הדרך ללמד אותה: הטעות עוברת מהפלט אחורה ומתקנת כל משקל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 93–96</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. רשת רב-שכבתית</h2>
+    <p>
+      <span class="term" data-term="multi-layer-network">רשת רב-שכבתית</span> בנויה כך:
+    </p>
+    <ul>
+      <li><strong>שכבת קלט</strong> (<span dir="ltr">input layer</span>): נוירונים שרק מעבירים את תבנית הקלט לשכבה הבאה.</li>
+      <li><span class="term" data-term="hidden-layer">שכבות חבויות</span> (<span dir="ltr">hidden layers</span>): שכבות ביניים. הן נקראות חבויות כי אין להן קשר ישיר עם העולם החיצון.</li>
+      <li><strong>שכבת פלט</strong> (<span dir="ltr">output layer</span>).</li>
+    </ul>
+    <p>
+      כשסופרים שכבות, <strong>לא סופרים את שכבת הקלט</strong>. לרשת בעלת <span dir="ltr">N</span> שכבות יש <span dir="ltr">N</span> שכבות של קשרים
+      ו-<span dir="ltr">N − 1</span> שכבות חבויות.
+    </p>
+    <p>
+      רשתות כאלה נקראות <span class="term" data-term="feed-forward-network"><span dir="ltr">layered feed-forward networks</span></span>:
+      המידע זורם בסדר משכבה לשכבה, והקשרים הם רק בין שכבות סמוכות, בלי לולאות.
+    </p>
+    <h3>XOR עם שכבה חבויה אחת</h3>
+    <p>
+      לרשת רב-שכבתית יש יותר כוח חישוב מפרספטרון חד-שכבתי, והיא פותרת גם בעיות שלא ניתנות להפרדה ליניארית.
+      לדוגמה, <strong>הוספת שכבה חבויה אחת מספיקה כדי לייצג את <span dir="ltr">XOR</span></strong>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/15-backpropagation/xor-hidden-layer.png" alt="רשת z = XOR(x, y): קלטים x ו-y, שכבה חבויה של שלושה פרספטרונים עם ספים 1, 2, 1, ונוירון פלט z עם משקלות 1, -2, 1; לצידה טבלת האמת של xor" loading="lazy">
+      <figcaption>XOR עם שכבה חבויה אחת: ספים 1, 2, 1 בשכבה החבויה, ומשקלות 1, -2, 1 אל הפלט · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 95</figcaption>
+    </figure>
+    <p>
+      מה רואים בציור: הנוירון השמאלי מקבל את <span dir="ltr">x</span> (סף 1), הימני מקבל את <span dir="ltr">y</span> (סף 1),
+      והאמצעי מקבל את שניהם (סף 2, כלומר <span dir="ltr">AND</span>). אל הפלט הם מתחברים במשקלות <span dir="ltr">1, -2, 1</span>, ועל חץ הפלט כתוב 1.
+      נסו לבדוק את ארבעת הקלטים בעצמכם.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הבדיקה">הצגת הבדיקה</button>
+      <div class="reveal-body" hidden>
+        <p>הבדיקה הזו שלנו, לא מהשקפים; היא קוראת את הספים כ"יורה כשהסכום מגיע לסף".</p>
+        <table>
+          <thead><tr><th><span dir="ltr">x, y</span></th><th>שמאלי</th><th>אמצעי (AND)</th><th>ימני</th><th>סכום בפלט</th><th><span dir="ltr">z</span></th></tr></thead>
+          <tbody>
+            <tr><td><span dir="ltr">0, 0</span></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td><span dir="ltr">0, 1</span></td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+            <tr><td><span dir="ltr">1, 0</span></td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+            <tr><td><span dir="ltr">1, 1</span></td><td>1</td><td>1</td><td>1</td><td><span dir="ltr">1 − 2 + 1 = 0</span></td><td>0</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step">המשקל <span dir="ltr">-2</span> של נוירון ה-<span dir="ltr">AND</span> הוא הסוד: הוא "מבטל" את המקרה שבו שני הקלטים דולקים.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>פרספטרון יחיד לא פותר <span dir="ltr">XOR</span>; שכבה חבויה אחת מספיקה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 93–95</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. איך רשת רב-שכבתית לומדת, ומה הסימון</h2>
+    <p>
+      כלל הלמידה ברשת רב-שכבתית מעדכן את המשקלות על ידי <strong>חלחול השגיאות מהשכבות הגבוהות ומטה</strong>, החל משכבת הפלט.
+      לכן הוא נקרא <span class="term" data-term="backpropagation"><span dir="ltr">error back-propagation</span></span>, ובקיצור <span dir="ltr">back-propagation</span>.
+      ההפעלה עולה מהקלט לפלט, והתיקונים יורדים מהפלט לקלט.
+    </p>
+    <p>הסימון של המרצה:</p>
+    <ul>
+      <li>לרשת יש <span dir="ltr">m+1</span> שכבות: שכבה 0 היא הקלט, ושכבה <span dir="ltr">m</span> היא הפלט.</li>
+      <li><span dir="ltr">S<sub>i</sub><sup>l</sup></span> הוא הערך של נוירון <span dir="ltr">i</span> בשכבה <span dir="ltr">l</span>.</li>
+      <li><span dir="ltr">w<sub>ij</sub><sup>l</sup></span> הוא המשקל מנוירון <span dir="ltr">j</span> בשכבה <span dir="ltr">l−1</span> אל נוירון <span dir="ltr">i</span> בשכבה <span dir="ltr">l</span>.</li>
+      <li><span dir="ltr">g</span> היא פונקציית האקטיבציה של הנוירונים.</li>
+    </ul>
+    <p>הערך של נוירון הוא פונקציית האקטיבציה של הסכום המשוקלל של השכבה שלפניו. לסכום עצמו קוראים <span dir="ltr">h</span>:</p>
+<pre><code>h_i^l = Σ_{j=1}^{N^{l-1}} w_ij^l S_j^{l-1}
+
+S_i^l = g( h_i^l )</code></pre>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">h</span> הוא מה שנכנס לנוירון (סכום משוקלל), <span dir="ltr">S = g(h)</span> הוא מה שיוצא ממנו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 96–98</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. פונקציות אקטיבציה: סיגמואיד, tanh ו-ReLU</h2>
+    <p>
+      כלל הלמידה מבוסס על פונקציית שגיאה <span dir="ltr">E</span>: מחצית סכום ריבועי השגיאות בין תשובות הרשת לתשובות הנכונות, על כל תבניות הקלט.
+      כדי ש-<span dir="ltr">E</span> תהיה גזירה לפי המשקלות, <strong><span class="term" data-term="activation-function">פונקציית האקטיבציה</span> <span dir="ltr">g</span> חייבת להיות גזירה</strong>.
+      פונקציית הסף של הפרספטרון לא גזירה (היא אפילו לא רציפה), ולכן כאן מחליפים אותה.
+    </p>
+    <table>
+      <thead><tr><th>פונקציה</th><th>טווח</th><th>נוסחה</th><th>נגזרת</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="sigmoid">סיגמואיד</span> (<span dir="ltr">sigmoid</span>)</td><td>0 עד 1</td><td><span dir="ltr">g(x) = 1 / (1 + e<sup>−x</sup>)</span></td><td><span dir="ltr">g'(x) = g(x)·(1 − g(x))</span></td></tr>
+        <tr><td><span class="term" data-term="tanh">טנגנס היפרבולי</span> (<span dir="ltr">tanh</span>)</td><td>−1 עד 1</td><td><span dir="ltr">g(x) = tanh x = (e<sup>2x</sup> − 1) / (e<sup>2x</sup> + 1)</span></td><td><span dir="ltr">g'(x) = 1 − g<sup>2</sup>(x)</span></td></tr>
+        <tr><td><span class="term" data-term="relu"><span dir="ltr">ReLU</span></span></td><td>0 ומעלה</td><td><span dir="ltr">ReLU(x) = max(0, x)</span></td><td>לא מופיעה בשקף</td></tr>
+      </tbody>
+    </table>
+    <p>
+      סיגמואיד משמש כשרוצים נוירונים עם ערכים רציפים בין 0 ל-1, ו-<span dir="ltr">tanh</span> כשרוצים ערכים בין −1 ל-1.
+      שימו לב שהנגזרת של שתיהן נכתבת בעזרת הפונקציה עצמה. זה נוח מאוד: אם כבר חישבנו את הפלט, הנגזרת כמעט חינם. נראה את זה בדוגמה המחושבת.
+    </p>
+    <h3>ReLU: מתי ולמה</h3>
+    <p><span dir="ltr">ReLU</span> מחזירה את <span dir="ltr">x</span> אם <span dir="ltr">x &gt; 0</span>, ו-0 אם <span dir="ltr">x ≤ 0</span>.</p>
+    <table>
+      <thead><tr><th>יתרונות</th><th>חסרונות</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>פשטות חישובית</strong>: מהירה לחישוב, ולכן הרשת מתאמנת מהר יותר.</td>
+          <td><span class="term" data-term="dying-relu"><strong>"מוות" של נוירונים</strong></span> (<span dir="ltr">Dying ReLU Problem</span>): אם הקלט לנוירון תמיד שלילי, הפלט שלו תמיד 0, גם הגרדיאנט שלו 0, והוא מפסיק להתעדכן.</td>
+        </tr>
+        <tr>
+          <td>עוזרת נגד <span class="term" data-term="vanishing-gradient">בעיית התמוססות הגרדיאנט</span> (<span dir="ltr">Vanishing Gradient Problem</span>): עם סיגמואיד או <span dir="ltr">tanh</span> ברשתות עמוקות, הגרדיאנטים נעשים קטנים מאוד ולא מעדכנים את המשקלות ביעילות. ב-<span dir="ltr">ReLU</span> הם לא מתמוססים בקלטים חיוביים.</td>
+          <td><strong>התפשטות לא מוגבלת</strong>: ערכים חיוביים גדולים מאוד יכולים להוביל לאי-יציבות ברשת.</td>
+        </tr>
+        <tr>
+          <td><strong>ספארסיות</strong>: נוירונים רבים מחזירים 0 על קלט שלילי, וזה יוצר ייצוגים חסכוניים.</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>לפי השקף, <span dir="ltr">ReLU</span> משמשת בעיקר בשכבות החבויות.</p>
+    <aside class="callout callout-key">
+      <p>ל-<span dir="ltr">back-propagation</span> צריך פונקציית אקטיבציה גזירה. סיגמואיד: <span dir="ltr">g' = g(1 − g)</span>. <span dir="ltr">tanh</span>: <span dir="ltr">g' = 1 − g²</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 99–101</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. השגיאה הרגעית וירידה במורד הגרדיאנט</h2>
+    <p>
+      האלגוריתם שנציג מעדכן את המשקלות <strong>אחרי כל דוגמה</strong> שמוצגת לרשת (למידת גרדיאנט מקרי), ולא פעם אחת אחרי כל הנתונים (למידת <span dir="ltr">batch</span>).
+      לכן מגדירים את <span class="term" data-term="instantaneous-error">השגיאה הרגעית</span> של הרשת, על דוגמה אחת:
+    </p>
+<pre><code>ε(S_1^0, S_2^0, ..., S_{N^0}^0, y_0; {w}) = ½ (y_0 − S_1^m)^2</code></pre>
+    <p>כאן <span dir="ltr">y<sub>0</sub></span> הוא הפלט הרצוי לדוגמה, ו-<span dir="ltr">S<sub>1</sub><sup>m</sup></span> הוא הפלט של הרשת.</p>
+    <h3>Gradient descent</h3>
+    <p>
+      רוצים לשנות את המשקלות כך שהשגיאה "תרד". משתמשים בנגזרת (ה<span class="term" data-term="gradient">גרדיאנט</span>) של פונקציית השגיאה,
+      כדי לדעת לאיזה כיוון לשנות את המשקלות כך שהשגיאה תרד <strong>במהירות הגדולה ביותר האפשרית</strong>. זה נקרא
+      <span class="term" data-term="gradient-descent"><span dir="ltr">gradient descent</span></span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/15-backpropagation/gradient-descent.png" alt="עקומת שגיאה E כפונקציה של משקל W; בנקודה עם שיפוע שלילי W זז ימינה, ובנקודה עם שיפוע חיובי W זז שמאלה, תמיד לכיוון המינימום" loading="lazy">
+      <figcaption>שיפוע חיובי: מקטינים את W. שיפוע שלילי: מגדילים את W · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 103</figcaption>
+    </figure>
+<pre><code>∇E[w] = [∂E/∂w_0, ..., ∂E/∂w_n]
+
+Δw_i = −η ∂E/∂w_i</code></pre>
+    <p>
+      הסימן מינוס הוא כל העניין: הגרדיאנט מצביע לכיוון שבו השגיאה <em>עולה</em> הכי מהר, ולכן הולכים לכיוון ההפוך.
+      תזכורת מהשקפים (מתוך ויקיפדיה): גרדיאנט הוא הכללה של הנגזרת לפונקציה של כמה משתנים. הוא וקטור של נגזרות חלקיות,
+      והכיוון שלו הוא הכיוון שבו השינוי מקסימלי. בדוגמה של אזור הררי: כדור שמשאירים בנקודה יתגלגל בכיוון ההפוך לגרדיאנט.
+    </p>
+    <p>
+      השקף מנסח את אותו רעיון במונחי <span class="term" data-term="loss-function">פונקציית הפסד</span> (<span dir="ltr">Loss Function</span>),
+      מדד לפער בין הפלט של הרשת לבין התוצאה הרצויה. כלל העדכון הכללי:
+    </p>
+<pre><code>W ← W − η ∂l/∂W</code></pre>
+    <aside class="callout callout-note">
+      <p>בשקף (עמ׳ 105) הנוסחה הזו מודפסת הפוך בגלל הכיוון מימין לשמאל. המשמעות היא זו שלמעלה: <span dir="ltr">W ← W − η·∂l/∂W</span>.</p>
+    </aside>
+    <p>
+      ברשת עמוקה לא פשוט לחשב את הגרדיאנט לכל משקל. בשביל זה יש את <span dir="ltr">Backpropagation</span>: הוא משתמש בכלל השרשרת
+      (<span dir="ltr">Chain Rule</span>) של נגזרות, ומחשב את הגרדיאנטים מהשכבה האחרונה חזרה לשכבת הקלט.
+    </p>
+    <aside class="callout callout-key">
+      <p>זזים נגד הגרדיאנט, בצעד בגודל <span dir="ltr">η</span>: <span dir="ltr">Δw = −η·∂E/∂w</span>. כך השגיאה יורדת הכי מהר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 102–109 (תזכורת הגרדיאנט בעמ׳ 106–108 מתוך <span dir="ltr">he.wikipedia.org</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. אלגוריתם ה-Backpropagation</h2>
+    <p>
+      שלושה שלבים לכל דוגמת אימון. האות <span dir="ltr">δ</span> היא "סיגנל השגיאה" של כל נוירון: כמה הוא תורם לטעות.
+    </p>
+    <ol>
+      <li>
+        <strong>קדימה:</strong> מקבלים דוגמת אימון <span dir="ltr">(S<sub>1</sub><sup>0</sup>, ..., S<sub>N<sup>0</sup></sub><sup>0</sup>, y<sub>0</sub>)</span>
+        ומחשבים את ערכי כל הנוירונים בכל השכבות.
+      </li>
+      <li>
+        <strong>אחורה:</strong> מחשבים את סיגנלי השגיאה, החל בשכבת הפלט:
+<pre><code>δ_1^m = g'(h_1^m) · (y_0 − S_1^m)
+
+δ_i^l = g'(h_i^l) · Σ_{k=1}^{N_{l+1}} δ_k^{l+1} · w_ki^{l+1}      for l = 1,2,...,m−1</code></pre>
+      </li>
+      <li>
+        <strong>עדכון:</strong> מעדכנים כל משקל:
+<pre><code>Δw_ij^l = η · S_j^{l−1} · δ_i^l</code></pre>
+      </li>
+    </ol>
+    <p>
+      איך לקרוא את זה: בפלט, האשמה היא הטעות (<span dir="ltr">y<sub>0</sub> − S</span>) כפול השיפוע של פונקציית האקטיבציה.
+      בשכבה חבויה, כל נוירון אוסף את האשמה של הנוירונים שהוא מזין, משוקללת במשקלות שמחברים אותו אליהם, וכופל בשיפוע שלו.
+      והעדכון של משקל הוא קצב הלמידה, כפול מה שנכנס בקשר (<span dir="ltr">S<sub>j</sub></span>), כפול האשמה של מי שמקבל אותו (<span dir="ltr">δ<sub>i</sub></span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>קדימה: מחשבים ערכים. אחורה: מחשבים <span dir="ltr">δ</span> משכבת הפלט ומטה. עדכון: <span dir="ltr">Δw = η · קלט · δ</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 110</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. דוגמה מחושבת, חלק א: מעבר קדימה</h2>
+    <p>
+      זו הדגמת הלמידה של המרצה. הקלט הוא <span dir="ltr">1</span> ו-<span dir="ltr">0</span>, ועוד קלט <span class="term" data-term="bias">הטיה</span> (<span dir="ltr">bias</span>) קבוע 1.
+      יש שכבה חבויה של שלושה נוירונים, שכבה חבויה שנייה של שניים, ונוירון פלט אחד. כל הנוירונים סיגמואידים.
+      כדי לדבר עליהם נקרא לשכבה הראשונה <span dir="ltr">H1, H2, H3</span> (מלמעלה למטה) ולשנייה <span dir="ltr">A, B</span>; השמות האלה שלנו, לא מהשקף.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/15-backpropagation/backprop-forward.png" alt="רשת עם קלטים 1, 0 והטיה 1, שכבה של שלושה נוירונים, שכבה של שניים ונוירון פלט; ליד כל נוירון כתובים sum ו-out, ולמטה הנוסחאות Sum = Σ w·out ו-out = sigmoid(sum)" loading="lazy">
+      <figcaption>המעבר קדימה: לכל נוירון סכום משוקלל, ואחריו סיגמואיד · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 111</figcaption>
+    </figure>
+<pre><code>Sum_i^k = Σ_{all edges from j that enter node i} w_{i,j} · out_j^{k−1}
+out_i^k = sigmoid(sum_i^k)</code></pre>
+    <table>
+      <thead><tr><th>נוירון</th><th>מה נכנס אליו (משקל × ערך)</th><th><span dir="ltr">sum</span></th><th><span dir="ltr">out</span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">H1</span></td><td><span dir="ltr">0.5·1 + 0.3·1</span></td><td>0.8</td><td>0.69</td></tr>
+        <tr><td><span dir="ltr">H2</span></td><td><span dir="ltr">−0.2·1 + 0.4·0 + 0.7·1</span></td><td>0.5</td><td>0.62</td></tr>
+        <tr><td><span dir="ltr">H3</span></td><td><span dir="ltr">−0.5·0 + (−0.1)·1</span></td><td>−0.1</td><td>0.475</td></tr>
+        <tr><td><span dir="ltr">A</span></td><td><span dir="ltr">−0.5·0.69 + 0.4·0.62</span></td><td>−0.097</td><td>0.476</td></tr>
+        <tr><td><span dir="ltr">B</span></td><td><span dir="ltr">0.3·0.69 + 0.6·0.62 + 0.4·0.475</span></td><td>0.8 (בשקף)</td><td>0.683</td></tr>
+        <tr><td>פלט</td><td><span dir="ltr">0.5·0.476 + 0.7·0.683</span></td><td>0.7</td><td>0.672</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב שהסכום של נוירון <span dir="ltr">B</span> הוא 0.8, אבל לפי המשקלות המצוירים יוצא <span dir="ltr">0.3·0.69 + 0.6·0.62 + 0.4·0.475 = 0.769</span>. הפלט שבשקף, 0.683, הוא בדיוק <span dir="ltr">sigmoid(0.769)</span>, כך שהטעות היא רק במספר 0.8, והחישוב ממשיך נכון.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>גם הסכום של נוירון הפלט מעוגל בשקף: <span dir="ltr">0.5·0.476 + 0.7·0.683 ≈ 0.716</span>, והפלט 0.672 מתאים לערך הזה (החשבון שלנו).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 111</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. דוגמה מחושבת, חלק ב: תיקונים ומשקלות חדשים</h2>
+    <p>
+      מניחים שהפלט הרצוי הוא 1. בשקפים האלה הסימון קצת אחר מבעמ׳ 110: במקום <span dir="ltr">δ</span> כתוב <span dir="ltr">correct</span>,
+      ובמקום <span dir="ltr">η</span> כתוב <span dir="ltr">α</span>. הרעיון זהה. נסו לחשב את התיקון של נוירון הפלט לפני שפותחים.
+    </p>
+<pre><code>LastNeuronError   = (DesiredOutput − Output)
+LastNeuronCorrect = LastNeuronError · Output · (1 − Output)
+
+correct_j^k = out_j^k (1 − out_j^k) · Σ_{all edges to i that leave j} w_{i,j} · correct_i^{k+1}</code></pre>
+    <p>שימו לב ש-<span dir="ltr">out·(1 − out)</span> הוא בדיוק הנגזרת של הסיגמואיד מבלוק 4.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התיקונים">הצגת התיקונים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>נוירון הפלט:</strong> <span dir="ltr">error = 1 − 0.672 = 0.328</span>, ולכן <span dir="ltr">correct = 0.328·0.672·(1 − 0.672) = 0.0723</span>.</div>
+        <div class="reveal-step"><strong>השכבה השנייה:</strong>
+          <table>
+            <thead><tr><th>נוירון</th><th><span dir="ltr">out</span></th><th><span dir="ltr">Σ</span> (משקל × תיקון של מי שהוא מזין)</th><th><span dir="ltr">correct</span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">A</span></td><td>0.476</td><td><span dir="ltr">0.5·0.0723 = 0.036</span></td><td><span dir="ltr">0.476·(1−0.476)·0.036 = 0.009</span> (בעמ׳ 114: 0.00898)</td></tr>
+              <tr><td><span dir="ltr">B</span></td><td>0.683</td><td><span dir="ltr">0.7·0.0723 = 0.0506</span></td><td>0.01096</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>השכבה הראשונה:</strong>
+          <table>
+            <thead><tr><th>נוירון</th><th><span dir="ltr">out</span></th><th><span dir="ltr">Σ</span></th><th><span dir="ltr">correct</span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">H1</span></td><td>0.69</td><td><span dir="ltr">−0.5·0.009 + 0.3·0.01096 = −0.001212</span></td><td><span dir="ltr">0.69·(1−0.69)·(−0.001212) = −0.000259</span></td></tr>
+              <tr><td><span dir="ltr">H2</span></td><td>0.62</td><td>0.010168</td><td>0.002396</td></tr>
+              <tr><td><span dir="ltr">H3</span></td><td>0.475</td><td>0.00438</td><td>0.00109</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/15-backpropagation/backprop-corrections.png" alt="אותה רשת, וליד כל נוירון כתובים out, הסכום Σ והתיקון correct; נוירון הפלט עם correct=0.0723, ולמטה נוסחת correct" loading="lazy">
+      <figcaption>תיקון שאר הנוירונים על סמך התיקון של נוירון הפלט · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 113</figcaption>
+    </figure>
+    <h3>המשקלות החדשים</h3>
+    <p>עם <span dir="ltr">α = 0.5</span>, כל משקל מתעדכן לפי:</p>
+<pre><code>w_{i,j} = w_{i,j} + α · out_j^k · correct_i^{k+1}</code></pre>
+    <p>לדוגמה, המשקל מהקלט 1 אל <span dir="ltr">H1</span>: <span dir="ltr">0.5 + 0.5·1·(−0.000259) = 0.499</span>. נסו עוד אחד או שניים, ואז פתחו את הטבלה.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת המשקלות">הצגת כל המשקלות החדשים</button>
+      <div class="reveal-body" hidden>
+        <table>
+          <thead><tr><th>קשר</th><th>משקל ישן</th><th>משקל חדש</th></tr></thead>
+          <tbody>
+            <tr><td>קלט 1 → <span dir="ltr">H1</span></td><td>0.5</td><td>0.499</td></tr>
+            <tr><td>קלט 1 → <span dir="ltr">H2</span></td><td>−0.2</td><td>−0.1988</td></tr>
+            <tr><td>קלט 0 → <span dir="ltr">H2</span></td><td>0.4</td><td>0.4 (לא משתנה, הקלט 0)</td></tr>
+            <tr><td>קלט 0 → <span dir="ltr">H3</span></td><td>−0.5</td><td>−0.5 (לא משתנה, הקלט 0)</td></tr>
+            <tr><td>הטיה → <span dir="ltr">H1</span></td><td>0.3</td><td>0.299</td></tr>
+            <tr><td>הטיה → <span dir="ltr">H2</span></td><td>0.7</td><td>0.7012</td></tr>
+            <tr><td>הטיה → <span dir="ltr">H3</span></td><td>−0.1</td><td>−0.0994</td></tr>
+            <tr><td><span dir="ltr">H1 → A</span></td><td>−0.5</td><td>−0.497</td></tr>
+            <tr><td><span dir="ltr">H1 → B</span></td><td>0.3</td><td>0.3037</td></tr>
+            <tr><td><span dir="ltr">H2 → A</span></td><td>0.4</td><td>0.4028</td></tr>
+            <tr><td><span dir="ltr">H2 → B</span></td><td>0.6</td><td>0.603</td></tr>
+            <tr><td><span dir="ltr">H3 → B</span></td><td>0.4</td><td>0.4026</td></tr>
+            <tr><td><span dir="ltr">A</span> → פלט</td><td>0.5</td><td>0.5172</td></tr>
+            <tr><td><span dir="ltr">B</span> → פלט</td><td>0.7</td><td>0.7247</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/15-backpropagation/backprop-new-weights.png" alt="אותה רשת עם המשקלות הישנים מחוקים בקו צהוב והמשקלות החדשים בכחול לידם, ולמטה הנוסחה w = w + alpha·out·correct בהנחה ש-alpha הוא 0.5" loading="lazy">
+      <figcaption>המשקלות החדשים אחרי צעד למידה אחד, בהנחה ש-α = 0.5 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 115</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הסדר תמיד: קדימה (sum, out), תיקון בפלט, תיקונים אחורה שכבה אחרי שכבה, ורק בסוף עדכון כל המשקלות. קשר שהקלט שלו 0 לא משתנה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 112–115</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. רשת נוירונים ב-WEKA</h2>
+    <p>
+      ב-<span dir="ltr">WEKA</span> הרשת נמצאת תחת <span dir="ltr">Classify → classifiers → functions → MultilayerPerceptron</span>.
+      לפי תיאור הכלי, זה מסווג שמשתמש ב-<span dir="ltr">backpropagation</span> כדי ללמוד פרספטרון רב-שכבתי. אפשר לבנות את הרשת ביד או לתת לו היוריסטיקה פשוטה,
+      ואפשר לעקוב אחרי הפרמטרים ולשנות אותם תוך כדי אימון. כל הנוירונים סיגמואידים (חוץ ממקרה של מחלקה מספרית, ואז נוירוני הפלט ליניאריים).
+    </p>
+    <p>ההרצה בשקף:</p>
+<pre><code>MultilayerPerceptron -L 0.3 -M 0.2 -N 500 -V 0 -S 0 -E 20 -H a</code></pre>
+    <p>
+      הבדיקה היא <span dir="ltr">Cross-validation</span> עם 10 קבוצות, על נתוני בלוטת התריס (<span dir="ltr">hypothyroid</span>):
+      3772 רשומות וארבע מחלקות. שם הקובץ לא מופיע בשקף.
+    </p>
+    <h3>הפרמטרים שנבחרו</h3>
+    <table>
+      <thead><tr><th>פרמטר</th><th>ערך</th><th>מה הוא עושה</th></tr></thead>
+      <tbody>
+        <tr><td>פונקציית השגיאה (<span dir="ltr">Error Function</span>)</td><td><span class="term" data-term="mean-squared-error"><span dir="ltr">MSE</span></span></td><td>מודדת את הפער בין התחזית לתוצאה האמיתית; האימון מחפש משקלות שמביאים אותה למינימום. השקף מציין שאפשר להשתמש בטעות ריבועית ממוצעת (<span dir="ltr">Mean Squared Error</span>).</td></tr>
+        <tr><td>קצב הלמידה (<span dir="ltr">learningRate</span>, <span dir="ltr">-L</span>)</td><td>0.3</td><td>"גודל הצעד" בכל עדכון. גבוה מדי: עלול לפספס את הפתרון. נמוך מדי: אימון ארוך מאוד. 0.3 הוא ברירת המחדל.</td></tr>
+        <tr><td>מומנטום (<span dir="ltr">momentum</span>, <span dir="ltr">-M</span>)</td><td>0.2</td><td>ברירת המחדל; השקפים לא מסבירים אותו.</td></tr>
+        <tr><td><span class="term" data-term="batch-size">גודל המנה</span> (<span dir="ltr">batchSize</span>)</td><td>100</td><td>הנתונים מחולקים למנות; הרשת מחשבת שגיאה ממוצעת על מנה ומעדכנת. יעיל יותר ומתכנס יציב יותר. ברירת המחדל.</td></tr>
+        <tr><td>מספר <span class="term" data-term="epoch"><span dir="ltr">epochs</span></span> (<span dir="ltr">trainingTime</span>, <span dir="ltr">-N</span>)</td><td>500</td><td>כמה מעברים שלמים על נתוני האימון. ברירת המחדל.</td></tr>
+        <tr><td>שכבות חבויות (<span dir="ltr">hiddenLayers</span>, <span dir="ltr">-H</span>)</td><td><span dir="ltr">a</span></td><td>הערך שמופיע בהגדרות; השקפים לא מסבירים מה הוא אומר.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      חלון ה-<span dir="ltr">GUI</span> של הרשת מראה הרבה נוירוני קלט (ירוקים, אחד לכל תכונה), שכבה חבויה אחת (אדומים), וארבעה נוירוני פלט (צהובים), אחד לכל מחלקה.
+    </p>
+    <h3>התוצאות</h3>
+    <table>
+      <thead><tr><th>מדד</th><th>ערך</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Correctly Classified Instances</span></td><td>3539 (93.8229%)</td></tr>
+        <tr><td><span dir="ltr">Incorrectly Classified Instances</span></td><td>233 (6.1771%)</td></tr>
+        <tr><td><span dir="ltr">Kappa statistic</span></td><td>0.5441</td></tr>
+        <tr><td><span dir="ltr">Mean absolute error</span></td><td>0.0381</td></tr>
+        <tr><td><span dir="ltr">Root mean squared error</span></td><td>0.1584</td></tr>
+        <tr><td><span dir="ltr">Total Number of Instances</span></td><td>3772</td></tr>
+        <tr><td><span dir="ltr">Time taken to build model</span></td><td>12.63 שניות</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>מחלקה</th><th><span dir="ltr">TP Rate</span></th><th><span dir="ltr">FP Rate</span></th><th><span dir="ltr">Precision</span></th><th><span dir="ltr">Recall</span></th><th><span dir="ltr">F-Measure</span></th><th><span dir="ltr">ROC Area</span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">negative</span></td><td>0.974</td><td>0.447</td><td>0.963</td><td>0.974</td><td>0.969</td><td>0.889</td></tr>
+        <tr><td><span dir="ltr">compensated_hypothyroid</span></td><td>0.381</td><td>0.026</td><td>0.443</td><td>0.381</td><td>0.410</td><td>0.838</td></tr>
+        <tr><td><span dir="ltr">primary_hypothyroid</span></td><td>0.768</td><td>0.003</td><td>0.880</td><td>0.768</td><td>0.820</td><td>0.980</td></tr>
+        <tr><td><span dir="ltr">secondary_hypothyroid</span></td><td>0.000</td><td>0.000</td><td><span dir="ltr">?</span></td><td>0.000</td><td><span dir="ltr">?</span></td><td>0.493</td></tr>
+        <tr><td><span dir="ltr">Weighted Avg.</span></td><td>0.938</td><td>0.414</td><td><span dir="ltr">?</span></td><td>0.938</td><td><span dir="ltr">?</span></td><td>0.889</td></tr>
+      </tbody>
+    </table>
+<pre><code>=== Confusion Matrix ===
+    a    b    c    d   &lt;-- classified as
+ 3392   83    6    0 |  a = negative
+  116   74    4    0 |  b = compensated_hypothyroid
+   12   10   73    0 |  c = primary_hypothyroid
+    2    0    0    0 |  d = secondary_hypothyroid</code></pre>
+    <aside class="callout callout-note">
+      <p>קריאה שלנו של התוצאה: 93.8% נשמע מצוין, אבל רוב הרשומות הן <span dir="ltr">negative</span>. במחלקה <span dir="ltr">secondary_hypothyroid</span> יש רק 2 רשומות, והרשת אף פעם לא חוזה אותה (עמודה <span dir="ltr">d</span> כולה אפסים), ולכן ה-<span dir="ltr">Precision</span> שלה לא מוגדר ומופיע כ-<span dir="ltr">?</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 116–120</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. גרף השגיאה והתאמת-יתר</h2>
+    <p>כדי לראות איך הרשת לומדת, מציירים את השגיאה כפונקציה של ה-<span dir="ltr">epochs</span>, בשני קווים:</p>
+    <ul>
+      <li><strong>שגיאת אימון</strong> (<span dir="ltr">Training Error</span>): כמה טוב הרשת חוזה את הנתונים שהיא לומדת מהם. מצפים שתרד ככל שהאימון מתקדם.</li>
+      <li><strong>שגיאת אימות</strong> (<span dir="ltr">Validation Error</span>): כמה טוב הרשת מכלילה לנתונים שלא ראתה. זה המדד האמיתי לאיכות המודל.</li>
+    </ul>
+    <table>
+      <thead><tr><th><span dir="ltr">Epoch</span></th><th>שגיאת אימון</th><th>שגיאת אימות</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0.31</td><td>0.32</td></tr>
+        <tr><td>100</td><td>0.08</td><td>0.12</td></tr>
+        <tr><td>200</td><td>0.06</td><td>0.11</td></tr>
+        <tr><td>300</td><td>0.05</td><td>0.11</td></tr>
+        <tr><td>400</td><td>0.04</td><td>0.11</td></tr>
+        <tr><td>500</td><td>0.03</td><td>0.11</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/15-backpropagation/weka-error-chart.png" alt="טבלה וגרף של שגיאת אימון (כחול) ושגיאת אימות (אדום) לפי epoch מ-0 עד 500; שתיהן יורדות חזק עד 100, ואז האימון ממשיך לרדת לאט והאימות נשאר על 0.11" loading="lazy">
+      <figcaption>שגיאת אימון ממשיכה לרדת, שגיאת אימות מתיישרת על 0.11 מ-epoch 200 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 122</figcaption>
+    </figure>
+    <p>
+      בהתחלה שתי השגיאות יורדות: הרשת לומדת את הדפוסים הכלליים. בשלב מסוים שגיאת האימון ממשיכה לרדת, אבל שגיאת האימות מתיישרת או אפילו מתחילה לעלות.
+      זו <span class="term" data-term="overfitting">התאמת-יתר</span> (<span dir="ltr">Overfitting</span>): הרשת התחילה "לשנן" את נתוני האימון במקום ללמוד את המגמה הכללית,
+      והביצועים על נתונים חדשים נפגעים.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה הדגישה: כששגיאת האימון ממשיכה לרדת ושגיאת האימות נעצרת או עולה, זו התאמת-יתר. המטרה היא לעצור את האימון בנקודה האופטימלית, לפני שהיא מתחילה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 121–122</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. רשת נוירונים בפייתון (Keras)</h2>
+    <p>
+      הקוד מהשקף טוען קובץ נתונים, מפריד תכונות ממחלקה, מקודד את המחלקה למספרים, מחלק לאימון ובדיקה (80/20), מנרמל את התכונות,
+      ומכין <span dir="ltr">10-fold cross-validation</span> על נתוני האימון. את המודל עצמו בונים עם <span dir="ltr">Sequential</span>, <span dir="ltr">Dense</span> ו-<span dir="ltr">Adam</span> מ-<span dir="ltr">TensorFlow Keras</span>.
+      הקוד מועתק כפי שהוא בשקף:
+    </p>
+<pre><code>import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split, KFold
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.metrics import roc_auc_score, f1_score, accuracy_score, precision_score, recall_score
+from imblearn.over_sampling import SMOTE
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.optimizers import Adam
+import matplotlib.pyplot as plt
+
+# Load the CSV file
+data = pd.read_csv('clean_dataset_in_english_small5')
+
+# Separate features and target
+X = data.iloc[:, :-1]
+y = data.iloc[:, -1]
+
+# Encode the target variable
+le = LabelEncoder()
+y_encoded = le.fit_transform(y)
+
+# Split the data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y_encoded, test_size=0.2, random_state=42)
+
+# Scale the features
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Set up 10-fold cross-validation
+kf = KFold(n_splits=10, shuffle=True, random_state=42)
+
+# Store metrics for each fold
+auc_scores, f1_scores, accuracy_scores, precision_scores, recall_scores = [], [], [], [], []
+
+# Loop over each fold
+for train_index, val_index in kf.split(X_train_scaled):
+    X_fold_train, X_fold_val = X_train_scaled[train_index], X_train_scaled[val_index]
+    y_fold_train, y_fold_val = y_train[train_index], y_train[val_index]</code></pre>
+    <aside class="callout callout-warn">
+      <p>הקוד בשקף נקטע כאן, באמצע הלולאה: השורות שבונות את הרשת, מאמנות אותה ומחשבות את המדדים לא מופיעות. גם השורה <span dir="ltr">from imblearn.over_sampling import SMOTE</span> מופיעה באפור בצילום, כלומר היא מיובאת אבל לא בשימוש.</p>
+    </aside>
+    <p>
+      השקף הבא (עמ׳ 124) מראה רק את סוף פונקציה שמציירת מפת חום של קורלציות (<span dir="ltr">heatmap</span>) עם <span dir="ltr">matplotlib</span>,
+      על הקובץ <span dir="ltr">data_for_heatmap_scores.csv</span>. תחילת הפונקציה לא מוצגת, והשורה האחרונה חתוכה בקצה הצילום.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 123–124</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>12. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לרשת יש 3 שכבות (לפי הספירה של המרצה). כמה שכבות חבויות יש בה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. שכבת הקלט לא נספרת, ולכן 3 שכבות הן 2 חבויות ועוד שכבת פלט.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לרשת בעלת N שכבות יש N − 1 שכבות חבויות, כי שכבת הקלט לא נספרת.">2</button></li>
+        <li><button data-feedback="לא. N שכבות נותנות N − 1 חבויות, כלומר 2.">1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה ב-backpropagation אי אפשר להשתמש בפונקציית הסף של הפרספטרון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המהירות לא הבעיה. הבעיה היא שצריך לגזור את השגיאה לפי המשקלות.">כי היא איטית מדי לחישוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כדי ש-E תהיה גזירה לפי המשקלות, g חייבת להיות גזירה, ופונקציית הסף אינה גזירה ואפילו לא רציפה.">כי היא לא גזירה (ואפילו לא רציפה)</button></li>
+        <li><button data-feedback="לא. גם סיגמואיד מחזירה ערכים בין 0 ל-1; הבעיה היא הגזירות.">כי היא מחזירה רק ערכים בין 0 ל-1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הנגזרת של הסיגמואיד g(x) = 1/(1+e^−x)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו הנגזרת של tanh, לא של סיגמואיד.">1 − g²(x)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. g'(x) = g(x)·(1 − g(x)), ולכן בדוגמה המחושבת מופיע out·(1 − out).">g(x)·(1 − g(x))</button></li>
+        <li><button data-feedback="לא. זו נוסחת ReLU, לא נגזרת של סיגמואיד.">max(0, x)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה זו בעיית ה-Dying ReLU?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה תיאור של בעיית התמוססות הגרדיאנט, ש-ReLU דווקא עוזרת נגדה.">גרדיאנטים קטנים מאוד בסיגמואיד ברשתות עמוקות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אם הקלט תמיד שלילי, הפלט תמיד 0, הגרדיאנט 0, והנוירון לא מתעדכן יותר.">נוירון שהקלט שלו תמיד שלילי מוציא תמיד 0 ומפסיק ללמוד</button></li>
+        <li><button data-feedback="זה חיסרון אחר של ReLU, ההתפשטות הלא מוגבלת, לא מוות של נוירונים.">ערכים חיוביים גדולים מאוד גורמים לאי-יציבות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-gradient descent, השיפוע של E לפי משקל מסוים חיובי. מה עושים למשקל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שיפוע חיובי אומר שהגדלת המשקל מגדילה את השגיאה, אז הולכים לכיוון ההפוך.">מגדילים אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Δw = −η·∂E/∂w: שיפוע חיובי, ולכן מקטינים את המשקל.">מקטינים אותו</button></li>
+        <li><button data-feedback="לא. משאירים משקל רק כשהשיפוע 0 (במינימום).">משאירים אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה המחושבת, הפלט היה 0.672 והפלט הרצוי 1. מה התיקון (correct) של נוירון הפלט?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו רק הטעות, 1 − 0.672. צריך לכפול גם ב-out·(1 − out).">0.328</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 0.328·0.672·(1 − 0.672) = 0.0723.">0.0723</button></li>
+        <li><button data-feedback="0.672 הוא הפלט עצמו, לא התיקון.">0.672</button></li>
+        <li><button data-feedback="0.009 הוא התיקון של נוירון בשכבה החבויה השנייה, לא של נוירון הפלט.">0.009</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף השגיאה של WEKA, מאז epoch 200 שגיאת האימות נשארת 0.11 ושגיאת האימון ממשיכה לרדת. מה זה מסמן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הרשת דווקא ממשיכה לשפר את האימון; הבעיה היא שהיא לא משתפרת על נתונים חדשים.">שהרשת הפסיקה ללמוד לגמרי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה הדפוס של התאמת-יתר: הרשת מתחילה לשנן את נתוני האימון, וכדאי לעצור לפניו.">תחילת התאמת-יתר (overfitting)</button></li>
+        <li><button data-feedback="קצב הלמידה הוא 0.3 לאורך כל ההרצה; הדפוס הזה מתאר התאמת-יתר.">שקצב הלמידה גבוה מדי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה היו ערכי ברירת המחדל של WEKA שהמרצה השתמשה בהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. -L 0.3, -M 0.2, -N 500, וגודל מנה 100.">קצב למידה 0.3, מומנטום 0.2, 500 epochs, מנה של 100</button></li>
+        <li><button data-feedback="לא. קצב הלמידה היה 0.3 ומספר ה-epochs 500.">קצב למידה 0.5, 100 epochs</button></li>
+        <li><button data-feedback="לא. 0.2 הוא המומנטום, וקצב הלמידה היה 0.3; גודל המנה 100.">קצב למידה 0.2, מנה של 500</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 93–124</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

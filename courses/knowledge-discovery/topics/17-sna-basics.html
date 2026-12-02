@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשתות חברתיות: מושגי יסוד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="17-sna-basics">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לראות קשרים ולא רק נתונים</h2>
+    <p>
+      עד עכשיו עבדנו עם טבלאות: כל שורה היא דוגמה, וכל עמודה היא תכונה. אבל הרבה ידע מסתתר דווקא <strong>בקשרים</strong> בין הדברים:
+      מי חבר של מי, מי עוקב אחרי מי, מי שולח מייל למי. פרק זה נותן את השפה הבסיסית לדבר על קשרים כאלה.
+    </p>
+    <p>
+      <span class="term" data-term="social-network">רשת חברתית</span> (<span dir="ltr">Social network</span>) היא, לפי ההגדרה בהרצאה, מבנה של
+      <strong>שחקנים חברתיים</strong> (<span dir="ltr">social actors</span>) ושל <strong>אינטראקציות חברתיות</strong> ביניהם.
+      שחקן יכול להיות אדם, אבל גם ארגון: חברה, מדינה וכדומה. בשקפים של המרצה ההגדרה מנוסחת כך: אוסף של אנשים (צמתים) והקשרים ביניהם (קשתות),
+      שמייצגים איך אנשים מתקשרים, משוחחים ומשפיעים זה על זה.
+    </p>
+    <p>
+      המרצה מחלקת את הנושא לשני חלקים משלימים:
+    </p>
+    <table>
+      <thead><tr><th>החלק</th><th>במה הוא עוסק</th><th>שאלות לדוגמה</th></tr></thead>
+      <tbody>
+        <tr><td>יסודות ניתוח רשתות חברתיות (<span dir="ltr">Fundamentals of SNA</span>)</td><td>צמתים (שחקנים), קשתות (קשרים), קהילות (קבוצות), השפעה (מרכזיות)</td><td>מי המשפיענים? אילו קבוצות קיימות? עד כמה הרשת מחוברת?</td></tr>
+        <tr><td>טכניקות רשת (<span dir="ltr">Network Techniques</span>)</td><td>תורת הגרפים, אלגוריתמים, מדדים וחישובים</td><td>איך מחשבים מרכזיות דרגה, מרכזיות תיווך ומקדם אשכול?</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>היסודות נותנים את ה״מה״ (מה מעניין אותנו ברשת), והטכניקות נותנות את ה״איך״ (איך מודדים ומחשבים את זה).</p>
+    </aside>
+    <p>
+      דוגמה פשוטה מהשקפים: שלושה אנשים בשרשרת, <span dir="ltr">Alice – Bob – Carol</span>. יש כאן שלושה צמתים ושתי קשתות.
+      ברשת יש שלושה רכיבים: שחקנים (צמתים), קשרים (קשתות), ותכונות של הצמתים ושל הקשתות.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 5–7, 30, 34–35 (עמ׳ 30 ואילך: שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. דוגמאות והיסטוריה: מהסוציוגרמות של מורנו עד הרשתות של היום</h2>
+    <p>
+      מה אפשר להציג כרשת חברתית? חברויות וקשרים חברתיים, מבנה של חברה, קשרי סחר, בריתות פוליטיות, שיתוף מידע, התפשטות מחלה (למשל <span dir="ltr">COVID</span>),
+      אבטחת מחשבים וטבעות פשע. וכמובן הרשתות הגדולות ברשת: <span dir="ltr">Facebook, X, Telegram, Instagram, LinkedIn, TikTok</span>, וגם יחסים פוליטיים וכלכליים בין מדינות.
+    </p>
+    <p>
+      מדע הרשתות החברתיות הוא תחום בין־תחומי: סוציולוגיה, פסיכולוגיה (חברתית), כלכלה, מדע המדינה, סטטיסטיקה ומדע הנתונים, מתמטיקה ומדעי המחשב
+      (שבו מתמקד הקורס). וגרפים מופיעים גם מחוץ להקשר החברתי: בכימיה, ברפואה, בביולוגיה, במדעי המוח ובפיזיקה.
+    </p>
+    <p>
+      <strong>ההתחלה, שנות ה־30:</strong> הסוציוגרמות הראשונות של יעקב מורנו (<span dir="ltr">Jacob L. Moreno</span>).
+      הוא שאל ילדים בכיתה ליד מי הם היו רוצים לשבת, לעבוד או לשחק, וצייר כל בחירה כחץ.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-sna-basics/moreno-sociograms.png" alt="שתי סוציוגרמות מצוירות ביד של מורנו: משולשים הם בנים, עיגולים הם בנות, וחצים מראים מי בחר במי, בגן ובכיתה א" loading="lazy">
+      <figcaption>הסוציוגרמות של מורנו: חברויות בין ילדים בגן (משמאל) ובכיתה א (מימין) · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <p>איך קוראים את הציור:</p>
+    <ul>
+      <li>משולש הוא בן, ועיגול הוא בת. האותיות בתוך הצמתים הן ראשי התיבות של שמות הילדים.</li>
+      <li>חץ מראה בחירה: מי בחר במי. חץ דו־כיווני הוא בחירה הדדית.</li>
+      <li>מי שמקבלים הרבה חצים נכנסים הם ״כוכבים״, ומי שאין להם חצים נכנסים הם מבודדים.</li>
+    </ul>
+    <p>
+      בשאלה לכיתה הראו עוד שתי סוציוגרמות, והתשובה הייתה: בשתיהן כמעט כל החצים נשארים בתוך אותה קבוצת מגדר. הנקודה שמורנו רצה להראות:
+      בכיתות קטנות ילדים בוחרים גם בבני המין השני, ובכיתות גדולות יותר הבחירות מתפצלות לשתי קבוצות נפרדות.
+      לתופעה הזו קוראים <span class="term" data-term="homophily">הומופיליה</span> (<span dir="ltr">Homophily</span>): הנטייה להתחבר למי שדומה לנו.
+    </p>
+    <aside class="callout callout-key">
+      <p>הומופיליה היא הנטייה להתחבר למי שדומה לנו. היא חוזרת שוב בהמשך ההרצאה, למשל כשצמתים ברשת מתקבצים לפי ענף תעשייה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>שקף ההיסטוריה מצטט <span dir="ltr">[Moreno'34]</span>, ובשקף ההסבר בעברית כתוב שמורנו פרסם את הסוציוגרמות ב־1933 והציג אותן ב־<span dir="ltr">New York Times</span>. שני התאריכים מופיעים בשקפים.</p>
+    </aside>
+    <p>
+      <strong>ציר הזמן של הרשתות החברתיות</strong> (מתוך השקף): ב־1997 עלה האתר הראשון, <span dir="ltr">Six Degrees</span>; ב־2004 נוסדה <span dir="ltr">Facebook</span>;
+      ב־2006 עלתה <span dir="ltr">Twitter</span>; ב־2010 <span dir="ltr">Instagram</span>; ב־2017 <span dir="ltr">TikTok</span> עלתה במלואה;
+      וב־2022 היו בעולם 4.7 מיליארד משתמשים ברשתות חברתיות.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 31–44 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; ציר הזמן: <span dir="ltr">Lyndon Seitz</span>, 2024)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. בשביל מה זה טוב: שימושים של ניתוח רשתות</h2>
+    <p>ההרצאה מציגה כמה משימות מרכזיות שעושים על רשתות חברתיות:</p>
+    <table>
+      <thead><tr><th>משימה</th><th>מה מחפשים</th><th>למה זה שימושי</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="community-detection">זיהוי קהילות</span> (<span dir="ltr">Community Detection</span>)</td><td>תת־גרפים צפופים: קבוצות צמתים שמחוברות ביניהן יותר מאשר לשאר הרשת</td><td>להבין משתמש דרך מאפייני הקהילה שלו, למשל לפרסום</td></tr>
+        <tr><td>קהילות חופפות (<span dir="ltr">Overlapping communities</span>)</td><td>אדם אחד שייך לכמה קהילות בבת אחת (תיכון, התמחות, קבוצת ספורט)</td><td>תרחיש מציאותי יותר מחלוקה נקייה</td></tr>
+        <tr><td><span class="term" data-term="influence-maximization">מקסום השפעה</span> (<span dir="ltr">Influence Maximization</span>)</td><td><span dir="ltr">k</span> אנשים שממקסמים את ההשפעה</td><td>שיווק ויראלי</td></tr>
+        <tr><td><span class="term" data-term="link-prediction">חיזוי קשרים</span> (<span dir="ltr">Link prediction</span>)</td><td>קשרים חסרים ברשת</td><td>משימת ליבה במערכות המלצה (כמו ״המלצות בשבילך״ באמזון)</td></tr>
+        <tr><td>מידע כוזב (<span dir="ltr">Misinformation &amp; Disinformation</span>)</td><td>שמועות וחדשות כזב</td><td>בדוח הסיכונים העולמי של <span dir="ltr">World Economic Forum</span> לשנת 2025 זה הסיכון החמור ביותר בטווח הקצר (שנתיים)</td></tr>
+        <tr><td>זיהוי חשבונות מזויפים (<span dir="ltr">Bots</span>)</td><td>איך מבדילים בין (אשכולות של) משתמשים מזויפים לאמיתיים?</td><td>שאלה פתוחה בשקף, בלי תשובה</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בשקפים של המרצה מופיעים גם שני מושגים של זיהוי קהילות: <span class="term" data-term="modularity">מודולריות</span> (<span dir="ltr">Modularity</span>), מדד לחוזק של קהילה,
+      ו<span dir="ltr">Louvain Method</span>, אלגוריתם נפוץ לזיהוי קהילות. ואלה תחומי השימוש שהיא מונה:
+      רשתות חברתיות (משפיענים, המלצת חברים), ארגונים (תקשורת, צווארי בקבוק), ביולוגיה (אינטראקציות בין חלבונים), פיננסים (הונאות, סיכון מערכתי),
+      אבטחה (רשתות פשיעה, תאי טרור) ואינטרנט (ניתוב, מבנה הרשת).
+    </p>
+    <p>
+      <strong>דוגמה מהביולוגיה</strong> (בעברית בשקפים): מחקר מהטכניון חישב מדדי מרכזיות (קרבה, תיווך ודרגה) לרשת שנבנתה ממבנה הריבוזום.
+      מחקר המשך עסק באתרי קישור של אנטיביוטיקה לריבוזום: אנטיביוטיקות רבות פועלות על ידי עיכוב הריבוזום החיידקי, כי יש הבדלים מבניים משמעותיים בין
+      הריבוזום של חיידקים (<span dir="ltr">70S</span>) לבין זה של האדם (<span dir="ltr">80S</span>), וכך התרופה פוגעת בחיידק בלי לפגוע בתאים שלנו.
+      את מדדי המרכזיות עצמם לומדים בפרק הבא.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8, 15–17, 45–51 (עמ׳ 45–51: שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; קהילות חופפות: <span dir="ltr">Yang &amp; Leskovec, 2014</span>; מחקרי הריבוזום: <span dir="ltr">David-Eden, Mankin &amp; Mandel-Gutfreund</span>, הטכניון)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הגדרות בסיס: צמתים, קשתות ודרגה</h2>
+    <p>רשת היא גרף. שלושה מושגים, שלכל אחד כמה שמות:</p>
+    <ul>
+      <li><span class="term" data-term="node">צמתים</span> (<span dir="ltr">Vertices, Nodes</span>): האובייקטים או האנשים. הקבוצה שלהם נקראת <span dir="ltr">V</span>.</li>
+      <li><span class="term" data-term="edge">קשתות</span> (<span dir="ltr">Edges, links</span>): האינטראקציות או היחסים. הקבוצה שלהן נקראת <span dir="ltr">E</span>.</li>
+      <li><span class="term" data-term="graph">גרף</span> (<span dir="ltr">Graph, Network</span>): המערכת כולה, <span dir="ltr">G(V, E)</span>.</li>
+    </ul>
+    <p>
+      <strong>מכוון או לא מכוון.</strong> ב<span class="term" data-term="undirected-graph">גרף לא מכוון</span> (<span dir="ltr">Undirected graph</span>) הקשתות סימטריות:
+      חברים בפייסבוק, בני כיתה (והשקף שואל, עם סימן שאלה, האם גם יחסים בין מדינות).
+      ב<span class="term" data-term="directed-graph">גרף מכוון</span> (<span dir="ltr">Directed graph</span>) לכל קשת יש כיוון: עוקבים באינסטגרם או ב־<span dir="ltr">X</span>, מיילים.
+      יש גם גרף ממושקל (<span dir="ltr">Weighted</span>), שבו לקשר יש עוצמה.
+    </p>
+    <p>
+      <strong><span class="term" data-term="degree">דרגה</span> של צומת</strong> (<span dir="ltr">Node degree, d(v)</span>) בגרף לא מכוון היא מספר השכנים הסמוכים ל־<span dir="ltr">v</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-sna-basics/node-degree.png" alt="גרף לא מכוון של שישה צמתים ושמונה קשתות. לצומת v יש שני שכנים ולצומת u ארבעה, ולידו נוסחת הדרגה הממוצעת" loading="lazy">
+      <figcaption>דרגת צומת ודרגה ממוצעת: <span dir="ltr">d(v) = 2, d(u) = 4</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 55</figcaption>
+    </figure>
+    <p>
+      <strong>דרגה ממוצעת:</strong> <span dir="ltr">d<sub>avg</sub> = (1/|V|) · Σ<sub>v∈V</sub> d(v) = 2|E| / |V|</span>.
+      למה פי 2? כי כל קשת נספרת פעמיים, פעם אחת בכל קצה שלה. בספרות מסמנים לפעמים את הדרגה של הצומת ה־<span dir="ltr">i</span> ב־<span dir="ltr">k<sub>i</sub></span>, ואת הדרגה הממוצעת ב־<span dir="ltr">&lt;k&gt;</span>.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">נסו: מה הדרגה הממוצעת בגרף שבציור?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> סופרים: בגרף יש <span dir="ltr">|V| = 6</span> צמתים ו־<span dir="ltr">|E| = 8</span> קשתות.</div>
+        <div class="reveal-step">מציבים בנוסחה: <span dir="ltr">2 · 8 / 6 = 16/6 ≈ 2.67</span>.</div>
+      </div>
+    </div>
+    <p>
+      <strong>בגרף מכוון</strong> יש שתי דרגות: <span class="term" data-term="in-degree">דרגה נכנסת</span> <span dir="ltr">d<sup>in</sup>(v)</span>, מספר הקשתות שנכנסות ל־<span dir="ltr">v</span>,
+      ו<span class="term" data-term="out-degree">דרגה יוצאת</span> <span dir="ltr">d<sup>out</sup>(v)</span>, מספר הקשתות שיוצאות ממנו.
+      הדרגה הכוללת היא הסכום: <span dir="ltr">d(v) = d<sup>in</sup>(v) + d<sup>out</sup>(v)</span>.
+      הדרגה הממוצעת בגרף מכוון היא <span dir="ltr">d<sub>avg</sub> = |E| / |V|</span>, וזה גם הממוצע של הדרגות הנכנסות וגם של היוצאות (כל קשת נכנסת לצומת אחד ויוצאת מצומת אחד).
+      בדוגמה בשקף: <span dir="ltr">d<sup>in</sup>(v) = 0, d<sup>out</sup>(v) = 2</span> ו־<span dir="ltr">d<sup>in</sup>(u) = 2, d<sup>out</sup>(u) = 2</span>.
+    </p>
+    <p>
+      <strong><span class="term" data-term="complete-graph">גרף מלא</span> ו<span class="term" data-term="clique">קליקה</span>.</strong>
+      בגרף לא מכוון על <span dir="ltr">n</span> צמתים יכולות להיות לכל היותר <span dir="ltr">(n choose 2) = n(n−1)/2</span> קשתות.
+      גרף מלא (<span dir="ltr">Complete graph</span>) הוא גרף לא מכוון עם המספר המקסימלי הזה, כלומר כל זוג מחובר.
+      קליקה (<span dir="ltr">Clique</span>) היא תת־גרף מלא. למשל, משולש בתוך גרף הוא קליקה בגודל 3.
+    </p>
+    <aside class="callout callout-key">
+      <p>בגרף לא מכוון <span dir="ltr">d<sub>avg</sub> = 2|E|/|V|</span>, ובגרף מכוון <span dir="ltr">d<sub>avg</sub> = |E|/|V|</span>. ההבדל הוא שבגרף לא מכוון כל קשת נספרת בדרגה של שני הקצוות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 11, 52–57 (עמ׳ 52–57: שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איך שומרים רשת במחשב, ומה עוד יש על קשת</h2>
+    <p>ההרצאה מציגה שלוש דרכים לייצג את אותו גרף מכוון (6 צמתים, 8 קשתות):</p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-sna-basics/adjacency-matrix.png" alt="גרף מכוון של שישה צמתים ומטריצת השכנות שלו בגודל 6 על 6, שורות הן יוצא ועמודות הן נכנס" loading="lazy">
+      <figcaption>מטריצת שכנות של גרף מכוון · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 58</figcaption>
+    </figure>
+    <ol>
+      <li><strong><span class="term" data-term="adjacency-matrix">מטריצת שכנות</span></strong> (<span dir="ltr">Adjacency matrix</span>): <span dir="ltr">A<sub>ij</sub> = 1</span> אם <span dir="ltr">i → j</span> היא קשת, ו־<span dir="ltr">A<sub>ij</sub> = 0</span> אחרת. בגרף לא מכוון המטריצה סימטרית.</li>
+      <li><strong><span class="term" data-term="edge-list">רשימת קשתות</span></strong> (<span dir="ltr">Edge list</span>): <span dir="ltr">[(1,4), (1,5), (2,1), (2,5), (3,4), (4,6), (5,6), (6,1)]</span>.</li>
+      <li><strong><span class="term" data-term="adjacency-list">רשימת שכנויות</span></strong> (<span dir="ltr">Adjacency list</span>): לכל צומת, רשימת הצמתים שהוא מצביע אליהם:
+        <span dir="ltr">1: [4,5]; 2: [1,5]; 3: [4]; 4: [6]; 5: [6]; 6: [1]</span>.</li>
+    </ol>
+    <p>
+      שאלה לכיתה: <strong>איזה ייצוג הכי מתאים לרשתות חברתיות?</strong> השקף הבא עונה בעקיפין: רוב הרשתות החברתיות האמיתיות הן
+      <span class="term" data-term="sparsity">דלילות</span> (<span dir="ltr">sparse</span>), כלומר <span dir="ltr">d<sub>avg</sub> ≪ |V|</span>.
+      דוגמה מהשקף: לאינסטגרם יש יותר מ־<span dir="ltr">2·10<sup>9</sup></span> משתמשים, ולמשתמש יש בממוצע בערך <span dir="ltr">10<sup>3</sup></span> עוקבים.
+      גם מחקר של <span dir="ltr">Broido &amp; Clauset (2019)</span> על 928 מאגרי רשתות הראה שהדרגה הממוצעת נשארת קטנה בהרבה ממספר הצמתים.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקפים לא אומרים במילים איזה ייצוג לבחור. הקריאה שלנו: ברשת דלילה כמעט כל התאים במטריצה של <span dir="ltr">n × n</span> הם אפסים, ולכן רשימת שכנויות או רשימת קשתות חוסכות הרבה מקום.</p>
+    </aside>
+    <p>
+      <strong><span class="term" data-term="edge-attributes">תכונות של קשתות</span></strong> (<span dir="ltr">Edge attributes</span>). עד עכשיו קשת הייתה רק ״יש קשר או אין״.
+      בפועל לכל קשר יש מידע נוסף, וכל תכונה כזו משנה את סוג הרשת ואת השאלות שאפשר לשאול עליה:
+    </p>
+    <table>
+      <thead><tr><th>תכונה</th><th>משמעות</th><th>איזו רשת מתקבלת</th></tr></thead>
+      <tbody>
+        <tr><td>כיווניות (<span dir="ltr">Directionality</span>)</td><td>קשר חד־כיווני (מעקב ב־<span dir="ltr">Twitter</span>) או הדדי (חברות בפייסבוק)</td><td>גרף מכוון או לא מכוון</td></tr>
+        <tr><td>משקל (<span dir="ltr">Weight</span>)</td><td>עוצמת הקשר: מספר הודעות, תדירות אינטראקציה</td><td>גרף ממושקל</td></tr>
+        <tr><td>דירוג (<span dir="ltr">Ranking</span>)</td><td>סדר עדיפויות: השחקן האהוב ביותר, השני וכן הלאה (יחסי, בלי ערך מספרי מוחלט)</td><td>רשת עם דירוג</td></tr>
+        <tr><td>סוג (<span dir="ltr">Type</span>)</td><td>חבר, עמית לעבודה, שותף למאמר</td><td>רשת עם כמה סוגי קשתות (<span dir="ltr">multiplex</span>)</td></tr>
+        <tr><td>סימן (<span dir="ltr">Sign</span>)</td><td>קשר חיובי או שלילי: אמון מול חוסר אמון, חברות מול עוינות</td><td><span class="term" data-term="signed-network">רשת חתומה</span> (<span dir="ltr">signed network</span>), הבסיס לתורת האיזון המבני</td></tr>
+        <tr><td>זמן (<span dir="ltr">Time</span>)</td><td>מתי הקשר נוצר ומתי נעלם</td><td>רשת דינמית, שבה חוקרים צמיחה ושינויים</td></tr>
+      </tbody>
+    </table>
+    <p>
+      דוגמאות מהשאלות לכיתה: רשת מכוונת וממושקלת היא למשל גרף תקשורת (שיחות טלפון, מיילים) או לייקים בפייסבוק ובאינסטגרם.
+      רשת דו־צדדית היא למשל לקוחות ומוצרים באמזון, או סטודנטים וקורסים (על רשתות דו־צדדיות ורשתות חתומות לומדים בפרק ״גרפים דו־צדדיים ואיזון מבני״).
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 58–63, 66–67 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; גרף הדלילות: <span dir="ltr">Broido &amp; Clauset, 2019</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. קשירות: האם אפשר להגיע מכל צומת לכל צומת?</h2>
+    <p>
+      <strong>גרף לא מכוון</strong> הוא <span class="term" data-term="connected-graph">גרף קשיר</span> (<span dir="ltr">Connected graph</span>) אם כל שני צמתים אפשר לחבר במסלול (רצף של קשתות).
+      גרף לא קשיר (<span dir="ltr">Disconnected graph</span>) הוא גרף שיש בו שני <span class="term" data-term="connected-component">רכיבים קשירים</span> או יותר.
+      רכיב קשיר הוא קבוצת צמתים שמכל אחד מהם אפשר להגיע לכל אחד אחר דרך מסלול של קשתות.
+    </p>
+    <p>
+      <strong>בגרף מכוון</strong> יש שתי רמות:
+    </p>
+    <ul>
+      <li><span class="term" data-term="strongly-connected">קשיר חזק</span> (<span dir="ltr">Strongly connected</span>): יש מסלול מכל צומת לכל צומת אחר, בכיוון החצים.</li>
+      <li><span class="term" data-term="weakly-connected">קשיר חלש</span> (<span dir="ltr">Weakly connected</span>): הגרף קשיר אם מתעלמים מכיווני הקשתות.</li>
+    </ul>
+    <p>
+      שאלה מהשקף, על הגרף המכוון מסעיף 5 (הקשתות <span dir="ltr">1→4, 1→5, 2→1, 2→5, 3→4, 4→6, 5→6, 6→1</span>):
+      הגרף קשיר חלש. <strong>כמה קשתות צריך להוסיף כדי שיהיה קשיר חזק?</strong>
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (בשקפים אין תשובה לשאלה הזו).</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> מחפשים צמתים שאי אפשר להגיע אליהם. לצמתים 2 ו־3 אין אף קשת נכנסת, ולכן לכל אחד מהם צריך להוסיף לפחות קשת נכנסת אחת: לפחות 2 קשתות.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> הצמתים 1, 4, 5, 6 כבר קשירים חזק ביניהם (<span dir="ltr">1→4→6→1</span> ו־<span dir="ltr">1→5→6→1</span>), ו־2 ו־3 כבר מגיעים אליהם.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> מוסיפים <span dir="ltr">1→2</span> ו־<span dir="ltr">1→3</span>. עכשיו מכל צומת מגיעים ל־1, ומ־1 מגיעים לכולם. התשובה: <strong>2 קשתות</strong>.</div>
+      </div>
+    </div>
+    <p>
+      ועוד שאלה לכיתה: האם רשתות חברתיות אמיתיות ברשת הן קשירות? התשובה מגיעה בסעיף 9: בדרך כלל לא. יש רכיב ענק אחד והרבה רכיבים קטנים.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 64–65, 83 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. תכונות בסיסיות: התפלגות דרגות, מרחקים וקוטר</h2>
+    <p>
+      <strong><span class="term" data-term="degree-distribution">התפלגות הדרגות</span></strong> (<span dir="ltr">Degree distribution</span>) עונה על השאלה:
+      לכל <span dir="ltr">k</span>, איזה חלק מהצמתים הם בעלי דרגה בדיוק <span dir="ltr">k</span>?
+      הנוסחה: <span dir="ltr">Pr(k) = n<sub>k</sub> / n</span>, כאשר <span dir="ltr">n<sub>k</sub></span> הוא מספר הצמתים בדרגה <span dir="ltr">k</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ״<span dir="ltr">what fraction Pr(k) of the edges</span>״ (חלק מה<strong>קשתות</strong>), אבל לפי הנוסחה <span dir="ltr">n<sub>k</sub>/n</span> סופרים <strong>צמתים</strong>: מספר הצמתים בדרגה <span dir="ltr">k</span> חלקי מספר הצמתים.</p>
+    </aside>
+    <p>
+      הנחת מידול נפוצה: <span class="term" data-term="power-law">חוק חזקה</span> (<span dir="ltr">power law</span>), כלומר עבור <span dir="ltr">α</span> קבוע,
+      <span dir="ltr">Pr(k) ~ k<sup>−α</sup></span>. גרפים שהתפלגות הדרגות שלהם היא חוק חזקה נקראים
+      <span class="term" data-term="scale-free">חסרי סקאלה</span> (<span dir="ltr">scale-free</span>). בפועל זה אומר: רוב הצמתים בעלי דרגה קטנה, ומעטים מאוד בעלי דרגה ענקית
+      (כמו בטבלאות שבשקפים של עשרת החשבונות עם הכי הרבה עוקבים ב־<span dir="ltr">X</span>, ביוטיוב ובאינסטגרם).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-sna-basics/degree-distributions.png" alt="גרף של שלוש התפלגויות דרגה: חוק חזקה בכחול שיורד מערך גבוה בדרגה 0, פואסון בכתום עם שיא סביב דרגה 10, ועקומה שחורה בלי שם" loading="lazy">
+      <figcaption>חוק חזקה מול התפלגות פואסון (העקומה השחורה לא מסומנת בשקף) · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 80 (<span dir="ltr">Giacopelli, Migliore, Tegolo</span>)</figcaption>
+    </figure>
+    <p>
+      שימו לב להבדל בציור: בחוק חזקה (כחול) הכי הרבה צמתים הם בדרגה הנמוכה ביותר, וההתפלגות יורדת לאט עם ״זנב ארוך״.
+      בהתפלגות פואסון (כתום) יש שיא סביב ערך מסוים, ואין כמעט צמתים בדרגה גבוהה.
+    </p>
+    <details class="ext-box">
+      <summary>הוויכוח על רשתות חסרות סקאלה (מהשקפים, להעשרה)</summary>
+      <p>
+        ההרצאה מציגה שני מאמרים מ־2019 ב־<span dir="ltr">Nature Communications</span>. <span dir="ltr">Broido &amp; Clauset</span> בדקו כ־1000 רשתות וטענו ש״רשתות חסרות סקאלה הן נדירות״:
+        לרוב הרשתות התפלגות לוג־נורמלית מתאימה לפחות באותה מידה, ורשתות חברתיות הן לכל היותר חסרות סקאלה ״בחולשה״.
+        מנגד, <span dir="ltr">Petter Holme</span> כתב שעם התאמות במינוח הוויכוח לא חייב להיות שנוי במחלוקת.
+      </p>
+    </details>
+    <p><strong>מסלולים ומרחקים:</strong></p>
+    <ul>
+      <li><span class="term" data-term="path">מסלול</span> (<span dir="ltr">Path</span>): רצף של קשתות שמחבר צמתים שונים.</li>
+      <li><span class="term" data-term="distance">מרחק</span> <span dir="ltr">d(u, v)</span>: מספר הקשתות במסלול הקצר ביותר בין <span dir="ltr">u</span> ל־<span dir="ltr">v</span>.</li>
+      <li><span class="term" data-term="diameter">קוטר</span> (<span dir="ltr">Diameter</span>): <span dir="ltr">max<sub>u≠v∈V</sub> d(u, v)</span>, המרחק הגדול ביותר בין שני צמתים. בשקפים של המרצה: ״המסלול הקצר הארוך ביותר ברשת״.</li>
+      <li>מרחק ממוצע (<span dir="ltr">Average distance</span>): כמו הקוטר, רק עם ממוצע במקום מקסימום.</li>
+    </ul>
+    <p>
+      מדד נוסף מהשקפים של המרצה: <span class="term" data-term="density">צפיפות</span> (<span dir="ltr">Density</span>) = מספר הקשתות בפועל חלקי מספר הקשתות האפשרי.
+      הערך נע בין 0 (דליל) ל־1 (מחובר לגמרי, כלומר גרף מלא).
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12, 68–72, 77–80 (עמ׳ 68 ואילך: שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. מקדם האשכול: האם החברים שלי חברים זה של זה?</h2>
+    <p>
+      <span class="term" data-term="clustering-coefficient">מקדם האשכול של צומת</span> (<span dir="ltr">Clustering coefficient</span>) הוא החלק מזוגות השכנים שלו שמחוברים ביניהם.
+      אם ל־<span dir="ltr">v</span> יש <span dir="ltr">k</span> שכנים:
+    </p>
+<pre><code>C(v) := (# edges between neighbors of v) / (k choose 2)</code></pre>
+    <p>
+      המכנה <span dir="ltr">(k choose 2)</span> הוא מספר הזוגות האפשריים של שכנים. האינטואיציה: <strong>מה הסיכוי ששניים מהחברים שלי הם גם חברים זה של זה?</strong>
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-sna-basics/clustering-coefficient.png" alt="ארבעה גרפים קטנים: לצומת u האדום שלושה שכנים, ובין השכנים אפס, אחת, שתיים או שלוש קשתות, ולכן מקדם האשכול 0, שליש, שני שלישים ו־1" loading="lazy">
+      <figcaption>ארבע דוגמאות למקדם האשכול של <span dir="ltr">u</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 73</figcaption>
+    </figure>
+    <p>
+      בדוגמאות ל־<span dir="ltr">u</span> יש 3 שכנים (<span dir="ltr">v, w, x</span>), ולכן 3 זוגות אפשריים. אין קשתות ביניהם: <span dir="ltr">C(u) = 0</span>.
+      קשת אחת: <span dir="ltr">1/3</span>. שתי קשתות: <span dir="ltr">2/3</span>. כל שלוש הקשתות: <span dir="ltr">C(u) = 1</span>.
+    </p>
+    <p>
+      <strong>מקדם האשכול הממוצע</strong> של הגרף: <span dir="ltr">C = (1/n) Σ<sub>v∈V</sub> C(v)</span>.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">נסו: מה מקדם האשכול של u בגרף מסעיף 4?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (על הגרף של עמ׳ 55).</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> ל־<span dir="ltr">u</span> יש 4 שכנים (<span dir="ltr">d(u) = 4</span>): <span dir="ltr">v</span>, הצומת העליון האמצעי, הצומת העליון הימני והצומת הימני. מספר הזוגות: <span dir="ltr">(4 choose 2) = 6</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> סופרים קשתות בין השכנים: <span dir="ltr">v</span> עם העליון האמצעי, העליון האמצעי עם העליון הימני, והעליון הימני עם הימני. 3 קשתות.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">C(u) = 3/6 = 1/2</span>.</div>
+      </div>
+    </div>
+    <p>
+      שאלה לכיתה: האם ברשתות חברתיות מקדם האשכול גבוה (למשל בהשוואה לגרפים אקראיים)? התשובה בשקפים: כן, לרשתות חברתיות יש מקדם אשכול גבוה.
+      הדוגמה היא גרף ״מועדון הקראטה״ (<span dir="ltr">Karate Club</span>, 34 צמתים), שבו הרבה צמתים בשוליים מקבלים מקדם 1, ודווקא הצמתים המרכזיים עם הרבה שכנים מקבלים מקדם נמוך.
+      (השקפים לא נותנים מספרים להשוואה מול גרף אקראי.)
+    </p>
+    <aside class="callout callout-key">
+      <p>מקדם האשכול של צומת = מספר הקשתות בין השכנים שלו חלקי <span dir="ltr">(k choose 2)</span>. הוא בין 0 ל־1, ובוחן ״משולשים״ סביב הצומת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12, 73–74, 81 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. איך נראות רשתות אמיתיות: דלילות, חוק חזקה, אשכול ורכיב ענק</h2>
+    <p>
+      בחלק ״גרפים אקראיים״ ההרצאה מסכמת ארבע תכונות של רשתות חברתיות אמיתיות. הן חוזרות שוב ושוב בשקפים:
+    </p>
+    <ol>
+      <li><strong>דלילות:</strong> <span dir="ltr">d<sub>avg</sub> ≪ |V|</span> (דוגמת אינסטגרם מסעיף 5).</li>
+      <li><strong>התפלגות דרגות לפי חוק חזקה</strong> (גרף חסר סקאלה), ולא התפלגות פואסון (סעיף 7).</li>
+      <li><strong>מקדם אשכול גבוה</strong> (סעיף 8).</li>
+      <li><strong>רכיב ענק אחד.</strong></li>
+    </ol>
+    <p>
+      <span class="term" data-term="giant-component">הרכיב הענק</span> (<span dir="ltr">Giant component</span>): רשת אמיתית בדרך כלל לא בנויה מרכיב קשיר אחד.
+      יש בה רכיב אחד גדול מאוד שמכיל את רוב הצמתים, ולצדו הרבה רכיבים קטנים, לפעמים צמתים בודדים או זוגות מבודדים.
+      הקורס מתמקד ברכיב הענק, כי שם קורים רוב התהליכים המעניינים: התפשטות מידע, השפעה, מרכזיות וקהילות. את הרכיבים הקטנים לרוב מסננים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-sna-basics/giant-component.png" alt="שלוש מפות רשת של שיתופי פעולה בין ארגונים באל סלבדור: לפני התוכנית, במהלכה וצפי לעתיד. הצבעים הם ענפי תעשייה, והרשת נעשית צפופה יותר משמאל לימין" loading="lazy">
+      <figcaption>הרכיב הענק גדל: שיתופי פעולה לפני התוכנית, במהלכה וצפי לעתיד · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 82 (<span dir="ltr">Johnson &amp; Chew, 2021</span>)</figcaption>
+    </figure>
+    <p>
+      מה רואים בדוגמה, לפי ההסבר של המרצה: שלוש מפות של שיתופי פעולה בין ארגונים בתוכנית באל סלבדור, והצבעים הם ענפי תעשייה.
+      לפני התוכנית הרשת דלילה, עם הרבה נקודות מבודדות בשוליים. במהלך התוכנית יש יותר קשרים, והצמתים מתארגנים לפי ענף. בצפי לעתיד הרשת הכי צפופה.
+      בכל שלוש המפות יש רכיב ענק, ומהראשונה לשלישית <strong>הרכיב הענק גדל והמבודדים נקלטים בו</strong>. וההתקבצות לפי ענף היא שוב הומופיליה.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה חזרה על ארבע התכונות של רשתות חברתיות אמיתיות: דלילות (<span dir="ltr">d<sub>avg</sub> ≪ |V|</span>), התפלגות דרגות לפי חוק חזקה, מקדם אשכול גבוה, ורכיב ענק אחד לצד הרבה רכיבים קטנים.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>מתוך שקף ההסבר: בתורת הגרפים האקראיים של ארדש ורניי (<span dir="ltr">Erdős–Rényi</span>) הרכיב הענק מופיע בבת אחת כשהדרגה הממוצעת עוברת את הערך 1. זהו ״מעבר פאזה״.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 75–83 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>, עם שקף הסבר בעברית בעמ׳ 83)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. תורת הגרפים ואלגוריתמי אשכול ברשתות: סקירה</h2>
+    <p>
+      בחלק הראשון של ההרצאה המרצה נותנת מבט על ״טכניקות הרשת״. תורת הגרפים היא הבסיס המתמטי: <span dir="ltr">V</span> קבוצת הצמתים,
+      <span dir="ltr">E</span> קבוצת הקשתות, ו־<span dir="ltr">G = (V, E)</span> הגרף.
+    </p>
+    <p>
+      <strong>אשכול ברשתות</strong> (<span dir="ltr">Network Clustering</span>) הוא חלוקה של הרשת לקבוצות, כך שצמתים בתוך קבוצה דומים או מחוברים זה לזה יותר מאשר לצמתים בקבוצות אחרות.
+      ארבע משפחות של אלגוריתמים בשקף:
+    </p>
+    <table>
+      <thead><tr><th>שיטה</th><th>איך היא עובדת</th><th>הערה מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">K-Means</span></td><td>בוחרים <span dir="ltr">K</span> מרכזים, משייכים כל צומת למרכז הקרוב, מעדכנים את המרכזים, וחוזרים עד התכנסות</td><td>צריך לדעת את <span dir="ltr">K</span> מראש</td></tr>
+        <tr><td>היררכי (<span dir="ltr">Hierarchical</span>)</td><td>בונה עץ של אשכולות: מאחדים מלמטה (<span dir="ltr">Agglomerative</span>) או מפצלים מלמעלה (<span dir="ltr">Divisive</span>)</td><td>דנדרוגרמה מציגה את ההיררכיה</td></tr>
+        <tr><td>ספקטרלי (<span dir="ltr">Spectral</span>)</td><td>משתמש בערכים עצמיים ובווקטורים עצמיים של הגרף (מטריצת לפלסיאן)</td><td>עובד עם אשכולות לא קמורים ועם רשתות דלילות</td></tr>
+        <tr><td>מבוסס צפיפות (<span dir="ltr">DBSCAN</span>)</td><td>מקבץ צמתים לפי צפיפות מקומית</td><td>מוצא אשכולות בכל צורה, ומזהה חריגים באופן טבעי</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>סיבוכיות וכלים.</strong> לפי השקף: מרכזיות דרגה <span dir="ltr">O(V)</span> (לינארי), מרכזיות קרבה <span dir="ltr">O(V²)</span> (ריבועי), מרכזיות תיווך <span dir="ltr">O(V³)</span> (מעוקב).
+      הכלים שהיא מזכירה: בפייתון <span dir="ltr">NetworkX</span> ו־<span dir="ltr">Graph-tool</span>, ומחוץ לפייתון <span dir="ltr">Gephi</span> ו־<span dir="ltr">Cytoscape</span>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 11–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף לא מכוון יש 10 צמתים ו־15 קשתות. מה הדרגה הממוצעת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו התוצאה של |E|/|V|, הנוסחה לגרף מכוון. בגרף לא מכוון כל קשת נספרת פעמיים.">1.5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בגרף לא מכוון d_avg = 2|E|/|V| = 30/10 = 3.">3</button></li>
+        <li><button data-feedback="זה מספר הקשתות, לא הדרגה הממוצעת.">15</button></li>
+        <li><button data-feedback="אין סיבה לחלק את מספר הצמתים במספר הקשתות; הנוסחה היא 2|E|/|V|.">0.67</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהי הומופיליה, לפי ההסבר על הסוציוגרמות של מורנו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מתאר ״כוכב״ בסוציוגרמה, לא הומופיליה.">צומת שמקבל הרבה חצים נכנסים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכיתות הגדולות הבחירות התפצלו לפי מגדר: הילדים בחרו במי שדומה להם.">הנטייה להתחבר למי שדומה לנו</button></li>
+        <li><button data-feedback="זו הגדרה של רכיב קשיר, לא של הומופיליה.">קבוצת צמתים שאפשר להגיע מכל אחד מהם לכל אחד</button></li>
+        <li><button data-feedback="זו התכונה ״דלילות״ של רשתות חברתיות.">רשת שבה הדרגה הממוצעת קטנה בהרבה ממספר הצמתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לצומת יש 4 שכנים, ויש בדיוק 2 קשתות בין השכנים. מה מקדם האשכול שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המכנה הוא מספר הזוגות (4 choose 2) = 6, לא מספר השכנים.">1/2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. C(v) = 2 / (4 choose 2) = 2/6 = 1/3.">1/3</button></li>
+        <li><button data-feedback="2/3 מתקבל כשיש 3 שכנים ו־2 קשתות ביניהם, כמו בדוגמה בשקף.">2/3</button></li>
+        <li><button data-feedback="מקדם 1 פירושו שכל זוגות השכנים מחוברים, כלומר 6 קשתות.">1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל בין גרף מכוון קשיר חזק לקשיר חלש?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. קשיר חזק: מסלול מכל צומת לכל צומת לפי כיוון החצים. קשיר חלש: קשיר רק אם מתעלמים מהכיוונים.">בחזק יש מסלול בכיוון החצים מכל צומת לכל צומת; בחלש הגרף קשיר רק כשמתעלמים מהכיוונים</button></li>
+        <li><button data-feedback="ההגדרה לא תלויה במשקלים, אלא בכיווני הקשתות.">בחזק כל הקשתות ממושקלות, ובחלש לא</button></li>
+        <li><button data-feedback="גרף מלא הוא מושג אחר. קשיר חזק לא חייב להכיל את כל הקשתות האפשריות.">חזק פירושו גרף מלא, וחלש פירושו גרף דליל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נכון לגבי התפלגות דרגות לפי חוק חזקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו התפלגות עם שיא סביב ערך מרכזי, כמו פואסון בציור, לא חוק חזקה.">לרוב הצמתים יש דרגה קרובה לממוצע, ואין כמעט צמתים בדרגה גבוהה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Pr(k) ~ k^(−α), וגרף כזה נקרא חסר סקאלה (scale-free).">Pr(k) ~ k^(−α), וגרף כזה נקרא חסר סקאלה</button></li>
+        <li><button data-feedback="לכל צומת אותה דרגה זה גרף רגולרי, כמו מעגל; ההתפלגות שם היא ערך אחד.">לכל הצמתים אותה דרגה</button></li>
+        <li><button data-feedback="Pr(k) = n_k/n הוא חלק הצמתים בדרגה k, והוא מוגדר לכל רשת, לא רק לחוק חזקה.">Pr(k) הוא חלק הקשתות שבין שכנים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה, לפי ההרצאה, מתמקדים ברכיב הענק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ברשתות אמיתיות יש בדרך כלל גם הרבה רכיבים קטנים לצד הרכיב הענק.">כי ברשת אמיתית יש רק רכיב אחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הרכיב הענק מכיל את רוב הצמתים, ושם מתרחשים התפשטות המידע, ההשפעה, המרכזיות והקהילות.">כי הוא מכיל את רוב הצמתים, ושם קורים רוב התהליכים המעניינים</button></li>
+        <li><button data-feedback="הרכיב הענק לא מוגדר לפי צפיפות; הוא הרכיב הקשיר הגדול.">כי הוא הרכיב הצפוף ביותר, כמו קליקה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה קשתות יש לכל היותר בגרף לא מכוון על 5 צמתים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="n(n−1) = 20 סופר כל זוג פעמיים, כמו בגרף מכוון.">20</button></li>
+        <li><button data-correct="true" data-feedback="נכון. (5 choose 2) = 5·4/2 = 10, וזה גרף מלא.">10</button></li>
+        <li><button data-feedback="5 קשתות מספיקות למעגל, אבל לא לגרף מלא.">5</button></li>
+        <li><button data-feedback="25 הוא n², גודל המטריצה כולה כולל האלכסון.">25</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

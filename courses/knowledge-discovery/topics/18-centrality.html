@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מדדי מרכזיות ו-PageRank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="18-centrality">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מי הכי חשוב ברשת?</h2>
+    <p>
+      <span class="term" data-term="centrality">מרכזיות</span> (<span dir="ltr">Centrality</span>) היא מדד שעונה על השאלה ״אילו צמתים הכי חשובים בגרף?״.
+      זה שימושי כדי למצוא אנשי מפתח ברשת, צמתים שמפיצים מידע או מחלה, ונקודות חוזק וחולשה ברשתות תשתית.
+    </p>
+    <p>אבל ״חשוב״ יכול להיות כמה דברים שונים. המרצה מציגה ארבע דרכים למדוד חשיבות:</p>
+    <table>
+      <thead><tr><th>השאלה</th><th>המדד</th><th>הנוסחה הפשוטה בשקף</th><th>מתאים ל־</th></tr></thead>
+      <tbody>
+        <tr><td>כמה אנשים אתה מכיר?</td><td><span class="term" data-term="degree-centrality">מרכזיות דרגה</span> (<span dir="ltr">Degree</span>)</td><td><span dir="ltr">DC(node) = degree(node)</span></td><td>פופולריות</td></tr>
+        <tr><td>כמה אתה מחבר בין קבוצות?</td><td><span class="term" data-term="betweenness-centrality">מרכזיות תיווך</span> (<span dir="ltr">Betweenness</span>)</td><td><span dir="ltr">BC(node) = Σ shortest paths through node</span></td><td>שליטה וגישור</td></tr>
+        <tr><td>כמה אתה קרוב לכולם?</td><td><span class="term" data-term="closeness-centrality">מרכזיות קרבה</span> (<span dir="ltr">Closeness</span>)</td><td><span dir="ltr">CC(node) = 1 / Σ distances</span></td><td>גישה ויעילות</td></tr>
+        <tr><td>האם אנשים חשובים מחוברים אליך?</td><td><span class="term" data-term="eigenvector-centrality">מרכזיות וקטור עצמי</span> (<span dir="ltr">Eigenvector</span>)</td><td><span dir="ltr">EC(node) = importance of neighbors</span></td><td>יוקרה ומעמד</td></tr>
+      </tbody>
+    </table>
+    <p>
+      הדוגמה מהשקף: בטוויטר, דרגה = עוקבים, תיווך = מתווך מידע, וקטור עצמי = משתמשים משפיעים. ומדד חמישי, <span class="term" data-term="pagerank">PageRank</span>,
+      הוא גרסה של וקטור עצמי לדירוג דפי אינטרנט.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה הדגישה (במסגרת ״<span dir="ltr">Key Insight</span>״ וגם בחלק של <span dir="ltr">Ben-Eliezer</span>): מדדים שונים חושפים סוגים שונים של חשיבות, ואיזה מדד לבחור תלוי בבעיה ובשימוש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9–10, 28, 85 (עמ׳ 85: שקף של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. נסו בעצמכם: תרגילים 1–3 מהשיעור</h2>
+    <p>חמשת התרגילים האלה הם מהמצגת של המרצה. נסו לענות לפני שאתם פותחים את התשובה.</p>
+
+    <h3>תרגיל 1: מרכזיות דרגה ברשת חברתית</h3>
+    <figure class="pdf-figure">
+      <img src="../figures/18-centrality/exercise1-degree.png" alt="רשת של חמישה אנשים: Alice מחוברת ל־Bob, Eve ו־Carol; Bob מחובר ל־Eve; Eve מחוברת ל־David; Carol מחוברת ל־David" loading="lazy">
+      <figcaption>תרגיל 1: רשת חברתית קטנה · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p>הקשתות: <span dir="ltr">Alice–Bob, Alice–Eve, Alice–Carol, Bob–Eve, Eve–David, Carol–David</span>. (1) כמה חברים ל־<span dir="ltr">Alice</span>? (2) כמה ל־<span dir="ltr">Bob</span>? (3) למי מרכזיות הדרגה הגבוהה ביותר?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">(1) ל־<span dir="ltr">Alice</span> יש 3 (<span dir="ltr">Bob, Carol, Eve</span>). (2) ל־<span dir="ltr">Bob</span> יש 2. (3) בשקף התשובה היא <span dir="ltr">Alice</span>: מרכזיות דרגה פשוט סופרת קשרים ישירים.</div>
+        <aside class="callout callout-warn">
+          <p>בשקף כתוב שרק <span dir="ltr">Alice</span> בעלת הדרגה הגבוהה ביותר, אבל לפי הציור גם ל־<span dir="ltr">Eve</span> יש 3 קשתות (<span dir="ltr">Alice, Bob, David</span>), כך שיש תיקו בין השתיים.</p>
+        </aside>
+      </div>
+    </div>
+
+    <h3>תרגיל 2: מרכזיות תיווך בחברה</h3>
+    <p>
+      מנהל (<span dir="ltr">Manager</span>) נמצא במרכז, ומחובר לארבעה צוותים: <span dir="ltr">Team A, B, C, D</span>. אין קשתות בין הצוותים (גרף ״כוכב״).
+      (1) כדי ש־<span dir="ltr">Team A</span> ידבר עם <span dir="ltr">Team D</span>, מי חייב להיות מעורב? (2) אם מסירים את המנהל, האם הצוותים יכולים לתקשר ישירות? (3) למי מרכזיות התיווך הגבוהה ביותר?
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">(1) המנהל. (2) לא, המנהל קריטי. (3) המנהל.</div>
+        <div class="reveal-step">ההסבר בשקף: מרכזיות תיווך מודדת כמה פעמים צומת נמצא על המסלול הקצר ביותר. המנהל יושב על המסלולים בין כל הצוותים, ולכן הוא קריטי לתקשורת.</div>
+      </div>
+    </div>
+
+    <h3>תרגיל 3: מרכזיות קרבה בבית חולים</h3>
+    <figure class="pdf-figure">
+      <img src="../figures/18-centrality/exercise3-hospital.png" alt="רשת בית חולים של עשר מחלקות: Admin למעלה מחובר ל־ER, Main ו־OR; מתחתם Lab, ICU, Pharm ו־Surg; ולמטה Records שמחובר ל־Main" loading="lazy">
+      <figcaption>תרגיל 3: רשת בית החולים · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <p>(1) כמה צעדים מ־<span dir="ltr">Main</span> ל־<span dir="ltr">Surgery</span>? (2) כמה צעדים מ־<span dir="ltr">Lab</span> ל־<span dir="ltr">Records</span>? (3) למי מרכזיות הקרבה הגבוהה ביותר (הגישה הממוצעת הטובה ביותר)?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">(1) 3 צעדים (למשל <span dir="ltr">Main → Admin → OR → Surg</span>). (2) 4 צעדים (<span dir="ltr">Lab → ER → ICU → Main → Records</span>). (3) בשדה התשובה בשקף: <span dir="ltr">Admin</span>.</div>
+        <aside class="callout callout-warn">
+          <p>בשקף יש סתירה: שדה התשובה אומר <span dir="ltr">Admin</span>, אבל טקסט ההסבר אומר <span dir="ltr">Main</span>, ״שמחובר ישירות ל־<span dir="ltr">Admin, ER, OR</span>״. אלה בעצם הקשתות של <span dir="ltr">Admin</span>. לפי החישוב, סכום המרחקים מ־<span dir="ltr">Admin</span> הוא 13 ומ־<span dir="ltr">Main</span> הוא 14, ולכן התשובה הנכונה היא <span dir="ltr">Admin</span>.</p>
+        </aside>
+        <div class="reveal-step"><strong>החישוב (שלנו, לא מהשקפים):</strong> מ־<span dir="ltr">Admin</span>: <span dir="ltr">ER, Main, OR</span> במרחק 1, ו־<span dir="ltr">Lab, ICU, Pharm, Records, Surg</span> במרחק 2. הסכום <span dir="ltr">3 + 10 = 13</span>.
+          מ־<span dir="ltr">Main</span>: <span dir="ltr">Admin, ICU, Pharm, Records</span> במרחק 1, <span dir="ltr">ER, OR</span> במרחק 2, <span dir="ltr">Lab, Surg</span> במרחק 3. הסכום <span dir="ltr">4 + 4 + 6 = 14</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 18–23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. נסו בעצמכם: תרגילים 4–5 (וקטור עצמי ו־PageRank)</h2>
+
+    <h3>תרגיל 4: מרכזיות וקטור עצמי בציטוטים אקדמיים</h3>
+    <p>
+      גרף מכוון של ציטוטים: <span dir="ltr">Prof. Star → Dr. A</span>, <span dir="ltr">Prof. Star → Dr. B</span>, <span dir="ltr">Dr. A → Dr. C</span>, <span dir="ltr">Dr. B → Dr. C</span>, <span dir="ltr">Dr. C → Dr. D</span>.
+      הרעיון בשקף: ציטוט מחוקר משפיע שווה יותר ממספר הציטוטים לבד.
+      (1) <span dir="ltr">Dr. C</span> מצוטט גם על ידי <span dir="ltr">Dr. A</span> וגם על ידי <span dir="ltr">Dr. B</span>. למי מרכזיות וקטור עצמי גבוהה יותר, ל־<span dir="ltr">Dr. C</span> או ל־<span dir="ltr">Dr. D</span>? (2) למה חשוב להיות מחובר לאנשים חשובים?
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">(1) <span dir="ltr">Dr. C</span>, כי הוא מחובר ליותר צמתים משפיעים. (2) קשרים לאנשים חשובים מגבירים את החשיבות שלך.</div>
+      </div>
+    </div>
+
+    <h3>תרגיל 5: PageRank של אתרים</h3>
+    <p>
+      גרף מכוון של קישורים: <span dir="ltr">Site A → Site B</span>, <span dir="ltr">Site A → Site C</span>, <span dir="ltr">Site B → Site D</span>, <span dir="ltr">Site C → Site D</span>.
+      הרעיון: דף חשוב אם דפים חשובים מקשרים אליו. (1) לאיזה אתר כנראה ה־PageRank הגבוה ביותר? (2) כמה קישורים נכנסים יש לו?
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">(1) <span dir="ltr">Site D</span>. (2) בשקף כתוב ״<span dir="ltr">Site D has incoming 3 links</span>״.</div>
+        <aside class="callout callout-warn">
+          <p>בשקף כתוב של־<span dir="ltr">Site D</span> יש 3 קישורים נכנסים, אבל לפי הציור יש לו 2: מ־<span dir="ltr">Site B</span> ומ־<span dir="ltr">Site C</span>. התשובה ״<span dir="ltr">Site D</span>״ עצמה נכונה.</p>
+        </aside>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 24–27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הכנה: אקסצנטריות, רדיוס, מרכז ופריפריה</h2>
+    <p>לפני ההגדרות המדויקות של המדדים, כמה מושגים שמבוססים על מרחקים (<span dir="ltr">d(u, v)</span> הוא אורך המסלול הקצר ביותר):</p>
+    <ul>
+      <li><span class="term" data-term="eccentricity">אקסצנטריות</span> (<span dir="ltr">Eccentricity</span>) של צומת <span dir="ltr">v</span>: המרחק המקסימלי ממנו לצומת אחר, <span dir="ltr">max<sub>u∈V</sub> d(u, v)</span>.</li>
+      <li><span class="term" data-term="diameter">קוטר</span> (<span dir="ltr">Diameter</span>): האקסצנטריות המקסימלית בגרף.</li>
+      <li><span class="term" data-term="radius">רדיוס</span> (<span dir="ltr">Radius</span>): האקסצנטריות המינימלית בגרף.</li>
+      <li><span class="term" data-term="central-point">נקודה מרכזית</span> (<span dir="ltr">Central point</span>): צומת שהאקסצנטריות שלו שווה לרדיוס.</li>
+      <li><span class="term" data-term="graph-center">מרכז הגרף</span> (<span dir="ltr">Graph center</span>): קבוצת הנקודות המרכזיות.</li>
+      <li><span class="term" data-term="periphery">פריפריה</span> (<span dir="ltr">Periphery</span>): קבוצת הצמתים שהאקסצנטריות שלהם שווה לקוטר.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/18-centrality/eccentricity.png" alt="שני עצים שבהם ליד כל צומת כתובה האקסצנטריות שלו. בעץ השמאלי רדיוס 2 וקוטר 4 עם נקודה מרכזית אחת, ובעץ הימני רדיוס 2 וקוטר 3 עם שתי נקודות מרכזיות באדום" loading="lazy">
+      <figcaption>אקסצנטריות של כל צומת; הנקודות האדומות הן נקודות מרכזיות · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 86</figcaption>
+    </figure>
+    <p>
+      בעץ השמאלי: הצומת האדום רחוק לכל היותר 2 מכולם, ולכן הרדיוס 2. שני העלים התחתונים רחוקים 4 זה מזה, ולכן הקוטר 4 והם הפריפריה.
+      בעץ הימני יש <strong>שתי</strong> נקודות מרכזיות (אקסצנטריות 2), הרדיוס 2 והקוטר 3.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 86–87 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מרכזיות דרגה וקרבה, על כוכב, מעגל וקו</h2>
+    <p>
+      ההרצאה מדגימה כל מדד על אותם שלושה גרפים של 7 צמתים: <strong>כוכב</strong> (מרכז <span dir="ltr">A</span> מחובר ל־<span dir="ltr">B</span> עד <span dir="ltr">G</span>),
+      <strong>מעגל</strong> (<span dir="ltr">A–B–C–D–E–F–G–A</span>) ו<strong>קו</strong> (<span dir="ltr">A–B–C–D–E–F–G</span>, כש־<span dir="ltr">A</span> ו־<span dir="ltr">G</span> בקצוות).
+    </p>
+    <p>
+      <strong>מרכזיות דרגה:</strong> <span dir="ltr">C<sub>D</sub>(v) = deg(v)</span>. בגרסה המנורמלת מחלקים ב־<span dir="ltr">n − 1</span>: <span dir="ltr">C*<sub>D</sub>(v) = deg(v) / (n − 1)</span>.
+      המוטיבציה: מהיר לחישוב, וטוב כ״קירוב ראשון״.
+    </p>
+    <p>
+      <strong>מרכזיות קרבה:</strong> כמה צומת <em>קרוב</em> לשאר הצמתים, לפי מסלולים קצרים ביותר:
+    </p>
+<pre><code>C_C(v)  = 1 / Σ_{u≠v} d(u, v)
+C*_C(v) = (n − 1) / Σ_{u≠v} d(u, v)      (normalized: multiply by n − 1)</code></pre>
+    <p>שימוש: מרכזיות קרבה גבוהה פירושה אינטראקציה מהירה עם האחרים, כלומר מפיץ מידע טוב.</p>
+    <table>
+      <thead><tr><th>גרף</th><th>מרכזיות דרגה</th><th>מרכזיות קרבה</th></tr></thead>
+      <tbody>
+        <tr><td>כוכב</td><td><span dir="ltr">C<sub>D</sub>(A) = 6</span>; כל עלה 1</td><td><span dir="ltr">C<sub>C</sub>(A) = 1/6</span>; כל עלה <span dir="ltr">1/11</span></td></tr>
+        <tr><td>מעגל</td><td>כולם 2</td><td>כולם <span dir="ltr">1/12</span></td></tr>
+        <tr><td>קו</td><td><span dir="ltr">A, G</span>: 1; <span dir="ltr">B</span> עד <span dir="ltr">F</span>: 2</td><td><span dir="ltr">A, G: 1/21</span>; <span dir="ltr">B, F: 1/16</span>; <span dir="ltr">C, E: 1/13</span>; <span dir="ltr">D: 1/12</span></td></tr>
+      </tbody>
+    </table>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">נסו: למה לעלה בכוכב יש קרבה 1/11, ול־B בקו 1/16?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>בכוכב:</strong> עלה נמצא במרחק 1 מ־<span dir="ltr">A</span>, ובמרחק 2 מכל אחד מחמשת העלים האחרים. הסכום <span dir="ltr">1 + 5·2 = 11</span>, ולכן <span dir="ltr">1/11</span>. ל־<span dir="ltr">A</span> עצמו: 6 צמתים במרחק 1, סכום 6, ולכן <span dir="ltr">1/6</span>.</div>
+        <div class="reveal-step"><strong>בקו:</strong> מ־<span dir="ltr">B</span> המרחקים הם <span dir="ltr">1</span> (ל־A), <span dir="ltr">1, 2, 3, 4, 5</span> (ל־C עד G). הסכום 16, ולכן <span dir="ltr">1/16</span>.</div>
+        <div class="reveal-step">(החישוב שלנו; התוצאות הן אלה שבשקפים.)</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>בקו, מרכזיות הדרגה לא מבחינה בין <span dir="ltr">B</span> ל־<span dir="ltr">D</span> (לשניהם 2), אבל מרכזיות הקרבה כן: הצומת האמצעי <span dir="ltr">D</span> הכי קרוב לכולם (<span dir="ltr">1/12</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 88–96 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מרכזיות תיווך: מי יושב על המסלולים</h2>
+    <p>מרכזיות תיווך סופרת כמה מסלולים קצרים ביותר עוברים דרך <span dir="ltr">v</span>:</p>
+<pre><code>C_B(v)  = Σ_{s≠t≠v} σ_st(v) / σ_st
+C*_B(v) = [2 / ((n−1)(n−2))] · C_B(v)      (normalized: divide by (n−1 choose 2))</code></pre>
+    <p>
+      כאן <span dir="ltr">σ<sub>st</sub></span> הוא מספר המסלולים הקצרים ביותר בין <span dir="ltr">s</span> ל־<span dir="ltr">t</span>, ו־<span dir="ltr">σ<sub>st</sub>(v)</span> הוא כמה מהם עוברים דרך <span dir="ltr">v</span>.
+      המוטיבציה: ההסתברות שתקשורת בין <span dir="ltr">s</span> ל־<span dir="ltr">t</span> תעבור דרך <span dir="ltr">v</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-centrality/line-betweenness.png" alt="גרף קו של שבעה צמתים A עד G, ולידו ערכי מרכזיות התיווך: A ו־G אפס, B ו־F חמש, C ו־E שמונה, ו־D תשע באדום" loading="lazy">
+      <figcaption>מרכזיות תיווך על הקו: הצומת האמצעי <span dir="ltr">D</span> מקבל 9 · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 100</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>גרף</th><th>מרכזיות תיווך (מהשקפים)</th></tr></thead>
+      <tbody>
+        <tr><td>כוכב</td><td><span dir="ltr">C<sub>B</sub>(A) = 15</span>; כל עלה 0</td></tr>
+        <tr><td>מעגל</td><td>כולם 3</td></tr>
+        <tr><td>קו</td><td><span dir="ltr">A, G: 0</span>; <span dir="ltr">B, F: 5</span>; <span dir="ltr">C, E: 8</span>; <span dir="ltr">D: 9</span></td></tr>
+      </tbody>
+    </table>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">נסו: מאיפה מגיעים 15 בכוכב ו־9 בקו?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>כוכב:</strong> בין כל שני עלים יש מסלול קצר אחד בלבד, והוא עובר דרך <span dir="ltr">A</span>. מספר זוגות העלים: <span dir="ltr">(6 choose 2) = 15</span>.</div>
+        <div class="reveal-step"><strong>קו:</strong> <span dir="ltr">D</span> נמצא בין <span dir="ltr">{A, B, C}</span> לבין <span dir="ltr">{E, F, G}</span>: <span dir="ltr">3 × 3 = 9</span> זוגות. <span dir="ltr">C</span> נמצא בין <span dir="ltr">{A, B}</span> לבין <span dir="ltr">{D, E, F, G}</span>: <span dir="ltr">2 × 4 = 8</span>. <span dir="ltr">B</span> בין <span dir="ltr">A</span> לחמשת האחרים: 5.</div>
+        <div class="reveal-step">(החישוב שלנו; התוצאות הן אלה שבשקפים.)</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>המרכז של כוכב מנצח בכל שלושת המדדים; במעגל כל הצמתים שווים; ובקו הצומת האמצעי <span dir="ltr">D</span> מנצח בקרבה ובתיווך, בזמן שבדרגה יש תיקו בין <span dir="ltr">B</span> ל־<span dir="ltr">F</span>.</p>
+    </aside>
+    <p>
+      <strong>סיבוכיות</strong> (לפי שקפי המרצה): מרכזיות דרגה <span dir="ltr">O(V)</span>, קרבה <span dir="ltr">O(V²)</span>, תיווך <span dir="ltr">O(V³)</span>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 14, 97–100 (עמ׳ 97–100: שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מרכזיות וקטור עצמי ושיטת החזקה</h2>
+    <p>
+      הרעיון במשפט אחד מהשקף: ״<strong>צומת חשוב אם הוא מחובר לצמתים חשובים</strong>״. זו הגדרה רקורסיבית: החשיבות שלי תלויה בחשיבות של השכנים שלי.
+      בגישה האיטרטיבית:
+    </p>
+<pre><code>x_i = (1/λ) · Σ_{j=1}^{n} a_ij · x_j</code></pre>
+    <p>
+      <span dir="ltr">a<sub>ij</sub></span> הוא האיבר במטריצת השכנות, ו־<span dir="ltr">λ</span> הוא הערך העצמי הגדול ביותר של <span dir="ltr">A</span>.
+      ה־PageRank של גוגל הוא גרסה מתקדמת יותר של אותו רעיון.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-centrality/g8-adjacency.png" alt="גרף של שמונה צמתים 0 עד 7: קבוצה עליונה 0, 1, 2, 3, גשר 3–4–5 ומשולש תחתון 5, 6, 7. לידו מטריצת השכנות כפול וקטור אחדות שווה וקטור הדרגות" loading="lazy">
+      <figcaption>מטריצת השכנות כפול וקטור של אחדות נותנת את מרכזיות הדרגה · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 102 (<span dir="ltr">Dr. Natarajan Meghanathan, Jackson State University</span>)</figcaption>
+    </figure>
+    <p>
+      <strong>צעד 0, מרכזיות דרגה כמכפלה:</strong> כשמכפילים את מטריצת השכנות בווקטור של אחדות, כל שורה סופרת את השכנים של הצומת.
+      התוצאה היא וקטור הדרגות <span dir="ltr">[3, 2, 3, 3, 2, 3, 2, 2]</span> (צמתים 0 עד 7). סיבוכיות בשקף: <span dir="ltr">Θ(V²)</span>.
+    </p>
+    <p>
+      <strong><span class="term" data-term="power-iteration">שיטת החזקה</span></strong> (<span dir="ltr">Power Iteration Method</span>): מכפילים את <span dir="ltr">A</span> בווקטור, מנרמלים, וחוזרים.
+    </p>
+    <table>
+      <thead><tr><th>איטרציה</th><th><span dir="ltr">A × x</span></th><th>ערך הנרמול</th><th>הווקטור המנורמל</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span dir="ltr">[3, 2, 3, 3, 2, 3, 2, 2]</span></td><td>7.21</td><td><span dir="ltr">[0.416, 0.277, 0.416, 0.416, 0.277, 0.416, 0.277, 0.277]</span></td></tr>
+        <tr><td>2</td><td><span dir="ltr">[1.109, 0.832, 1.109, 1.109, 0.832, 0.831, 0.693, 0.693]</span></td><td>2.59</td><td><span dir="ltr">[0.428, 0.321, 0.428, 0.428, 0.321, 0.321, 0.268, 0.268]</span></td></tr>
+        <tr><td>3</td><td><span dir="ltr">[1.177, 0.856, 1.284, 1.177, 0.749, 0.857, 0.589, 0.589]</span></td><td>2.67</td><td><span dir="ltr">[0.441, 0.321, 0.481, 0.441, 0.281, 0.321, 0.221, 0.221]</span></td></tr>
+        <tr><td>4</td><td><span dir="ltr">[1.243, 0.922, 1.203, 1.203, 0.762, 0.723, 0.542, 0.542]</span></td><td>2.64</td><td><span dir="ltr">[0.471, 0.349, 0.456, 0.456, 0.289, 0.274, 0.205, 0.205]</span></td></tr>
+      </tbody>
+    </table>
+    <p>אחרי 7 איטרציות מתקבל הווקטור העצמי הראשי:</p>
+    <table>
+      <thead><tr><th>צומת</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+      <tbody>
+        <tr><td>מרכזיות וקטור עצמי</td><td>0.489</td><td>0.364</td><td>0.489</td><td>0.467</td><td>0.264</td><td>0.232</td><td>0.155</td><td>0.155</td></tr>
+      </tbody>
+    </table>
+    <p>
+      מה רואים במספרים: צמתים 0 ו־2 הכי מרכזיים. לצומת 5 יש דרגה 3, כמו ל־0, 2 ו־3, אבל ציון נמוך (0.232), כי השכנים שלו לא חשובים.
+      אפילו צומת 4, עם דרגה 2 בלבד, מקבל יותר (0.264), כי הוא שכן של 3 החשוב. זה ההבדל בין ״כמה קשרים״ לבין ״איזה קשרים״.
+      סיבוכיות בשקף: <span dir="ltr">Θ(V³)</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף לא מסביר במילים מהו ״ערך הנרמול״. מהחישוב (שלנו) רואים שזה אורך הווקטור: באיטרציה 1, <span dir="ltr">√(9+4+9+9+4+9+4+4) = √52 ≈ 7.21</span>, וכל איבר מחולק בו, למשל <span dir="ltr">3/7.21 ≈ 0.416</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 101–104 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; הדוגמה: <span dir="ltr">Dr. Natarajan Meghanathan</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. דוגמה שנייה: שיטת החזקה על 5 צמתים</h2>
+    <p>
+      גרף של 5 צמתים, הקשתות <span dir="ltr">1–2, 2–4, 3–4, 3–5, 4–5</span> (מסלול <span dir="ltr">1–2–4</span> ומשולש <span dir="ltr">3–4–5</span>).
+      מתחילים מ־<span dir="ltr">X0 = [1, 1, 1, 1, 1]</span>.
+    </p>
+<pre><code>    1 2 3 4 5
+1 [ 0 1 0 0 0 ]
+2 [ 1 0 0 1 0 ]
+3 [ 0 0 0 1 1 ]
+4 [ 0 1 1 0 1 ]
+5 [ 0 0 1 1 0 ]</code></pre>
+    <p>נסו את איטרציה 1 לבד: כמה יוצא <span dir="ltr">A × X0</span>, ומה ערך הנרמול?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת האיטרציות מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>איטרציה 1:</strong> <span dir="ltr">A × X0 = [1, 2, 2, 3, 2]</span> (וקטור הדרגות). ערך הנרמול 4.69, והווקטור המנורמל <span dir="ltr">[0.213, 0.426, 0.426, 0.639, 0.426]</span>.</div>
+        <div class="reveal-step"><strong>איטרציה 2:</strong> <span dir="ltr">[0.426, 0.852, 1.065, 1.278, 1.065]</span>, נרמול 2.19, מנורמל <span dir="ltr">[0.195, 0.389, 0.486, 0.584, 0.486]</span>.</div>
+        <div class="reveal-step"><strong>איטרציה 3:</strong> <span dir="ltr">[0.389, 0.779, 1.07, 1.361, 1.07]</span>, נרמול 2.21, מנורמל <span dir="ltr">[0.176, 0.352, 0.484, 0.616, 0.484]</span>.</div>
+        <div class="reveal-step"><strong>איטרציה 4:</strong> <span dir="ltr">[0.352, 0.792, 1.100, 1.320, 1.100]</span>, נרמול 2.21: מתכנס.</div>
+        <div class="reveal-step"><strong>התוצאה:</strong> צומת 1 = 0.176, צומת 2 = 0.352, צומת 3 = 0.484, <strong>צומת 4 = 0.616</strong> (הכי מרכזי), צומת 5 = 0.484.</div>
+      </div>
+    </div>
+    <p>
+      <strong>כמה מהר זה מתכנס?</strong> ההתכנסות מעריכית: בכל איטרציה מתקרבים לגבול בפקטור קבוע, והיחס הזה הוא <span dir="ltr">|λ<sub>2</sub> / λ<sub>1</sub>|</span>,
+      כאשר <span dir="ltr">λ<sub>1</sub>, λ<sub>2</sub></span> הם שני הערכים העצמיים הדומיננטיים. גודל קשור: <span class="term" data-term="spectral-gap">הפער הספקטרלי</span>
+      (<span dir="ltr">spectral gap</span>) <span dir="ltr">|λ<sub>1</sub>| − |λ<sub>2</sub>|</span>, שיש לו שימושים בתורת הגרפים הספקטרלית, בזמן הערבוב של הילוכים מקריים ועוד.
+    </p>
+    <aside class="callout callout-key">
+      <p>שיטת החזקה: מכפילים את מטריצת השכנות בווקטור, מנרמלים, וחוזרים עד שהווקטור מפסיק להשתנות. ככל שהיחס <span dir="ltr">|λ<sub>2</sub>/λ<sub>1</sub>|</span> קטן יותר, ההתכנסות מהירה יותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 105–107 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. PageRank: מרכזיות וקטור עצמי לאינטרנט</h2>
+    <p>
+      איך מארגנים את הרשת? הניסיון הראשון היה ספריות אתרים שבני אדם ערכו (כמו <span dir="ltr">Yahoo!</span> של פעם). הניסיון השני היה חיפוש.
+      אבל אחזור מידע רגיל מתאים לאוסף קטן ואמין של מסמכים, והרשת ענקית ומלאה במסמכים לא אמינים ובספאם. לחיפוש ברשת יש שני אתגרים:
+    </p>
+    <ul>
+      <li><strong>במי לבטוח?</strong> הרעיון: דפים אמינים כנראה מצביעים זה על זה.</li>
+      <li><strong>מה המקור הכי רלוונטי?</strong> הרעיון: דפים שמכירים את המקורות הטובים יקשרו אליהם.</li>
+    </ul>
+    <p>
+      מכאן: <strong>דף חשוב אם ורק אם דפים חשובים ואמינים מצביעים אליו</strong>. זה מבנה רקורסיבי, בדיוק כמו מרכזיות וקטור עצמי.
+    </p>
+    <p>
+      <span class="term" data-term="random-surfer">מודל הגולש האקראי</span> (<span dir="ltr">Random Surfer</span>): מניחים שאנשים עוקבים אחרי קישורים באקראי,
+      ולפעמים מוותרים על החיפוש הנוכחי ומתחילים חיפוש חדש. (בשקף: הנחה טכנית שעוזרת להימנע ממקרי קצה.)
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-centrality/pagerank-formula.png" alt="נוסחת PageRank עם שני חיצים: אחד מצביע על d_out(j) ונקרא גורם נרמול, והשני על 1 פחות בטא ונקרא הסתברות לקפוץ לצומת אקראי. ברקע גרף מכוון של דפים A עד K" loading="lazy">
+      <figcaption>נוסחת PageRank והמשמעות של כל חלק · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 113 (<span dir="ltr">[Brin-Page '98]</span>)</figcaption>
+    </figure>
+    <p>נוסחת PageRank (בהנחה שאין ״מבויים״, דפים בלי קישורים יוצאים):</p>
+<pre><code>r_i = β · Σ_{j=1}^{n} (a_ji · r_j) / d_out(j)  +  (1 − β) · (1/n)</code></pre>
+    <ul>
+      <li><span dir="ltr">r<sub>i</sub></span>: ה־PageRank של דף <span dir="ltr">i</span>. <span dir="ltr">a<sub>ji</sub></span>: יש קישור מ־<span dir="ltr">j</span> ל־<span dir="ltr">i</span>. <span dir="ltr">n</span>: מספר הדפים.</li>
+      <li><span dir="ltr">d<sub>out</sub>(j)</span> הוא <strong>גורם הנרמול</strong>: הדרגה היוצאת של <span dir="ltr">j</span>. כך הדירוג של <span dir="ltr">j</span> מתחלק שווה בשווה בין כל הקישורים שלו.</li>
+      <li><span dir="ltr">(1 − β)</span> היא <strong>ההסתברות לקפוץ (״טלפורט״) לצומת אקראי</strong>, ולכן <span dir="ltr">β</span> היא ההסתברות ללכת אחרי קישור.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>בשקפים אין דוגמה מספרית של PageRank: הגרף של הדפים <span dir="ltr">A</span> עד <span dir="ltr">K</span> הוא רק איור (רואים בו ש־<span dir="ltr">B</span> ו־<span dir="ltr">E</span> מקבלים הכי הרבה קישורים), והתרגיל היחיד (תרגיל 5) איכותי.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>PageRank = מרכזיות וקטור עצמי לגרף מכוון, עם שני תיקונים: כל דף מחלק את הדירוג שלו בין הקישורים היוצאים (<span dir="ltr">d<sub>out</sub></span>), ובהסתברות <span dir="ltr">1 − β</span> הגולש קופץ לדף אקראי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 101, 109–113 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; <span dir="ltr">[Page, Brin, Motwani, Winograd '98]</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. סיכום המדדים, ושאלה מהכיתה: דרגה גבוהה זה לא הכול</h2>
+    <table>
+      <thead><tr><th>מדד</th><th>מה הוא מודד</th><th>שימוש</th></tr></thead>
+      <tbody>
+        <tr><td>דרגה</td><td>מספר הקשרים הישירים</td><td>פופולריות</td></tr>
+        <tr><td>תיווך</td><td>שליטה על מסלולים</td><td>מתווכים</td></tr>
+        <tr><td>קרבה</td><td>קרבה לכל הצמתים</td><td>גישה</td></tr>
+        <tr><td>וקטור עצמי</td><td>איכות הקשרים</td><td>יוקרה</td></tr>
+        <tr><td>PageRank</td><td>חשיבות מדפים חשובים</td><td>דירוג תוצאות חיפוש</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בשקף אחד ההרצאה מראה את אותה רשת (כ־200 צמתים) צבועה ארבע פעמים, לפי תיווך, קרבה, וקטור עצמי ודרגה, וכל צביעה מדגישה צמתים אחרים.
+      השאלה לכיתה, ״האם אפשר למצוא גרפים שבהם המדדים כמעט לא קשורים זה לזה, או אפילו הפוכים?״, נשארה בלי תשובה בשקפים.
+    </p>
+    <p>
+      <strong>שאלה (בעברית בשקף):</strong> תכננו רשת שבה הצומת עם הדרגה הגבוהה ביותר הוא <strong>לא</strong> הכי מרכזי מבחינת (1) קרבה, (2) תיווך.
+      נסו לחשוב על דוגמה לפני שאתם פותחים.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת שתי הדוגמאות מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>(1) קרבה.</strong> גרף של 7 צמתים: <span dir="ltr">0–5, 0–6, 0–3, 3–2, 2–1, 1–4</span> (לצומת 0 שני עלים, ואחריו שרשרת <span dir="ltr">0–3–2–1–4</span>).</div>
+        <table>
+          <thead><tr><th>צומת</th><th>0</th><th>3</th><th>2</th><th>1</th><th>4</th><th>5</th><th>6</th></tr></thead>
+          <tbody>
+            <tr><td>דרגה</td><td>3</td><td>2</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td></tr>
+            <tr><td>סכום מרחקים</td><td>12</td><td>11</td><td>12</td><td>15</td><td>20</td><td>17</td><td>17</td></tr>
+            <tr><td>קרבה</td><td>0.083333</td><td>0.090909</td><td>0.083333</td><td>0.066667</td><td>0.050000</td><td>0.058824</td><td>0.058824</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step">לצומת 0 הדרגה הגבוהה ביותר (3), אבל לצומת 3 הקרבה הגבוהה ביותר (<span dir="ltr">1/11 = 0.090909</span>), כי הוא יושב באמצע השרשרת.</div>
+        <div class="reveal-step"><strong>(2) תיווך.</strong> גרף ״משקולת״ של 7 צמתים: משולש <span dir="ltr">0–1–2</span>, גשר <span dir="ltr">2–3–4</span> ומשולש <span dir="ltr">4–5–6</span>.</div>
+        <table>
+          <thead><tr><th>צומת</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+          <tbody>
+            <tr><td>דרגה</td><td>2</td><td>2</td><td>3</td><td>2</td><td>3</td><td>2</td><td>2</td></tr>
+            <tr><td>תיווך (בשקף)</td><td>0.0</td><td>0.0</td><td>6.0</td><td>9.0</td><td>6.0</td><td>0.0</td><td>0.0</td></tr>
+          </tbody>
+        </table>
+        <div class="reveal-step">לצמתים 2 ו־4 הדרגה הגבוהה ביותר (3), אבל לצומת 3, עם דרגה 2 בלבד, התיווך הגבוה ביותר (9), כי כל מסלול בין שני המשולשים עובר דרכו (<span dir="ltr">3 × 3 = 9</span>).</div>
+        <aside class="callout callout-warn">
+          <p>בשקף כתוב שהתיווך של צמתים 2 ו־4 הוא 6.0, אבל לפי הנוסחה מסעיף 6 יוצא 8: צומת 2 יושב על המסלולים מ־<span dir="ltr">{0, 1}</span> אל <span dir="ltr">{3, 4, 5, 6}</span>, כלומר <span dir="ltr">2 × 4 = 8</span> זוגות. המסקנה לא משתנה: צומת 3 הכי גבוה.</p>
+        </aside>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>המרצה חזרה על המדדים שלוש פעמים בהרצאה (נוסחאות פשוטות, סיכום עם שימושים, ונוסחאות מלאות עם מספרים). כדאי לדעת לחשב דרגה, קרבה ותיווך ביד על גרף קטן, ולהסביר למה צומת עם הכי הרבה קשרים לא תמיד הכי מרכזי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 28, 108, 147–149 (עמ׳ 108: שקף של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>11. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף כוכב של 7 צמתים, מה מרכזיות התיווך של המרכז?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="6 היא הדרגה של המרכז, לא התיווך.">6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל זוג מתוך 6 העלים עובר דרך המרכז: (6 choose 2) = 15.">15</button></li>
+        <li><button data-feedback="1/6 היא מרכזיות הקרבה של המרכז.">1/6</button></li>
+        <li><button data-feedback="9 הוא התיווך של הצומת האמצעי בקו, לא של מרכז הכוכב.">9</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף קו A–B–C–D–E–F–G, איזה משפט נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בדרגה יש תיקו של B עד F (כולם 2), כך ש־D לא מנצח לבד.">D מנצח בכל שלושת המדדים לבד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. D מקבל קרבה 1/12 ותיווך 9, אבל בדרגה יש תיקו בין B ל־F.">D הכי גבוה בקרבה ובתיווך, ובדרגה יש תיקו בין B ל־F</button></li>
+        <li><button data-feedback="A ו־G הם קצוות: דרגה 1, קרבה 1/21 ותיווך 0, הכי נמוכים.">A ו־G הכי מרכזיים כי הם בקצוות</button></li>
+        <li><button data-feedback="כל הצמתים שווים במעגל, לא בקו.">כל הצמתים שווים בכל המדדים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהי מרכזיות הקרבה (הלא מנורמלת) של צומת שסכום המרחקים שלו לכל האחרים הוא 13?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. C_C(v) = 1 / Σ d(u, v) = 1/13 (כמו C ו־E בקו).">1/13</button></li>
+        <li><button data-feedback="13 הוא הסכום עצמו; מרכזיות הקרבה היא ההופכי שלו.">13</button></li>
+        <li><button data-feedback="זו הגרסה המנורמלת רק אם n − 1 = 6; השאלה שואלת על הלא מנורמלת.">6/13</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בנוסחה x_i = (1/λ) Σ a_ij x_j של מרכזיות וקטור עצמי, מהו λ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מספר הצמתים הוא n, לא λ.">מספר הצמתים בגרף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. λ הוא הערך העצמי הגדול ביותר של מטריצת השכנות A.">הערך העצמי הגדול ביותר של מטריצת השכנות</button></li>
+        <li><button data-feedback="ההסתברות ללכת אחרי קישור היא β בנוסחת PageRank.">ההסתברות ללכת אחרי קישור</button></li>
+        <li><button data-feedback="הדרגה הממוצעת לא מופיעה בנוסחה הזו.">הדרגה הממוצעת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף של 8 הצמתים (דוגמת שיטת החזקה), לצומת 5 דרגה 3 אבל מרכזיות וקטור עצמי נמוכה (0.232). למה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השיטה כן התכנסה: אחרי 7 איטרציות מתקבל הווקטור הראשי.">כי שיטת החזקה לא התכנסה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. וקטור עצמי מודד איכות של קשרים: השכנים של 5 (4, 6, 7) לא חשובים, בניגוד לשכנים של 0, 2 ו־3.">כי השכנים שלו לא חשובים</button></li>
+        <li><button data-feedback="הדרגה של 5 היא 3, כמו של 0, 2 ו־3.">כי הדרגה שלו נמוכה מכולם</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בנוסחת PageRank, מה התפקיד של d_out(j)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההסתברות לקפוץ לצומת אקראי היא (1 − β).">ההסתברות לקפוץ לדף אקראי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה גורם הנרמול: הדירוג של j מתחלק שווה בין כל הקישורים היוצאים שלו.">גורם נרמול: מחלק את הדירוג של j בין הקישורים היוצאים שלו</button></li>
+        <li><button data-feedback="מספר הקישורים הנכנסים של i לא מופיע כמכנה בנוסחה.">מספר הקישורים הנכנסים לדף i</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל בין קוטר לרדיוס?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הקוטר הוא האקסצנטריות המקסימלית, והרדיוס הוא המינימלית.">קוטר הוא האקסצנטריות הגדולה ביותר, ורדיוס הקטנה ביותר</button></li>
+        <li><button data-feedback="ההגדרה הפוכה: הרדיוס הוא המינימום והקוטר הוא המקסימום.">רדיוס הוא האקסצנטריות הגדולה ביותר, וקוטר הקטנה ביותר</button></li>
+        <li><button data-feedback="אין קשר כזה בהגדרות; בעץ הימני בשקף הרדיוס 2 והקוטר 3.">הקוטר תמיד פי 2 מהרדיוס</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי השקפים, באיזה קצב מתכנסת שיטת החזקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקצב לא נקבע לפי מספר הצמתים אלא לפי יחס הערכים העצמיים.">תמיד אחרי n איטרציות בדיוק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההתכנסות מעריכית, והיחס הוא |λ2/λ1|; גודל קשור הוא הפער הספקטרלי |λ1| − |λ2|.">מעריכית, ביחס |λ2/λ1|</button></li>
+        <li><button data-feedback="7 איטרציות הוא מה שנדרש בדוגמה של 8 הצמתים, לא כלל כללי.">תמיד אחרי 7 איטרציות</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

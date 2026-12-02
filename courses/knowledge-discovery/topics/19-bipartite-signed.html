@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>גרפים דו-צדדיים ואיזון מבני</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="19-bipartite-signed">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שני צדדים, ושני סוגי קשרים</h2>
+    <p>
+      בפרק הזה שני מבנים מיוחדים של רשתות, ובסוף מתברר שיש ביניהם קשר הדוק.
+    </p>
+    <ul>
+      <li><strong>גרף דו־צדדי:</strong> יש שני סוגים של צמתים, וקשתות רק בין סוג לסוג. למשל לקוחות ומוצרים, או סטודנטים וקורסים.</li>
+      <li><strong>רשת חתומה:</strong> לכל קשת יש סימן, חיובי (חבר, בעל ברית) או שלילי (אויב). השאלה היא מתי רשת כזו ״יציבה״, וכאן נכנסת תורת האיזון המבני: ״האויב של האויב שלי הוא חבר שלי״.</li>
+    </ul>
+    <p>
+      הקשר ביניהם: גם כדי לבדוק אם גרף הוא דו־צדדי, וגם כדי לבדוק אם רשת חתומה מאוזנת, מחלקים צמתים לשני צדדים בעזרת חיפוש לרוחב (<span dir="ltr">BFS</span>).
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 114–146 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. גרף דו־צדדי: הגדרה ושני משפטים</h2>
+    <p>
+      <span class="term" data-term="bipartite-graph">גרף דו־צדדי</span> (<span dir="ltr">Bipartite graph</span>): גרף <span dir="ltr">G</span> הוא דו־צדדי אם אפשר לחלק את הצמתים שלו לשתי קבוצות זרות
+      <span dir="ltr">U</span> ו־<span dir="ltr">V</span>, כך שכל הקשתות עוברות בין <span dir="ltr">U</span> ל־<span dir="ltr">V</span>. אין אף קשת בתוך אותה קבוצה.
+    </p>
+    <p>בשקף שני משפטים, שההוכחות שלהם ניתנו על הלוח (הן לא בשקפים):</p>
+    <ol>
+      <li>גרף הוא דו־צדדי <strong>אם ורק אם</strong> אין בו מעגלים באורך אי־זוגי.</li>
+      <li>גרף הוא דו־צדדי <strong>אם ורק אם</strong> אפשר לצבוע את הצמתים שלו בשני צבעים (כך שלשני שכנים אין אותו צבע).</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>דו־צדדי ⇔ אין מעגל באורך אי־זוגי ⇔ אפשר לצבוע בשני צבעים. משולש, למשל, הוא מעגל באורך 3, ולכן גרף עם משולש אף פעם לא דו־צדדי.</p>
+    </aside>
+    <p>
+      <strong>איפה פוגשים גרפים כאלה?</strong> כשיש שני סוגים של צמתים: צרכנים ומוצרים (אמזון), משתמשים ותוכן (אינסטגרם, יוטיוב), קורסים וסטודנטים.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 67, 114–115, 117 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. איך בודקים אם גרף דו־צדדי: BFS וצביעה לסירוגין</h2>
+    <p>האלגוריתם מהשקף, בשלושה צעדים:</p>
+    <ol>
+      <li>מתחילים <span class="term" data-term="bfs">חיפוש לרוחב</span> (<span dir="ltr">BFS</span>) מצומת כלשהו <span dir="ltr">v</span>, וצובעים את הצמתים בצבעים מתחלפים לפי המרחק שלהם מ־<span dir="ltr">v</span>.</li>
+      <li>אם לצומת כלשהו <span dir="ltr">u</span> יש שכן באותו צבע: <strong>דוחים</strong> (הגרף לא דו־צדדי).</li>
+      <li>ממשיכים עד שכל הגרף צבוע. אם יש יותר מרכיב קשיר אחד, חוזרים על התהליך בנפרד בכל רכיב.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/19-bipartite-signed/bfs-bipartite.png" alt="צומת התחלה כחול משמאל, ואחריו שלוש שכבות של BFS: שכבה 1 לבנה, שכבה 2 כחולה, שכבה 3 לבנה. כל הקשתות מחברות שכבות סמוכות, ולכן הצביעה תקינה" loading="lazy">
+      <figcaption>צביעה לפי שכבות ה־<span dir="ltr">BFS</span>: הקשתות רק בין שכבות סמוכות, ולכן אין שני שכנים באותו צבע · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 116</figcaption>
+    </figure>
+    <p>
+      למה זה עובד? צומת בשכבה זוגית מקבל צבע אחד, ובשכבה אי־זוגית את הצבע השני. אם יש קשת בין שני צמתים באותו צבע, היא סוגרת מעגל באורך אי־זוגי,
+      ולפי המשפט הגרף לא דו־צדדי.
+    </p>
+    <aside class="callout callout-note">
+      <p>את אותו רעיון בדיוק נפגוש בסעיף 9, כשנבדוק אם רשת חתומה מאוזנת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 115–116 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. רשת מקופלת: מגרף דו־צדדי לגרף של צד אחד</h2>
+    <p>
+      <span class="term" data-term="folded-network">רשת מקופלת</span> (<span dir="ltr">Folded network</span>): לוקחים רק את הצמתים של צד אחד, <span dir="ltr">U</span>,
+      ומחברים שני צמתים <span dir="ltr">u, v ∈ U</span> <strong>אם ורק אם יש להם שכן משותף</strong> בצד השני.
+      דוגמה מהשקף: קניות משותפות באמזון. שני לקוחות מחוברים ברשת המקופלת אם קנו מוצר משותף.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/19-bipartite-signed/folded-network.png" alt="למעלה גרף דו־צדדי: חמישה צמתים אדומים A עד E בצד U וארבעה ירוקים בצד V. למטה הגרסה המקופלת: הקשתות A–B, A–E, A–D, B–E, B–C ו־E–D בין הצמתים האדומים" loading="lazy">
+      <figcaption>גרף דו־צדדי והגרסה המקופלת שלו · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 117</figcaption>
+    </figure>
+    <p>
+      בגרסה המקופלת שבשקף יש 6 קשתות בין הצמתים האדומים: <span dir="ltr">A–B, A–E, A–D, B–E, B–C, E–D</span>.
+      כל קשת כזו אומרת ששני הצמתים חולקים לפחות שכן ירוק אחד.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 117 (שקף של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. רשתות חתומות ותורת האיזון של Heider</h2>
+    <p>
+      <span class="term" data-term="signed-network">רשת חתומה</span> (<span dir="ltr">Signed network</span>) היא רשת שבה הקשרים יכולים להיות <strong>חיוביים</strong> או <strong>שליליים</strong>
+      (ביקורות, פוליטיקה ועוד). היא יכולה להיות מכוונת או לא מכוונת. המטרה בהרצאה: להבין את הדינמיקה שמתחת לרשת.
+    </p>
+    <ul>
+      <li>קשת <strong>חיובית</strong>: חבר, בעל ברית, רגש חיובי.</li>
+      <li>קשת <strong>שלילית</strong>: אויב, רגש שלילי.</li>
+      <li>דוגמאות: כיתה בבית ספר, מפלגות פוליטיות, יחסים בין מדינות.</li>
+    </ul>
+    <p>
+      בהרצאה מתמקדים במקרה שבו הרשת היא <strong>גרף מלא</strong>: בין כל שני צמתים יש קשת, חיובית או שלילית (יש תאוריה מעניינת גם למקרה הלא מלא, ונגיע אליה בסעיף 9).
+    </p>
+    <p>
+      <span class="term" data-term="structural-balance">תורת האיזון המבני</span> (<span dir="ltr">Structural Balance</span>) מתחילה במשפט העתיק ״האויב של האויב שלי הוא חבר שלי״.
+      <span dir="ltr">Heider</span> (1946) היה הראשון שחקר באופן שיטתי את ההיבטים האלה של מדע הרשתות. השלימו לבד:
+    </p>
+    <ul>
+      <li>חבר של חבר הוא ___</li>
+      <li>אויב של אויב הוא ___</li>
+      <li>אויב של חבר הוא ___</li>
+    </ul>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">חבר של חבר הוא <strong>חבר</strong>.</div>
+        <div class="reveal-step">אויב של אויב הוא <strong>חבר</strong>.</div>
+        <div class="reveal-step">אויב של חבר הוא <strong>אויב</strong>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 63, 118–122 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; <span dir="ltr">[Heider'46]</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. משולשים מאוזנים ורשתות מאוזנות</h2>
+    <p>
+      משולש ברשת חתומה הוא שלושה אנשים וכל שלושת היחסים ביניהם. יש ארבעה מקרים: 0, 1, 2 או 3 קשתות שליליות. נסו להחליט לבד, לפי הכללים של <span dir="ltr">Heider</span>, אילו מהם ״הגיוניים״ (מאוזנים).
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <figure class="pdf-figure">
+          <img src="../figures/19-bipartite-signed/balanced-triangles.png" alt="ארבעה משולשים: במסגרת ירוקה מאוזנים, עם אפס שליליות ועם שתי שליליות; במסגרת אדומה לא מאוזנים, עם שלילית אחת ועם שלוש שליליות" loading="lazy">
+          <figcaption>מאוזנים: 0 או 2 קשתות שליליות. לא מאוזנים: 1 או 3 · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 125</figcaption>
+        </figure>
+        <div class="reveal-step"><strong>0 שליליות</strong> (שלושה חברים): מאוזן. <strong>2 שליליות</strong> (שני חברים עם אויב משותף): מאוזן, ״אויב של אויב הוא חבר״.</div>
+        <div class="reveal-step"><strong>שלילית אחת</strong>: לא מאוזן. אני חבר של שניים שהם אויבים זה של זה, וזה מתח. <strong>3 שליליות</strong>: לא מאוזן. שני אויבים של אותו אויב היו אמורים להיות חברים.</div>
+      </div>
+    </div>
+    <p>
+      <span class="term" data-term="balanced-triangle">משולש מאוזן</span> (<span dir="ltr">balanced</span>): משולש הוא מאוזן אם ורק אם מספר הקשתות השליליות בו <strong>זוגי</strong>.
+      <span class="term" data-term="balanced-network">רשת מאוזנת</span>: רשת היא מאוזנת אם ורק אם <strong>כל</strong> משולש בה מאוזן.
+    </p>
+    <p>נסו: אילו משתי הרשתות האלה (גרפים מלאים על <span dir="ltr">A, B, C, D</span>) מאוזנת?</p>
+    <table>
+      <thead><tr><th>קשת</th><th><span dir="ltr">A–B</span></th><th><span dir="ltr">A–C</span></th><th><span dir="ltr">A–D</span></th><th><span dir="ltr">B–C</span></th><th><span dir="ltr">B–D</span></th><th><span dir="ltr">C–D</span></th></tr></thead>
+      <tbody>
+        <tr><td>רשת שמאלית</td><td>−</td><td>+</td><td>−</td><td>+</td><td>+</td><td>−</td></tr>
+        <tr><td>רשת ימנית</td><td>+</td><td>−</td><td>−</td><td>−</td><td>−</td><td>+</td></tr>
+      </tbody>
+    </table>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה מהשקף</button>
+      <div class="reveal-body" hidden>
+        <figure class="pdf-figure">
+          <img src="../figures/19-bipartite-signed/balanced-networks.png" alt="שתי רשתות מלאות על ארבעה צמתים A, B, C, D עם סימני פלוס ומינוס על הקשתות. השמאלית מסומנת לא מאוזנת באדום, והימנית מאוזנת בירוק" loading="lazy">
+          <figcaption>הרשת השמאלית לא מאוזנת, הימנית מאוזנת · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 127</figcaption>
+        </figure>
+        <div class="reveal-step"><strong>שמאלית: לא מאוזנת.</strong> מספיק משולש אחד רע: במשולש <span dir="ltr">A–B–C</span> הסימנים <span dir="ltr">−, +, +</span>, כלומר שלילית אחת.</div>
+        <div class="reveal-step"><strong>ימנית: מאוזנת.</strong> בכל משולש יש 0 או 2 שליליות. והיא מתחלקת לשתי קבוצות: <span dir="ltr">{A, B}</span> ו־<span dir="ltr">{C, D}</span>, חברים בתוך כל קבוצה ואויבים בין הקבוצות.</div>
+        <div class="reveal-step">(הבדיקה של המשולשים היא שלנו; התשובות ״מאוזנת / לא מאוזנת״ מהשקף.)</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 123–127, 145 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; עמ׳ 145 בעברית)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. קואליציות ומשפט האיזון</h2>
+    <p>
+      השאלה לכיתה אחרי הדוגמה: ״מה המאפיינים המבניים של רשתות מאוזנות?״. התשובה בשקף הבא, דרך מבט מנקודת המבט של צומת אחד <span dir="ltr">A</span> ברשת מאוזנת:
+    </p>
+    <ul>
+      <li><span dir="ltr">L</span> = החברים של <span dir="ltr">A</span> (כולל <span dir="ltr">A</span> עצמו). <span dir="ltr">R</span> = האויבים של <span dir="ltr">A</span>.</li>
+      <li>כל שני צמתים ב־<span dir="ltr">L</span> הם חברים (חבר של חבר).</li>
+      <li>כל שני צמתים ב־<span dir="ltr">R</span> הם חברים (אויב של אויב).</li>
+      <li>כל צומת ב־<span dir="ltr">L</span> הוא אויב של כל צומת ב־<span dir="ltr">R</span> (אויב של חבר).</li>
+    </ul>
+    <p>
+      בדוגמה בשקף: <span dir="ltr">L = {A, B, C}</span> ו־<span dir="ltr">R = {D, E}</span>.
+      מכאן המשפט, שמופיע בשקפים בעברית:
+    </p>
+    <aside class="callout callout-key">
+      <p><strong>משפט:</strong> רשת מלאה היא מאוזנת אם ורק אם אפשר לחלק אותה לחלק אחד או לשני חלקים, כך שכל הקשתות בתוך חלק מסומנות ב־+, וכל הקשתות בין חלקים שונים מסומנות ב־−.</p>
+    </aside>
+    <p>
+      לחלקים האלה קוראים <span class="term" data-term="coalitions">קואליציות</span> (<span dir="ltr">Coalitions</span>). חלק אחד בלבד פירושו שכולם חברים של כולם; שני חלקים פירושם שני ״מחנות״.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה הדגישה את שרשרת ההגדרות: משולש מאוזן אם ורק אם מספר השליליות זוגי; רשת מאוזנת אם ורק אם כל משולש מאוזן; ורשת מלאה מאוזנת אם ורק אם היא מתחלקת לקואליציה אחת או שתיים. המשפט מופיע בשקף בעברית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 127–128, 145–146 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; עמ׳ 145–146 בעברית)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. דוגמה: יחסים בינלאומיים ב־1971</h2>
+    <p>
+      השאלה בשקף: כשבנגלדש קיבלה עצמאות מפקיסטן ב־1971, ארצות הברית תמכה בפקיסטן. <strong>למה?</strong>
+      ההרצאה בונה את התשובה צעד אחרי צעד, קשת אחת בכל שקף. הקשרים הידועים:
+    </p>
+    <ul>
+      <li>פקיסטן – בנגלדש: אויבים.</li>
+      <li>ברית המועצות – סין: אויבים.</li>
+      <li>סין – הודו: אויבים.</li>
+      <li>הודו – פקיסטן: אויבים.</li>
+      <li>ארצות הברית – סין: חברים.</li>
+    </ul>
+    <p>נסו להסיק לבד: מה היחס בין סין לפקיסטן, ומה בין ארצות הברית לפקיסטן?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת הפתרון מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> סין היא אויבת של הודו, והודו אויבת של פקיסטן. אויב של אויב הוא חבר, ולכן <strong>סין חברה של פקיסטן</strong>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> ארצות הברית חברה של סין, וסין חברה של פקיסטן. חבר של חבר הוא חבר, ולכן <strong>ארצות הברית תמכה בפקיסטן</strong>.</div>
+        <div class="reveal-step">בשקף האחרון נגזרת גם קשת שלילית בין סין לבנגלדש (אויב של חבר הוא אויב).</div>
+        <figure class="pdf-figure">
+          <img src="../figures/19-bipartite-signed/international-relations.png" alt="שישה דגלים: פקיסטן, בנגלדש, סין, הודו, ארצות הברית וברית המועצות. קווים אדומים הם איבה וקווים ירוקים הם ידידות; הקווים המקווקווים נגזרו: סין–פקיסטן וארצות הברית–פקיסטן בירוק, סין–בנגלדש באדום" loading="lazy">
+          <figcaption>הרשת המלאה אחרי הגזירה: ״ארצות הברית תמכה בפקיסטן״ · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 136</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p>
+      אחרי הדוגמה מופיעים שני שקפים בשם ״<span dir="ltr">Is the world really that simple?</span>״, עם פוסט של דונלד טראמפ על סוריה.
+      השקפים לא מנסחים את המסקנה במילים; הכותרת רומזת שבעולם האמיתי בריתות משתנות ולא תמיד מצייתות לכללים המסודרים.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 129–139 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. איזון ברשת לא מלאה, ואלגוריתם לבדיקה</h2>
+    <p>
+      ברשת כללית (לא מלאה) חסרות קשתות, אז אי אפשר לבדוק ״כל משולש״. ההגדרה בשקף: רשת כללית היא מאוזנת אם
+      <strong>אפשר לחלק אותה לשתי קואליציות</strong>, או באופן שקול, אם <strong>אפשר למלא את כל הקשתות החסרות</strong> כך שהרשת תהיה מאוזנת.
+      בדוגמה בשקף, מחומש עם הקשתות <span dir="ltr">1–2 (+), 1–5 (−), 2–3 (−), 3–4 (+), 4–5 (+)</span> מתחלק לקואליציות <span dir="ltr">X = {3, 4, 5}</span> ו־<span dir="ltr">Y = {1, 2}</span>.
+    </p>
+    <p><strong>האלגוריתם לבדיקה אם רשת מאוזנת</strong> (חמישה צעדים):</p>
+    <ol>
+      <li>מוצאים רכיבים קשירים לפי קשתות <strong>+</strong> בלבד.</li>
+      <li>אם בתוך רכיב + יש קשת −: הרשת <strong>לא מאוזנת</strong> (שני חברים שהם גם אויבים).</li>
+      <li>הופכים כל רכיב ל<span class="term" data-term="super-node">צומת־על</span> (<span dir="ltr">super-node</span>).</li>
+      <li>מחברים שני צמתי־על אם יש ביניהם קשת −.</li>
+      <li>משייכים את צמתי־העל לשני צדדים בעזרת <span dir="ltr">BFS</span>. אם שני צמתי־על מחוברים קיבלו את אותו צד, הרשת לא מאוזנת.</li>
+    </ol>
+    <p>
+      צעד 5 הוא בדיוק בדיקת דו־צדדיות מסעיף 3, על הגרף של צמתי־העל. לכן: מעגל של קשתות − באורך <strong>זוגי</strong> אפשר לחלק לשני צדדים,
+      ומעגל באורך <strong>אי־זוגי</strong> אי אפשר, והרשת לא מאוזנת.
+    </p>
+    <p>
+      <strong>הדוגמה בשקפים:</strong> רשת של 15 צמתים. בצעד 1 מוצאים את רכיבי ה־+: <span dir="ltr">{1, 2, 3, 5}</span>, <span dir="ltr">{4}</span>, <span dir="ltr">{6, 8}</span>, <span dir="ltr">{7, 9, 10, 12, 13}</span>, <span dir="ltr">{11}</span>, <span dir="ltr">{14}</span>, <span dir="ltr">{15}</span>,
+      כלומר 7 צמתי־על. אחר כך מחברים אותם בקשתות − ומריצים <span dir="ltr">BFS</span>:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/19-bipartite-signed/balance-bfs.png" alt="שבעה צמתי־על A עד G מחוברים בקשתות שליליות, וליד כל אחד הצד שקיבל ב־BFS, L או R. בין C ל־D, ששניהם קיבלו L, יש סימן איקס אדום" loading="lazy">
+      <figcaption>שיוך צמתי־העל לצדדים: <span dir="ltr">C</span> ו־<span dir="ltr">D</span> מחוברים ושניהם בצד <span dir="ltr">L</span>, ולכן הרשת לא מאוזנת · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 144</figcaption>
+    </figure>
+    <p>
+      התוצאה בשקף: <span dir="ltr">A = L, B = R, E = R, C = L, D = L, F = L, G = R</span>. הקשת <span dir="ltr">C–D</span> מחברת שני צמתי־על באותו צד, ולכן <strong>הרשת לא מאוזנת</strong>.
+      הסיבה (ההסבר שלנו): <span dir="ltr">A–B–C–D–E–A</span> הוא מעגל של קשתות − באורך 5, אי־זוגי.
+    </p>
+    <aside class="callout callout-key">
+      <p>בדיקת איזון = מכווצים כל רכיב של קשתות + לצומת־על, ואז בודקים אם גרף צמתי־העל (עם קשתות −) הוא דו־צדדי. מעגל − באורך אי־זוגי פירושו רשת לא מאוזנת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 137, 140–144 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה גרף בוודאות <strong>אינו</strong> דו־צדדי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מעגל באורך 4 הוא מעגל זוגי, ואפשר לצבוע אותו בשני צבעים לסירוגין.">מעגל של 4 צמתים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. משולש הוא מעגל באורך 3, אי־זוגי, וגרף דו־צדדי לא מכיל מעגלים אי־זוגיים.">גרף שיש בו משולש</button></li>
+        <li><button data-feedback="קו (מסלול) הוא עץ בלי מעגלים בכלל, ולכן הוא דו־צדדי.">קו של 7 צמתים</button></li>
+        <li><button data-feedback="כוכב הוא דו־צדדי: המרכז בצד אחד וכל העלים בצד השני.">כוכב של 7 צמתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באלגוריתם ה־BFS לבדיקת דו־צדדיות, מתי דוחים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גרף לא קשיר לא נדחה: פשוט מריצים את הבדיקה בנפרד בכל רכיב.">כשיש יותר מרכיב קשיר אחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שכן באותו צבע פירושו קשת שסוגרת מעגל אי־זוגי.">כשלצומת יש שכן באותו צבע</button></li>
+        <li><button data-feedback="מספר השכבות לא קובע. מה שקובע הוא קשת בין שני צמתים באותו צבע.">כשיש יותר משלוש שכבות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ברשת מקופלת של לקוחות (מגרף דו־צדדי של לקוחות ומוצרים), מתי שני לקוחות מחוברים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. u ו־v מחוברים ברשת המקופלת אם ורק אם יש להם שכן משותף, כאן מוצר שקנו שניהם.">כשהם קנו לפחות מוצר משותף אחד</button></li>
+        <li><button data-feedback="בגרף דו־צדדי אין קשתות ישירות בין לקוחות; הקיפול יוצר אותן מהשכנים המשותפים.">כשיש ביניהם קשת בגרף הדו־צדדי</button></li>
+        <li><button data-feedback="ההגדרה לא דורשת שקנו בדיוק אותם מוצרים; מספיק שכן משותף אחד.">רק כשהם קנו בדיוק אותם מוצרים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה משולש מאוזן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שלילית אחת היא מספר אי־זוגי: אני חבר של שני אויבים, וזה לא מאוזן.">שתי קשתות + וקשת − אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שתי שליליות זה מספר זוגי: שני חברים עם אויב משותף.">קשת + אחת ושתי קשתות −</button></li>
+        <li><button data-feedback="שלוש שליליות זה מספר אי־זוגי, ולכן לא מאוזן.">שלוש קשתות −</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי המשפט, רשת חתומה מלאה מאוזנת אם ורק אם:</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רשת מאוזנת יכולה להכיל הרבה קשתות שליליות, למשל כל הקשתות בין שתי הקואליציות.">אין בה אף קשת שלילית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. חלק אחד או שניים, + בתוך כל חלק ו־− בין החלקים.">אפשר לחלק אותה לחלק אחד או לשניים, עם + בתוך כל חלק ו־− בין החלקים</button></li>
+        <li><button data-feedback="אין דרישה למספר שווה; המשפט מדבר על סימני הקשתות בתוך החלקים וביניהם.">מספר הקשתות החיוביות שווה למספר השליליות</button></li>
+        <li><button data-feedback="המשפט מאפשר לכל היותר שני חלקים. שלוש קואליציות של אויבים יוצרות משולש עם שלוש שליליות.">אפשר לחלק אותה לשלוש קואליציות או יותר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה של 1971: ארצות הברית חברה של סין, סין אויבת של הודו, והודו אויבת של פקיסטן. מה נגזר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="סין היא אויבת של אויבת פקיסטן (הודו), ולכן חברה של פקיסטן, לא אויבת.">סין אויבת של פקיסטן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אויב של אויב הוא חבר (סין–פקיסטן), וחבר של חבר הוא חבר (ארצות הברית–פקיסטן).">סין חברה של פקיסטן, ולכן ארצות הברית תמכה בפקיסטן</button></li>
+        <li><button data-feedback="הודו ופקיסטן הן אויבות בדוגמה, וזה נתון, לא מסקנה.">הודו חברה של פקיסטן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באלגוריתם לבדיקת איזון, מה מסמן מיד שהרשת לא מאוזנת, עוד לפני ה־BFS?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בתוך רכיב + כולם צריכים להיות באותה קואליציה, אז קשת − בתוכו סותרת את האיזון.">קשת − בתוך רכיב של קשתות +</button></li>
+        <li><button data-feedback="קשתות − בין רכיבים שונים הן בדיוק מה שמחברים בגרף צמתי־העל; הן לא בעיה בפני עצמן.">קשת − בין שני רכיבים שונים</button></li>
+        <li><button data-feedback="ריבוי רכיבים הוא מצב רגיל; כל רכיב הופך לצומת־על.">יותר משני רכיבים של קשתות +</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

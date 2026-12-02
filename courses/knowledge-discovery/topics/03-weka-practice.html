@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תרגול מעשי: לקוחות, גולף ו-WEKA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="03-weka-practice">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: ששת השלבים בידיים</h2>
+    <p>
+      בשני הפרקים הקודמים למדנו מהו תהליך ה-<span class="term" data-term="kdd">KDD</span> ומה המשימות של כריית נתונים.
+      בפרק הזה עושים את זה בפועל, כמו בשיעור: שני תרגילים על נתוני לקוחות, ואחריהם עץ החלטה ראשון בתוכנה בשם WEKA.
+    </p>
+    <p>
+      כל התרגילים בנויים על אותו שלד: שלב מקדים של <span class="term" data-term="understanding-the-domain">הבנת התחום</span>,
+      ואחריו ששת השלבים: בחירה, ניקוי, שינוי, כרייה, הערכה והצגה. אם תתרגלו את השלד הזה על כמה סטים של נתונים, הוא יישב לכם בראש למבחן.
+    </p>
+    <aside class="callout callout-key">
+      <p>בכל תרגיל שואלים את אותן שאלות לפי הסדר: מה המטרה? אילו עמודות רלוונטיות? מה צריך לנקות? איך כדאי לשנות את הנתונים? אילו דפוסים יש? האם הם אמיתיים? ואיך מציגים אותם?</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 45–57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. תרגיל 1: חנות מקוונת</h2>
+    <p>
+      התרגיל הראשון בנוי כדף אינטראקטיבי עם שעון של 30 דקות. התרחיש: אתם אנליסטים בחנות מקוונת שמוכרת מוצרי אלקטרוניקה, והמנהלת רוצה להבין שלושה דברים:
+    </p>
+    <ul>
+      <li>אילו מוצרים נקנים יחד?</li>
+      <li>מי הלקוחות הטובים ביותר?</li>
+      <li>איך לשפר את המכירות?</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/03-weka-practice/exercise1-page.png" alt="דף התרגיל המעשי: לשוניות לשלבים, שעון של 30 דקות, כפתורי התחלה, השהיה ואתחול, והתרחיש של החנות המקוונת" loading="lazy">
+      <figcaption>דף התרגיל המעשי: גילוי ידע במסדי נתונים · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 45</figcaption>
+    </figure>
+    <p>אלה נתוני ההזמנות בתרגיל:</p>
+    <table>
+      <thead><tr><th>מספר הזמנה</th><th>שם לקוח</th><th>גיל</th><th>מוצרים</th><th>סכום</th><th>עיר</th><th>תאריך</th></tr></thead>
+      <tbody>
+        <tr><td>1001</td><td>יוסי כהן</td><td>28</td><td>מחשב נייד, עכבר</td><td>3500</td><td>תל אביב</td><td>2024-01-15</td></tr>
+        <tr><td>1002</td><td>שרה לוי</td><td>NULL</td><td>אוזניות</td><td>299</td><td>ירושלים</td><td>2024-01-16</td></tr>
+        <tr><td>1003</td><td>דוד מזרחי</td><td>35</td><td>טלפון, מטען, כיסוי</td><td>2800</td><td>חיפה</td><td>2024-01-16</td></tr>
+        <tr><td>1004</td><td>רחל אברהם</td><td>45</td><td>טאבלט</td><td>-50</td><td>באר שבע</td><td>2024-01-17</td></tr>
+        <tr><td>1005</td><td>יוסי כהן</td><td>28</td><td>מקלדת</td><td>350</td><td>תל אביב</td><td>2024-01-18</td></tr>
+        <tr><td>1006</td><td></td><td>22</td><td>מחשב נייד, תיק</td><td>4200</td><td>תל אביב</td><td>2024-01-19</td></tr>
+      </tbody>
+    </table>
+    <p>המשימות, לפי השלבים ועם הזמן שהוקצב לכל אחד:</p>
+    <table>
+      <thead><tr><th>שלב</th><th>זמן</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td>מקדים: הבנת התחום</td><td>5 דקות</td><td>מהי המטרה העסקית? איזה סוג ידע אנחנו מחפשים? מה הקריטריונים להצלחה?</td></tr>
+        <tr><td>1. בחירת נתונים</td><td>3 דקות</td><td>אילו עמודות רלוונטיות למטרה ואילו לא? טיפ: חשבו איזה מידע יכול לעזור לחזות התנהגות קנייה.</td></tr>
+        <tr><td>2. ניקוי נתונים</td><td>7 דקות</td><td>זהו בעיות: ערכים חסרים (<span dir="ltr">NULL</span>, ריק), ערכים חריגים או לא הגיוניים, כפילויות, פורמטים לא עקביים. הציעו פתרון לכל בעיה.</td></tr>
+        <tr><td>3. טרנספורמציה</td><td>5 דקות</td><td>צרו קטגוריות גיל: צעיר (18–30), בוגר (31–50), מבוגר (51+). חלקו לקוחות לפי סכום קנייה: קטן, בינוני, גדול. ספרו כמה מוצרים יש בכל הזמנה.</td></tr>
+        <tr><td>4. כריית נתונים</td><td>7 דקות</td><td>חוקי קשר: אילו מוצרים נקנים יחד? אשכולות: אילו סוגי לקוחות יש? דפוסים: האם יש מגמות לפי עיר או גיל?</td></tr>
+        <tr><td>5. הערכה</td><td>3 דקות</td><td>מה למדנו? האם הדפוסים הגיוניים? מה ההמלצות העסקיות לחנות?</td></tr>
+        <tr><td>6. הצגת התוצאות</td><td>לא צוין</td><td>באיזה אופן נציג את התוצאות: היסטוגרמה, טבלה וכו׳?</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בלשוניות של הדף האינטראקטיבי השלבים ממוספרים 1 עד 6 כשהבנת הבעיה היא 1. בשקפים עצמם המרצה סימנה את הבנת התחום כ"שלב מקדים", כמו בכל הקורס.</p>
+    </aside>
+    <p>נסו לבד את שלב הניקוי: אילו בעיות יש בטבלה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <p>פתרון שלנו, לא מהשקפים (בשקפים אין תשובות לתרגיל 1), לפי סוגי הבעיות שהתרגיל מונה:</p>
+        <div class="reveal-step"><strong>ערך חסר:</strong> בהזמנה 1002 הגיל הוא <span dir="ltr">NULL</span>.</div>
+        <div class="reveal-step"><strong>ערך ריק:</strong> בהזמנה 1006 אין שם לקוח.</div>
+        <div class="reveal-step"><strong>ערך לא הגיוני:</strong> בהזמנה 1004 הסכום הוא <span dir="ltr">-50</span>, סכום קנייה שלילי.</div>
+        <div class="reveal-step"><strong>כפילות אפשרית:</strong> יוסי כהן מופיע פעמיים (1001 ו-1005). כדאי לבדוק אם זה אותו לקוח עם שתי הזמנות שונות או רשומה כפולה.</div>
+      </div>
+    </div>
+    <p>ועכשיו שלב הטרנספורמציה: לאיזו קטגוריית גיל שייכת כל הזמנה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <p>פתרון שלנו, לא מהשקפים, לפי הקטגוריות שהתרגיל נותן:</p>
+        <div class="reveal-step"><strong>צעיר (18–30):</strong> 1001 (28), 1005 (28), 1006 (22).</div>
+        <div class="reveal-step"><strong>בוגר (31–50):</strong> 1003 (35), 1004 (45).</div>
+        <div class="reveal-step"><strong>לא ידוע:</strong> 1002, כי הגיל חסר. קודם מטפלים בו בשלב הניקוי.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 45–49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תרגיל 2: תובנות מנתוני לקוחות</h2>
+    <p>
+      מטרות התרגיל: להבין את ששת שלבי ה-KDD הלכה למעשה, לתרגל חשיבה אנליטית על נתונים, וללמוד איך תובנה עסקית נוצרת מניתוח שיטתי.
+      התרחיש: אתם אנליסטים בחברת שיווק אונליין, ויש לכם נתונים על לקוחות ורכישות מהחודש האחרון. המטרה: לגלות תובנות שיעזרו להגדיל את המכירות.
+    </p>
+    <table>
+      <thead><tr><th>Customer_ID</th><th>Gender</th><th>Age</th><th>City</th><th>Purchases</th><th>Avg_Spend</th><th>Day_Of_Week</th></tr></thead>
+      <tbody>
+        <tr><td>C001</td><td>F</td><td>23</td><td>Tel Aviv</td><td>5</td><td>120</td><td>Friday</td></tr>
+        <tr><td>C002</td><td>M</td><td>45</td><td>Haifa</td><td>2</td><td>80</td><td>Tuesday</td></tr>
+        <tr><td>C003</td><td>F</td><td>31</td><td>Jerusalem</td><td>3</td><td>150</td><td>Friday</td></tr>
+        <tr><td>C004</td><td>M</td><td>52</td><td>Tel Aviv</td><td>1</td><td>60</td><td>Monday</td></tr>
+        <tr><td>C005</td><td>F</td><td>27</td><td>Beer Sheva</td><td>4</td><td>110</td><td>Thursday</td></tr>
+      </tbody>
+    </table>
+    <p>לכל שלב יש שאלה. נסו לענות לבד, ורק אז פתחו את התשובה לדוגמה מהשקפים.</p>
+
+    <h3>שלב 1: בחירת נתונים</h3>
+    <p>אילו עמודות רלוונטיות לשאלה "אילו לקוחות נוטים לבצע יותר רכישות?" באילו שדות תשתמשו, ולמה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">התשובה לדוגמה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><span dir="ltr">Age, Gender, City, Purchases, Avg_Spend</span>, כי הם משפיעים ישירות על התנהגות הקנייה.</div>
+      </div>
+    </div>
+
+    <h3>שלב 2: ניקוי הנתונים</h3>
+    <p>בדקו אם חסרים ערכים או שיש נתונים חריגים. אילו בעיות יכולות להיות בנתונים?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">התשובה לדוגמה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">גיל שלילי, שדות ריקים, ערכים כמו <span dir="ltr">"unknown"</span>, או סכומי רכישה לא הגיוניים.</div>
+      </div>
+    </div>
+
+    <h3>שלב 3: שינוי נתונים</h3>
+    <p>צרו עמודה חדשה, "הוצאה חודשית כוללת":</p>
+<pre><code>הוצאה חודשית כוללת = Purchases × Avg_Spend</code></pre>
+    <p>איך השינוי הזה עוזר לניתוח?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">התשובה לדוגמה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>מהשקפים:</strong> העמודה מאפשרת להשוות בין לקוחות לפי סך התרומה שלהם לחברה.</div>
+        <div class="reveal-step"><strong>חישוב שלנו, לא מהשקפים:</strong> C001: <span dir="ltr">5 × 120 = 600</span>; C002: <span dir="ltr">2 × 80 = 160</span>; C003: <span dir="ltr">3 × 150 = 450</span>; C004: <span dir="ltr">1 × 60 = 60</span>; C005: <span dir="ltr">4 × 110 = 440</span>.</div>
+      </div>
+    </div>
+
+    <h3>שלב 4: גילוי דפוסים</h3>
+    <p>מי מבצע יותר רכישות? באילו ימים יש הכי הרבה רכישות? מה גיליתם?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">התשובה לדוגמה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">לקוחות צעירים (גיל 20–30) קונים יותר בימי חמישי ושישי. לקוחות מעל גיל 40 קונים בעיקר באמצע השבוע.</div>
+      </div>
+    </div>
+
+    <h3>שלב 5: הערכת התובנות</h3>
+    <p>
+      בדקו אם הדפוסים אמיתיים או מקריים. אפשר להשוות לקבוצות אחרות בנתונים.
+      השאלה בשקף: האם יש מספיק נתונים כדי להסיק מסקנה אמינה?
+    </p>
+    <aside class="callout callout-note">
+      <p>לשאלה של שלב 5 אין תשובה לדוגמה בשקפים. כדאי לחשוב עליה לבד: בטבלה יש חמישה לקוחות בלבד.</p>
+    </aside>
+
+    <h3>שלב 6: הצגת הידע</h3>
+    <p>בנו גרף פשוט, למשל באקסל: בציר X יום בשבוע, ובציר Y הסכום הממוצע לרכישות. מה כדאי להמליץ לחברה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">התשובה לדוגמה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">להשקיע בקמפיין פרסום אונליין ביום חמישי, לצעירים בתל אביב.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>בשלב השינוי לא רק מנקים: יוצרים עמודות חדשות שעונות טוב יותר על השאלה, כמו הוצאה חודשית כוללת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 50–57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הכירו את WEKA</h2>
+    <p>
+      <span class="term" data-term="weka">WEKA</span> היא פלטפורמה לכריית נתונים. לפי השקף:
+    </p>
+    <ul>
+      <li>זה אוסף של אלגוריתמים של למידת מכונה לכריית נתונים: סיווג, אשכולות, רגרסיה ועוד.</li>
+      <li>היא כתובה ב-<span dir="ltr">Java</span>.</li>
+      <li>היא חינמית.</li>
+      <li>היא בקוד פתוח.</li>
+    </ul>
+    <p>
+      השם הוא ראשי תיבות של <span dir="ltr">Waikato Environment for Knowledge Analysis</span>, והיא פותחה באוניברסיטת וואיקטו בניו זילנד.
+      במסך הפתיחה (<span dir="ltr">GUI Chooser</span>) יש ארבעה יישומים: <span dir="ltr">Explorer, Experimenter, KnowledgeFlow, Simple CLI</span>.
+      אנחנו עובדים ב-<span dir="ltr">Explorer</span>.
+    </p>
+    <p>מה נשתמש בו היום ב-WEKA, לפי השקף:</p>
+    <ol>
+      <li><strong><span dir="ltr">Pre-process</span>:</strong> טוענים את הנתונים, מנתחים ומסננים אותם.</li>
+      <li><strong><span dir="ltr">Visualize</span>:</strong> משווים זוגות של תכונות ומציירים מטריצות.</li>
+      <li><strong><span dir="ltr">Classify</span>:</strong> כל האלגוריתמים שראינו בכיתה.</li>
+    </ol>
+    <p>
+      להורדה, השקף מפנה לדף <a href="https://waikato.github.io/weka-wiki/downloading_weka/"><span dir="ltr">waikato.github.io/weka-wiki/downloading_weka</span></a>.
+      בשקף יש גם קישור למדריך וידאו, והמלצה פשוטה: להתנסות לבד.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 58–59, 63</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. תרגיל 3: האם אני יכול לשחק גולף היום?</h2>
+    <p>
+      זה הסט שעליו בונים עץ החלטה ראשון. יש בו 14 ימים. בכל יום ארבע <span class="term" data-term="independent-attributes">תכונות תנאי בלתי תלויות</span>
+      (<span dir="ltr">Independent condition attributes</span>): <span dir="ltr">outlook, temperature, humidity, windy</span>.
+      ויש <span class="term" data-term="decision-attribute">תכונת החלטה</span> אחת, התלויה (<span dir="ltr">Decision attribute</span>): <span dir="ltr">play</span>, האם שיחקו גולף.
+    </p>
+    <table>
+      <thead><tr><th>#</th><th>outlook</th><th>temperature</th><th>humidity</th><th>windy</th><th>play</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>sunny</td><td>hot</td><td>high</td><td>FALSE</td><td>no</td></tr>
+        <tr><td>2</td><td>sunny</td><td>hot</td><td>high</td><td>TRUE</td><td>no</td></tr>
+        <tr><td>3</td><td>overcast</td><td>hot</td><td>high</td><td>FALSE</td><td>yes</td></tr>
+        <tr><td>4</td><td>rainy</td><td>mild</td><td>high</td><td>FALSE</td><td>yes</td></tr>
+        <tr><td>5</td><td>rainy</td><td>cool</td><td>normal</td><td>FALSE</td><td>yes</td></tr>
+        <tr><td>6</td><td>rainy</td><td>cool</td><td>normal</td><td>TRUE</td><td>no</td></tr>
+        <tr><td>7</td><td>overcast</td><td>cool</td><td>normal</td><td>TRUE</td><td>yes</td></tr>
+        <tr><td>8</td><td>sunny</td><td>mild</td><td>high</td><td>FALSE</td><td>no</td></tr>
+        <tr><td>9</td><td>sunny</td><td>cool</td><td>normal</td><td>FALSE</td><td>yes</td></tr>
+        <tr><td>10</td><td>rainy</td><td>mild</td><td>normal</td><td>FALSE</td><td>yes</td></tr>
+        <tr><td>11</td><td>sunny</td><td>mild</td><td>normal</td><td>TRUE</td><td>yes</td></tr>
+        <tr><td>12</td><td>overcast</td><td>mild</td><td>high</td><td>TRUE</td><td>yes</td></tr>
+        <tr><td>13</td><td>overcast</td><td>hot</td><td>normal</td><td>FALSE</td><td>yes</td></tr>
+        <tr><td>14</td><td>rainy</td><td>mild</td><td>high</td><td>TRUE</td><td>no</td></tr>
+      </tbody>
+    </table>
+    <p>
+      הצעד הראשון ב-WEKA הוא לשונית <span dir="ltr">Preprocess</span>: טוענים את הקובץ (<span dir="ltr">Open file...</span>) ומנתחים את התכונות.
+      ב-WEKA הסט נקרא <span dir="ltr">Golf1</span>, עם 14 רשומות (<span dir="ltr">Instances: 14</span>) ו-5 תכונות (<span dir="ltr">Attributes: 5</span>).
+      כשבוחרים את <span dir="ltr">outlook</span> רואים שהוא מסוג <span dir="ltr">Nominal</span>, אין לו ערכים חסרים, ויש לו 3 ערכים שונים:
+      <span dir="ltr">sunny</span> 5 פעמים, <span dir="ltr">overcast</span> 4 פעמים ו-<span dir="ltr">rainy</span> 5 פעמים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/03-weka-practice/weka-preprocess.png" alt="חלון Weka Explorer בלשונית Preprocess: קובץ Golf1 עם 14 רשומות ו-5 תכונות, התכונה outlook נבחרה ומוצגים הערכים sunny 5, overcast 4, rainy 5" loading="lazy">
+      <figcaption>טעינה (<span dir="ltr">load</span>) וניתוח (<span dir="ltr">analyze</span>) של סט הגולף ב-WEKA · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 64</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 60–64</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מבט על התכונות: היסטוגרמות</h2>
+    <p>
+      ב-WEKA אפשר לראות לכל תכונה היסטוגרמה. כל עמודה מחולקת לפי המחלקה: כחול הוא <span dir="ltr">YES</span> (שיחקו), ואדום הוא <span dir="ltr">NO</span> (לא שיחקו).
+      זה מבט ראשון ומהיר על הקשר בין כל תכונה להחלטה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/03-weka-practice/golf-attributes.png" alt="היסטוגרמות של התכונות outlook, temperature, humidity, windy ו-play, כל עמודה מחולקת לכחול YES ואדום NO" loading="lazy">
+      <figcaption>הרכב התכונות בסט הגולף (<span dir="ltr">Attribute compositions</span>) · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 65</figcaption>
+    </figure>
+    <p>מה רואים בהיסטוגרמות:</p>
+    <ul>
+      <li><span dir="ltr">outlook</span>: <span dir="ltr">sunny</span> 5, <span dir="ltr">overcast</span> 4 (כולם <span dir="ltr">YES</span>), <span dir="ltr">rainy</span> 5.</li>
+      <li><span dir="ltr">humidity</span>: <span dir="ltr">high</span> 7, <span dir="ltr">normal</span> 7.</li>
+      <li><span dir="ltr">windy</span>: <span dir="ltr">TRUE</span> 6, <span dir="ltr">FALSE</span> 8.</li>
+      <li><span dir="ltr">play</span>: <span dir="ltr">YES</span> 9, <span dir="ltr">NO</span> 5.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בהיסטוגרמה של <span dir="ltr">temperature</span> בשקף כתוב <span dir="ltr">hot</span> 4, <span dir="ltr">cool</span> 6, <span dir="ltr">mild</span> 4, אבל לפי טבלת הנתונים יוצא <span dir="ltr">hot</span> 4, <span dir="ltr">mild</span> 6, <span dir="ltr">cool</span> 4. נראה שהתוויות <span dir="ltr">cool</span> ו-<span dir="ltr">mild</span> הוחלפו בתמונה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>כש-<span dir="ltr">outlook = overcast</span>, בכל ארבעת הימים שיחקו. כבר מההיסטוגרמה אפשר לנחש ש-<span dir="ltr">outlook</span> תהיה תכונה חשובה בעץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 60, 65–66</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מריצים J48</h2>
+    <p>
+      <span class="term" data-term="j48">J48</span> הוא האלגוריתם של WEKA לבניית <span class="term" data-term="decision-tree">עץ החלטה</span>, והוא שווה ל-<span dir="ltr">C4.5</span>.
+      השלבים לפי השקף:
+    </p>
+    <ol>
+      <li>טוענים את הנתונים מקובץ אקסל.</li>
+      <li>בוחרים רק את התכונות הרלוונטיות.</li>
+      <li>מסווגים עם עצי החלטה: בלשונית <span dir="ltr">Classify</span> בוחרים את <span dir="ltr">J48</span> מתוך התיקייה <span dir="ltr">trees</span>.</li>
+      <li>כדי לראות את העץ: לחיצה ימנית על השורה ברשימת התוצאות, ואז <span dir="ltr">Visualize tree</span>.</li>
+      <li>משווים את המטריצה לעץ ההחלטה: האם זה הגיוני לכם?</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>בשקף 67 כתוב <span dir="ltr">weka.classifier.trees.J48</span>, אבל בחלון הבחירה בשקף 68 התיקייה נקראת <span dir="ltr">classifiers</span>, כך שהנתיב הוא <span dir="ltr">weka.classifiers.trees.J48</span>.</p>
+    </aside>
+    <p>
+      בהרצה בשקף, האלגוריתם רץ עם ההגדרות <span dir="ltr">J48 -C 0.25 -M 2</span>, ובאפשרויות הבדיקה נבחר <span dir="ltr">Cross-validation</span> עם 10 קפלים (<span dir="ltr">Folds 10</span>).
+      מה זה אימות צולב נלמד בפרק "אימות צולב ובדיקת ביצועים".
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/03-weka-practice/j48-output.png" alt="לשונית Classify ב-WEKA עם J48: פלט המסווג, 7 רשומות שסווגו לא נכון שהן 50%, טבלת דיוק לפי מחלקה ומטריצת בלבול" loading="lazy">
+      <figcaption>הפלט של J48 על סט הגולף, עם מטריצת הבלבול (<span dir="ltr">Confusion matrix</span>) · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 69</figcaption>
+    </figure>
+    <p>החלק החשוב בפלט הוא מטריצת הבלבול:</p>
+<pre><code> a b   &lt;-- classified as
+ 2 3 | a = no
+ 4 5 | b = yes</code></pre>
+    <p>
+      כל שורה היא המחלקה האמיתית, וכל עמודה היא מה שהמודל אמר (<span dir="ltr">classified as</span>).
+      בשורה של <span dir="ltr">no</span>: 2 ימים סווגו נכון כ-<span dir="ltr">no</span>, ו-3 סווגו בטעות כ-<span dir="ltr">yes</span>.
+      בשורה של <span dir="ltr">yes</span>: 4 סווגו בטעות כ-<span dir="ltr">no</span>, ו-5 סווגו נכון.
+      סך הכול <span dir="ltr">2 + 5 = 7</span> נכונים מתוך 14, ולכן בפלט כתוב <span dir="ltr">Incorrectly Classified Instances 7, 50%</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>בפלט יש עוד מספרים (<span dir="ltr">Precision, Recall, F-Measure, ROC Area</span> ועוד). השקף לא מסביר אותם כאן. נלמד אותם בפרק "מטריצת בלבול ומדדי הערכה".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 67–69</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. העץ שיצא</h2>
+    <p>כך נראה העץ שבנה J48 על נתוני הגולף:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/03-weka-practice/j48-tree.png" alt="עץ ההחלטה מ-WEKA: בשורש outlook; sunny מוביל ל-humidity (high no 3, normal yes 2); overcast מוביל ל-yes 4; rainy מוביל ל-windy (FALSE yes 3, TRUE no 2)" loading="lazy">
+      <figcaption>העץ בחלון <span dir="ltr">Tree Visualizer</span> של WEKA · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 70</figcaption>
+    </figure>
+    <p>ואותו עץ בפלט הטקסט של WEKA:</p>
+<pre><code>J48 pruned tree
+------------------
+outlook = sunny
+|   humidity = high: no (3.0)
+|   humidity = normal: yes (2.0)
+outlook = overcast: yes (4.0)
+outlook = rainy
+|   windy = TRUE: no (2.0)
+|   windy = FALSE: yes (3.0)
+
+Number of Leaves  :       5
+
+Size of the tree :        8</code></pre>
+    <p>
+      המספר בסוגריים ליד כל עלה הוא כמה ימים מסט האימון הגיעו אליו. בעץ יש 5 עלים, ובסך הכול 8 צמתים (<span dir="ltr">Size of the tree: 8</span>).
+      בשרטוט שבשקף 71 המרצה סימנה שלושה סוגים של חלקים בעץ:
+    </p>
+    <ul>
+      <li><strong>תכונות (<span dir="ltr">Attributes</span>):</strong> הצמתים שבהם שואלים שאלה: <span dir="ltr">Outlook, Humidity, Windy</span>.</li>
+      <li><strong>ערכי תכונות (<span dir="ltr">Att. Values</span>):</strong> הענפים: <span dir="ltr">sunny, overcast, rainy, high, normal, TRUE, FALSE</span>.</li>
+      <li><strong>מחלקות (<span dir="ltr">Classes</span>):</strong> העלים, עם התשובה: <span dir="ltr">Yes</span> או <span dir="ltr">No</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/03-weka-practice/j48-pruned-tree.png" alt="פלט הטקסט של העץ, ולידו שרטוט שבו התכונות מסומנות בירוק, ערכי התכונות בכחול והמחלקות בוורוד" loading="lazy">
+      <figcaption>תכונות, ערכי תכונות ומחלקות בעץ ההחלטה · <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 71</figcaption>
+    </figure>
+    <p>נסו לבד: מה העץ יחזה ליום שמשי עם לחות גבוהה? וליום גשום בלי רוח? ובדקו גם שכל עלה מתאים לטבלה.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <p>פתרון שלנו, לא מהשקפים, בקריאה של העץ ובספירה בטבלת הגולף:</p>
+        <div class="reveal-step"><strong>שמשי, לחות גבוהה:</strong> <span dir="ltr">outlook = sunny</span> ואז <span dir="ltr">humidity = high</span>, ולכן <span dir="ltr">no</span>. בטבלה אלה ימים 1, 2 ו-8, ובשלושתם לא שיחקו: בדיוק <span dir="ltr">no (3.0)</span>.</div>
+        <div class="reveal-step"><strong>גשום בלי רוח:</strong> <span dir="ltr">outlook = rainy</span> ואז <span dir="ltr">windy = FALSE</span>, ולכן <span dir="ltr">yes</span>. בטבלה אלה ימים 4, 5 ו-10, ובשלושתם שיחקו: <span dir="ltr">yes (3.0)</span>.</div>
+        <div class="reveal-step"><strong>שאר העלים:</strong> שמשי עם לחות רגילה, ימים 9 ו-11, <span dir="ltr">yes (2.0)</span>. מעונן, ימים 3, 7, 12 ו-13, <span dir="ltr">yes (4.0)</span>. גשום עם רוח, ימים 6 ו-14, <span dir="ltr">no (2.0)</span>. סך הכול <span dir="ltr">3 + 2 + 4 + 2 + 3 = 14</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>בעץ החלטה: בצמתים יש תכונות, על הענפים יש ערכים, ובעלים יש מחלקות. כדי לסווג יום חדש הולכים מהשורש לעלה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>איך J48 החליט לשים את <span dir="ltr">outlook</span> בשורש? את החישוב, צעד אחר צעד, נעשה בפרק "בניית עץ החלטה: האם לשחק גולף היום?".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 70–71</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. ומה עם תרגילים 4 ו-5?</h2>
+    <p>
+      בסוף ההרצאה יש עוד שני תרגילים באותו מבנה של ששת השלבים: תרגיל 4, ניבוי מצב לחץ דם (תקין, גבוה, גבוה מאוד), ותרגיל 5, המלצה על סוג דיאטה.
+      בשני הסטים יש בעיות לשלב הניקוי, כמו ערכים חסרים (<span dir="ltr">?</span>) וערכים לא הגיוניים (למשל גיל 1555 בתרגיל 4, והערך <span dir="ltr">AA</span> בתרגיל 5).
+      את שני התרגילים נעבוד בפרק "בניית עץ החלטה: האם לשחק גולף היום?".
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 72–85</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בתרגיל 1, בהזמנה 1004 הסכום הוא -50. באיזה שלב מטפלים בזה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בבחירה מחליטים אילו עמודות רלוונטיות, לא מתקנים ערכים.">בחירת נתונים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סכום שלילי הוא ערך לא הגיוני, ובשלב הניקוי מזהים ערכים חריגים או לא הגיוניים ומציעים להם פתרון.">ניקוי נתונים</button></li>
+        <li><button data-feedback="בהצגה מציגים את התוצאות. ערך שגוי צריך לטפל בו הרבה קודם.">הצגת הידע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתרגיל 2, איזו עמודה חדשה יוצרים בשלב השינוי?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הוצאה חודשית כוללת = Purchases × Avg_Spend, כדי להשוות לקוחות לפי סך התרומה שלהם לחברה.">הוצאה חודשית כוללת = Purchases × Avg_Spend</button></li>
+        <li><button data-feedback="חיבור של שתי העמודות לא נותן משמעות. בשקף מכפילים את מספר הרכישות בהוצאה הממוצעת.">הוצאה חודשית כוללת = Purchases + Avg_Spend</button></li>
+        <li><button data-feedback="קטגוריות גיל מופיעות בתרגיל 1, לא בתרגיל 2.">קטגוריית גיל: צעיר, בוגר, מבוגר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בסט הגולף, מהי תכונת ההחלטה (התלויה)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="outlook היא אחת מארבע תכונות התנאי הבלתי תלויות. היא נמצאת בשורש העץ, אבל היא לא מה שחוזים.">outlook</button></li>
+        <li><button data-feedback="windy היא תכונת תנאי בלתי תלויה.">windy</button></li>
+        <li><button data-correct="true" data-feedback="נכון. play היא ה-Decision attribute: האם משחקים גולף. ארבע האחרות הן תכונות התנאי.">play</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לאיזה אלגוריתם שווה J48?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Naive Bayes מופיע ברשימת המודלים, אבל J48 הוא עץ החלטה.">Naive Bayes</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכותרת השקפים: J48 decision trees (=C4.5).">C4.5</button></li>
+        <li><button data-feedback="K-means הוא אלגוריתם אשכולות, ו-J48 הוא אלגוריתם סיווג.">K-means</button></li>
+        <li><button data-feedback="Random Forest מופיע ברשימת העצים של WEKA, אבל הוא אלגוריתם אחר.">Random Forest</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בעץ של הגולף, מה נחזה כש-outlook = overcast?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. yes (4.0): בכל ארבעת הימים המעוננים שיחקו, ולכן אין צורך לשאול עוד שאלה.">yes, בלי שאלות נוספות</button></li>
+        <li><button data-feedback="humidity נבדקת רק בענף של sunny.">תלוי ב-humidity</button></li>
+        <li><button data-feedback="windy נבדקת רק בענף של rainy.">תלוי ב-windy</button></li>
+        <li><button data-feedback="בכל ארבעת הימים המעוננים בטבלה שיחקו גולף, אז העלה הוא yes.">no</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה עלים יש בעץ של J48 על נתוני הגולף, ומה גודל העץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="3 הוא מספר הצמתים הפנימיים (outlook, humidity, windy), לא מספר העלים.">3 עלים, גודל 5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Number of Leaves: 5, Size of the tree: 8 (5 עלים ועוד 3 צמתים של תכונות).">5 עלים, גודל 8</button></li>
+        <li><button data-feedback="14 הוא מספר הרשומות בסט, לא גודל העץ.">5 עלים, גודל 14</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נכון לגבי WEKA לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="WEKA כתובה ב-Java, לא ב-Python.">כתובה ב-Python ודורשת רישיון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אוסף של אלגוריתמי למידת מכונה לכריית נתונים, ב-Java, חינמי ובקוד פתוח.">כתובה ב-Java, חינמית ובקוד פתוח</button></li>
+        <li><button data-feedback="WEKA כוללת גם סיווג, אשכולות, רגרסיה ועוד, לא רק ויזואליזציה.">זה כלי ויזואליזציה בלבד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במטריצת הבלבול של J48 על הגולף, כמה ימים סווגו נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="5 הם רק הימים של yes שסווגו נכון. צריך להוסיף גם את 2 הימים של no.">5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 2 ימי no ועוד 5 ימי yes, כלומר 7 מתוך 14, ולכן 7 סווגו לא נכון (50%).">7</button></li>
+        <li><button data-feedback="9 הוא מספר ימי ה-yes בסט, לא מספר הסיווגים הנכונים.">9</button></li>
+        <li><button data-feedback="העץ מתאים לכל ימי האימון, אבל הבדיקה נעשתה באימות צולב, ושם רק 7 סווגו נכון.">14</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

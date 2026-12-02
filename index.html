@@ -3,24 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study Hub — אתרי לימוד</title>
+<title>אתרי הלימוד שלי</title>
 <meta name="description" content="אתרי לימוד לקורסים: סיכומים, תרגול, מילון מונחים ומבחני תרגול, מבוססים על חומרי הקורס.">
+<meta name="theme-color" content="#10172A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body class="home" data-page="home">
   <header class="home-hero">
-    <span class="school">שנקר · הנדסת תוכנה</span>
-    <h1>Study Hub — אתרי לימוד</h1>
-    <p>בחרו קורס כדי להיכנס לאתר הלימוד שלו: סיכומים אינטראקטיביים, תרגול, סרטונים ומבחני תרגול, הכול מבוסס על חומרי הקורס עצמם.</p>
+    <div class="hh-main">
+      <h1>אתרי הלימוד שלי</h1>
+      <p>כל הקורסים שלי במקום אחד: מפת לימוד, פרקים עם שאלות, מילון וכרטיסיות ומבחני תרגול, הכול מבוסס על חומרי הקורס עצמם.</p>
+      <div class="home-tools"><span class="school">שנקר · הנדסת תוכנה</span></div>
+    </div>
+    <div class="hh-side home-week"></div>
   </header>
 
   <main class="semesters"></main>
 
-  <footer class="home-footer">Study Hub · נבנה מתוך חומרי הקורסים בלבד</footer>
+  <footer class="home-footer">
+    נבנה מתוך חומרי הקורסים בלבד.<br>
+    הרעיון וההשראה: אתר הלימוד <a href="https://niv1999.github.io/study-hub/" dir="ltr">study-hub</a> של <a href="https://github.com/niv1999" dir="ltr">niv1999</a>. תודה!
+  </footer>
 
   <script src="courses.js"></script>
   <script src="assets/hub.js"></script>
