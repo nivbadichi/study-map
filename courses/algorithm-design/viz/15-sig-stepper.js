@@ -137,7 +137,7 @@
 
     if (step < 0) {
       readout.textContent = 'SIG(i,c) ← ∞   for every i, c';
-      note.innerHTML = '<strong>אתחול:</strong> כל התאים <span dir="ltr">∞</span>, כי עוד לא ראינו אף 1. לחצו "השורה הבאה" כדי לעבור על שורה 0.';
+      note.innerHTML = '<strong>אתחול:</strong> כל התאים <span dir="ltr">∞</span>, כי עוד לא הופיע אף 1. לחצו "השורה הבאה" כדי לעבור על שורה 0.';
     } else {
       readout.textContent = 'r = ' + step + '    h1r = ' + HV[step][0] + '    h2r = ' + HV[step][1] + '\n' +
         'if M[r,c] ≠ 0:\n' +

@@ -50,7 +50,7 @@
         <div class="reveal-step"><strong>התשובה שבקובץ:</strong> <span class="term" data-term="tls">TLS</span> הוא פרוטוקול להגנה בשכבת ה-<span dir="ltr">transport</span>. הוא מתחיל בהעברת <span dir="ltr">certificate</span> מצד השרת והחלפת יכולות, וסיכום על מפתח משותף, פרוטוקול הצפנה סימטרית ופונקציית חתימה.</div>
         <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 1.1 השתמשו ב-<span dir="ltr">chained IV</span>, כלומר ה-<span dir="ltr">IV</span> היה הבלוק האחרון לקידוד מהחבילה הקודמת, מה שהפך אותו לצפוי ואיפשר את ה-<span class="term" data-term="beast-attack"><span dir="ltr">BEAST attack</span></span>.</div>
         <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 1.2 השרת נתן אינדיקציה האם הטעות היא ב-<span dir="ltr">pad</span> או לא, ובכך הפך להיות <span class="term" data-term="padding-oracle"><span dir="ltr">padding oracle</span></span>.</div>
-        <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 2.1 השרת נתן אינדיקציה זהה לכל סוגי הטעויות, אבל באמצעות תקיפת תזמון (<span dir="ltr">Timing attack</span>) יכולנו לדעת האם יש בעיה ב-<span dir="ltr">pad</span> או לא.</div>
+        <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 2.1 השרת נתן אינדיקציה זהה לכל סוגי הטעויות, אבל באמצעות תקיפת תזמון (<span dir="ltr">Timing attack</span>) אפשר היה לדעת אם יש בעיה ב-<span dir="ltr">pad</span> או לא.</div>
         <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 1.2 הפעילו דחיסה, מה שאפשר את ה-<span class="term" data-term="crime-attack"><span dir="ltr">crime attack</span></span>.</div>
         <div class="reveal-step">לאחר מכן עברו להשתמש ב-<span class="term" data-term="rc4"><span dir="ltr">RC4</span></span>, שיש בו חולשות סטטיסטיות מובנות.</div>
       </div>
@@ -129,7 +129,7 @@
     <aside class="callout callout-warn">
       <p>
         שלושה תיקונים קטנים לתשובה שבקובץ: הקובץ שבו נמצא ה-<span dir="ltr">UID</span> של משתמש נקרא בשקפים <span dir="ltr">/etc/passwd</span>, לא <span dir="ltr">/etc/password</span>.
-        "<span dir="ltr">secure linux</span>" לא מופיע בשקפים, ונראה שהכוונה ל-<span dir="ltr">SELinux</span>; בשקפים סינון קריאות מערכת נלמד דרך <span dir="ltr">seccomp</span>.
+        "<span dir="ltr">secure linux</span>" לא מופיע בשקפים, ונראה שהכוונה ל-<span dir="ltr">SELinux</span>; בשקפים סינון קריאות מערכת מוסבר דרך <span dir="ltr">seccomp</span>.
         והחלק על אנדרואיד וה-<span dir="ltr">RPC</span> לא מופיע בשקפים שבתיקיית הקורס.
       </p>
     </aside>
@@ -160,7 +160,7 @@
 }</code></pre>
     <ol>
       <li>כיצד נראה ה-<span dir="ltr">stack</span> של פונקציה זו, ועל ידי מי מוקצה כל חלק?</li>
-      <li>הסבר מהי התקפת <span dir="ltr">return to libc</span>? כיצד עלינו לשנות את מבנה המחסנית?</li>
+      <li>הסבר מהי התקפת <span dir="ltr">return to libc</span>? כיצד יש לשנות את מבנה המחסנית?</li>
       <li>מהן אמצעי המגננה של הקומפיילר כדי למנוע מתקפה מהסוג הזה?</li>
     </ol>
     <div class="reveal">
@@ -176,7 +176,7 @@ Return address          (caller)
 Int x                   (caller)
 Return value            (caller)</code></pre>
         </div>
-        <div class="reveal-step"><strong>סעיף 2:</strong> בהתקפת <span class="term" data-term="buffer-overflow"><span dir="ltr">buffer overflow</span></span> אנחנו דורסים את ה-<span dir="ltr">buffer</span> ומשנים את ה-<span class="term" data-term="return-address"><span dir="ltr">return address</span></span>. בהתקפת <span dir="ltr">return to libc</span> אנחנו מכניסים ל-<span dir="ltr">buffer</span> קוד זדוני ומפנים את כתובת החזרה לתחילת ה-<span dir="ltr">buffer</span>.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> "בהתקפת <span class="term" data-term="buffer-overflow"><span dir="ltr">buffer overflow</span></span> אנחנו דורסים את ה-<span dir="ltr">buffer</span> ומשנים את ה-<span class="term" data-term="return-address"><span dir="ltr">return address</span></span>. בהתקפת <span dir="ltr">return to libc</span> אנחנו מכניסים ל-<span dir="ltr">buffer</span> קוד זדוני ומפנים את כתובת החזרה לתחילת ה-<span dir="ltr">buffer</span>."</div>
         <div class="reveal-step"><strong>סעיף 3:</strong> מנגנוני ההגנה של הקומפיילר הם: <span dir="ltr">Address space randomization</span> (<span class="term" data-term="aslr"><span dir="ltr">ASLR</span></span>), <span dir="ltr">Data execution prevention</span> (<span class="term" data-term="dep"><span dir="ltr">DEP</span></span>), <span class="term" data-term="stack-canary"><span dir="ltr">Canaries</span></span>, <span dir="ltr">Secure stack</span>. (הסבר מפורט במצגות.)</div>
         <div class="reveal-step">בקובץ היו גם ציורים של המחסנית עם תיבות "<span dir="ltr">Malicious code in assembly</span>", שבהם הקוד הזדוני יושב בחוצץ. הציורים לא נשמרו בהעתק, נשארו רק התוויות.</div>
       </div>

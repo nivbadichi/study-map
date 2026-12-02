@@ -42,11 +42,32 @@ function checkLinks(file, html) {
 /* The site speaks as a professional study guide, never in the first person:
    the word "ours" (שלנו / משלנו) may not appear anywhere (owner's ruling 2026-12-03).
    Other words that only contain the letters, such as לנושא or רשלנות, are fine. */
+/* Rule 16 (2026-12-03): no writer in the text at all. "We" pronouns and the common
+   first-person plural verbs are refused; a source that says "we" may be quoted inside
+   quotation marks on the same line. The writing standard is in the notebook:
+   system/design/professional-writing.md. */
+const WE_WORDS = [
+  'אנחנו', 'אנו', 'משלנו', 'אותנו', 'בעצמנו', 'לעצמנו', 'בשבילנו', 'איתנו', 'אצלנו', 'בשליטתנו',
+  'ראינו', 'הראינו', 'למדנו', 'כתבנו', 'בנינו', 'חישבנו', 'קיבלנו', 'מצאנו', 'הוספנו', 'פגשנו',
+  'תיקנו', 'עבדנו', 'ספרנו', 'בחרנו', 'הגדרנו', 'הוכחנו', 'בדקנו', 'השתמשנו', 'נפטרנו', 'עשינו',
+  'הכרנו', 'הזכרנו', 'הסברנו', 'תיארנו', 'סיכמנו', 'דיברנו', 'עסקנו', 'שאלנו', 'ביקשנו',
+  'נלמד', 'נגדיר', 'ניקח', 'נניח', 'נבין', 'נסביר', 'נבדוק', 'נסתכל', 'נתחיל', 'נשתמש', 'נסכם',
+  'לנו', 'עלינו', 'יכולנו', 'עברנו', 'רצנו', 'החלפנו', 'הפעלנו', 'הוצאנו', 'ניסינו', 'הגענו', 'הנחנו', 'שכחנו',
+  'נתקין', 'נלך', 'נעקוב', 'נכיר', 'נפגוש', 'נסמן', 'נריץ', 'נצטרך', 'נפעיל', 'נוכל', 'נזכור', 'נציין',
+  'נאכוף', 'נוותר', 'נעסוק', 'נמשיך', 'נקליד', 'ננסה', 'נחזור', 'נעביר', 'נכתוב', 'נוסיף',
+];
+const WE_RE = new RegExp(`(?<![\\u05d0-\\u05ea])(?:[ושכהבל]|כש|וכש|שכ)?(?:${['שלנו', ...WE_WORDS].join('|')})(?![\\u05d0-\\u05ea])|בואו נ[\\u05d0-\\u05ea]+`, 'g');
 function checkNoFirstPerson(file, text) {
-  for (const m of text.matchAll(/(?<![א-ת])מ?שלנו(?![א-ת])/g)) {
-    const at = text.slice(Math.max(0, m.index - 30), m.index + 20).replace(/<[^>]+>|\s+/g, ' ').trim();
-    err(rel(file), `uses the word "ours" (שלנו): "…${at}…" — write it neutrally, e.g. "פתרון מוצע, לא מהשקפים"`);
-  }
+  const lines = text.split('\n');
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(WE_RE)) {
+      const before = line.slice(0, m.index).replace(/<[^>]+>/g, '');
+      const quotes = (before.match(/["״“”]/g) || []).length;
+      if (quotes % 2 === 1) continue;                     // inside a quotation: the source's own words
+      const at = line.slice(Math.max(0, m.index - 30), m.index + 25).replace(/<[^>]+>|\s+/g, ' ').trim();
+      err(`${rel(file)}:${i + 1}`, `writes in first person ("${m[0]}"): "…${at}…". Rewrite with no writer in the text (e.g. "הפרק מסביר", "מחשבים", "פתרון מוצע")`);
+    }
+  });
 }
 
 function checkQuizzes(file, html) {

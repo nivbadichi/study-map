@@ -15,8 +15,8 @@
   <section class="lesson-block">
     <h2>1. הרעיון: גם חתימות קטנות הן יותר מדי זוגות</h2>
     <p>
-      עד עכשיו בנינו שני שלבים. קודם הפכנו כל מסמך לקבוצה של מחרוזות באורך <span dir="ltr">k</span>
-      (<span class="term" data-term="shingling">שינגלים</span>, <span dir="ltr">Shingling</span>), ואחר כך החלפנו כל קבוצה ענקית
+      הפרקים הקודמים בנו שני שלבים. בשלב הראשון כל מסמך הופך לקבוצה של מחרוזות באורך <span dir="ltr">k</span>
+      (<span class="term" data-term="shingling">שינגלים</span>, <span dir="ltr">Shingling</span>), ובשלב השני כל קבוצה ענקית מוחלפת
       בחתימה קצרה בעזרת <span class="term" data-term="minhash">Minhash</span> (ראו <a href="14-minhash.html">הפרק על Minhash וחתימות</a>).
       כל השוואה של שתי חתימות כבר זולה.
     </p>
@@ -32,7 +32,7 @@
       <figcaption>התמונה הגדולה: שלושה שלבים, ו-LSH הוא האחרון · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 36</figcaption>
     </figure>
     <aside class="callout callout-key">
-      <p>LSH לא מחשב דמיון. הוא רק מחליט אילו זוגות שווה לבדוק, כדי שלא נצטרך לבדוק את כולם.</p>
+      <p>LSH לא מחשב דמיון. הוא רק מחליט אילו זוגות שווה לבדוק, כדי שלא יהיה צורך לבדוק את כולם.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 35–36</p>
   </section>
@@ -50,10 +50,10 @@
       <span class="term" data-term="signature-matrix">מטריצת החתימות</span> <span dir="ltr">M</span> להרבה דליים (<span dir="ltr">buckets</span>),
       וכל זוג מסמכים שנופל לאותו דלי הוא זוג מועמד.
     </p>
-    <p>מה אנחנו רוצים לתפוס? לפי השקף, עמודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> של <span dir="ltr">M</span> צריכות להיות זוג מועמד אם החתימות שלהן מסכימות לפחות בחלק <span dir="ltr">s</span> מהשורות:</p>
+    <p>אילו זוגות צריך לתפוס? לפי השקף, עמודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> של <span dir="ltr">M</span> צריכות להיות זוג מועמד אם החתימות שלהן מסכימות לפחות בחלק <span dir="ltr">s</span> מהשורות:</p>
 <pre><code>M(i, x) = M(i, y)   for at least a fraction s of the values of i</code></pre>
     <p>
-      למה זה הגיוני? כי אנחנו מצפים שלמסמכים <span dir="ltr">x</span> ו-<span dir="ltr">y</span> יהיה אותו דמיון ז׳קאר כמו לחתימות שלהם (זה מה שהוכחנו על Minhash).
+      למה זה הגיוני? כי מצפים שלמסמכים <span dir="ltr">x</span> ו-<span dir="ltr">y</span> יהיה אותו דמיון ז׳קאר כמו לחתימות שלהם (זה מה שהוכח על Minhash).
       הרעיון לביצוע: מגבבים את העמודות של <span dir="ltr">M</span> כמה פעמים, ומסדרים שרק עמודות דומות ייפלו לאותו דלי בהסתברות גבוהה.
     </p>
     <aside class="callout callout-key">
@@ -69,7 +69,7 @@
       <li>מחלקים את מטריצת החתימות <span dir="ltr">M</span> ל-<span dir="ltr">b</span> רצועות (<span dir="ltr">bands</span>), ובכל רצועה <span dir="ltr">r</span> שורות.</li>
       <li>לכל רצועה, מגבבים את החלק של כל עמודה ברצועה הזאת לטבלת גיבוב עם <span dir="ltr">k</span> דליים. כדאי ש-<span dir="ltr">k</span> יהיה גדול ככל האפשר.</li>
       <li>זוגות עמודות מועמדים הם אלה שנופלים לאותו דלי ב<strong>רצועה אחת לפחות</strong> (<span dir="ltr">≥ 1 band</span>).</li>
-      <li>מכווננים את <span dir="ltr">b</span> ו-<span dir="ltr">r</span> כך שנתפוס את רוב הזוגות הדומים, אבל מעט זוגות לא דומים.</li>
+      <li>מכווננים את <span dir="ltr">b</span> ו-<span dir="ltr">r</span> כך שייתפסו רוב הזוגות הדומים, אבל מעט זוגות לא דומים.</li>
     </ul>
     <figure class="pdf-figure">
       <img src="../figures/16-lsh-bands/bands-partition.png" alt="מטריצת החתימות M מחולקת ל-b רצועות אופקיות של r שורות כל אחת, ועמודה אחת מסומנת כחתימה אחת" loading="lazy">
@@ -97,7 +97,7 @@
     </figure>
     <p>
       בציור יש שבע עמודות ברצועה אחת. לפי הכיתוב בשקף, עמודות 2 ו-6 "כנראה זהות" (זוג מועמד), ועמודות 6 ו-7 "בוודאי שונות".
-      בדקנו בציור עצמו: החצים של עמודה 2 ושל עמודה 6 מגיעים שניהם לדלי הימני ביותר, והחץ של עמודה 7 מגיע לדלי אחר.
+      לפי הציור עצמו: החצים של עמודה 2 ושל עמודה 6 מגיעים שניהם לדלי הימני ביותר, והחץ של עמודה 7 מגיע לדלי אחר.
     </p>
     <p>
       למה "כנראה" מצד אחד ו"בוודאי" מצד שני? שתי עמודות זהות תמיד מקבלות אותו ערך גיבוב. לכן אם הן הגיעו לדליים שונים, הן בוודאות לא זהות.
@@ -117,14 +117,14 @@
     </ul>
 
     <p><strong>מקרה א׳: זוג דומה, <span dir="ltr">sim(C<sub>1</sub>, C<sub>2</sub>) = 0.8</span>.</strong>
-      הדמיון לפחות <span dir="ltr">s</span>, ולכן אנחנו <em>רוצים</em> שהם יהיו זוג מועמד: שייפלו לפחות לדלי משותף אחד (רצועה אחת זהה לפחות).</p>
+      הדמיון לפחות <span dir="ltr">s</span>, ולכן <em>רוצים</em> שהם יהיו זוג מועמד: שייפלו לפחות לדלי משותף אחד (רצועה אחת זהה לפחות).</p>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת החישוב">הצגת החישוב שבשקף</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>שלב 1:</strong> ההסתברות ש-<span dir="ltr">C<sub>1</sub>, C<sub>2</sub></span> זהות ברצועה מסוימת אחת: <span dir="ltr">(0.8)<sup>5</sup> = 0.328</span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> ההסתברות שהן לא זהות באף אחת מ-20 הרצועות: <span dir="ltr">(1 − 0.328)<sup>20</sup> = 0.00035</span>.</div>
-        <div class="reveal-step"><strong>שלב 3:</strong> כלומר בערך <span dir="ltr">1/3000</span> מהזוגות שדומים ב-80% הם <span class="term" data-term="false-negative">שליליים שגויים</span> (<span dir="ltr">false negatives</span>): אנחנו מפספסים אותם.</div>
-        <div class="reveal-step"><strong>שלב 4:</strong> נמצא 99.965% מהזוגות של מסמכים דומים באמת.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> כלומר בערך <span dir="ltr">1/3000</span> מהזוגות שדומים ב-80% הם <span class="term" data-term="false-negative">שליליים שגויים</span> (<span dir="ltr">false negatives</span>): השיטה מפספסת אותם.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> השיטה מוצאת 99.965% מהזוגות של מסמכים דומים באמת.</div>
       </div>
     </div>
     <aside class="callout callout-note">
@@ -135,18 +135,18 @@
     </aside>
 
     <p><strong>מקרה ב׳: זוג לא דומה, <span dir="ltr">sim(C<sub>1</sub>, C<sub>2</sub>) = 0.3</span>.</strong>
-      הדמיון קטן מ-<span dir="ltr">s</span>, ולכן אנחנו <em>לא</em> רוצים שהם יהיו זוג מועמד: שלא ייפלו לאף דלי משותף (כל הרצועות שונות).</p>
+      הדמיון קטן מ-<span dir="ltr">s</span>, ולכן <em>לא</em> רוצים שהם יהיו זוג מועמד: שלא ייפלו לאף דלי משותף (כל הרצועות שונות).</p>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת החישוב">הצגת החישוב שבשקף</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>שלב 1:</strong> ההסתברות שהן זהות ברצועה מסוימת אחת: <span dir="ltr">(0.3)<sup>5</sup> = 0.00243</span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> ההסתברות שהן זהות לפחות באחת מ-20 הרצועות: <span dir="ltr">1 − (1 − 0.00243)<sup>20</sup> = 0.0474</span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> כלומר בערך 4.74% מהזוגות שדומים ב-30% הם <span class="term" data-term="false-positive">חיוביים שגויים</span> (<span dir="ltr">false positives</span>): הם יוצאים מועמדים.</div>
-        <div class="reveal-step"><strong>שלב 4:</strong> אנחנו בודקים אותם, ורק אז מגלים שהמסמכים לא דומים.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> בודקים אותם, ורק אז מגלים שהמסמכים לא דומים.</div>
       </div>
     </div>
     <aside class="callout callout-key">
-      <p>שליליים שגויים עולים לנו בתוצאות (מפספסים זוג דומה). חיוביים שגויים עולים לנו בזמן (בודקים זוג סתם). LSH מאזן בין השניים.</p>
+      <p>שליליים שגויים פוגעים בתוצאות (מפספסים זוג דומה). חיוביים שגויים עולים בזמן (בודקים זוג סתם). LSH מאזן בין השניים.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 41–42</p>
   </section>
@@ -158,7 +158,7 @@
       השקפים בונים את התמונה בשלושה שלבים:
     </p>
     <ul>
-      <li><strong>מה שהיינו רוצים:</strong> מדרגה. אין שום סיכוי אם <span dir="ltr">t &lt; s</span>, והסתברות 1 אם <span dir="ltr">t &gt; s</span>.</li>
+      <li><strong>המצב האידיאלי:</strong> מדרגה. אין שום סיכוי אם <span dir="ltr">t &lt; s</span>, והסתברות 1 אם <span dir="ltr">t &gt; s</span>.</li>
       <li><strong>מה שרצועה אחת של שורה אחת נותנת:</strong> קו ישר. זוכרים מ-Minhash: ההסתברות לערכי גיבוב שווים היא בדיוק הדמיון.</li>
       <li><strong>מה ש-<span dir="ltr">b</span> רצועות של <span dir="ltr">r</span> שורות נותנות:</strong> עקומה שמתקרבת למדרגה.</li>
     </ul>
@@ -212,7 +212,7 @@
       <p>
         בשקף העמודה השמאלית נקראת "<span dir="ltr">Similarity threshold s</span>", אבל הערכים בה הם הדמיון <span dir="ltr">t</span> של זוג מסוים, לא סף.
         הסף של <span dir="ltr">b = 20, r = 5</span> לפי הנוסחה מעמ׳ 47 הוא בערך <span dir="ltr">(1/20)<sup>1/5</sup> ≈ 0.55</span>.
-        את המספר הזה חישבנו בעצמנו; הוא לא מופיע בשקפים. הוא מתאים לטבלה: בין 0.5 ל-0.6 ההסתברות חוצה את האמצע.
+        המספר הזה חושב כאן; הוא לא מופיע בשקפים. הוא מתאים לטבלה: בין 0.5 ל-0.6 ההסתברות חוצה את האמצע.
       </p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 47–48</p>
@@ -222,7 +222,7 @@
     <h2>8. עקומת ה-S והפשרה בבחירת b ו-r</h2>
     <p>
       הגרף שבשקף מראה <span class="term" data-term="s-curve">עקומת S</span> (<span dir="ltr">S-curve</span>) עבור 50 פונקציות גיבוב, <span dir="ltr">r = 5, b = 10</span>.
-      הקו האדום האנכי הוא המדרגה שהיינו רוצים. השטח הכחול (מימין לקו, מעל העקומה) הוא שיעור השליליים השגויים: זוגות דומים שלא יצאו מועמדים.
+      הקו האדום האנכי הוא המדרגה האידיאלית. השטח הכחול (מימין לקו, מעל העקומה) הוא שיעור השליליים השגויים: זוגות דומים שלא יצאו מועמדים.
       השטח הירוק (משמאל לקו, מתחת לעקומה) הוא שיעור החיוביים השגויים: זוגות לא דומים שיצאו מועמדים.
     </p>
     <figure class="pdf-figure">
@@ -231,7 +231,7 @@
     </figure>
     <p>
       לכן LSH כרוך בפשרה. בוחרים את מספר ה-Min-Hashes (מספר השורות של <span dir="ltr">M</span>), את מספר הרצועות <span dir="ltr">b</span> ואת מספר השורות <span dir="ltr">r</span> ברצועה,
-      כדי לאזן בין חיוביים שגויים לשליליים שגויים. הדוגמה בשקף: אם היו לנו רק 15 רצועות של 5 שורות (במקום 20), מספר החיוביים השגויים היה יורד,
+      כדי לאזן בין חיוביים שגויים לשליליים שגויים. הדוגמה בשקף: אם היו רק 15 רצועות של 5 שורות (במקום 20), מספר החיוביים השגויים היה יורד,
       אבל מספר השליליים השגויים היה עולה.
     </p>
     <p>הסיכום של השקפים:</p>
@@ -247,7 +247,7 @@
     <aside class="callout callout-key">
       <p>פחות רצועות: פחות מועמדים, ולכן פחות חיוביים שגויים אבל יותר שליליים שגויים. יותר רצועות: ההפך.</p>
     </aside>
-    <p>בפרק הבא נראה שהרצועות הן מקרה פרטי של רעיון כללי יותר, שעובד לכל מדד מרחק: <a href="17-ls-families.html">משפחות רגישות-מקום והגברה</a>.</p>
+    <p>הפרק הבא מראה שהרצועות הן מקרה פרטי של רעיון כללי יותר, שעובד לכל מדד מרחק: <a href="17-ls-families.html">משפחות רגישות-מקום והגברה</a>.</p>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 43, 49–50</p>
   </section>
 

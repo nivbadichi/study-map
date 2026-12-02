@@ -15,12 +15,12 @@
   <section class="lesson-block">
     <h2>1. הרעיון: איפה כל זה עומד, ואיך מתאמנים</h2>
     <p>
-      ביחידה הזו עברנו על <span class="term" data-term="sql-injection">הזרקת SQL</span>, על <span class="term" data-term="xss">XSS</span> ועל <span class="term" data-term="csrf">CSRF</span>.
+      היחידה הזו עסקה ב<span class="term" data-term="sql-injection">הזרקת SQL</span>, ב-<span class="term" data-term="xss">XSS</span> וב-<span class="term" data-term="csrf">CSRF</span>.
       סוף ההרצאה עונה על שתי שאלות: עד כמה החולשות האלה נפוצות באמת, ואיפה מתרגלים אותן בפועל.
       התשובה לשאלה הראשונה היא טבלת שכיחות; לשנייה, אתר אימון של <span class="term" data-term="owasp">OWASP</span>, ושני תרגילי בית: אחד על XSS ואחד על CSRF.
     </p>
     <aside class="callout callout-key">
-      <p>הפרק הזה לא מוסיף מתקפה חדשה. הוא מראה כמה נפוצות המתקפות שלמדנו, ומציג את שני תרגילי הבית שבהם בונים אותן ומתגוננים מפניהן.</p>
+      <p>הפרק הזה לא מוסיף מתקפה חדשה. הוא מראה כמה נפוצות המתקפות של היחידה, ומציג את שני תרגילי הבית שבהם בונים אותן ומתגוננים מפניהן.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 80–88</p>
   </section>
@@ -47,7 +47,7 @@
       </tbody>
     </table>
     <p>
-      שתי השורות הראשונות הן בדיוק שתי מתקפות ההזרקה שלמדנו ביחידה: XSS לבדה היא יותר משליש, ויחד עם הזרקת SQL הן יותר ממחצית הטבלה.
+      שתי השורות הראשונות הן בדיוק שתי מתקפות ההזרקה שהיחידה מסבירה: XSS לבדה היא יותר משליש, ויחד עם הזרקת SQL הן יותר ממחצית הטבלה.
       CSRF, הנושא של הפרק הקודם, נמצאת ב-4%.
     </p>
     <aside class="callout callout-warn">
@@ -200,7 +200,7 @@
       </ul>
     </div>
     <div class="quiz">
-      <p class="quiz-q">צוות תיקן את כל חולשות ה-XSS והזרקת ה-SQL באתר. נניח שהחולשות האחרות נשארו באותם יחסים ביניהן כמו בטבלה. איזה חלק מהחולשות שנשארו יהיה CSRF?</p>
+      <p class="quiz-q">צוות תיקן את כל חולשות ה-XSS והזרקת ה-SQL באתר. בהנחה שהחולשות האחרות נשארו באותם יחסים ביניהן כמו בטבלה. איזה חלק מהחולשות שנשארו יהיה CSRF?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="4% הוא החלק של CSRF מתוך כל הטבלה. כשמוציאים 53% מהחולשות, החלק של CSRF מתוך מה שנשאר גדל.">4%, כמו בטבלה</button></li>
         <li><button data-correct="true" data-feedback="נכון. נשארו 100% − 37% − 16% = 47% מהטבלה, ו-CSRF היא 4 מתוכם: 4/47, כלומר בערך 8.5%.">בערך 8.5%</button></li>

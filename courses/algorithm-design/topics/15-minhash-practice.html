@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: גיבוב שורות במקום תמורות</h2>
     <p>
-      ב<a href="14-minhash.html">פרק הקודם</a> בנינו <span class="term" data-term="minhash-signature">חתימת Minhash</span> מ-<span dir="ltr">k</span> תמורות אקראיות של השורות.
+      ב<a href="14-minhash.html">פרק הקודם</a> נבנתה <span class="term" data-term="minhash-signature">חתימת Minhash</span> מ-<span dir="ltr">k</span> תמורות אקראיות של השורות.
       הבעיה: לפי השקף, אי אפשר באמת לסדר מחדש מטריצה מאפיינת ענקית.
     </p>
     <p>
@@ -56,7 +56,7 @@
     <table>
       <thead><tr><th>שורות</th><th>מה הן עושות</th></tr></thead>
       <tbody>
-        <tr><td>1–3</td><td>אתחול: כל תא במטריצת החתימות מתחיל ב-<span dir="ltr">∞</span>, כי עוד לא ראינו אף 1.</td></tr>
+        <tr><td>1–3</td><td>אתחול: כל תא במטריצת החתימות מתחיל ב-<span dir="ltr">∞</span>, כי עוד לא הופיע אף 1.</td></tr>
         <tr><td>4–6</td><td>עוברים על השורות לפי הסדר <span dir="ltr">0, …, N − 1</span>. לכל שורה <span dir="ltr">r</span> מחשבים פעם אחת את ערכי כל <span dir="ltr">k</span> פונקציות הגיבוב, <span dir="ltr">h<sub>ir</sub></span>.</td></tr>
         <tr><td>7–10</td><td>לכל עמודה שיש לה 1 בשורה <span dir="ltr">r</span>, מעדכנים כל אחד מ-<span dir="ltr">k</span> הערכים שלה למינימום בין הערך הנוכחי לבין <span dir="ltr">h<sub>ir</sub></span>. עמודה עם 0 בשורה הזאת לא משתנה.</td></tr>
         <tr><td>11</td><td>מחזירים את מטריצת החתימות.</td></tr>
@@ -220,7 +220,7 @@
       <p>בשקף, במקרה 3, כתוב "<span dir="ltr">ignore this column in similarity computation</span>" (התעלמו מה<strong>עמודה</strong>), אבל הכוונה ל<strong>שורה</strong>: מתעלמים רק מהשורה הזאת במטריצת החתימות, ולא מהעמודה כולה. המשפט הבא בשקף עצמו אומר "<span dir="ltr">This row…</span>".</p>
     </aside>
     <p>
-      לפי השקף, אם המקרה השלישי נדיר, עדיין מקבלים הערכה טובה של הדמיון. ואפשר להרשות לעצמנו יותר פונקציות גיבוב כדי לשפר את הדיוק.
+      לפי השקף, אם המקרה השלישי נדיר, עדיין מקבלים הערכה טובה של הדמיון. ואפשר להשתמש ביותר פונקציות גיבוב כדי לשפר את הדיוק.
     </p>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 32–33</p>
   </section>

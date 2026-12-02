@@ -115,7 +115,7 @@
     </figure>
     <p>
       לפי השקף, הסיור האופטימלי <span dir="ltr">τ<sup>*</sup></span> מבקר בצמתים בסדר <span dir="ltr">a, b, c, h, f, g, e, d</span>, ומשם חוזר ל-<span dir="ltr">a</span> (בציור יש צלע <span dir="ltr">d–a</span>).
-      השקף לא נותן את עלות הסיור הזה, ולכן גם אנחנו לא.
+      השקף לא נותן את עלות הסיור הזה, ולכן גם הדף לא מציין אותה.
     </p>
     <aside class="callout callout-warn">
       <p>
@@ -179,7 +179,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה שבשקף</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>שלב 1, זמן פולינומי:</strong> "כבר הראינו" (<span dir="ltr">Θ(V<sup>2</sup>)</span>).</div>
+        <div class="reveal-step"><strong>שלב 1, זמן פולינומי:</strong> לפי השקף, זה כבר הוכח (<span dir="ltr">Θ(V<sup>2</sup>)</span>).</div>
         <div class="reveal-step"><strong>שלב 2, חסם תחתון לאופטימום:</strong> אם מוחקים צלע כלשהי מהסיור האופטימלי <span dir="ltr">τ<sup>*</sup></span>, מקבלים עץ פורש. לכן <span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>.</div>
         <div class="reveal-step"><strong>שלב 3, הליכה מלאה:</strong> הליכת <span dir="ltr">preorder</span> מלאה <span dir="ltr">W</span> על <span dir="ltr">T</span> עוברת על כל צלע של <span dir="ltr">T</span> פעמיים, ולכן <span dir="ltr">c(W) = 2c(T)</span>.</div>
         <div class="reveal-step"><strong>שלב 4, מסקנה:</strong> <span dir="ltr">c(τ) ≤ c(W) ≤ 2c(τ<sup>*</sup>)</span>.</div>
@@ -196,9 +196,9 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">הצגת ההסבר</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
-        <div class="reveal-step"><strong>למה <span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>:</strong> מוחקים צלע אחת מ-<span dir="ltr">τ<sup>*</sup></span> ומקבלים עץ פורש, שעולה לכל היותר כמו <span dir="ltr">τ<sup>*</sup></span> (מחקנו צלע, והעלויות כאן מרחקים, לא שליליים). <span dir="ltr">T</span> הוא עץ פורש <em>מינימלי</em>, ולכן הוא לא יקר מאף עץ פורש, ובפרט לא מהעץ הזה.</div>
+        <div class="reveal-step"><strong>למה <span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>:</strong> מוחקים צלע אחת מ-<span dir="ltr">τ<sup>*</sup></span> ומקבלים עץ פורש, שעולה לכל היותר כמו <span dir="ltr">τ<sup>*</sup></span> (נמחקה צלע, והעלויות כאן מרחקים, לא שליליים). <span dir="ltr">T</span> הוא עץ פורש <em>מינימלי</em>, ולכן הוא לא יקר מאף עץ פורש, ובפרט לא מהעץ הזה.</div>
         <div class="reveal-step"><strong>ההליכה המלאה <span dir="ltr">W</span> ברשת:</strong> מתחילים ב-<span dir="ltr">a</span>, יורדים לכל ילד וחוזרים ממנו: <span dir="ltr">a, b, c, b, h, b, a, d, e, f, e, g, e, d, a</span>. בעץ יש 7 צלעות, ובהליכה 14 צעדים: כל צלע פעמיים, ולכן <span dir="ltr">c(W) = 2c(T)</span>.</div>
-        <div class="reveal-step"><strong>מ-<span dir="ltr">W</span> ל-<span dir="ltr">τ</span>:</strong> מוחקים מ-<span dir="ltr">W</span> כל צומת שכבר ביקרנו בו (חוץ מהחזרה הסופית ל-<span dir="ltr">a</span>). נשאר <span dir="ltr">a, b, c, h, d, e, f, g, a</span>, בדיוק הסיור מעמ׳ 22.</div>
+        <div class="reveal-step"><strong>מ-<span dir="ltr">W</span> ל-<span dir="ltr">τ</span>:</strong> מוחקים מ-<span dir="ltr">W</span> כל צומת שכבר הופיע קודם בהליכה (חוץ מהחזרה הסופית ל-<span dir="ltr">a</span>). נשאר <span dir="ltr">a, b, c, h, d, e, f, g, a</span>, בדיוק הסיור מעמ׳ 22.</div>
         <div class="reveal-step"><strong>איפה אי-שוויון המשולש:</strong> כל מחיקה מחליפה עקיפה בנסיעה ישירה. למשל, במקום <span dir="ltr">h → b → a → d</span> הסיור נוסע ישר <span dir="ltr">h → d</span>. לפי אי-שוויון המשולש, נסיעה ישירה לא יקרה מהעקיפה, ולכן כל מחיקה לא מייקרת, ו-<span dir="ltr">c(τ) ≤ c(W)</span>.</div>
         <div class="reveal-step"><strong>חיבור הכול:</strong> <span dir="ltr">c(τ) ≤ c(W) = 2c(T) ≤ 2c(τ<sup>*</sup>)</span>.</div>
       </div>
@@ -208,7 +208,7 @@
     </aside>
     <aside class="callout callout-note">
       <p>
-        <strong>מתרגיל הבית</strong> (שאלה 4): נניח שהצמתים של מופע <span dir="ltr">TSP</span> הם נקודות במישור, והעלות <span dir="ltr">c(u, v)</span> היא המרחק האוקלידי בין הנקודות <span dir="ltr">u</span> ו-<span dir="ltr">v</span>. הראו שסיור אופטימלי לעולם לא חוצה את עצמו.
+        <strong>מתרגיל הבית</strong> (שאלה 4): הצמתים של מופע <span dir="ltr">TSP</span> הם נקודות במישור, והעלות <span dir="ltr">c(u, v)</span> היא המרחק האוקלידי בין הנקודות <span dir="ltr">u</span> ו-<span dir="ltr">v</span>. הראו שסיור אופטימלי לעולם לא חוצה את עצמו.
         <span dir="ltr">(Suppose that the vertices for an instance of TSP are points in the plane and that the cost c(u,v) is the Euclidean distance between point u and v. Show that an optimal tour never crosses itself.)</span>
         מה שעוזר: אי-שוויון המשולש בבלוק 3, ודוגמת הרשת (מרחק אוקלידי) בבלוק 4.
       </p>

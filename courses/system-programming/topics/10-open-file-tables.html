@@ -15,8 +15,8 @@
   <section class="lesson-block">
     <h2>1. הרעיון: fd הוא רק מספר, הקובץ האמיתי נמצא ב-kernel</h2>
     <p>
-      <a href="09-syscall-path-and-vfs.html">בפרק הקודם</a> ראינו ש-<span dir="ltr">open()</span> מחזירה לתוכנית מספר שלם, <span class="term" data-term="file-descriptor">מתאר קובץ</span> (<span dir="ltr">fd</span>).
-      אבל מספר כמו 3 לא אומר כלום לבד. איפה ה-<span dir="ltr">kernel</span> זוכר איזה קובץ זה, באיזה מצב הוא נפתח, ועד איפה כבר קראנו ממנו?
+      <a href="09-syscall-path-and-vfs.html">בפרק הקודם</a> הוסבר ש-<span dir="ltr">open()</span> מחזירה לתוכנית מספר שלם, <span class="term" data-term="file-descriptor">מתאר קובץ</span> (<span dir="ltr">fd</span>).
+      אבל מספר כמו 3 לא אומר כלום לבד. איפה ה-<span dir="ltr">kernel</span> זוכר איזה קובץ זה, באיזה מצב הוא נפתח, ועד איפה התוכנית כבר קראה ממנו?
     </p>
     <p>
       התשובה: בשלוש טבלאות בזיכרון (<span dir="ltr">RAM</span>), אחת מצביעה על השנייה. ההרצאה קוראת לזה
@@ -246,8 +246,8 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> משתמשים רק בשני כללים מטבלת הסיכום: <span dir="ltr">read</span> מעתיקה <em>עד</em> <span dir="ltr">count</span> בתים החל מ-<span dir="ltr">f_pos</span> ומקדמת אותו, ומחזירה את מספר הבתים שנקראו, כש-0 פירושו <span dir="ltr">EOF</span>.</div>
-        <div class="reveal-step"><strong>שלב 1:</strong> כמה בתים נשארו? הקובץ בגודל <span dir="ltr">i_size = 100</span> ואנחנו ב-<span dir="ltr">f_pos = 40</span>, אז נשארו <span dir="ltr">100 − 40 = 60</span> בתים (הבתים <span dir="ltr">[40..99]</span>).</div>
-        <div class="reveal-step"><strong>שלב 2:</strong> ביקשנו 100, אבל יש רק 60. "עד <span dir="ltr">count</span>" אומר שמקבלים פחות כשאין יותר: <span dir="ltr">read</span> מחזירה <strong>60</strong>.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> כמה בתים נשארו? הקובץ בגודל <span dir="ltr">i_size = 100</span> והמיקום הנוכחי הוא <span dir="ltr">f_pos = 40</span>, אז נשארו <span dir="ltr">100 − 40 = 60</span> בתים (הבתים <span dir="ltr">[40..99]</span>).</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> הקריאה מבקשת 100, אבל יש רק 60. "עד <span dir="ltr">count</span>" אומר שמקבלים פחות כשאין יותר: <span dir="ltr">read</span> מחזירה <strong>60</strong>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">f_pos</span> מתקדם ב-60: <span dir="ltr">40 + 60 = 100</span>. עכשיו <span dir="ltr">f_pos = 100</span>, בדיוק בסוף הקובץ.</div>
         <div class="reveal-step"><strong>שלב 4:</strong> ה-<span dir="ltr">read</span> הנוסף מתחיל ב-<span dir="ltr">f_pos = 100</span>, ואין אחריו אף בית. הוא מחזיר <strong>0</strong>, כלומר <span dir="ltr">EOF</span>, ו-<span dir="ltr">f_pos</span> נשאר 100.</div>
         <div class="reveal-step"><strong>מה לקחת מכאן:</strong> הערך המוחזר של <span dir="ltr">read</span> הוא מה שבאמת נקרא, לא מה שביקשתם. תוכנית שקוראת קובץ עד הסוף ממשיכה לקרוא עד שהיא מקבלת 0.</div>
@@ -305,7 +305,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח ששני מתארים, <span dir="ltr">fd 3</span> ו-<span dir="ltr">fd 5</span>, מצביעים על אותה רשומה <span dir="ltr">#71</span>, כך ש-<span dir="ltr">f_count = 2</span>. התוכנית מריצה <span dir="ltr">close(3)</span>. מה נשאר?</p>
+      <p class="quiz-q">שני מתארים, <span dir="ltr">fd 3</span> ו-<span dir="ltr">fd 5</span>, מצביעים על אותה רשומה <span dir="ltr">#71</span>, כך ש-<span dir="ltr">f_count = 2</span>. התוכנית מריצה <span dir="ltr">close(3)</span>. מה נשאר?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="רשומה משתחררת רק כשהמונה מגיע ל-0. כאן הוא ירד ל-1, כי fd 5 עדיין מצביע עליה.">גם <span dir="ltr">fd 3</span> וגם רשומה <span dir="ltr">#71</span> משתחררים</button></li>
         <li><button data-correct="true" data-feedback="נכון. close מנקה את המקום של fd 3 ומוריד את f_count מ-2 ל-1. הרשומה משתחררת רק כשאף מתאר כבר לא מצביע עליה, ו-fd 5 עדיין משתמש בה, עם אותו f_pos.">‏<span dir="ltr">fd 3</span> מתפנה, <span dir="ltr">f_count</span> יורד ל-1, ורשומה <span dir="ltr">#71</span> נשארת בשביל <span dir="ltr">fd 5</span></button></li>
@@ -323,7 +323,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שמתכננים היו שומרים את <span dir="ltr">f_pos</span> בתוך ה-<span dir="ltr">inode</span> שבמטמון, במקום ברשומת הקובץ הפתוח. מה היה משתבש כששני תהליכים קוראים את אותו קובץ?</p>
+      <p class="quiz-q">אילו מתכננים היו שומרים את <span dir="ltr">f_pos</span> בתוך ה-<span dir="ltr">inode</span> שבמטמון, במקום ברשומת הקובץ הפתוח, מה היה משתבש כששני תהליכים קוראים את אותו קובץ?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. מטמון ה-inodes משותף לכל המערכת, ויש inode אחד לכל קובץ. אם f_pos היה שם, כל read של תהליך אחד היה מקדם את המיקום גם לשני. בגלל זה f_pos שמור ברשומת הקובץ הפתוח, שנוצרת בכל open.">כל קריאה של תהליך אחד הייתה מזיזה את המיקום גם לתהליך השני, כי יש <span dir="ltr">inode</span> אחד לקובץ</button></li>
         <li><button data-feedback="i_size היה נשאר בדיוק כמו קודם: קריאה לא משנה אותו. הבעיה היא שהמיקום היה משותף.">‏<span dir="ltr">i_size</span> היה משתנה בכל קריאה</button></li>

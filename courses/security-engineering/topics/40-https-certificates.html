@@ -15,11 +15,11 @@
   <section class="lesson-block">
     <h2>1. הרעיון: הצפנה לא מספיקה אם לא יודעים עם מי מדברים</h2>
     <p>
-      ביחידה הקודמת ראינו כמה דרכים שבהן תוקף נכנס לאמצע הדרך בין המשתמש לשרת: הרעלת <span dir="ltr">ARP</span>, תשובת <span dir="ltr">DNS</span> מזויפת, נקודת גישה מזויפת.
+      היחידה הקודמת הציגה כמה דרכים שבהן תוקף נכנס לאמצע הדרך בין המשתמש לשרת: הרעלת <span dir="ltr">ARP</span>, תשובת <span dir="ltr">DNS</span> מזויפת, נקודת גישה מזויפת.
       תוקף כזה הוא <span class="term" data-term="mitm">האדם שבאמצע</span> (<span dir="ltr">Man in the Middle</span>): כל תעבורה של אליס עוברת דרכו בדרך לשרת של בוב.
     </p>
     <p>
-      נניח שאליס מצפינה הכול. זה עדיין לא עוזר אם היא מצפינה בעזרת מפתח שבעצם שייך למלורי, התוקף שבאמצע.
+      לדוגמה, אליס מצפינה הכול. זה עדיין לא עוזר אם היא מצפינה בעזרת מפתח שבעצם שייך למלורי, התוקף שבאמצע.
       מלורי פותח את ההודעה, קורא אותה, מצפין מחדש לבוב, ואף אחד לא מרגיש. לכן השאלה הראשונה של <span class="term" data-term="https">HTTPS</span> היא לא "איך מצפינים", אלא <strong>"איך הדפדפן יודע שהמפתח באמת של בוב"</strong>.
     </p>
     <p>
@@ -27,7 +27,7 @@
       הפרק הזה מסביר את התשובה: <span class="term" data-term="certificate">תעודות</span>, <span class="term" data-term="certificate-authority">רשויות אישורים</span> ו<span class="term" data-term="chain-of-trust">שרשרת אמון</span>.
     </p>
     <aside class="callout callout-key">
-      <p>ההגנה מפני האדם שבאמצע היא לא עוד הצפנה, אלא דרך לוודא שהמפתח הציבורי שייך באמת לאתר שאליו התכוונו להגיע.</p>
+      <p>ההגנה מפני האדם שבאמצע היא לא עוד הצפנה, אלא דרך לוודא שהמפתח הציבורי שייך באמת לאתר שאליו המשתמש התכוון להגיע.</p>
     </aside>
     <aside class="callout callout-exam">
       <p>
@@ -43,7 +43,7 @@
     <h2>2. איפה יושבות ההגנות: הגנה בכל שכבה</h2>
     <p>
       החלק השני של ההרצאה נקרא "הגנות" (<span dir="ltr">DEFENSES</span>), והוא נפתח בטבלה: לכל שכבה ברשת יש פרוטוקול הגנה משלה.
-      אחרי שראינו תקיפות בכל שכבה, זו מפה של התשובות.
+      אחרי התקיפות שהוצגו בכל שכבה, זו מפה של התשובות.
     </p>
     <table>
       <thead><tr><th>שכבה</th><th>הגנה</th></tr></thead>
@@ -61,7 +61,7 @@
     <aside class="callout callout-note">
       <p>
         שורת הכותרת של הטבלה בשקף ריקה, והחפיסה הזו לא חוזרת ל-<span dir="ltr">IPsec</span>, <span dir="ltr">SSH</span>, <span dir="ltr">PGP</span> או <span dir="ltr">WEP/WPA</span>.
-        היא מתמקדת ב-<span dir="ltr">HTTPS</span> וב-<span dir="ltr">TLS</span>. את <span dir="ltr">WEP</span> פגשנו ביחידה על צופני זרם.
+        היא מתמקדת ב-<span dir="ltr">HTTPS</span> וב-<span dir="ltr">TLS</span>. <span dir="ltr">WEP</span> הוצג ביחידה על צופני זרם.
       </p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 2–3</p>

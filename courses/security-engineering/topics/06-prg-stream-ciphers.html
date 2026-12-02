@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: מפתח קצר שנמתח למפתח ארוך</h2>
     <p>
-      ב<a href="05-one-time-pad.html">פרק הקודם</a> ראינו ש<span class="term" data-term="one-time-pad">הפנקס החד-פעמי</span> בטוח לגמרי, אבל דורש מפתח אקראי ארוך כמו ההודעה.
+      ב<a href="05-one-time-pad.html">פרק הקודם</a> הוסבר ש<span class="term" data-term="one-time-pad">הפנקס החד-פעמי</span> בטוח לגמרי, אבל דורש מפתח אקראי ארוך כמו ההודעה.
       אף אחד לא רוצה להעביר בסוד מפתח של גיגה-בייט כדי לשלוח קובץ של גיגה-בייט.
     </p>
     <p>
@@ -117,7 +117,7 @@ output r[i] &gt;&gt; 1</code></pre>
       זה הסבר לשקף; בשקף עצמו יש רק את האזהרה.
     </p>
     <aside class="callout callout-note">
-      <p>מחולל שלא קיבל זרע טוב הוא בעיה מאותו סוג. בפרק על מקרי הכשל ראינו שב-Android ה-<span dir="ltr">SecureRandom</span> של Java לפעמים לא קיבל זרע, המפתחות הפרטיים של ארנקי ביטקוין היו ניתנים לניחוש, והמטבעות נגנבו.</p>
+      <p>מחולל שלא קיבל זרע טוב הוא בעיה מאותו סוג. בפרק על מקרי הכשל הוסבר שב-Android ה-<span dir="ltr">SecureRandom</span> של Java לפעמים לא קיבל זרע, המפתחות הפרטיים של ארנקי ביטקוין היו ניתנים לניחוש, והמטבעות נגנבו.</p>
     </aside>
     <aside class="callout callout-exam">
       <p>ברשימת שאלות התרגול מופיע המושג ״PRNG (weak)״, וגם ״Predictable PRNG״ כאחת ההתקפות שצריך להסביר.</p>
@@ -161,7 +161,7 @@ endwhile</code></pre>
       <tbody>
         <tr><td>1. הטיה בתחילת הפלט</td><td><span dir="ltr">Pr[2<sup>nd</sup> byte = 0] = 2/256</span></td><td>בבית אקראי באמת הסיכוי לאפס הוא <span dir="ltr">1/256</span>. כאן הוא כפול</td></tr>
         <tr><td>2. הסתברות של הזוג <span dir="ltr">(0,0)</span></td><td><span dir="ltr">1/256<sup>2</sup> + 1/256<sup>3</sup></span></td><td>בזוג בתים אקראי הסיכוי הוא <span dir="ltr">1/256<sup>2</sup></span> בלבד. התוספת היא הטיה שאפשר למדוד</td></tr>
-        <tr><td>3. התקפות מפתחות קשורים</td><td><span dir="ltr">Related key attacks</span></td><td>כשמשתמשים במפתחות דומים זה לזה. נראה את זה ב-WEP</td></tr>
+        <tr><td>3. התקפות מפתחות קשורים</td><td><span dir="ltr">Related key attacks</span></td><td>כשמשתמשים במפתחות דומים זה לזה. דוגמה לכך: WEP</td></tr>
       </tbody>
     </table>
     <p>

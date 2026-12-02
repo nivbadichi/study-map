@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: כמעט הכי טוב, אבל מהר</h2>
     <p>
-      יש בעיות שאנחנו רוצים לפתור בצורה הטובה ביותר: הכיסוי הקטן ביותר, הסיור הזול ביותר, הסכום הקרוב ביותר ליעד.
+      יש בעיות שבהן המטרה היא הפתרון הטוב ביותר: הכיסוי הקטן ביותר, הסיור הזול ביותר, הסכום הקרוב ביותר ליעד.
       לחלק מהן אף אחד לא מכיר אלגוריתם מהיר שמוצא את הפתרון המושלם. מה עושים? מוותרים קצת על השלמות, ומרוויחים זמן ריצה סביר.
     </p>
     <p>
@@ -26,7 +26,7 @@
     <p>
       ליד ההגדרה מופיעה שאלה בענן: "<span dir="ltr">Why settle for near optimal solutions?</span>", למה להסתפק בפתרון כמעט אופטימלי?
       השקפים הבאים בונים את התשובה צעד אחרי צעד: מחלקות הבעיות <span dir="ltr">P</span> ו-<span dir="ltr">NP</span>, הבעיה <span dir="ltr">SAT</span> ורדוקציה.
-      בסוף הפרק נגדיר איך מודדים "כמה קרוב" הפתרון לאופטימום.
+      בסוף הפרק מוגדר איך מודדים "כמה קרוב" הפתרון לאופטימום.
     </p>
     <aside class="callout callout-key">
       <p>אלגוריתם קירוב = שני תנאים יחד: זמן ריצה פולינומי, ופתרון שקרוב לפתרון הטוב ביותר.</p>
@@ -67,7 +67,7 @@
     </p>
     <p>
       והענן האדום: "<span dir="ltr">There are problems in NP that are not provably in P</span>", יש בעיות ב-<span dir="ltr">NP</span>
-      שלא הוכח שהן ב-<span dir="ltr">P</span>. כלומר, אנחנו יודעים לבדוק פתרון שלהן מהר, אבל אף אחד לא הוכיח שאפשר גם למצוא אותו מהר.
+      שלא הוכח שהן ב-<span dir="ltr">P</span>. כלומר, ידוע איך לבדוק פתרון שלהן מהר, אבל אף אחד לא הוכיח שאפשר גם למצוא אותו מהר.
     </p>
     <aside class="callout callout-key">
       <p><span dir="ltr">P</span>: אפשר <strong>לפתור</strong> בזמן פולינומי. <span dir="ltr">NP</span>: אפשר <strong>לוודא</strong> פתרון בזמן פולינומי.</p>
@@ -183,8 +183,8 @@
     <table>
       <thead><tr><th>סוג הבעיה</th><th>מה ידוע (מהשקף)</th><th>איזה שבר הוא הגדול</th></tr></thead>
       <tbody>
-        <tr><td>מקסימיזציה (<span dir="ltr">Maximization</span>)</td><td><span dir="ltr">0 &lt; C ≤ C<sup>*</sup></span></td><td><span dir="ltr">C<sup>*</sup>/C</span>, האופטימום חלקי מה שקיבלנו</td></tr>
-        <tr><td>מינימיזציה (<span dir="ltr">Minimization</span>)</td><td><span dir="ltr">0 &lt; C<sup>*</sup> ≤ C</span></td><td><span dir="ltr">C/C<sup>*</sup></span>, מה שקיבלנו חלקי האופטימום</td></tr>
+        <tr><td>מקסימיזציה (<span dir="ltr">Maximization</span>)</td><td><span dir="ltr">0 &lt; C ≤ C<sup>*</sup></span></td><td><span dir="ltr">C<sup>*</sup>/C</span>, האופטימום חלקי הפתרון שהתקבל</td></tr>
+        <tr><td>מינימיזציה (<span dir="ltr">Minimization</span>)</td><td><span dir="ltr">0 &lt; C<sup>*</sup> ≤ C</span></td><td><span dir="ltr">C/C<sup>*</sup></span>, הפתרון שהתקבל חלקי האופטימום</td></tr>
       </tbody>
     </table>
     <p>
@@ -241,7 +241,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">המרה פולינומית <span dir="ltr">f</span> מ-<span dir="ltr">A</span> ל-<span dir="ltr">B</span> הופכת כל מופע 'כן' של <span dir="ltr">A</span> למופע 'כן' של <span dir="ltr">B</span>, אבל גם כמה מופעי 'לא' של <span dir="ltr">A</span> הופכים למופעי 'כן'. מה ישתבש אם נשתמש בה כמו בתרשים?</p>
+      <p class="quiz-q">המרה פולינומית <span dir="ltr">f</span> מ-<span dir="ltr">A</span> ל-<span dir="ltr">B</span> הופכת כל מופע 'כן' של <span dir="ltr">A</span> למופע 'כן' של <span dir="ltr">B</span>, אבל גם כמה מופעי 'לא' של <span dir="ltr">A</span> הופכים למופעי 'כן'. מה ישתבש אם משתמשים בה כמו בתרשים?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. התנאי השני דורש 'אם ורק אם'. כאן מופע 'לא' של A יכול להפוך ל-β שהתשובה עליו 'כן', והאלגוריתם של B יענה 'כן', כלומר תשובה שגויה ל-α.">על חלק ממופעי 'לא' של <span dir="ltr">A</span> האלגוריתם המורכב יענה 'כן'</button></li>
         <li><button data-feedback="זה חצי מהתנאי. אלגוריתם הכרעה צריך לענות נכון גם על מופעי 'לא', וכאן חלקם יקבלו 'כן'.">שום דבר, כי כל מופעי 'כן' נשמרים</button></li>

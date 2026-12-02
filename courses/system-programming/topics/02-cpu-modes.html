@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: המעבד יודע מי מדבר איתו</h2>
     <p>
-      בפרק הקודם ראינו שהקוד של <span class="term" data-term="kernel">הגרעין</span> רץ במצב אחד, וכל שאר הקוד רץ במצב אחר. עכשיו נבין מה זה אומר בחומרה.
+      בפרק הקודם הוסבר שהקוד של <span class="term" data-term="kernel">הגרעין</span> רץ במצב אחד, וכל שאר הקוד רץ במצב אחר. הפרק הזה מסביר מה זה אומר בחומרה.
     </p>
     <p>בכל רגע, מהדלקת המחשב ועד הכיבוי, המעבד (<span dir="ltr">CPU</span>) נמצא באחד משני מצבים:</p>
     <table>
@@ -34,7 +34,7 @@
   <section class="lesson-block">
     <h2>2. מה קורה כשקוד במצב משתמש מנסה משהו אסור</h2>
     <p>
-      נניח שתהליך שרץ במצב משתמש מנסה לגשת (לקרוא או לכתוב) לממשק של התקן חומרה. הניסיון יגרור <strong>מיד</strong> את עצירת הריצה של התהליך:
+      כאשר תהליך שרץ במצב משתמש מנסה לגשת (לקרוא או לכתוב) לממשק של התקן חומרה, הניסיון יגרור <strong>מיד</strong> את עצירת הריצה של התהליך:
     </p>
     <ol>
       <li>יחידת הבקרה (<span class="term" data-term="control-unit"><span dir="ltr">CU</span></span>) "מייצרת" <span class="term" data-term="interrupt">פסיקה</span> מסוג <span class="term" data-term="exception"><span dir="ltr">exception</span></span>.</li>
@@ -132,9 +132,9 @@
       בקורס לא צוללים לפרטים, ומשתמשים בתיאור פשטני הרבה יותר. הוא לא מדויק, אבל במאפיינים העיקריים שלו הוא משקף את מה שקורה באמת.
     </p>
     <p>
-      התיאור הפשטני: בכל ליבה יש אוגר לשימוש מיוחד שנקרא לו <span class="term" data-term="psw"><span dir="ltr">PSW</span></span> (<span dir="ltr">Processor Status Word</span>).
+      התיאור הפשטני: בכל ליבה יש אוגר לשימוש מיוחד שמכונה <span class="term" data-term="psw"><span dir="ltr">PSW</span></span> (<span dir="ltr">Processor Status Word</span>).
       האוגר כולל אוסף ביטים, וכל אחד מייצג מידע מסוים. למשל: ביט שאומר אם הפעולה האריתמטית האחרונה יצרה נשא (<span dir="ltr">carry</span>), או ביט שאומר אם התוצאה שלה הייתה אפס.
-      באותה רוח, ה-PSW כולל גם ביט שנקרא לו <span class="term" data-term="kernel-bit"><span dir="ltr">kernel bit</span></span>, ושמייצג את המצב הנוכחי של הליבה.
+      באותה רוח, ה-PSW כולל גם ביט שמכונה <span class="term" data-term="kernel-bit"><span dir="ltr">kernel bit</span></span>, ושמייצג את המצב הנוכחי של הליבה.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/02-cpu-modes/psw-kernel-bit.png" alt="שקף טקסט על אוגר ה-PSW: ביטים של carry ושל תוצאה אפס, וביט בשם kernel bit; בשתי השורות האחרונות כתוב שערך 1 מייצג מצב kernel וגם שערך 0 מייצג מצב kernel" loading="lazy">
@@ -239,7 +239,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שארכיטקטי המעבד היו מגדירים את <span dir="ltr">HALT</span> כהוראה לא מיוחסת. מה הסכנה?</p>
+      <p class="quiz-q">אילו ארכיטקטי המעבד היו מגדירים את <span dir="ltr">HALT</span> כהוראה לא מיוחסת, מה הייתה הסכנה?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="ההגדרה נקבעת בחומרה, ב-ISA, והגרעין לא יכול לשנות אותה. אם HALT לא מיוחסת, ה-CU תבצע אותה גם במצב משתמש.">אין סכנה, כי הגרעין יכול להחליט שבכל זאת היא תתבצע רק במצב גרעין</button></li>
         <li><button data-correct="true" data-feedback="נכון. HALT עוצרת את המעבד ובעקבותיו את כל המחשב. אם היא לא מיוחסת, ה-CU תבצע אותה גם במצב משתמש, וכל תוכנית תוכל לעצור את המחשב לכל התהליכים.">כל תוכנית במצב משתמש תוכל לעצור את המעבד, וכך את כל המחשב לכל התהליכים</button></li>

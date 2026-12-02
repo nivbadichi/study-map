@@ -36,7 +36,7 @@
       <li><span class="term" data-term="encrypt-then-mac">Encrypt-then-MAC</span> היה מונע את הבעיה לגמרי: ה-MAC נבדק <strong>ראשון</strong>, והטקסט המוצפן נזרק אם הוא לא תקין.</li>
       <li><span dir="ltr">MAC-then-CBC</span> מספק <span class="term" data-term="authenticated-encryption">הצפנה מאומתת</span>, אבל ה-padding oracle הורס אותה.</li>
     </ol>
-    <p>נשווה בין שתי הדרכים, לפי מה שראינו בשקפים:</p>
+    <p>השוואה בין שתי הדרכים, לפי השקפים:</p>
     <table>
       <thead><tr><th></th><th><span dir="ltr">MAC-then-CBC</span> (רשומת <span dir="ltr">TLS 1.2</span>)</th><th><span dir="ltr">Encrypt-then-MAC</span></th></tr></thead>
       <tbody>
@@ -245,7 +245,7 @@ send:  IV , ciphertext</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שב-WEP היו מחליפים את ה-CRC ב-MAC עם מפתח סודי שרק המחשב ונקודת הגישה יודעים, ומשאירים את צופן הזרם. האם התוקף עדיין יכול להפוך את פורט היעד מ-80 ל-25 בלי שיגלו?</p>
+      <p class="quiz-q">אילו ב-WEP היו מחליפים את ה-CRC ב-MAC עם מפתח סודי שרק המחשב ונקודת הגישה יודעים, ומשאירים את צופן הזרם, האם התוקף עדיין יכול להפוך את פורט היעד מ-80 ל-25 בלי שיגלו?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="ה-XOR אכן עובר דרך צופן הזרם, אבל כדי שהתג יתאים להודעה החדשה צריך לחשב אותו מחדש. ל-MAC עם מפתח אין נוסחה כמו F(p) שמאפשרת לתקן אותו בלי המפתח.">כן, כי ה-MAC מוצפן יחד עם ההודעה, ו-XOR עובר דרך ההצפנה</button></li>
         <li><button data-correct="true" data-feedback="נכון. CRC מגלה שגיאות אקראיות; MAC עם מפתח סודי עומד מול תוקף. בלי המפתח אין לו דרך לייצר תג תקין להודעה ששונתה, והמקבל יזרוק אותה.">לא, כי בלי המפתח הסודי הוא לא יכול לחשב תג נכון להודעה ששונתה</button></li>
@@ -254,7 +254,7 @@ send:  IV , ciphertext</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שב-WEP ה-IV היה ארוך מאוד ואף פעם לא חוזר, אבל השלמות עדיין נבדקת ב-CRC. האם ההתקפה על פורט היעד עדיין עובדת?</p>
+      <p class="quiz-q">בגרסה של WEP שבה ה-IV ארוך מאוד ואף פעם לא חוזר, אבל השלמות עדיין נבדקת ב-CRC, האם ההתקפה על פורט היעד עדיין עובדת?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="נכון שבעיית ה-two time pad נעלמת, אבל היא בעיה של סודיות. ההתקפה על פורט היעד לא צריכה לקרוא שום דבר.">לא, כי בלי IV שחוזר אין two time pad</button></li>
         <li><button data-feedback="ה-IV ממילא נשלח בגלוי, וההתקפה בכלל לא משתמשת בו: היא עושה XOR על הטקסט המוצפן ועל ה-CRC.">רק אם התוקף יודע את ה-IV</button></li>

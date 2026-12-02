@@ -40,7 +40,7 @@
   <section class="lesson-block">
     <h2>2. תזכורת: CBC ותפקיד ה-IV</h2>
     <p>
-      BEAST פוגע במצב ההפעלה <span dir="ltr">CBC</span> (<span dir="ltr">Cipher Block Chaining</span>), שלמדנו ביחידה על צופני בלוקים. נזכיר איך הוא עובד, לפי השקף מאותה יחידה:
+      BEAST פוגע במצב ההפעלה <span dir="ltr">CBC</span> (<span dir="ltr">Cipher Block Chaining</span>), שהוסבר ביחידה על צופני בלוקים. תזכורת לאופן שבו הוא עובד, לפי השקף מאותה יחידה:
     </p>
     <ul>
       <li>כל בלוק של הטקסט הגלוי <span dir="ltr">m[i]</span> עובר <span class="term" data-term="xor">XOR</span> עם הבלוק המוצפן הקודם <span dir="ltr">c[i−1]</span>, ורק אז נכנס להצפנה <span dir="ltr">E(k,·)</span>.</li>
@@ -115,7 +115,7 @@
     </p>
     <p>
       את הבלוק הכתום האמיתי הדפדפן הצפין כ-<span dir="ltr">E(k, צהוב ⊕ כתום)</span>. לכן אם הניחוש נכון, שני הבלוקים המוצפנים יוצאים <strong>זהים</strong>, והתוקף רואה את זה ברשת.
-      זה מה שמראה התרשים השני: "אם הם זהים, הערך שניחשנו נכון" (<span dir="ltr">If these are the same, the guessed value is correct</span>).
+      זה מה שמראה התרשים השני: "אם הם זהים, הערך שנוחש נכון" (<span dir="ltr">If these are the same, the guessed value is correct</span>).
     </p>
     <figure class="pdf-figure">
       <img src="../figures/42-beast-crime/beast-guess.png" alt="למעלה שרשרת CBC של הקורבן; למטה התוקף מצפין XOR של IV ידוע, בלוק מוצפן קודם ידוע וניחוש, ומשווה את התוצאה לבלוק המוצפן של הקורבן: אם הם זהים, הניחוש נכון" loading="lazy">
@@ -126,7 +126,7 @@
     </aside>
     <p>
       ההגנות לפי השקף: היום המתקפה מנוטרלת ברוב הדפדפנים בעזרת פיצול רשומות (<span dir="ltr">record splitting</span>); השקף מזכיר רק את השם, בלי להסביר.
-      ובזמנו מומחים המליצו לעבור ל-<span class="term" data-term="rc4">RC4</span> כפתרון. נראה בהמשך היחידה שגם זה לא היה רעיון טוב.
+      ובזמנו מומחים המליצו לעבור ל-<span class="term" data-term="rc4">RC4</span> כפתרון. בהמשך היחידה מוסבר שגם זה לא היה רעיון טוב.
     </p>
     <aside class="callout callout-exam">
       <p>
@@ -206,7 +206,7 @@
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מתכנת מממש <span class="term" data-term="cbc">CBC</span>, ובמקום <span class="term" data-term="iv">IV</span> אקראי הוא משתמש במונה: להודעה הראשונה IV שערכו 0, לשנייה 1, לשלישית 2, וכן הלאה. ה-IV אף פעם לא חוזר. האם זה בטוח, לפי מה שלמדנו?</p>
+      <p class="quiz-q">מתכנת מממש <span class="term" data-term="cbc">CBC</span>, ובמקום <span class="term" data-term="iv">IV</span> אקראי הוא משתמש במונה: להודעה הראשונה IV שערכו 0, לשנייה 1, לשלישית 2, וכן הלאה. ה-IV אף פעם לא חוזר. האם זה בטוח, לפי החומר?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="לא. השקף לא דורש רק IV שלא חוזר; הוא דורש IV אקראי. מונה לא חוזר, אבל כל אחד יודע מה יהיה הערך הבא.">כן, כי ה-IV אף פעם לא חוזר על עצמו</button></li>
         <li><button data-correct="true" data-feedback="נכון. הבעיה ב-SSL 3.0 וב-TLS 1.0 לא הייתה שה-IV חזר, אלא שהתוקף ידע אותו לפני השליחה. מונה צפוי בדיוק באותו אופן, ו-CBC עם IV שאפשר לנחש אינו בטוח מול מתקפת טקסט גלוי נבחר.">לא, כי התוקף יודע מראש מה יהיה ה-IV של ההודעה הבאה</button></li>

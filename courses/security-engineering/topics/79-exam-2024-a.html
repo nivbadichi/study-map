@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. איך בנוי מבחן התרגול, ואיך לעבוד עם הדף</h2>
     <p>
-      זה מבחן תרגול מלא של הקורס, מועד א׳ 2024. הוא בנוי כמו כל מבחני התרגול שקיבלנו: שלוש שעות, חומר סגור, מותר מחשבון, ועונים במחברות בחינה.
+      זה מבחן תרגול מלא של הקורס, מועד א׳ 2024. הוא בנוי כמו כל מבחני התרגול של הקורס: שלוש שעות, חומר סגור, מותר מחשבון, ועונים במחברות בחינה.
       כדאי לפתור אותו כמו במבחן אמיתי: קודם לבד, על דף, ורק אחר כך לפתוח את התשובה.
     </p>
     <table>
@@ -128,7 +128,7 @@ Stack variables</code></pre>
             </tbody>
           </table>
         </div>
-        <div class="reveal-step"><strong>סעיף ד, בעיקרון:</strong> חוצץ מקומי יושב מתחת ל-<span dir="ltr">base pointer</span> השמור, וגלישה ממנו מתקדמת לכיוון הכתובות הגבוהות. לכן הקלט צריך לכסות את המשתנים המקומיים, אחר כך לכתוב <span dir="ltr">0x00007ffeefbff910</span> במקום ה-<span dir="ltr">base pointer</span> השמור (כדי ש-<span dir="ltr">main</span> תמשיך לעבוד עם המסגרת שלה), ואחר כך <span dir="ltr">0x100000ee9</span> במקום כתובת החזרה. למה דווקא <span dir="ltr">ee9</span>? כי חזרה ל-<span dir="ltr">edb</span> מריצה את הבדיקה (<span dir="ltr">cmpl</span> ואחריה <span dir="ltr">jne</span>), וחזרה ל-<span dir="ltr">ee9</span> נוחתת ישר על שורת ההצלחה. זה בדיוק "מצב שפוי" מהשקפים: קוד אמיתי של התוכנית, שלא היינו אמורים להגיע אליו.</div>
+        <div class="reveal-step"><strong>סעיף ד, בעיקרון:</strong> חוצץ מקומי יושב מתחת ל-<span dir="ltr">base pointer</span> השמור, וגלישה ממנו מתקדמת לכיוון הכתובות הגבוהות. לכן הקלט צריך לכסות את המשתנים המקומיים, אחר כך לכתוב <span dir="ltr">0x00007ffeefbff910</span> במקום ה-<span dir="ltr">base pointer</span> השמור (כדי ש-<span dir="ltr">main</span> תמשיך לעבוד עם המסגרת שלה), ואחר כך <span dir="ltr">0x100000ee9</span> במקום כתובת החזרה. למה דווקא <span dir="ltr">ee9</span>? כי חזרה ל-<span dir="ltr">edb</span> מריצה את הבדיקה (<span dir="ltr">cmpl</span> ואחריה <span dir="ltr">jne</span>), וחזרה ל-<span dir="ltr">ee9</span> נוחתת ישר על שורת ההצלחה. זה בדיוק "מצב שפוי" מהשקפים: קוד אמיתי של התוכנית, שהריצה לא הייתה אמורה להגיע אליו.</div>
         <aside class="callout callout-note">
           <p>מה היה עוצר את ההתקפה הזו? <a href="64-stack-canary-safe-stack.html">קנרית מחסנית</a>: ערך ידוע בין החוצץ לכתובת החזרה, שנבדק לפני החזרה, ולכן הדריסה הייתה מתגלה. ו-<a href="65-aslr-dep-sandbox.html">ASLR</a>: הכתובות של הקוד ושל המחסנית אקראיות, ולכן <span dir="ltr">0x100000ee9</span> ו-<span dir="ltr">0x7ffeefbff910</span> היו ניחוש.</p>
         </aside>
@@ -179,7 +179,7 @@ Stack variables</code></pre>
   </section>
 
   <section class="lesson-block">
-    <h2>4. שאלה 3: נכנסתי לשנקר והתחברתי לשרת של גוגל</h2>
+    <h2>4. שאלה 3: "נכנסתי לשנקר והתחברתי לשרת של גוגל"</h2>
     <p>"אני נכנסתי לשנקר והתחברתי לשרת של <span dir="ltr">google</span>."</p>
     <ol>
       <li>הסבירו בפירוט אילו חבילות תקשורת יוצאות ומתקבלות מהמחשב שלי, ומה מתחולל בכרטיס הרשת, ב-<span dir="ltr">modem</span>, ב-<span dir="ltr">switch</span> וב-<span dir="ltr">router</span> בזמן הזה. הסבירו מדוע הדברים קורים דווקא בסדר הזה. התייחסו לפרוטוקולים <span dir="ltr">DHCP</span>, <span dir="ltr">ARP</span>, <span dir="ltr">HTTP</span>, <span dir="ltr">DNS</span> ו-<span dir="ltr">TCP handshake</span>.</li>
@@ -255,7 +255,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון המוצע לסעיף 1</button>
       <div class="reveal-body" hidden>
-        <p><strong>פתרון מוצע, לא מהשקפים.</strong> השיטה היא המתכון של השקף; המספרים מהשאלה. נסמן את שלוש הספרות האחרונות של תעודת הזהות ב-<span dir="ltr">x</span>.</p>
+        <p><strong>פתרון מוצע, לא מהשקפים.</strong> השיטה היא המתכון של השקף; המספרים מהשאלה. מסמנים את שלוש הספרות האחרונות של תעודת הזהות ב-<span dir="ltr">x</span>.</p>
         <div class="reveal-step"><strong>שלב 1, המפתח:</strong> <span dir="ltr">K = 11<sup>x</sup> mod 13</span>.</div>
         <div class="reveal-step"><strong>שלב 2, להקטין את החזקה:</strong> 13 ראשוני, ולכן <span dir="ltr">φ(13) = 12</span>, ולפי <span class="term" data-term="euler-theorem">משפט אוילר</span> <span dir="ltr">11<sup>12</sup> ≡ 1 (mod 13)</span>. אם <span dir="ltr">x = 12k + r</span>, אז <span dir="ltr">11<sup>x</sup> = (11<sup>12</sup>)<sup>k</sup> · 11<sup>r</sup> ≡ 11<sup>r</sup></span>. כלומר צריך רק את השארית <span dir="ltr">r = x mod 12</span>.</div>
         <div class="reveal-step"><strong>שלב 3, טבלת החזקות:</strong> מכפילים ב-11 ומצמצמים מודולו 13 אחרי כל כפל:

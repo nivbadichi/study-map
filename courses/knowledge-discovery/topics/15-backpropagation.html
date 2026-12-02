@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: להוסיף שכבות, ולהחזיר את הטעות אחורה</h2>
     <p>
-      בפרק הקודם ראינו ש<span class="term" data-term="perceptron">פרספטרון</span> יחיד נתקע בבעיות שלא ניתנות
+      בפרק הקודם הוסבר ש<span class="term" data-term="perceptron">פרספטרון</span> יחיד נתקע בבעיות שלא ניתנות
       ל<span class="term" data-term="linear-separation">הפרדה ליניארית</span>, כמו <span class="term" data-term="xor-problem"><span dir="ltr">XOR</span></span>.
       הפתרון: לשים שכבות של נוירונים אחת מעל השנייה. רשת כזו חזקה יותר, אבל נולדת שאלה חדשה:
       כשהפלט שגוי, איך יודעים כמה לתקן כל משקל באמצע הרשת, שאין לו "תשובה נכונה" משלו?
@@ -129,7 +129,7 @@ S_i^l = g( h_i^l )</code></pre>
     </table>
     <p>
       סיגמואיד משמש כשרוצים נוירונים עם ערכים רציפים בין 0 ל-1, ו-<span dir="ltr">tanh</span> כשרוצים ערכים בין −1 ל-1.
-      שימו לב שהנגזרת של שתיהן נכתבת בעזרת הפונקציה עצמה. זה נוח מאוד: אם כבר חישבנו את הפלט, הנגזרת כמעט חינם. נראה את זה בדוגמה המחושבת.
+      שימו לב שהנגזרת של שתיהן נכתבת בעזרת הפונקציה עצמה. זה נוח מאוד: אם הפלט כבר חושב, הנגזרת כמעט חינם. הדוגמה המחושבת מראה את זה.
     </p>
     <h3>ReLU: מתי ולמה</h3>
     <p><span dir="ltr">ReLU</span> מחזירה את <span dir="ltr">x</span> אם <span dir="ltr">x &gt; 0</span>, ו-0 אם <span dir="ltr">x ≤ 0</span>.</p>
@@ -160,7 +160,7 @@ S_i^l = g( h_i^l )</code></pre>
   <section class="lesson-block">
     <h2>5. השגיאה הרגעית וירידה במורד הגרדיאנט</h2>
     <p>
-      האלגוריתם שנציג מעדכן את המשקלות <strong>אחרי כל דוגמה</strong> שמוצגת לרשת (למידת גרדיאנט מקרי), ולא פעם אחת אחרי כל הנתונים (למידת <span dir="ltr">batch</span>).
+      האלגוריתם שמוצג כאן מעדכן את המשקלות <strong>אחרי כל דוגמה</strong> שמוצגת לרשת (למידת גרדיאנט מקרי), ולא פעם אחת אחרי כל הנתונים (למידת <span dir="ltr">batch</span>).
       לכן מגדירים את <span class="term" data-term="instantaneous-error">השגיאה הרגעית</span> של הרשת, על דוגמה אחת:
     </p>
 <pre><code>ε(S_1^0, S_2^0, ..., S_{N^0}^0, y_0; {w}) = ½ (y_0 − S_1^m)^2</code></pre>
@@ -238,7 +238,7 @@ S_i^l = g( h_i^l )</code></pre>
     <p>
       זו הדגמת הלמידה של המרצה. הקלט הוא <span dir="ltr">1</span> ו-<span dir="ltr">0</span>, ועוד קלט <span class="term" data-term="bias">הטיה</span> (<span dir="ltr">bias</span>) קבוע 1.
       יש שכבה חבויה של שלושה נוירונים, שכבה חבויה שנייה של שניים, ונוירון פלט אחד. כל הנוירונים סיגמואידים.
-      כדי לדבר עליהם נקרא לשכבה הראשונה <span dir="ltr">H1, H2, H3</span> (מלמעלה למטה) ולשנייה <span dir="ltr">A, B</span>; השמות האלה אינם מהשקף.
+      כדי להפנות אליהם, הנוירונים בשכבה הראשונה נקראים כאן <span dir="ltr">H1, H2, H3</span> (מלמעלה למטה) ובשנייה <span dir="ltr">A, B</span>; השמות האלה אינם מהשקף.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/15-backpropagation/backprop-forward.png" alt="רשת עם קלטים 1, 0 והטיה 1, שכבה של שלושה נוירונים, שכבה של שניים ונוירון פלט; ליד כל נוירון כתובים sum ו-out, ולמטה הנוסחאות Sum = Σ w·out ו-out = sigmoid(sum)" loading="lazy">
@@ -538,7 +538,7 @@ for train_index, val_index in kf.split(X_train_scaled):
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה המחושבת, נניח שהמשקל מ-<span dir="ltr">B</span> אל נוירון הפלט היה 0. מה היה קורה בצעד הלמידה לתיקון של <span dir="ltr">B</span> ולמשקלות שנכנסים אליו?</p>
+      <p class="quiz-q">בדוגמה המחושבת, אילו המשקל מ-<span dir="ltr">B</span> אל נוירון הפלט היה 0, מה היה קורה בצעד הלמידה לתיקון של <span dir="ltr">B</span> ולמשקלות שנכנסים אליו?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. B אוסף אשמה רק מהנוירונים שהוא מזין, משוקללת במשקל הקשר: 0·0.0723 = 0. אם B לא השפיע על הפלט, הוא לא אשם בטעות, ו-Δw = α·out·0 = 0 לכל המשקלות שנכנסים אליו.">התיקון של <span dir="ltr">B</span> היה 0, והמשקלות שנכנסים אליו לא היו משתנים בצעד הזה</button></li>
         <li><button data-feedback="B מקבל את האשמה של נוירון הפלט רק דרך הקשר ביניהם. כשהמשקל 0, לא עוברת דרכו אשמה.">התיקון של <span dir="ltr">B</span> היה שווה לתיקון של הפלט, 0.0723</button></li>

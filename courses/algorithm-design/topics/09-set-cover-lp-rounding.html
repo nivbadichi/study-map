@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: פותרים בשברים, ואז מעגלים</h2>
     <p>
-      ב<a href="08-set-cover-dual-fitting.html">פרק הקודם</a> ראינו שאת <span class="term" data-term="set-cover">כיסוי הקבוצות</span> אפשר לכתוב כתוכנית בשלמים, ושה<span class="term" data-term="lp-relaxation">רלקסציה</span> שלה
+      ב<a href="08-set-cover-dual-fitting.html">פרק הקודם</a> הוסבר שאת <span class="term" data-term="set-cover">כיסוי הקבוצות</span> אפשר לכתוב כתוכנית בשלמים, ושה<span class="term" data-term="lp-relaxation">רלקסציה</span> שלה
       מתירה "חלקי קבוצות": <span dir="ltr">x<sub>S</sub> = 1/2</span> פירושו "חצי מהקבוצה <span dir="ltr">S</span>". את הרלקסציה פותרים, אבל התשובה שלה בדרך כלל לא כיסוי אמיתי.
     </p>
     <p>
@@ -85,7 +85,7 @@
       למה "פחות קבוצות"? כל קבוצה שעוברת את הסף <span dir="ltr">1/f</span> היא בפרט לא אפס, ולכן נבחרת גם בעיגול הפשוט. ההפך לא נכון: קבוצה עם ערך קטן מאוד מעל אפס נבחרת בעיגול הפשוט בלבד (הסבר משלים, לא מהשקפים).
     </p>
     <aside class="callout callout-note">
-      <p>שני המשפטים בענן השני ("<span dir="ltr">Ω(n)</span>" מול "<span dir="ltr">f</span>") נראים במבט ראשון כסותרים. השקפים לא מסבירים איך הם מתיישבים. זה בדיוק מה ששאלה 1 בתרגיל הבית מבקשת להראות, ולכן לא נפתור את זה כאן.</p>
+      <p>שני המשפטים בענן השני ("<span dir="ltr">Ω(n)</span>" מול "<span dir="ltr">f</span>") נראים במבט ראשון כסותרים. השקפים לא מסבירים איך הם מתיישבים. זה בדיוק מה ששאלה 1 בתרגיל הבית מבקשת להראות, ולכן הפתרון לא מופיע כאן.</p>
     </aside>
     <aside class="callout callout-note">
       <p><strong>מתרגיל הבית</strong> (תרגיל 2, שאלה 1): שנו את האלגוריתם <span dir="ltr">Set-Cover via LP rounding</span> כך שיבחר את כל הקבוצות שאינן אפס בפתרון השברי, והראו שגם הוא משיג יחס <span dir="ltr">f</span>. רמז מהדף: השתמשו בתנאי המשלימות של הפרימל.</p>
@@ -102,7 +102,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>חלק א׳, כיסוי חוקי.</strong> ניקח איבר כלשהו <span dir="ltr">x</span>. הוא מופיע לכל היותר ב-<span dir="ltr">f</span> קבוצות, ולכן לפחות אחת מהן חייבת לקבל בפתרון השברי (שורה 3) ערך של לפחות <span dir="ltr">1/f</span>.</div>
+        <div class="reveal-step"><strong>חלק א׳, כיסוי חוקי.</strong> יהי <span dir="ltr">x</span> איבר כלשהו. הוא מופיע לכל היותר ב-<span dir="ltr">f</span> קבוצות, ולכן לפחות אחת מהן חייבת לקבל בפתרון השברי (שורה 3) ערך של לפחות <span dir="ltr">1/f</span>.</div>
         <div class="reveal-step"><strong>למה "חייבת"?</strong> (הסבר משלים, לא מהשקפים): אילוץ הכיסוי של <span dir="ltr">x</span> אומר שסכום הערכים של הקבוצות שלו לפחות 1. אם כל אחת מלכל היותר <span dir="ltr">f</span> הקבוצות הייתה קטנה מ-<span dir="ltr">1/f</span>, הסכום היה קטן מ-1.</div>
         <div class="reveal-step"><strong>מסקנת חלק א׳:</strong> הקבוצה הזאת נבחרת, ולכן <span dir="ltr">x</span> מכוסה על ידי <span dir="ltr">C</span>. זה נכון לכל איבר, אז <span dir="ltr">C</span> הוא כיסוי חוקי.</div>
         <div class="reveal-step"><strong>חלק ב׳, עלות.</strong> העיגול מגדיל את <span dir="ltr">x<sub>S</sub></span> של כל <span dir="ltr">S ∈ C</span> פי <span dir="ltr">f</span> לכל היותר, כי <span dir="ltr">x<sub>S</sub> ≥ 1/f</span> והוא עולה ל-1.</div>
@@ -124,8 +124,8 @@
   <section class="lesson-block">
     <h2>6. דוגמה: המשולש</h2>
     <p>
-      נריץ את האלגוריתם על דוגמת המשולש מהפרק הקודם: <span dir="ltr">X = {e, h, g}</span>, שלוש קבוצות בעלות 1, ו-<span dir="ltr">f = 2</span>.
-      בפרק הקודם ראינו כיסוי שברי שבו כל קבוצה מקבלת <span dir="ltr">1/2</span>, בעלות <span dir="ltr">3/2</span>.
+      מריצים את האלגוריתם על דוגמת המשולש מהפרק הקודם: <span dir="ltr">X = {e, h, g}</span>, שלוש קבוצות בעלות 1, ו-<span dir="ltr">f = 2</span>.
+      בפרק הקודם הוצג כיסוי שברי שבו כל קבוצה מקבלת <span dir="ltr">1/2</span>, בעלות <span dir="ltr">3/2</span>.
     </p>
     <p><strong>נסו בעצמכם:</strong> אילו קבוצות האלגוריתם בוחר, מה עלות הכיסוי, ואיך זה מתיישב עם המשפט?</p>
     <div class="reveal">

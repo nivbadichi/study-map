@@ -13,7 +13,7 @@ window.COURSE = {
   titleEn: 'Security Engineering',
   subtitle: 'שנקר · הנדסת תוכנה',
   lecturer: 'ד״ר ערן קאופמן',
-  intro: '<p>מתקפות סייבר והגנות ברמת המערכת: קריפטוגרפיה (הצפנה סימטרית ואסימטרית, גיבוב, <span dir="ltr">MAC</span> וחתימות), אבטחת רשת ו-<span dir="ltr">TLS</span>, אבטחת אפליקציות ווב, מנגנוני הגנה, קוד מאובטח, אבטחת מערכת ההפעלה, בידוד ונוזקות. הכול לפי השקפים של הקורס, ובסוף מבחני תרגול: אלה שקיבלנו, ושלושה שכתבנו בעצמנו ברמות קושי שונות.</p>',
+  intro: '<p>מתקפות סייבר והגנות ברמת המערכת: קריפטוגרפיה (הצפנה סימטרית ואסימטרית, גיבוב, <span dir="ltr">MAC</span> וחתימות), אבטחת רשת ו-<span dir="ltr">TLS</span>, אבטחת אפליקציות ווב, מנגנוני הגנה, קוד מאובטח, אבטחת מערכת ההפעלה, בידוד ונוזקות. הכול לפי השקפים של הקורס, ובסוף מבחני תרגול: מבחני התרגול של הקורס, ושלושה מבחנים שנכתבו לאתר ברמות קושי שונות.</p>',
 
   banner: {
     title: 'הרכב הציון ומבנה המבחן',
@@ -255,13 +255,13 @@ window.COURSE = {
           desc: 'אילו נושאים חוזרים במבחני התרגול ובשאלות התרגול, כמה משקל לכל אחד, ואיפה ללמוד אותו באתר', minutes: 15,
           sources: ['exam-2024-a.docx', 'exam-2024-b.docx', 'sample-exam.docx', 'question-list.docx'] },
         { id: '84-mock-exam-easy', title: 'מבחן תרגול: רמה קלה', short: 'מבחן תרגול: קל',
-          desc: 'מבחן תרגול שכתבנו בעצמנו בתבנית של מבחני התרגול: הפעלה של רעיון אחד על מקרה קטן, עם פתרונות מאחורי כפתור', minutes: 60,
+          desc: 'מבחן תרגול שנכתב לאתר בתבנית של מבחני התרגול: הפעלה של רעיון אחד על מקרה קטן, עם פתרונות מאחורי כפתור', minutes: 60,
           sources: ['c1-crypto-1.pdf', 'c2-crypto-2.pdf', 'c3-crypto-3.pdf', 'c4-crypto-4.pdf', 'n1-network.pdf', 'n2-network-2.pdf', 'n3-network-3.pdf', 'n4-network-4.pdf', 's1-secure-coding.pdf', 's2-system-2.pdf', 'malware.pdf'] },
         { id: '85-mock-exam-medium', title: 'מבחן תרגול: רמה בינונית', short: 'מבחן תרגול: בינוני',
-          desc: 'מבחן תרגול שכתבנו בעצמנו: להסביר, להשוות ולחשב חישובים קטנים, עם פתרונות מאחורי כפתור', minutes: 90,
+          desc: 'מבחן תרגול שנכתב לאתר: להסביר, להשוות ולחשב חישובים קטנים, עם פתרונות מאחורי כפתור', minutes: 90,
           sources: ['c1-crypto-1.pdf', 'c2-crypto-2.pdf', 'c3-crypto-3.pdf', 'c4-crypto-4.pdf', 'n1-network.pdf', 'n2-network-2.pdf', 'n3-network-3.pdf', 'n4-network-4.pdf', 's1-secure-coding.pdf', 's2-system-2.pdf', 'malware.pdf'] },
         { id: '86-mock-exam-hard', title: 'מבחן תרגול: רמה קשה', short: 'מבחן תרגול: קשה',
-          desc: 'מבחן תרגול שכתבנו בעצמנו: תרחישים שמחברים כמה נושאים וחישובים במספרים חדשים, עם פתרונות מאחורי כפתור', minutes: 120,
+          desc: 'מבחן תרגול שנכתב לאתר: תרחישים שמחברים כמה נושאים וחישובים במספרים חדשים, עם פתרונות מאחורי כפתור', minutes: 120,
           sources: ['c1-crypto-1.pdf', 'c2-crypto-2.pdf', 'c3-crypto-3.pdf', 'c4-crypto-4.pdf', 'n1-network.pdf', 'n2-network-2.pdf', 'n3-network-3.pdf', 'n4-network-4.pdf', 's1-secure-coding.pdf', 's2-system-2.pdf', 'malware.pdf'] }
       ]
     },

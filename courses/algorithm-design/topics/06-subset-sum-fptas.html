@@ -13,15 +13,15 @@
 <main class="content">
 
   <section class="lesson-block">
-    <h2>1. הרעיון: לבחור כמה קרוב לאופטימום אנחנו רוצים</h2>
+    <h2>1. הרעיון: בוחרים כמה קרוב לאופטימום</h2>
     <p>
       עד עכשיו לכל אלגוריתם קירוב היה יחס קבוע מראש: 2 לכיסוי צמתים, 2 ל-<span dir="ltr">TSP</span> עם אי-שוויון המשולש.
-      בפרק הזה נראה משהו חזק יותר: אלגוריתם שמקבל <strong>כפרמטר</strong> את הדיוק הרצוי <span dir="ltr">ε</span>, ומחזיר פתרון שגרוע מהאופטימום לכל היותר פי <span dir="ltr">1 + ε</span>.
+      הפרק הזה מציג משהו חזק יותר: אלגוריתם שמקבל <strong>כפרמטר</strong> את הדיוק הרצוי <span dir="ltr">ε</span>, ומחזיר פתרון שגרוע מהאופטימום לכל היותר פי <span dir="ltr">1 + ε</span>.
       רוצים יותר דיוק? בוחרים <span dir="ltr">ε</span> קטן יותר, ומשלמים בזמן ריצה.
     </p>
     <p>
-      הבעיה היא <span class="term" data-term="subset-sum">סכום תת-קבוצה</span> (<span dir="ltr">Subset Sum, SS</span>). נתחיל מאלגוריתם מדויק שעובד עם רשימות של סכומים,
-      ואז נראה שאם "גוזמים" מהרשימות סכומים שקרובים מאוד זה לזה, הרשימות נשארות קצרות והאלגוריתם הופך ל<span class="term" data-term="fptas">סכמת קירוב פולינומית במלואה</span> (<span dir="ltr">FPTAS</span>).
+      הבעיה היא <span class="term" data-term="subset-sum">סכום תת-קבוצה</span> (<span dir="ltr">Subset Sum, SS</span>). הפרק מתחיל מאלגוריתם מדויק שעובד עם רשימות של סכומים,
+      ואז מראה שאם "גוזמים" מהרשימות סכומים שקרובים מאוד זה לזה, הרשימות נשארות קצרות והאלגוריתם הופך ל<span class="term" data-term="fptas">סכמת קירוב פולינומית במלואה</span> (<span dir="ltr">FPTAS</span>).
     </p>
     <aside class="callout callout-key">
       <p>המהלך כולו: אלגוריתם מדויק עם רשימות שיכולות לגדול באופן מעריכי, ועוד צעד <span dir="ltr">Trim</span> שמוחק כל סכום שקרוב מדי לסכום שכבר נשמר. השגיאה קטנה והרשימות קצרות.</p>
@@ -38,7 +38,7 @@
     </p>
 <pre><code>∑_{x ∈ S'} x ≤ t</code></pre>
     <p>
-      כלומר מתקרבים ל-<span dir="ltr">t</span> מלמטה ככל האפשר, בלי לעבור אותו. הדוגמה שתלווה אותנו כל הפרק:
+      כלומר מתקרבים ל-<span dir="ltr">t</span> מלמטה ככל האפשר, בלי לעבור אותו. הדוגמה שחוזרת לאורך כל הפרק:
     </p>
     <table>
       <thead><tr><th>מה</th><th>בשקף</th></tr></thead>
@@ -71,7 +71,7 @@
       <li>בשורה 5 זורקים כל סכום שעבר את <span dir="ltr">t</span>, כי ממנו אי אפשר להגיע לפתרון חוקי.</li>
     </ul>
     <p>
-      נסמן ב-<span dir="ltr">P<sub>i</sub></span> את קבוצת כל הערכים שמתקבלים מסכום של תת-קבוצה כלשהי של <span dir="ltr">{x<sub>1</sub>, …, x<sub>i</sub>}</span>. אז:
+      מסמנים ב-<span dir="ltr">P<sub>i</sub></span> את קבוצת כל הערכים שמתקבלים מסכום של תת-קבוצה כלשהי של <span dir="ltr">{x<sub>1</sub>, …, x<sub>i</sub>}</span>. אז:
     </p>
 <pre><code>P_i = P_{i−1} ∪ {P_{i−1} + x_i}</code></pre>
     <p>
@@ -131,7 +131,7 @@
 8) return L'</code></pre>
     <ul>
       <li>הרשימה <span dir="ltr">L = ⟨y<sub>1</sub>, …, y<sub>m</sub>⟩</span> ממוינת. עוברים עליה פעם אחת משמאל לימין.</li>
-      <li><span dir="ltr">last</span> הוא האיבר האחרון ששמרנו. איבר חדש נשמר רק אם הוא גדול מ-<span dir="ltr">last</span> ביותר מפקטור <span dir="ltr">1 + δ</span>; אחרת הוא נמחק, ו-<span dir="ltr">last</span> "מייצג" אותו.</li>
+      <li><span dir="ltr">last</span> הוא האיבר האחרון שנשמר. איבר חדש נשמר רק אם הוא גדול מ-<span dir="ltr">last</span> ביותר מפקטור <span dir="ltr">1 + δ</span>; אחרת הוא נמחק, ו-<span dir="ltr">last</span> "מייצג" אותו.</li>
       <li>זמן הריצה של <span dir="ltr">Trim</span> הוא <span dir="ltr">Θ(m)</span>.</li>
     </ul>
     <p>התכונה שהגיזום מבטיח, מהשקף: לכל איבר <span dir="ltr">y</span> שהוסר מ-<span dir="ltr">L</span> יש <span dir="ltr">z ∈ L'</span> כך ש:</p>
@@ -173,7 +173,7 @@
     <h2>7. הרצה על הדוגמה: ε = 0.4</h2>
     <p>
       הקלט: <span dir="ltr">S = {104, 102, 201, 101}</span>, <span dir="ltr">t = 308</span>, <span dir="ltr">ε = 0.4</span>.
-      כאן <span dir="ltr">n = 4</span>, ולכן <span dir="ltr">δ = ε/2n = ε/8 = 0.05</span>: בגיזום, איבר נשמר רק אם הוא גדול ביותר מ-5% מהאיבר האחרון ששמרנו.
+      כאן <span dir="ltr">n = 4</span>, ולכן <span dir="ltr">δ = ε/2n = ε/8 = 0.05</span>: בגיזום, איבר נשמר רק אם הוא גדול ביותר מ-5% מהאיבר האחרון שנשמר.
     </p>
     <p><strong>נסו בעצמכם</strong> לפני שפותחים: הריצו את ארבעת הסיבובים, ובכל אחד כתבו את <span dir="ltr">L<sub>i</sub></span> אחרי שורות 4, 5 ו-6.</p>
     <div class="reveal">

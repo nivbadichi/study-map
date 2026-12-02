@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: במקום עוד טלאי, להוציא את החלקים החלשים</h2>
     <p>
-      בפרקים הקודמים ראינו שרשרת של התקפות על <span class="term" data-term="tls"><span dir="ltr">TLS</span></span> עד גרסה 1.2:
+      הפרקים הקודמים הציגו שרשרת של התקפות על <span class="term" data-term="tls"><span dir="ltr">TLS</span></span> עד גרסה 1.2:
       <span class="term" data-term="beast-attack"><span dir="ltr">BEAST</span></span>, <span class="term" data-term="crime-attack"><span dir="ltr">CRIME</span></span>,
       <a href="43-padding-oracle-lucky13.html">אורקל הריפוד ו-<span dir="ltr">Lucky 13</span></a>, ו<a href="44-rc4-attacks.html">ההטיות של <span dir="ltr">RC4</span></a>.
       כל פעם הוסיפו תיקון, וכל פעם מצאו דרך לעקוף אותו.
@@ -23,7 +23,7 @@
     <p>
       <span dir="ltr">TLS 1.3</span> (<span dir="ltr">RFC 8446</span>, 2018) הולך בדרך אחרת: הוא <strong>מוציא</strong> מהפרוטוקול את הרכיבים שההתקפות ניצלו,
       משנה את לחיצת היד, ונבנה מההתחלה יחד עם הקהילה המדעית.
-      בפרק הזה נראה מה המצגת אומרת על המצב הנוכחי, מה הוסר, מה השתפר, ואיך בודקים מה הדפדפן שלכם משתמש בו.
+      הפרק מציג מה המצגת אומרת על המצב הנוכחי, מה הוסר, מה השתפר, ואיך בודקים מה הדפדפן שלכם משתמש בו.
     </p>
     <aside class="callout callout-key">
       <p>הלקח של כל הסדרה: רכיב חלש עדיף להסיר מאשר לטלא. <span dir="ltr">TLS 1.3</span> הסיר את <span dir="ltr">CBC</span>, את <span dir="ltr">RC4</span> ואת הדחיסה.</p>
@@ -52,8 +52,8 @@
     </table>
     <p>
       <span dir="ltr">AE</span> הוא <span class="term" data-term="authenticated-encryption">הצפנה מאומתת</span> (<span dir="ltr">Authenticated Encryption</span>):
-      אלגוריתם אחד שנותן גם סודיות וגם שלמות, במקום להרכיב בעצמנו הצפנה ו-<span dir="ltr">MAC</span> ולטעות בסדר ביניהם, כמו ב-<span dir="ltr">MAC-Encode-Encrypt</span>.
-      את הרעיון עצמו פגשנו <a href="30-tls-record-protocol.html">בפרק על הצפנה מאומתת ברשומת TLS</a>.
+      אלגוריתם אחד שנותן גם סודיות וגם שלמות, במקום להרכיב ידנית הצפנה ו-<span dir="ltr">MAC</span> ולטעות בסדר ביניהם, כמו ב-<span dir="ltr">MAC-Encode-Encrypt</span>.
+      הרעיון עצמו הוצג <a href="30-tls-record-protocol.html">בפרק על הצפנה מאומתת ברשומת TLS</a>.
     </p>
     <aside class="callout callout-key">
       <p>המצב לפי המצגת: <span dir="ltr">CBC</span> אפשר לטלא, אבל הוא איטי ונפגע שוב ושוב; <span dir="ltr">RC4</span> מת; <span dir="ltr">TLS 1.3</span> עובר להצפנה מאומתת (<span dir="ltr">AE</span>).</p>
@@ -65,12 +65,12 @@
     <h2>3. אלגוריתמים חדשים להצפנה מאומתת</h2>
     <p>השקף מסביר למה צריך אלגוריתמי <span dir="ltr">AE</span> חדשים, ומה נוסף:</p>
     <ul>
-      <li>הם חשובים בסביבות שבהן <span dir="ltr">AES</span> <strong>לא זמין בחומרה</strong>. שם, כמו שראינו עם <span dir="ltr">RC4</span>, הצפנה בתוכנה צריכה להיות מהירה.</li>
+      <li>הם חשובים בסביבות שבהן <span dir="ltr">AES</span> <strong>לא זמין בחומרה</strong>. שם, כמו שהוסבר לגבי <span dir="ltr">RC4</span>, הצפנה בתוכנה צריכה להיות מהירה.</li>
       <li>צופני הזרם <span class="term" data-term="salsa20"><span dir="ltr">Salsa20</span></span> ו-<span class="term" data-term="chacha"><span dir="ltr">ChaCha</span></span> נוספו ל-<span dir="ltr">TLS 1.3</span>.</li>
       <li>ה-<span dir="ltr">MAC</span> שנקרא <span class="term" data-term="poly1305"><span dir="ltr">Poly1305</span></span> נוסף ל-<span dir="ltr">TLS 1.3</span>.</li>
     </ul>
     <aside class="callout callout-warn">
-      <p>בשקף כתוב ש-<span dir="ltr">Salsa20</span> ו-<span dir="ltr">ChaCha</span> נוספו ל-<span dir="ltr">TLS 1.3</span>. נראה שבתקן עצמו נכנס רק <span dir="ltr">ChaCha20</span>, כשהוא משולב עם <span dir="ltr">Poly1305</span> לחבילה אחת של הצפנה מאומתת, ואין חבילה עם <span dir="ltr">Salsa20</span>. את <span dir="ltr">Salsa20</span> עצמו פגשנו בפרק על צופני זרם בחומרה ובימינו.</p>
+      <p>בשקף כתוב ש-<span dir="ltr">Salsa20</span> ו-<span dir="ltr">ChaCha</span> נוספו ל-<span dir="ltr">TLS 1.3</span>. נראה שבתקן עצמו נכנס רק <span dir="ltr">ChaCha20</span>, כשהוא משולב עם <span dir="ltr">Poly1305</span> לחבילה אחת של הצפנה מאומתת, ואין חבילה עם <span dir="ltr">Salsa20</span>. <span dir="ltr">Salsa20</span> עצמו הוצג בפרק על צופני זרם בחומרה ובימינו.</p>
     </aside>
     <aside class="callout callout-key">
       <p>צופן זרם מודרני (<span dir="ltr">ChaCha</span>) יחד עם <span dir="ltr">MAC</span> מהיר (<span dir="ltr">Poly1305</span>) נותנים הצפנה מאומתת מהירה גם בלי תמיכה ב-<span dir="ltr">AES</span> בחומרה. זה בדיוק התפקיד ש-<span dir="ltr">RC4</span> מילא פעם, בלי ההטיות.</p>
@@ -82,7 +82,7 @@
     <h2>4. מה הוסר ב-TLS 1.3, ולמה זה סוגר את ההתקפות</h2>
     <p>השקף "<span dir="ltr">TLS 1.3 – Changes</span>" מונה קודם את מה שהוסר. מול כל רכיב, ההתקפה מהקורס שהוא היה פתח אליה:</p>
     <table>
-      <thead><tr><th>מה הוסר</th><th>הקשר להתקפות שלמדנו</th></tr></thead>
+      <thead><tr><th>מה הוסר</th><th>הקשר להתקפות שהוצגו</th></tr></thead>
       <tbody>
         <tr><td><span dir="ltr">SHA-1, MD5</span></td><td>פונקציות גיבוב ישנות. השקף הזה לא מפרט למה, ובשקף הגרסאות כתוב שב-<span dir="ltr">TLS 1.3</span> "מוותרים על צפנים חלשים".</td></tr>
         <tr><td><span class="term" data-term="des"><span dir="ltr">DES</span></span>, <span dir="ltr">3DES</span></td><td>צפני בלוקים ישנים; כאן הם ברשימת ההסרה בלי הסבר נוסף.</td></tr>
@@ -104,7 +104,7 @@
   <section class="lesson-block">
     <h2>5. לחיצת יד קצרה יותר ומוצפנת יותר</h2>
     <p>
-      כדי להבין מה השתפר, נזכור את <span class="term" data-term="tls-handshake">לחיצת היד</span> (<span dir="ltr">Handshake</span>) של <span dir="ltr">TLS 1.2</span>, בתרחיש המלא:
+      כדי להבין מה השתפר, כדאי לחזור אל <span class="term" data-term="tls-handshake">לחיצת היד</span> (<span dir="ltr">Handshake</span>) של <span dir="ltr">TLS 1.2</span>, בתרחיש המלא:
     </p>
     <figure class="pdf-figure">
       <img src="../figures/45-tls13/tls12-handshake.png" alt="שקף TLS 1.2 Handshake (RFC 5246): לקוח ושרת, ארבעה שלבים. 1 ClientHello; 2 ServerHello, Certificate, ServerKeyExchange, CertificateRequest, ServerHelloDone; 3 Certificate, ClientKeyExchange, CertificateVerify, ChangeCipherSpec, Finished; 4 ChangeCipherSpec, Finished; ואז Application Data. הודעות האדומות אופציונליות, רק עם תעודת לקוח" loading="lazy">
@@ -165,7 +165,7 @@
   </section>
 
   <section class="lesson-block">
-    <h2>7. בדיקה: מה הדפדפן שלי משתמש בו?</h2>
+    <h2>7. בדיקה: מה הדפדפן שלכם משתמש בו?</h2>
     <p>
       השקף האחרון לפני תרגיל הבית הוא צילום מסך של אתר שבודק את לקוח ה-TLS שפתח אותו (הדפדפן). השקף לא נותן את כתובת האתר.
       בצילום, האתר קובע שהלקוח "כנראה בסדר" (<span dir="ltr">Probably Okay</span>), ומציג שלושה חלקים, כל אחד עם הדירוג <span dir="ltr">Good</span>:

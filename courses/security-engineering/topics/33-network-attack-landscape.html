@@ -20,15 +20,15 @@
       כל אחת מהשיחות האלה היא הזדמנות לתוקף להיכנס באמצע.
     </p>
     <p>
-      המצגת פותחת בשלוש המטרות של אבטחה, אותן מטרות שראינו בתחילת הקורס, והפעם מול הרשת:
+      המצגת פותחת בשלוש המטרות של אבטחה, אותן מטרות שהוצגו בתחילת הקורס, והפעם מול הרשת:
     </p>
     <ul>
-      <li><span class="term" data-term="confidentiality">סודיות</span> (<span dir="ltr">Confidentiality</span>): אף אחד בדרך לא קורא את מה ששלחנו.</li>
-      <li><span class="term" data-term="integrity">שלמות</span> (<span dir="ltr">Integrity</span>): אף אחד בדרך לא משנה את מה ששלחנו.</li>
-      <li><span class="term" data-term="availability">זמינות</span> (<span dir="ltr">Availability</span>): השירות עונה כשאנחנו פונים אליו.</li>
+      <li><span class="term" data-term="confidentiality">סודיות</span> (<span dir="ltr">Confidentiality</span>): אף אחד בדרך לא קורא את מה שנשלח.</li>
+      <li><span class="term" data-term="integrity">שלמות</span> (<span dir="ltr">Integrity</span>): אף אחד בדרך לא משנה את מה שנשלח.</li>
+      <li><span class="term" data-term="availability">זמינות</span> (<span dir="ltr">Availability</span>): השירות עונה כשפונים אליו.</li>
     </ul>
     <p>
-      הפרק הזה הוא המפה של כל יחידת תקיפות הרשת: נעבור על השלבים של הגלישה, ונסמן בכל שלב איזו תקיפה אפשרית בו.
+      הפרק הזה הוא המפה של כל יחידת תקיפות הרשת: הוא עובר על השלבים של הגלישה, ומסמן בכל שלב איזו תקיפה אפשרית בו.
       הפרקים הבאים מפרטים כל תקיפה.
     </p>
     <aside class="callout callout-key">
@@ -40,7 +40,7 @@
   <section class="lesson-block">
     <h2>2. מודל האיום: ארבעה דברים שתוקף ברשת יכול לעשות</h2>
     <p>
-      <span class="term" data-term="threat-model">מודל איום</span> (<span dir="ltr">Threat Model</span>) אומר ממה אנחנו מתגוננים: מה התוקף מסוגל לעשות.
+      <span class="term" data-term="threat-model">מודל איום</span> (<span dir="ltr">Threat Model</span>) אומר ממה מתגוננים: מה התוקף מסוגל לעשות.
       בשקף יש ארבע יכולות, מהחלשה לחזקה:
     </p>
     <table>
@@ -54,8 +54,8 @@
     </table>
     <p>
       ההבדל בין מאזין לבין אדם שבתווך חוזר לאורך כל היחידה. מאזין רואה, אבל לא נוגע.
-      אדם שבתווך שולט במה שעובר, ולכן הוא מסוכן הרבה יותר. בפרק על
-      <a href="34-link-layer-attacks.html">שכבת הקו</a> נראה את שני הסוגים זה לצד זה.
+      אדם שבתווך שולט במה שעובר, ולכן הוא מסוכן הרבה יותר. הפרק על
+      <a href="34-link-layer-attacks.html">שכבת הקו</a> מציג את שני הסוגים זה לצד זה.
     </p>
     <aside class="callout callout-warn">
       <p>בשקף כתוב <span dir="ltr">Eavedroping</span>. הכתיב הנכון הוא <span dir="ltr">Eavesdropping</span> (האזנת סתר).</p>
@@ -83,7 +83,7 @@
     </figure>
     <p>
       בפועל באינטרנט משתמשים ב<span class="term" data-term="tcp-ip-model">מודל של ארבע שכבות</span> (<span dir="ltr">TCP/IP Model</span>, ובשקף: <span dir="ltr">Internet Protocol Suite</span>).
-      הטבלה בשקף מראה איזה פרוטוקול שייך לאיזו שכבה. אלה הפרוטוקולים שנפגוש ביחידה:
+      הטבלה בשקף מראה איזה פרוטוקול שייך לאיזו שכבה. אלה הפרוטוקולים שמופיעים ביחידה:
     </p>
     <table>
       <thead><tr><th>שכבה</th><th>פרוטוקולים מהטבלה בשקף (חלקי)</th></tr></thead>
@@ -97,7 +97,7 @@
     <aside class="callout callout-note">
       <p>
         שימו לב: לפי הטבלה הזו <span dir="ltr">DHCP</span>, <span dir="ltr">DNS</span> ו-<span dir="ltr">BGP</span> הם פרוטוקולים של שכבת האפליקציה,
-        למרות שבהמשך המצגת הם מופיעים תחת הכותרת "<span dir="ltr">IP layer</span>". נחזור לזה בפרק על
+        למרות שבהמשך המצגת הם מופיעים תחת הכותרת "<span dir="ltr">IP layer</span>". הנושא חוזר בפרק על
         <a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a>.
       </p>
     </aside>

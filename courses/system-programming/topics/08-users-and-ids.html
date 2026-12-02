@@ -15,9 +15,9 @@
   <section class="lesson-block">
     <h2>1. הרעיון: לכל קובץ ולכל תהליך יש בעלים</h2>
     <p>
-      בשני הפרקים הקודמים פגשנו כמה פעמים מספרים של בעלות: בכל inode יש שדות <span dir="ltr">i_uid</span> ו-<span dir="ltr">i_gid</span>,
+      בשני הפרקים הקודמים הופיעו כמה פעמים מספרים של בעלות: בכל inode יש שדות <span dir="ltr">i_uid</span> ו-<span dir="ltr">i_gid</span>,
       ה-inode של תיקיית השורש שייך ל-<span dir="ltr">uid = 0 (root)</span>, והתיקייה <span dir="ltr">/home/itzhak</span> שייכת ל-<span dir="ltr">UID 1000:1000</span>.
-      בפרק הזה נבין מה המספרים האלה ומאיפה הם באים.
+      הפרק הזה מסביר מה המספרים האלה ומאיפה הם באים.
     </p>
     <p>
       Linux היא מערכת מרובת משתמשים מעצם הבנייה שלה. לכן <strong>כל תהליך שרץ וכל inode ב-EXT4</strong> חייבים להיות שייכים
@@ -45,7 +45,7 @@
       </tbody>
     </table>
     <p>
-      השם קיים בשביל בני אדם. כשהקרנל בודק הרשאות, הוא בודק רק את המספרים. זה מתחבר למה שראינו ב-inode:
+      השם קיים בשביל בני אדם. כשהקרנל בודק הרשאות, הוא בודק רק את המספרים. זה מתחבר למה שהוסבר על ה-inode:
       השדות <span dir="ltr">i_uid / i_gid</span> הם בגודל 32 ביט, בדיוק כמו המזהים האלה, וב-inode אין שום שם, לא של הקובץ ולא של הבעלים.
     </p>
     <figure class="pdf-figure">
@@ -53,7 +53,7 @@
       <figcaption>חשבון, שם, מספר ו-root בשקף אחד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13</figcaption>
     </figure>
     <aside class="callout callout-key">
-      <p>שם המשתמש הוא בשבילנו; ה-UID וה-GID הם בשביל הקרנל. מה שנשמר ב-inode הוא המספר, לא השם.</p>
+      <p>שם המשתמש הוא בשביל בני אדם; ה-UID וה-GID הם בשביל הקרנל. מה שנשמר ב-inode הוא המספר, לא השם.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 16</p>
   </section>
@@ -81,7 +81,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
       </tbody>
     </table>
     <p>
-      ובשורה של root: ה-UID וה-GID הם 0, ותיקיית הבית היא <span dir="ltr">/root</span>, אותה תיקייה שראינו בעץ ה-FHS בפרק הקודם.
+      ובשורה של root: ה-UID וה-GID הם 0, ותיקיית הבית היא <span dir="ltr">/root</span>, אותה תיקייה שהופיעה בעץ ה-FHS בפרק הקודם.
     </p>
     <aside class="callout callout-note">
       <p>בהרצאה 3 השורה של יצחק מופיעה בלי הפסיקים: <span dir="ltr">itzhak:x:1000:1000:Itzhak:/home/itzhak:/bin/bash</span>. שתי הגרסאות מהשקפים, וההבדל הוא רק בשדה החמישי, שהשקפים לא מסבירים.</p>
@@ -158,7 +158,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
   <section class="lesson-block">
     <h2>6. root ו-sudo</h2>
     <p>
-      root (<span dir="ltr">UID 0</span>) עוקף את בדיקות ההרשאות של הקרנל. כבר ראינו את המקומות שלו בעץ:
+      root (<span dir="ltr">UID 0</span>) עוקף את בדיקות ההרשאות של הקרנל. המקומות שלו בעץ כבר הוצגו:
     </p>
     <ul>
       <li>ה-inode של תיקיית השורש (<span dir="ltr">inode 2</span>) שייך ל-<span dir="ltr">uid = 0 (root), gid = 0 (root)</span>.</li>

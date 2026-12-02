@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: כמה טוב המודל באמת מנבא?</h2>
     <p>
-      בנינו מסווג (<span dir="ltr">classifier</span>), למשל עץ החלטה. הוא מקבל דוגמה ומחליט לאיזו מחלקה היא שייכת.
+      יש מסווג (<span dir="ltr">classifier</span>) מוכן, למשל עץ החלטה. הוא מקבל דוגמה ומחליט לאיזו מחלקה היא שייכת.
       עכשיו צריך לדעת עד כמה אפשר לסמוך עליו. לא מספיק לשאול "כמה פעמים הוא צדק", כי יש שני סוגים שונים של טעויות,
       ולפעמים טעות אחת יקרה הרבה יותר מהשנייה.
     </p>
@@ -29,7 +29,7 @@
     <p>
       בשקף הבא יש שלושה קווים שמפרידים בין שתי קבוצות נקודות, <span dir="ltr">H1</span>, <span dir="ltr">H2</span> ו-<span dir="ltr">H3</span>,
       והמסקנה שכתובה עליו: <span dir="ltr">H2</span> הוא מישור ההפרדה (<span dir="ltr">hyper plane</span>) הטוב ביותר.
-      מכאן והלאה השאלה היא איך מודדים את התוצאות של מסווג כזה. בפרק הזה נלמד את הכלים: מטריצת הבלבול, ששת המדדים, ועקומת ROC.
+      מכאן והלאה השאלה היא איך מודדים את התוצאות של מסווג כזה. הפרק הזה מציג את הכלים: מטריצת הבלבול, ששת המדדים, ועקומת ROC.
     </p>
     <aside class="callout callout-key">
       <p>כדי להעריך מסווג סופרים ארבעה סוגי תוצאות (שתי פגיעות ושתי טעויות), ומהם מחשבים את כל המדדים.</p>
@@ -89,7 +89,7 @@
         <tr><td><span class="term" data-term="sensitivity">רגישות</span> (<span dir="ltr">Sensitivity</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך מי שבאמת חולה, כמה יצאו חיוביים בבדיקה?</td></tr>
         <tr><td><span class="term" data-term="specificity">סגוליות</span> (<span dir="ltr">Specificity</span>)</td><td><span dir="ltr">TN / (TN + FP)</span></td><td>מתוך מי שבאמת בריא, כמה יצאו שליליים בבדיקה?</td></tr>
         <tr><td><span class="term" data-term="precision">דיוק חיובי</span> (<span dir="ltr">Precision</span>)</td><td><span dir="ltr">TP / (TP + FP)</span></td><td>מתוך כל התחזיות החיוביות, כמה היו נכונות?</td></tr>
-        <tr><td><span class="term" data-term="recall">כיסוי</span> (<span dir="ltr">Recall</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך כל החיוביים האמיתיים, כמה תפסנו?</td></tr>
+        <tr><td><span class="term" data-term="recall">כיסוי</span> (<span dir="ltr">Recall</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך כל החיוביים האמיתיים, כמה זוהו?</td></tr>
         <tr><td><span class="term" data-term="accuracy">נכונות</span> (<span dir="ltr">Accuracy</span>)</td><td><span dir="ltr">(TP + TN) / (TP + TN + FP + FN)</span></td><td>מכל התחזיות, כמה נכונות בסך הכול?</td></tr>
         <tr><td><span class="term" data-term="f1-score">ציון F1</span> (<span dir="ltr">F1 Score</span>)</td><td><span dir="ltr">2 × (Precision × Recall) / (Precision + Recall)</span></td><td>הממוצע ההרמוני של <span dir="ltr">Precision</span> ו-<span dir="ltr">Recall</span>: מספר אחד ששוקל את שניהם</td></tr>
       </tbody>
@@ -177,7 +177,7 @@
     <h2>6. דוגמת T4: אותה בדיקה, שלושה ספים</h2>
     <p>
       <span dir="ltr">T4</span> (תירוקסין) הוא ההורמון העיקרי שמייצרת בלוטת התריס. השאלה של המרצה: איך משתנות הרגישות והסגוליות
-      לפי רמת ה-<span dir="ltr">T4</span> שנבחר כדי להגדיר תת-פעילות של בלוטת התריס (<span dir="ltr">Hypothyroid</span>)?
+      לפי רמת ה-<span dir="ltr">T4</span> שבוחרים כדי להגדיר תת-פעילות של בלוטת התריס (<span dir="ltr">Hypothyroid</span>)?
       בטבלה רואים שרוב החולים נמצאים בערכים הנמוכים, ולכן בשקפים "חיובי" הוא מי שנמצא בצד הנמוך של הסף. הנתונים:
     </p>
     <table>

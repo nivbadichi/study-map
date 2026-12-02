@@ -184,7 +184,7 @@
       seedIn.value = DEF_SEED;
       stepBtn.disabled = byteBtn.disabled = playBtn.disabled = false;
       fresh(DEF_SEED);
-      render(had ? 'חזרנו לאותו זרע. מכאן ייצא בדיוק אותו פלט כמו קודם: המחולל דטרמיניסטי.' : null);
+      render(had ? 'האוגר חזר לאותו זרע. מכאן ייצא בדיוק אותו פלט כמו קודם: המחולל דטרמיניסטי.' : null);
     });
     seedIn.addEventListener('input', function () {
       var v = seedIn.value.replace(/[^01]/g, '').slice(0, N);

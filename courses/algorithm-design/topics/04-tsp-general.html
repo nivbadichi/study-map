@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: בלי אי-שוויון המשולש, אין קירוב טוב</h2>
     <p>
-      בפרק הקודם ראינו שאם המחירים בגרף מקיימים את <span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span>
+      בפרק הקודם הוסבר שאם המחירים בגרף מקיימים את <span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span>
       (<span dir="ltr">triangle inequality</span>), יש <span class="term" data-term="approximation-algorithm">אלגוריתם קירוב</span>
       פשוט לבעיית <span class="term" data-term="tsp">הסוכן הנוסע</span> (<span dir="ltr">TSP</span>), שמחזיר סיור שעולה לכל היותר פי 2 מהאופטימום.
     </p>
@@ -92,7 +92,7 @@
 <pre><code>c(u,v) = 1            if (u,v) ∈ E
 c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
     <p>
-      כלומר: צלע שהייתה בגרף המקורי זולה (מחיר 1), וצלע ש"הוספנו" כדי להשלים לגרף מלא יקרה מאוד (<span dir="ltr">ρ·|V| + 1</span>).
+      כלומר: צלע שהייתה בגרף המקורי זולה (מחיר 1), וצלע שנוספה כדי להשלים לגרף מלא יקרה מאוד (<span dir="ltr">ρ·|V| + 1</span>).
     </p>
     <figure class="pdf-figure">
       <img src="../figures/04-tsp-general/reduction-costs.png" alt="שקף הבנייה: פונקציית המחיר c(u,v) שווה 1 לצלע ב-E ו-ρ·|V|+1 לצלע שלא ב-E, והחישוב שמראה שסיור בלי מעגל המילטוני עולה יותר מ-ρ·|V|" loading="lazy">
@@ -129,16 +129,16 @@ c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
     </ul>
     <p>
       אז מספיק להסתכל על המחיר שהחזיר <span dir="ltr">A</span>: עד <span dir="ltr">ρ·|V|</span> פירושו "יש מעגל המילטוני", יותר מזה פירושו "אין".
-      הבנייה פולינומית ו-<span dir="ltr">A</span> פולינומי, ולכן הכרענו <span dir="ltr">HC</span> בזמן פולינומי. זו הסתירה.
+      הבנייה פולינומית ו-<span dir="ltr">A</span> פולינומי, ולכן <span dir="ltr">HC</span> מוכרעת בזמן פולינומי. זו הסתירה.
     </p>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת השלבים">ההוכחה כולה בשלבים</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>שלב 1:</strong> נניח בשלילה שיש <span dir="ltr">ρ</span>-קירוב פולינומי <span dir="ltr">A</span> ל-<span dir="ltr">TSP</span>, עם <span dir="ltr">ρ</span> שלם.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> הנחה בשלילה: יש <span dir="ltr">ρ</span>-קירוב פולינומי <span dir="ltr">A</span> ל-<span dir="ltr">TSP</span>, עם <span dir="ltr">ρ</span> שלם.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> בהינתן גרף <span dir="ltr">G = (V, E)</span>, בונים גרף מלא <span dir="ltr">G'</span>: מחיר 1 לצלעות של <span dir="ltr">E</span>, ומחיר <span dir="ltr">ρ·|V| + 1</span> לכל השאר.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> אם יש מעגל המילטוני ב-<span dir="ltr">G</span>, יש ב-<span dir="ltr">G'</span> סיור במחיר <span dir="ltr">|V|</span>; אם אין, כל סיור עולה לפחות <span dir="ltr">ρ·|V| + |V| &gt; ρ·|V|</span>.</div>
         <div class="reveal-step"><strong>שלב 4:</strong> מריצים את <span dir="ltr">A</span> על <span dir="ltr">G'</span>. אם הוא מחזיר מחיר של לכל היותר <span dir="ltr">ρ·|V|</span>, יש מעגל המילטוני; אחרת אין.</div>
-        <div class="reveal-step"><strong>שלב 5:</strong> הכרענו את <span dir="ltr">HC</span>, שהיא NP-שלמה, בזמן פולינומי, ולכן <span dir="ltr">P = NP</span>. סתירה להנחה <span dir="ltr">P ≠ NP</span>.</div>
+        <div class="reveal-step"><strong>שלב 5:</strong> <span dir="ltr">HC</span>, שהיא NP-שלמה, הוכרעה בזמן פולינומי, ולכן <span dir="ltr">P = NP</span>. סתירה להנחה <span dir="ltr">P ≠ NP</span>.</div>
       </div>
     </div>
     <aside class="callout callout-note">
@@ -151,7 +151,7 @@ c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
     <h2>6. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שבבנייה נותנים לצלע שאינה ב-<span dir="ltr">E</span> מחיר 2 במקום <span dir="ltr">ρ·|V| + 1</span>. עם <span dir="ltr">ρ = 2</span> ו-<span dir="ltr">|V| = 4</span>, למה ההוכחה נשברת?</p>
+      <p class="quiz-q">נתון שבבנייה נותנים לצלע שאינה ב-<span dir="ltr">E</span> מחיר 2 במקום <span dir="ltr">ρ·|V| + 1</span>. עם <span dir="ltr">ρ = 2</span> ו-<span dir="ltr">|V| = 4</span>, למה ההוכחה נשברת?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. הפער נעלם: סיור שמשתמש בצלע חסרה אחת עולה 2 + 3 = 5 ≤ ρ·|V| = 8. אם A מחזיר 5, אי אפשר לדעת אם יש ב-G מעגל המילטוני. המחיר ρ·|V| + 1 נבחר בדיוק כדי שכל סיור כזה יעבור את הסף.">סיור עם צלע חסרה אחת יעלה רק 5, פחות מהסף 8, ולכן המחיר ש-<span dir="ltr">A</span> מחזיר כבר לא מבדיל בין 'יש מעגל' ל'אין'</button></li>
         <li><button data-feedback="מחיר 2 קל אפילו יותר לחשב. הבעיה היא בפער: סיור עם צלע חסרה כבר לא יקר מהסף ρ·|V|.">הבנייה כבר לא תהיה פולינומית</button></li>
@@ -205,7 +205,7 @@ c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">סטודנט מציע: 'נריץ את <span dir="ltr">Approx-TSP-Tour</span> (הקירוב-2 מהפרק הקודם) על <span dir="ltr">G'</span> מהבנייה, וכך נכריע <span dir="ltr">HC</span> בזמן פולינומי'. מה הטעות?</p>
+      <p class="quiz-q">סטודנט מציע: "נריץ את <span dir="ltr">Approx-TSP-Tour</span> (הקירוב-2 מהפרק הקודם) על <span dir="ltr">G'</span> מהבנייה, וכך נכריע <span dir="ltr">HC</span> בזמן פולינומי". מה הטעות?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="הקירוב-2 מובטח רק כשהמחירים מקיימים את אי-שוויון המשולש. על G' אין לו שום הבטחה, ולכן המחיר שלו לא מכריע HC.">אין טעות, ולכן <span dir="ltr">P = NP</span></button></li>
         <li><button data-correct="true" data-feedback="נכון. אם (u,w) לא ב-E אבל (u,v) ו-(v,w) כן, אז c(u,w) = ρ·|V| + 1 > 2 = c(u,v) + c(v,w). בלי ההנחה הזאת הסיור של האלגוריתם עלול להיות יקר מ-ρ·|V| גם כשיש מעגל.">המחירים ב-<span dir="ltr">G'</span> לא מקיימים את אי-שוויון המשולש, ולכן אין לאלגוריתם הזה הבטחת יחס 2 עליו</button></li>

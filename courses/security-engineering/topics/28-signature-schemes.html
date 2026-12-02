@@ -30,7 +30,7 @@
       ו<span class="term" data-term="public-key">מפתח ציבורי</span> שכולם מכירים ומשמש לבדיקה.
     </p>
     <p>
-      בפרק הזה נראה את שלוש השיטות שבשקפים: <span dir="ltr">RSA</span>, <span dir="ltr">DSA</span> ו-<span dir="ltr">ECDSA</span>.
+      הפרק מציג את שלוש השיטות שבשקפים: <span dir="ltr">RSA</span>, <span dir="ltr">DSA</span> ו-<span dir="ltr">ECDSA</span>.
       בכל השלוש הצעד הראשון זהה: מגבבים את ההודעה <span dir="ltr">m</span> לערך <span dir="ltr">h</span>, ואת <span dir="ltr">h</span> חותמים.
     </p>
     <aside class="callout callout-key">
@@ -49,7 +49,7 @@
   <section class="lesson-block">
     <h2>2. חתימת RSA</h2>
     <p>
-      <span class="term" data-term="rsa">RSA</span> מוכר לנו כבר מהצפנה. בחתימה משתמשים באותם מפתחות, רק בכיוון ההפוך: חותמים עם <span dir="ltr">d</span> ובודקים עם <span dir="ltr">e</span>.
+      <span class="term" data-term="rsa">RSA</span> כבר מוכר מהצפנה. בחתימה משתמשים באותם מפתחות, רק בכיוון ההפוך: חותמים עם <span dir="ltr">d</span> ובודקים עם <span dir="ltr">e</span>.
     </p>
     <p><strong>יצירת המפתחות <span dir="ltr">G()</span>:</strong></p>
     <ul>
@@ -239,7 +239,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שתוקף מצליח לחשב את <span dir="ltr">x</span> מתוך המפתח הציבורי <span dir="ltr">y = g<sup>x</sup></span> של אליס. מה הוא יכול לעשות?</p>
+      <p class="quiz-q">אם תוקף מצליח לחשב את <span dir="ltr">x</span> מתוך המפתח הציבורי <span dir="ltr">y = g<sup>x</sup></span> של אליס, מה הוא יכול לעשות?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="לאמת אפשר גם בלי x, עם y בלבד. x הוא המפתח הפרטי, ומי שמחזיק אותו יכול גם לחתום.">רק לאמת חתימות, כמו כל אחד</button></li>
         <li><button data-feedback="ההודעות גלויות בכל מקרה, כי חתימה לא מסתירה אותן. הנזק הוא שהתוקף יכול לחתום.">לקרוא את ההודעות שאליס חותמת</button></li>
@@ -249,7 +249,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-<span dir="ltr">ECDSA</span>, אם יוצא <span dir="ltr">s = 0</span>, אליס חוזרת ובוחרת <span dir="ltr">k</span> חדש. נניח שהקוד שלה פשוט שולח את החתימה <span dir="ltr">(r, 0)</span>. מה יקרה אצל בוב?</p>
+      <p class="quiz-q">ב-<span dir="ltr">ECDSA</span>, אם יוצא <span dir="ltr">s = 0</span>, אליס חוזרת ובוחרת <span dir="ltr">k</span> חדש. נתון שהקוד שלה פשוט שולח את החתימה <span dir="ltr">(r, 0)</span>. מה יקרה אצל בוב?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. כל האימות נשען על s⁻¹. ל-0 אין הופכי, ולכן בוב פוסל חתימה כזו כבר בבדיקת התחום. לכן אליס בוחרת k חדש במקום לשלוח אותה.">החתימה תיפסל: <span dir="ltr">s</span> מחוץ לתחום, ול-0 אין הופכי</button></li>
         <li><button data-feedback="r לבדו לא מספיק. בוב בודק קודם ש-s בתחום [1, n−1], ו-0 לא בתחום.">החתימה תעבור, כי <span dir="ltr">r</span> תקין</button></li>

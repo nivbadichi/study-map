@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: שתי דרכים לדבר עם קובץ, ושני תהליכים על אותו קובץ</h2>
     <p>
-      בשני הפרקים הקודמים עקבנו אחרי התוכנית של איציק כשהיא עובדת ישירות עם
+      שני הפרקים הקודמים עקבו אחרי התוכנית של איציק כשהיא עובדת ישירות עם
       <span class="term" data-term="file-descriptor">מתאר קובץ</span> (<span dir="ltr">int fd</span>):
       כל <span dir="ltr">open</span>, <span dir="ltr">read</span> או <span dir="ltr">close</span> היא <span class="term" data-term="system-call">קריאת מערכת</span> שעוברת ל-<span dir="ltr">kernel</span>.
       אבל מי שכתב פעם C מכיר גם דרך אחרת לעבוד עם קבצים: מצביע מסוג <span dir="ltr">FILE*</span> של ספריית הקלט/פלט הסטנדרטית של C.
@@ -56,7 +56,7 @@
       <figcaption><span dir="ltr">FILE*</span> מול <span dir="ltr">int fd</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</figcaption>
     </figure>
     <aside class="callout callout-warn">
-      <p>בשקף שתי הכותרות של הטורים נגמרות בסוגריים ריקים: <span dir="ltr">Unbuffered System Calls ()</span> ו-<span dir="ltr">Buffered glibc Streams ()</span>. כנראה חסר שם משהו. זה לא משנה את התוכן של הטורים, ולכן לא השלמנו.</p>
+      <p>בשקף שתי הכותרות של הטורים נגמרות בסוגריים ריקים: <span dir="ltr">Unbuffered System Calls ()</span> ו-<span dir="ltr">Buffered glibc Streams ()</span>. כנראה חסר שם משהו. זה לא משנה את התוכן של הטורים, ולכן הכותרות לא הושלמו.</p>
     </aside>
     <aside class="callout callout-key">
       <p><span dir="ltr">int fd</span>: כל קריאה היא מעבר ל-<span dir="ltr">Ring 0</span>, ואין חוצץ אצל התוכנית. <span dir="ltr">FILE*</span>: עוטף <span dir="ltr">fd</span>, אוסף פעולות קטנות בחוצץ של <span dir="ltr">4KB/8KB</span>, ופונה ל-<span dir="ltr">kernel</span> רק כשהחוצץ מתרוקן.</p>
@@ -67,7 +67,7 @@
   <section class="lesson-block">
     <h2>3. למה בכלל צריך חוצץ: מעבר ל-Ring 0 עולה ביוקר</h2>
     <p>
-      <a href="09-syscall-path-and-vfs.html">בפרק על מסלול הקריאה</a> ראינו מה קורה בכל קריאת מערכת: הוראת <span dir="ltr">SYSCALL</span>, מעבר מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span>,
+      <a href="09-syscall-path-and-vfs.html">בפרק על מסלול הקריאה</a> הוסבר מה קורה בכל קריאת מערכת: הוראת <span dir="ltr">SYSCALL</span>, מעבר מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span>,
       ומשם <span dir="ltr">VFS</span> ← <span dir="ltr">EXT4</span> ← שכבת הבלוקים. השקף קורא למעברים האלה "יקרים" (<span dir="ltr">expensive Ring 0 transitions</span>).
     </p>
     <p>
@@ -84,7 +84,7 @@
       <li><strong><span dir="ltr">\n</span> על מסוף</strong> (<span dir="ltr">\n on TTY</span>): כשהפלט הולך למסוף, כל סוף שורה מרוקן את החוצץ, כך שהמשתמש רואה כל שורה מיד.</li>
     </ul>
     <p>
-      שימו לב לשני סוגי החוצצים. החוצץ של <span dir="ltr">FILE*</span> יושב במרחב המשתמש, בתוך התוכנית. מטמון הדפים (<span dir="ltr">Page Cache</span>), שראינו
+      שימו לב לשני סוגי החוצצים. החוצץ של <span dir="ltr">FILE*</span> יושב במרחב המשתמש, בתוך התוכנית. מטמון הדפים (<span dir="ltr">Page Cache</span>), שהוצג
       <a href="10-open-file-tables.html">בפרק על שלוש הטבלאות</a>, יושב בתוך ה-<span dir="ltr">kernel</span>. ב-<span dir="ltr">int fd</span> יש רק את השני; ב-<span dir="ltr">FILE*</span> יש את שניהם, אחד אחרי השני.
     </p>
     <figure class="viz-wrap">
@@ -124,7 +124,7 @@
     <h2>5. תרגיל: כמה פעמים נכנסים ל-Ring 0?</h2>
     <p>
       התוכנית של איציק כותבת לקובץ <span dir="ltr">log.txt</span> שבתיקייה <span dir="ltr">/home/itzhak</span> 1000 תווים, תו אחד בכל פעם, ואז סוגרת את הקובץ.
-      הקובץ הוא קובץ רגיל על הדיסק, לא מסוף. נשווה שתי גרסאות:
+      הקובץ הוא קובץ רגיל על הדיסק, לא מסוף. להלן השוואה בין שתי גרסאות:
     </p>
     <ol>
       <li>גרסה א: עם <span dir="ltr">int fd</span>, קריאה ל-<span dir="ltr">write(fd, buf, 1)</span> לכל תו, ובסוף <span dir="ltr">close(fd)</span>.</li>
@@ -189,7 +189,7 @@ Entry #71: f_count = 2</code></pre>
       <li>
         <strong>האב והבן חולקים את אותו <span class="term" data-term="f-pos"><span dir="ltr">f_pos</span></span> ואת אותם <span dir="ltr">f_flags</span></strong>
         (<span dir="ltr">Parent and child share the same f_pos and f_flags</span>).
-        זה מתבקש: <a href="10-open-file-tables.html">ראינו</a> ש-<span dir="ltr">f_pos</span> ו-<span dir="ltr">f_flags</span> הם שדות של הרשומה בטבלת הקבצים הפתוחים, לא של ה-<span dir="ltr">fd</span>.
+        זה מתבקש: <a href="10-open-file-tables.html">כבר הוסבר</a> ש-<span dir="ltr">f_pos</span> ו-<span dir="ltr">f_flags</span> הם שדות של הרשומה בטבלת הקבצים הפתוחים, לא של ה-<span dir="ltr">fd</span>.
         רשומה אחת, אז גם מיקום אחד: קריאה של אחד מהם מזיזה את המיקום גם בשביל השני.
       </li>
       <li>
@@ -224,7 +224,7 @@ Entry #71: f_count = 2</code></pre>
     <h2>8. תרגיל: אב ובן קוראים מאותו קובץ</h2>
     <p>
       חוזרים לרגע שאחרי צעד 3 בפרק הקודם: התהליך 2410 פתח את <span dir="ltr">log.txt</span> (100 בתים) וקרא 40 בתים, כך ש-<span dir="ltr">f_pos = 40</span> ברשומה <span dir="ltr">#71</span>.
-      עכשיו הוא קורא ל-<span dir="ltr">fork()</span> ונוצר הבן 2411. נניח שהם רצים בסדר הזה (המאגר <span dir="ltr">buf</span> גדול מספיק בכל קריאה):
+      עכשיו הוא קורא ל-<span dir="ltr">fork()</span> ונוצר הבן 2411. בהנחה שהם רצים בסדר הזה (המאגר <span dir="ltr">buf</span> גדול מספיק בכל קריאה):
     </p>
 <pre><code>/* child  */  read(3, buf, 30);
 /* parent */  read(3, buf, 30);

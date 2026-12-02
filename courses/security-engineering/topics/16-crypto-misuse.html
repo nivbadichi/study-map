@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: צופן חזק, שימוש חלש</h2>
     <p>
-      <span class="term" data-term="aes" dir="ltr">AES</span> הוא צופן חזק. אבל בשלושת הפרקים הקודמים ראינו שהחוזק של הצופן לא מספיק:
+      <span class="term" data-term="aes" dir="ltr">AES</span> הוא צופן חזק. אבל שלושת הפרקים הקודמים הראו שהחוזק של הצופן לא מספיק:
       צריך גם לבחור אופן הפעלה נכון, ו-IV נכון. החלק האחרון של ההרצאה, "<span dir="ltr">Common misuses</span>", מראה מה קורה כשמתכנתים טועים בזה בקוד אמיתי.
     </p>
     <p>
@@ -40,11 +40,11 @@ Cipher cipher =
     </figure>
     <p>
       המחרוזת <span dir="ltr">"AES/ECB/PKCS7Padding"</span> אומרת: צופן AES, אופן הפעלה <span class="term" data-term="ecb">ECB</span>, וריפוד PKCS7.
-      ראינו ב<a href="13-ecb-and-det-ctr.html">פרק על ECB</a> מה הבעיה: בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים.
+      ב<a href="13-ecb-and-det-ctr.html">פרק על ECB</a> הוסבר מה הבעיה: בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים.
     </p>
     <p>
       עוד פרט בקוד: לפני ההודעה מוצפן "מלח" (<span dir="ltr">salt</span>) של 2 בתים בלבד, שנוצר עם <span dir="ltr">new Random()</span>.
-      השקף לא מקיף את השורות האלה, אבל נחזור ל-<span dir="ltr">Random</span> בגרסה השלישית.
+      השקף לא מקיף את השורות האלה, אבל <span dir="ltr">Random</span> נדון שוב בגרסה השלישית.
     </p>
     <aside class="callout callout-key">
       <p>הבאג הראשון: הצפנה במצב ECB. זו הטעות הראשונה ברשימה של עמ׳ 60.</p>
@@ -86,7 +86,7 @@ rnd.nextBytes(iv);</code></pre>
       עכשיו ה-IV משתנה בכל הודעה, וזה שיפור. אבל העיגול סביב <span dir="ltr">new Random()</span> מראה שהבעיה לא נגמרה:
       ה-IV תלוי לגמרי במחולל המספרים שמייצר אותו. זו הטעות החמישית ברשימה של עמ׳ 60, זריעה גרועה של
       <span class="term" data-term="prg">מחולל מספרים אקראיים</span> (<span dir="ltr">Bad seeding of random-number generators</span>).
-      אם התוקף יכול לנחש את הפלט של המחולל, הוא יכול לנחש את ה-IV, וחזרנו לבעיה של IV צפוי.
+      אם התוקף יכול לנחש את הפלט של המחולל, הוא יכול לנחש את ה-IV, וזו שוב הבעיה של IV צפוי.
     </p>
     <aside class="callout callout-note">
       <p>השקף רק מקיף את השורות ולא כותב במילים מה הבעיה. הקישור לסעיף 5 ברשימה ולבעיה של IV צפוי הוא ההסבר שמתאים לשקפים האחרים בהרצאה.</p>
@@ -170,7 +170,7 @@ key = hmac.doFinal();</code></pre>
     <h2>7. חמש הטעויות הנפוצות</h2>
     <p>השקף "<span dir="ltr">Cryptographic Misuse</span>" מסכם את הנושא ברשימה של חמש טעויות:</p>
     <table>
-      <thead><tr><th>#</th><th>הטעות (כמו בשקף)</th><th>מה היא אומרת</th><th>איפה ראינו</th></tr></thead>
+      <thead><tr><th>#</th><th>הטעות (כמו בשקף)</th><th>מה היא אומרת</th><th>איפה זה מופיע</th></tr></thead>
       <tbody>
         <tr><td>1</td><td dir="ltr">Usage of ECB mode for encryption</td><td>הצפנה במצב ECB: בלוקים זהים נותנים בלוקים מוצפנים זהים</td><td>גרסת 2010; עמ׳ 35–36</td></tr>
         <tr><td>2</td><td dir="ltr">Usage of static IV's in CBC mode</td><td>IV קבוע ב-CBC: אותה הודעה נותנת אותו טקסט מוצפן, וה-IV ידוע מראש</td><td>גרסת "אחרי 6 ימים"; עמ׳ 43</td></tr>

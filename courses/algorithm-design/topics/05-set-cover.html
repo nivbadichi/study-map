@@ -15,13 +15,13 @@
   <section class="lesson-block">
     <h2>1. הרעיון: לכסות הכול בכמה שפחות קבוצות</h2>
     <p>
-      יש לנו אוסף של איברים, ורשימה של קבוצות מוכנות, שכל אחת מכסה חלק מהאיברים. רוצים לבחור <strong>כמה שפחות</strong> קבוצות,
+      נתון אוסף של איברים, ורשימה של קבוצות מוכנות, שכל אחת מכסה חלק מהאיברים. רוצים לבחור <strong>כמה שפחות</strong> קבוצות,
       כך שכל איבר יכוסה לפחות פעם אחת. זו בעיית <span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover, SC</span>).
     </p>
     <p>
       לפי השקף הבעיה <span class="term" data-term="np-complete">NP-שלמה</span>, ולכן לא מצפים למצוא את הפתרון האופטימלי מהר.
-      במקום זה נראה <span class="term" data-term="greedy-algorithm">אלגוריתם חמדן</span> (<span dir="ltr">greedy</span>) פשוט מאוד:
-      בכל צעד בוחרים את הקבוצה שמכסה הכי הרבה איברים שעוד לא כוסו. אחר כך נוכיח שהוא אף פעם לא גרוע מהאופטימום ביותר מפקטור של בערך <span dir="ltr">ln n + 1</span>.
+      במקום זה הפרק מציג <span class="term" data-term="greedy-algorithm">אלגוריתם חמדן</span> (<span dir="ltr">greedy</span>) פשוט מאוד:
+      בכל צעד בוחרים את הקבוצה שמכסה הכי הרבה איברים שעוד לא כוסו. אחר כך הפרק מוכיח שהוא אף פעם לא גרוע מהאופטימום ביותר מפקטור של בערך <span dir="ltr">ln n + 1</span>.
     </p>
     <aside class="callout callout-key">
       <p>החמדן לכיסוי קבוצות הוא <span class="term" data-term="approximation-algorithm">אלגוריתם קירוב</span> שיחס הקירוב שלו אינו קבוע: הוא גדל לאט עם גודל הקבוצה הגדולה ביותר, <span dir="ltr">H(max|S|) ≤ ln n + 1</span>.</p>
@@ -109,7 +109,7 @@
 <pre><code>H(m) = ∑_{k=1..m} 1/k  =  1 + 1/2 + 1/3 + … + 1/m   ≤   ln m + 1</code></pre>
     <p>
       למשל <span dir="ltr">H(1) = 1</span>, <span dir="ltr">H(2) = 1.5</span>, <span dir="ltr">H(3) = 1 + 1/2 + 1/3 ≈ 1.83</span>.
-      בהוכחה נשתמש גם ב-<span dir="ltr">H(0) = 0</span> (סכום ריק).
+      ההוכחה משתמשת גם ב-<span dir="ltr">H(0) = 0</span> (סכום ריק).
     </p>
     <aside class="callout callout-warn">
       <p>בענן שבעמודים 32 ו-34–36 כתוב <span dir="ltr">H(m) = ∑1/k = ln m + 1</span>, עם סימן שוויון. אבל בעמודים 31 ו-33 כתוב, נכון, <span dir="ltr">≤ ln m + 1</span>. השוויון לא נכון לכל <span dir="ltr">m ≥ 2</span>: למשל <span dir="ltr">H(2) = 1.5</span>, ואילו <span dir="ltr">ln 2 + 1 ≈ 1.69</span>. הקשר הנכון הוא <span dir="ltr">H(m) ≤ ln m + 1</span>, וזה מה שההוכחה צריכה.</p>
@@ -124,7 +124,7 @@
       אם <span dir="ltr">S<sub>i</sub></span> היא הקבוצה ה-<span dir="ltr">i</span> שהאלגוריתם בחר, ואיבר <span dir="ltr">x</span> כוסה לראשונה על ידה, המחיר שלו הוא:
     </p>
 <pre><code>c_x = 1 / |S_i − (S_1 ∪ S_2 ∪ … ∪ S_{i−1})|</code></pre>
-    <p>המכנה הוא מספר האיברים החדשים ש-<span dir="ltr">S<sub>i</sub></span> כיסתה. כך זה נראה בדוגמה של השקף:</p>
+    <p>המכנה הוא מספר האיברים החדשים ש-<span dir="ltr">S<sub>i</sub></span> כיסתה. הדוגמה שבשקף:</p>
     <figure class="pdf-figure">
       <img src="../figures/05-set-cover/cost-split.png" alt="שקף חלוקת המחיר: איברי S1 מקבלים 1/6, איברי S4 פחות S1 מקבלים 1/3, איברי S5 החדשים 1/2, והאיבר האחרון ב-S3 מקבל 1" loading="lazy">
       <figcaption>חלוקת המחיר בדוגמה · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 32</figcaption>
@@ -156,7 +156,7 @@
   <section class="lesson-block">
     <h2>6. ההוכחה: שני אי-שוויונות שמרכיבים את המשפט</h2>
     <p>
-      הזמן פולינומי, כבר ראינו. נשאר להשוות את <span dir="ltr">|C|</span> ל-<span dir="ltr">|C*|</span>.
+      הזמן פולינומי, כפי שכבר הוסבר. נשאר להשוות את <span dir="ltr">|C|</span> ל-<span dir="ltr">|C*|</span>.
       ההוכחה בשקף 33 בנויה משני אי-שוויונות, (1) ו-(2), שמחוברים יחד בסוף.
     </p>
     <div class="reveal">

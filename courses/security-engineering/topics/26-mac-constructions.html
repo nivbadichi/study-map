@@ -15,12 +15,12 @@
   <section class="lesson-block">
     <h2>1. הרעיון: MAC להודעה ארוכה מתוך צופן לבלוק אחד</h2>
     <p>
-      בפרק הקודם הגדרנו <span class="term" data-term="mac">קוד אימות הודעה</span> (<span dir="ltr">MAC</span>): זוג אלגוריתמים
+      הפרק הקודם הגדיר <span class="term" data-term="mac">קוד אימות הודעה</span> (<span dir="ltr">MAC</span>): זוג אלגוריתמים
       <span dir="ltr">I = (S, V)</span>. אליס מחשבת תג <span dir="ltr">tag ← S(k, m)</span> ושולחת אותו עם ההודעה, ובוב בודק ש-<span dir="ltr">V(k, m, tag)</span> עונה <span dir="ltr">yes</span>.
       שניהם מחזיקים את אותו מפתח סודי <span dir="ltr">k</span>.
     </p>
     <p>
-      השאלה בפרק הזה: איך בונים בפועל פונקציה <span dir="ltr">S</span> כזו? יש לנו כבר כלי טוב לבלוק אחד:
+      השאלה בפרק הזה: איך בונים בפועל פונקציה <span dir="ltr">S</span> כזו? כבר קיים כלי טוב לבלוק אחד:
       <span class="term" data-term="prf">פונקציה פסאודו-אקראית</span> (<span dir="ltr">PRF</span>) או
       <span class="term" data-term="prp">תמורה פסאודו-אקראית</span> (<span dir="ltr">PRP</span>), כלומר צופן בלוקים
       <span dir="ltr">F: K × X ⟶ X</span>. אבל הודעה אמיתית ארוכה מבלוק אחד.
@@ -193,8 +193,8 @@
   <section class="lesson-block">
     <h2>7. יתרון נוסף: PMAC מתעדכן מהר (incremental)</h2>
     <p>
-      שאלה מהשקף: נניח ש-<span dir="ltr">F</span> היא <span dir="ltr">PRP</span> (תמורה, ולכן יש לה הופכית <span dir="ltr">F<sup>-1</sup></span>).
-      שינינו בלוק אחד בהודעה: <span dir="ltr">m[1] ⟶ m'[1]</span>. האם אפשר לעדכן את התג מהר, בלי לחשב מחדש את כל ההודעה?
+      שאלה מהשקף: נתון ש-<span dir="ltr">F</span> היא <span dir="ltr">PRP</span> (תמורה, ולכן יש לה הופכית <span dir="ltr">F<sup>-1</sup></span>).
+      בהודעה שונה בלוק אחד: <span dir="ltr">m[1] ⟶ m'[1]</span>. האם אפשר לעדכן את התג מהר, בלי לחשב מחדש את כל ההודעה?
     </p>
     <p>האפשרויות בשקף:</p>
     <ul>
@@ -240,7 +240,7 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שמוחקים מ-<span dir="ltr">PMAC</span> את <span dir="ltr">P(k, i)</span>, כך שכל בלוק נכנס ישר ל-<span dir="ltr">F(k<sub>1</sub>,·)</span>. תוקף מחזיק תג תקף להודעה של ארבעה בלוקים, ומחליף בה את המקומות של שני הבלוקים הראשונים. האם התג הישן מתאים להודעה החדשה?</p>
+      <p class="quiz-q">מוחקים מ-<span dir="ltr">PMAC</span> את <span dir="ltr">P(k, i)</span>, כך שכל בלוק נכנס ישר ל-<span dir="ltr">F(k<sub>1</sub>,·)</span>. תוקף מחזיק תג תקף להודעה של ארבעה בלוקים, ומחליף בה את המקומות של שני הבלוקים הראשונים. האם התג הישן מתאים להודעה החדשה?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. בלי סימן המיקום, התרומה של בלוק לא יודעת איפה הוא עמד. עם P(k,i), אותו בלוק במקום אחר נותן תרומה אחרת, והתג הישן כבר לא מתאים. זה התפקיד של P(k,i).">כן. כל בלוק תורם <span dir="ltr">F(k<sub>1</sub>, m[i])</span>, ו-XOR לא תלוי בסדר, ולכן הסכום והתג לא משתנים</button></li>
         <li><button data-feedback="זה נכון ל-ECBC ול-NMAC, שבהן כל צעד תלוי בקודם. ב-PMAC אין שרשרת: התרומות מחושבות בנפרד ומתחברות ב-XOR.">לא, כי הבלוקים מעובדים בשרשרת והסדר משנה את התוצאה</button></li>
@@ -290,7 +290,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שב-<span dir="ltr">PMAC</span> הפונקציה <span dir="ltr">F</span> היא PRF שאינה הפיכה, כלומר אין <span dir="ltr">F<sup>-1</sup></span>. משנים בלוק אחד. מה נשבר בשיטת העדכון המהיר?</p>
+      <p class="quiz-q">נתון שב-<span dir="ltr">PMAC</span> הפונקציה <span dir="ltr">F</span> היא PRF שאינה הפיכה, כלומר אין <span dir="ltr">F<sup>-1</sup></span>. משנים בלוק אחד. מה נשבר בשיטת העדכון המהיר?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="משפט ה-PMAC דורש רק ש-F תהיה PRF בטוחה. ההפיכות נדרשת לעדכון המהיר, לא לביטחון."><span dir="ltr">PMAC</span> כבר לא בטוח</button></li>
         <li><button data-feedback="XOR דווקא מבטל את עצמו: a ⊕ a = 0. מה שחסר הוא הדרך לחזור מהתג ל-Σ.">אי אפשר לבטל את התרומה הישנה, כי XOR אינו הפיך</button></li>

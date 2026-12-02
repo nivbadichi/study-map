@@ -20,7 +20,7 @@
     </p>
     <p>
       הבעיה: הודעות יכולות להיות ארוכות מאוד, וקשה לתכנן ישר פונקציה שמקבלת כל אורך. לכן השקף מפרק את המשימה.
-      <strong>שלב 1</strong>: נניח שיש לנו פונקציה עמידה להתנגשויות להודעות <strong>קצרות</strong>, ונבנה ממנה פונקציה עמידה להתנגשויות להודעות <strong>ארוכות</strong>.
+      <strong>שלב 1</strong>: בהינתן פונקציה עמידה להתנגשויות להודעות <strong>קצרות</strong>, בונים ממנה פונקציה עמידה להתנגשויות להודעות <strong>ארוכות</strong>.
     </p>
     <p>
       הבנייה שעושה את זה נקראת <span class="term" data-term="merkle-damgard">בניית Merkle-Damgård</span> (<span dir="ltr">The Merkle-Damgard Paradigm</span>).
@@ -178,7 +178,7 @@ H(m) = H_4</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שמישהו מצא שני בלוקים שונים <span dir="ltr">a</span> ו-<span dir="ltr">a′</span> כך ש-<span dir="ltr">h(IV, a) = h(IV, a′)</span>. מה זה אומר על <span dir="ltr">H</span> שבנויה מ-<span dir="ltr">h</span> בשיטת <span dir="ltr">Merkle-Damgård</span>?</p>
+      <p class="quiz-q">נתון שמישהו מצא שני בלוקים שונים <span dir="ltr">a</span> ו-<span dir="ltr">a′</span> כך ש-<span dir="ltr">h(IV, a) = h(IV, a′)</span>. מה זה אומר על <span dir="ltr">H</span> שבנויה מ-<span dir="ltr">h</span> בשיטת <span dir="ltr">Merkle-Damgård</span>?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="נכון שהמשפט מדבר על הכיוון הזה, אבל כאן אפשר לבנות התנגשות ב-H ישירות: מהמצב המשותף אחרי הבלוק הראשון השרשרת ממשיכה זהה.">כלום: המשפט אומר רק שאם <span dir="ltr">h</span> עמידה, גם <span dir="ltr">H</span> עמידה</button></li>
         <li><button data-feedback="הבלוקים הבאים לא יודעים מאיזה בלוק ראשון הגיע המצב. הם מקבלים רק את H1, והוא שווה בשתי ההודעות.">יש התנגשות רק בהודעות של בלוק אחד, כי הבלוקים הבאים "מתקנים" את ההבדל</button></li>
@@ -188,7 +188,7 @@ H(m) = H_4</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח בלוקים של 512 ביט, ובלוק ריפוד כמו בשקף: ביט 1, אפסים, ו-64 ביט של אורך ההודעה, כלומר לפחות 65 ביט. כמה פעמים תופעל <span dir="ltr">h</span> על הודעה באורך 1000 ביט?</p>
+      <p class="quiz-q">נתונים בלוקים של 512 ביט, ובלוק ריפוד כמו בשקף: ביט 1, אפסים, ו-64 ביט של אורך ההודעה, כלומר לפחות 65 ביט. כמה פעמים תופעל <span dir="ltr">h</span> על הודעה באורך 1000 ביט?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. 512 ביט בבלוק הראשון, 488 בשני, ונשארים 24 ביט פנויים. הריפוד צריך לפחות 65, ולכן לפי השקף מוסיפים בלוק נוסף. שלושה בלוקים, שלוש הפעלות של h.">3</button></li>
         <li><button data-feedback="ההודעה תופסת שני בלוקים, אבל בבלוק השני נשארים רק 24 ביט פנויים (512 − 488), פחות מ-65 שהריפוד צריך. לכן מוסיפים בלוק.">2</button></li>

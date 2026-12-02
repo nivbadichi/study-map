@@ -48,7 +48,7 @@
         <tr>
           <td>כונן <span dir="ltr">SSD</span> מסוג <span dir="ltr">NVMe</span> בנפח <span dir="ltr">2 TB</span></td>
           <td>זיכרון לא נדיף (נשמר בין הדלקות), ניתן לגישה ברמת הבלוק (<span dir="ltr">512B/4KB LBA</span>), מחובר ב-<span dir="ltr">PCIe</span>. המצב שלו: <span dir="ltr">RAW / UNPARTITIONED</span>, כלומר בלי טבלת מחיצות, בלי מערכת קבצים ובלי <span dir="ltr">kernel</span>.</td>
-          <td>לכאן נתקין בסוף את המערכת. כרגע הוא ריק לגמרי.</td>
+          <td>לכאן תותקן המערכת בסוף. כרגע הוא ריק לגמרי.</td>
         </tr>
         <tr>
           <td>שבב <span dir="ltr">SPI Flash</span> על לוח האם</td>
@@ -200,7 +200,7 @@ dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שמתחזקים מחליפים את ה-<span dir="ltr">kernel</span> בגרסה שבה מספרי קריאות המערכת שונים, אבל שוכחים לקמפל מחדש את <span dir="ltr">glibc</span>. מה צפוי לקרות כשתוכנית קוראת ל-<span dir="ltr">open</span>?</p>
+      <p class="quiz-q">מתחזקים מחליפים את ה-<span dir="ltr">kernel</span> בגרסה שבה מספרי קריאות המערכת שונים, אבל שוכחים לקמפל מחדש את <span dir="ltr">glibc</span>. מה צפוי לקרות כשתוכנית קוראת ל-<span dir="ltr">open</span>?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="glibc לא שואלת את ה-kernel איזה מספר להשתמש. המספר נקבע כשמקמפלים אותה מול קובצי הכותרת, ולכן היא תשלח את המספר הישן.">שום דבר מיוחד: <span dir="ltr">glibc</span> תברר בזמן ריצה את המספר הנכון</button></li>
         <li><button data-correct="true" data-feedback="נכון. glibc מבצעת SYSCALL עם המספר שקיבלה כשקומפלה מול הכותרות הישנות. ה-kernel מחפש את המספר הזה בטבלה שלו, ושם הוא כבר לא בהכרח open. בגלל זה מקמפלים את glibc מול הכותרות של אותו kernel בדיוק.">‏<span dir="ltr">glibc</span> תשלח את המספר הישן, וה-<span dir="ltr">kernel</span> עלול לבצע שירות אחר מזה שהתבקש</button></li>

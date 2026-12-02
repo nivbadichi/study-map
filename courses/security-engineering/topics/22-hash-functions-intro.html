@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: טביעת אצבע קצרה להודעה ארוכה</h2>
     <p>
-      עד עכשיו בקורס עסקנו בסודיות: איך מסתירים הודעה מתוקף. מהפרק הזה נעבור לשאלה אחרת: איך יודעים שהודעה <strong>לא שונתה</strong> בדרך.
+      עד כאן הקורס עסק בסודיות: איך מסתירים הודעה מתוקף. מהפרק הזה הקורס עובר לשאלה אחרת: איך יודעים שהודעה <strong>לא שונתה</strong> בדרך.
       הכלי הראשון לזה הוא <span class="term" data-term="hash-function">פונקציית גיבוב</span> (<span dir="ltr">Hash Function</span>), שמסמנים <span dir="ltr">H</span>.
     </p>
     <p>
@@ -92,7 +92,7 @@
     <aside class="callout callout-warn">
       <p>
         <span dir="ltr">CRC</span> הוא לא כלי אבטחה. הוא תוכנן נגד רעש, לא נגד מישהו שמשנה את ההודעה בכוונה.
-        נחזור לזה בפרק <a href="25-mac-definition.html">קוד אימות הודעה</a>, שם רואים שתוקף פשוט משנה את ההודעה ומחשב <span dir="ltr">CRC</span> חדש.
+        הנושא חוזר בפרק <a href="25-mac-definition.html">קוד אימות הודעה</a>, שם רואים שתוקף פשוט משנה את ההודעה ומחשב <span dir="ltr">CRC</span> חדש.
       </p>
     </aside>
     <aside class="callout callout-exam">
@@ -136,7 +136,7 @@
     <p>
       שימו לב לסימן הקריאה שבשקף ליד ההתנגשויות. בשתי התכונות הראשונות התוקף מקבל יעד קבוע ומנסה לפגוע בו, ולכן הוא צריך בערך <span dir="ltr">2<sup>t</sup></span> ניסיונות.
       בהתנגשות הוא חופשי לבחור <strong>את שתי</strong> ההודעות, וזה הופך את המשימה לקלה בהרבה: רק <span dir="ltr">2<sup>t/2</sup></span>.
-      למה דווקא חצי מהחזקה? זה פרדוקס יום ההולדת, ונראה אותו בפרק <a href="23-collision-resistance-birthday.html">עמידות להתנגשויות ופרדוקס יום ההולדת</a>.
+      למה דווקא חצי מהחזקה? זה פרדוקס יום ההולדת, והוא מוסבר בפרק <a href="23-collision-resistance-birthday.html">עמידות להתנגשויות ופרדוקס יום ההולדת</a>.
     </p>
     <aside class="callout callout-note">
       <p>בשקף האות <span dir="ltr">t</span> לא מוגדרת. נראה שהכוונה לאורך התג בביטים: יש <span dir="ltr">2<sup>t</sup></span> תגים אפשריים, ולכן ניחוש עיוור פוגע בתג מסוים בערך אחרי <span dir="ltr">2<sup>t</sup></span> ניסיונות.</p>
@@ -181,7 +181,7 @@
     <p>
       ב-<span dir="ltr">TLS</span> משתמשים בפונקציות גיבוב לחתימות ולבניית קודי אימות (<span dir="ltr">MAC</span>).
       הן מתוקננות על ידי <span dir="ltr">NIST</span>, נקראות <span class="term" data-term="sha"><span dir="ltr">SHA</span></span> (<span dir="ltr">Secure Hash Algorithm</span>),
-      ובנויות לפי תבנית <span dir="ltr">MD</span>, כלומר בניית <span dir="ltr">Merkle-Damgård</span> שנלמד בפרק <a href="24-merkle-damgard.html">בניית Merkle-Damgård ו-SHA</a>.
+      ובנויות לפי תבנית <span dir="ltr">MD</span>, כלומר בניית <span dir="ltr">Merkle-Damgård</span> שמוסברת בפרק <a href="24-merkle-damgard.html">בניית Merkle-Damgård ו-SHA</a>.
     </p>
     <table>
       <thead><tr><th>משפחה</th><th>אורך גיבוב</th><th>ביטחון</th><th><span dir="ltr">TLS 1.2</span></th><th><span dir="ltr">TLS 1.3</span></th></tr></thead>

@@ -16,7 +16,7 @@
     <h2>1. הרעיון: מצפינים בלוק שלם בבת אחת</h2>
     <p>
       ב<span class="term" data-term="symmetric-encryption">הצפנה סימטרית</span> יש לשולח ולמקבל אותו מפתח סודי.
-      ביחידה הקודמת ראינו את <span class="term" data-term="stream-cipher">צופני הזרם</span>: הם מייצרים זרם ארוך של ביטים ומצפינים את ההודעה ביט אחרי ביט.
+      היחידה הקודמת הציגה את <span class="term" data-term="stream-cipher">צופני הזרם</span>: הם מייצרים זרם ארוך של ביטים ומצפינים את ההודעה ביט אחרי ביט.
       ביחידה הזו עוברים לשיטה השנייה, <span class="term" data-term="block-cipher">צופן בלוקים</span> (<span dir="ltr">Block cipher</span>).
     </p>
     <p>
@@ -97,7 +97,7 @@
     </table>
     <p>
       מה רואים? בטבלה הזו צופני הבלוקים איטיים יותר מצופני הזרם המודרניים: <span dir="ltr">AES-128</span> מגיע ל-109, ואילו <span dir="ltr">Salsa20/12</span> ל-643.
-      ו-<span dir="ltr">3DES</span> איטי במיוחד, 13 בלבד. זה מתאים למה שראינו בבלוק הקודם: יש לו 48 סבבים, לעומת 10 של <span dir="ltr">AES-128</span>.
+      ו-<span dir="ltr">3DES</span> איטי במיוחד, 13 בלבד. זה מתאים למה שהוסבר בבלוק הקודם: יש לו 48 סבבים, לעומת 10 של <span dir="ltr">AES-128</span>.
     </p>
     <aside class="callout callout-key">
       <p>לפי הטבלה: צופני זרם כמו <span dir="ltr">Salsa20/12</span> ו-<span dir="ltr">Sosemanuk</span> מהירים בהרבה, <span dir="ltr">AES-128</span> באמצע, ו-<span dir="ltr">3DES</span> הכי איטי (13 <span dir="ltr">MB/sec</span>).</p>
@@ -165,7 +165,7 @@
       ומה עם הפענוח? כמו שכתוב בתרשים, הפענוח דורש את <strong>ההופכיים</strong> של ה-<span dir="ltr">S-box</span> ושל מעגל התמורה. כלומר, ב-<span dir="ltr">SPN</span> כל רכיב בעצמו חייב להיות הפיך.
     </p>
     <p>
-      בפרקים הבאים נראה שתי דרכים לבנות צופן בלוקים: <a href="10-feistel-network.html">רשת פייסטל</a>, שעליה בנוי <a href="11-des-internals.html"><span dir="ltr">DES</span></a> ושבה הפונקציה הפנימית לא חייבת להיות הפיכה,
+      הפרקים הבאים מציגים שתי דרכים לבנות צופן בלוקים: <a href="10-feistel-network.html">רשת פייסטל</a>, שעליה בנוי <a href="11-des-internals.html"><span dir="ltr">DES</span></a> ושבה הפונקציה הפנימית לא חייבת להיות הפיכה,
       ו-<a href="12-aes.html"><span dir="ltr">AES</span></a>, שהוא רשת החלפה-תמורה ולא רשת פייסטל.
     </p>
     <aside class="callout callout-key">

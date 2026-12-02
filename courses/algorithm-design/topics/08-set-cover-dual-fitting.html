@@ -15,8 +15,8 @@
   <section class="lesson-block">
     <h2>1. הרעיון: אותו אלגוריתם חמדן, ניתוח חדש</h2>
     <p>
-      את האלגוריתם החמדן ל<span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>) כבר פגשנו ב<a href="05-set-cover.html">פרק על כיסוי קבוצות</a>,
-      ושם הוכחנו את יחס הקירוב שלו בספירה ישירה. בפרק הזה לא משנים את האלגוריתם. משנים את <strong>הדרך להוכיח</strong> שהוא טוב.
+      האלגוריתם החמדן ל<span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>) כבר הוצג ב<a href="05-set-cover.html">פרק על כיסוי קבוצות</a>,
+      ושם הוכח יחס הקירוב שלו בספירה ישירה. בפרק הזה לא משנים את האלגוריתם. משנים את <strong>הדרך להוכיח</strong> שהוא טוב.
     </p>
     <p>
       השיטה נקראת <span class="term" data-term="dual-fitting">התאמת הדואלי</span> (<span dir="ltr">Dual Fitting</span>). לפי הענן בשקף, היא עוזרת לנתח אלגוריתמים קומבינטוריים בעזרת הדואליות של תכנון ליניארי מ<a href="07-lp-duality.html">הפרק הקודם</a>.
@@ -173,7 +173,7 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
   <section class="lesson-block">
     <h2>6. הרעיון של התאמת הדואלי</h2>
     <p>
-      נסמן ב-<span dir="ltr">OPT<sub>f</sub></span> את עלות הפתרון האופטימלי לכיסוי השברי, כלומר לתוכנית הכיסוי, וב-<span dir="ltr">OPT</span> את עלות הכיסוי האופטימלי האמיתי. לפי השקף:
+      מסמנים ב-<span dir="ltr">OPT<sub>f</sub></span> את עלות הפתרון האופטימלי לכיסוי השברי, כלומר לתוכנית הכיסוי, וב-<span dir="ltr">OPT</span> את עלות הכיסוי האופטימלי האמיתי. לפי השקף:
     </p>
     <ul>
       <li>ברור ש-<span dir="ltr">OPT<sub>f</sub> ≤ OPT</span>.</li>
@@ -213,8 +213,8 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>צעד 1:</strong> נבחר קבוצה <span dir="ltr">S ∈ F</span> עם <span dir="ltr">k</span> איברים, וממספרים אותם <span dir="ltr">x<sub>1</sub>, …, x<sub>k</sub></span> לפי הסדר שבו האלגוריתם מכסה אותם.</div>
-        <div class="reveal-step"><strong>צעד 2:</strong> נסתכל על האיטרציה שבה האלגוריתם מכסה את <span dir="ltr">x<sub>i</sub></span>. ברגע הזה <span dir="ltr">S</span> מכילה לפחות <span dir="ltr">k − i + 1</span> איברים שעוד לא כוסו (<span dir="ltr">x<sub>i</sub>, …, x<sub>k</sub></span>).</div>
+        <div class="reveal-step"><strong>צעד 1:</strong> בוחרים קבוצה <span dir="ltr">S ∈ F</span> עם <span dir="ltr">k</span> איברים, וממספרים אותם <span dir="ltr">x<sub>1</sub>, …, x<sub>k</sub></span> לפי הסדר שבו האלגוריתם מכסה אותם.</div>
+        <div class="reveal-step"><strong>צעד 2:</strong> מסתכלים על האיטרציה שבה האלגוריתם מכסה את <span dir="ltr">x<sub>i</sub></span>. ברגע הזה <span dir="ltr">S</span> מכילה לפחות <span dir="ltr">k − i + 1</span> איברים שעוד לא כוסו (<span dir="ltr">x<sub>i</sub>, …, x<sub>k</sub></span>).</div>
         <div class="reveal-step"><strong>צעד 3:</strong> לכן <span dir="ltr">S</span> הייתה יכולה לכסות את <span dir="ltr">x<sub>i</sub></span> בעלות ממוצעת של לכל היותר <span dir="ltr">c(S) / (k − i + 1)</span>.</div>
         <div class="reveal-step"><strong>צעד 4:</strong> האלגוריתם בחר באיטרציה הזאת את הקבוצה המשתלמת ביותר, ולכן <span dir="ltr">c<sub>x<sub>i</sub></sub> ≤ c(S) / (k − i + 1)</span>.</div>
         <div class="reveal-step"><strong>צעד 5:</strong> מחלקים ב-<span dir="ltr">H(n)</span>: <span dir="ltr">y<sub>x<sub>i</sub></sub> = c<sub>x<sub>i</sub></sub> / H(n) ≤ (1 / H(n)) · c(S) / (k − i + 1)</span>.</div>

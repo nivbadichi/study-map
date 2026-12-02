@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: אם אי אפשר למנוע כל באג, מגבילים את הנזק</h2>
     <p>
-      ביחידה הקודמת ראינו כמה קל לכתוב קוד עם באג שתוקף יכול לנצל, וכמה קשה להגן על כל שורה.
+      היחידה הקודמת הראתה כמה קל לכתוב קוד עם באג שתוקף יכול לנצל, וכמה קשה להגן על כל שורה.
       ההרצאה הזו מתחילה מהמסקנה המתבקשת: אם אי אפשר לכתוב קוד בלי באגים, צריך לתכנן את המערכת כך
       שגם כשתוקף מצליח, הוא יוכל לעשות מעט ככל האפשר.
     </p>
@@ -23,12 +23,12 @@
     <ul>
       <li>קשה מאוד לכתוב קוד בלי באגים (<span dir="ltr">Bug-free code is hard to write</span>).</li>
       <li>לכן צריך <strong>למזער את ההשפעה</strong> של ניצול מוצלח (<span dir="ltr">Impact of exploits should be minimized</span>).</li>
-      <li>לפעמים אין ברירה וחייבים להריץ קוד שאנחנו לא סומכים עליו (<span dir="ltr">untrusted code</span>), למשל קוד שאתר שולח לדפדפן.</li>
+      <li>לפעמים אין ברירה וחייבים להריץ קוד לא מהימן (<span dir="ltr">untrusted code</span>), למשל קוד שאתר שולח לדפדפן.</li>
       <li>המסקנה: <strong>להגביל גישה ככל האפשר</strong> (<span dir="ltr">Restrict access as much as possible</span>).</li>
     </ul>
     <p>
-      בפרק הזה נראה את העיקרון שמאחורי ההגבלה, ואת הגורם שאוכף אותה בפועל: <span class="term" data-term="operating-system">מערכת ההפעלה</span>.
-      בפרקים הבאים נראה את הכלים עצמם: הרשאות ביוניקס, החלפת זהות, <span dir="ltr">chroot</span> ו<span class="term" data-term="sandbox">ארגזי חול</span>.
+      הפרק הזה מציג את העיקרון שמאחורי ההגבלה, ואת הגורם שאוכף אותה בפועל: <span class="term" data-term="operating-system">מערכת ההפעלה</span>.
+      הפרקים הבאים מציגים את הכלים עצמם: הרשאות ביוניקס, החלפת זהות, <span dir="ltr">chroot</span> ו<span class="term" data-term="sandbox">ארגזי חול</span>.
     </p>
     <aside class="callout callout-key">
       <p>המטרה כאן היא לא למנוע את הפריצה אלא לצמצם את מה שהתוקף יכול לעשות אחריה.</p>
@@ -109,7 +109,7 @@
     <p>
       לכן <strong>לא מקבלים כל דרייבר</strong> (<span dir="ltr">Don't accept all drivers</span>). הפתרון בשקף:
       טוענים דרייבר רק אם הוא <strong>חתום</strong> על ידי ספק מהימן (<span dir="ltr">signed by trusted vendor</span>).
-      זה שימוש ב<span class="term" data-term="digital-signature">חתימה דיגיטלית</span> שלמדנו ביחידת השלמות: מערכת ההפעלה בודקת שהקוד הגיע מהספק ולא שונה בדרך.
+      זה שימוש ב<span class="term" data-term="digital-signature">חתימה דיגיטלית</span>, שהוסברה ביחידת השלמות: מערכת ההפעלה בודקת שהקוד הגיע מהספק ולא שונה בדרך.
     </p>
     <p>
       התוצאה, לפי השקף: <strong>גם תוקף שהשיג <span dir="ltr">root</span> לא יכול פשוט להחדיר קוד לגרעין</strong>
@@ -223,7 +223,7 @@ Kernel  ->  CPU, memory, devices (hardware)</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שמערכת הפעלה הייתה מרשה לאפליקציות לכתוב ישירות לדיסק, בלי קריאת מערכת, "כדי שיהיה מהר יותר". מה היה קורה להגנה על קבצים?</p>
+      <p class="quiz-q">אילו מערכת הפעלה הייתה מרשה לאפליקציות לכתוב ישירות לדיסק, בלי קריאת מערכת, "כדי שיהיה מהר יותר". מה היה קורה להגנה על קבצים?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="ההרשאות שמורות, אבל מישהו צריך לאכוף אותן. האוכף הוא הגרעין, והוא בודק רק בקשות שמגיעות אליו.">שום דבר, כי ההרשאות שמורות בקבצים עצמם</button></li>
         <li><button data-feedback="בתסריט הזה כל אפליקציה ניגשת לדיסק ישירות, ואף אחד לא בודק מי היא. ההבחנה בין root למשתמש רגיל נאכפת בגרעין, וכאן הוא בכלל לא נשאל.">רק <span dir="ltr">root</span> היה יכול לעשות את זה</button></li>

@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: שכבה אחת שמגינה על הכול</h2>
     <p>
-      בפרק הקודם ראינו איך הדפדפן מוודא שהמפתח שייך לאתר הנכון. עכשיו נראה את הפרוטוקול שמשתמש בכל זה:
+      הפרק הקודם הסביר איך הדפדפן מוודא שהמפתח שייך לאתר הנכון. הפרק הזה מציג את הפרוטוקול שמשתמש בכל זה:
       <span class="term" data-term="tls">TLS</span> (<span dir="ltr">Transport Layer Security</span>). לפי השקף, זה פרוטוקול המפתח לתקשורת מאובטחת:
       <span dir="ltr">HTTPS</span>, רשתות <span dir="ltr">VPN</span>, וכל תקשורת מאובטחת שמבוססת על <span class="term" data-term="certificate">תעודות</span>.
     </p>
@@ -93,7 +93,7 @@
     <aside class="callout callout-warn">
       <p>
         הערה בשקף: מבחינה טכנית לא חייבים להשתמש בכל שלושת השירותים, וזה יכול להגדיל את הסיכון לבעיות אבטחה.
-        למשל, הצפנה בלי אימות מחזירה אותנו לבעיה מהפרק הקודם: אפשר להצפין בצורה מושלמת מול התוקף שבאמצע.
+        למשל, הצפנה בלי אימות מחזירה לבעיה מהפרק הקודם: אפשר להצפין בצורה מושלמת מול התוקף שבאמצע.
       </p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 12</p>
@@ -128,7 +128,7 @@
       ההודעות בסוגריים מרובעים (באדום בשקף) הן אופציונליות: לפי השקף הן מופיעות רק כשגם הלקוח מציג תעודה (<span dir="ltr">Client TLS</span>).
       במצב הרגיל רק השרת מציג תעודה.
     </p>
-    <p>השקף לא מפרט מה כל הודעה עושה, אבל אפשר לחבר כמה מהן למה שכבר למדנו:</p>
+    <p>השקף לא מפרט מה כל הודעה עושה, אבל אפשר לחבר כמה מהן למה שכבר הוסבר:</p>
     <ul>
       <li><strong><span dir="ltr">Certificate</span></strong> מהשרת: התעודה מהפרק הקודם. הדפדפן בודק אותה דרך שרשרת האמון. בחפיסה על חתימות דיגיטליות, "<span dir="ltr">TLS handshake, certificates</span>" הם הדוגמה הראשונה לשימוש בחתימות.</li>
       <li><strong><span dir="ltr">ServerKeyExchange</span> ו-<span dir="ltr">ClientKeyExchange</span></strong>: לפי החפיסה על הצפנה אסימטרית, החלפת מפתחות משמשת כדי להסכים על מפתח מושב לערוץ מוגן בהצפנה <span class="term" data-term="symmetric-encryption">סימטרית</span>, ו-<span dir="ltr">TLS</span> הוא הדוגמה הראשונה שם.</li>
@@ -136,7 +136,7 @@
     </ul>
     <aside class="callout callout-note">
       <p>
-        את אותן הודעות ראינו כבר בהקלטת <span dir="ltr">Wireshark</span> של התחברות לפייסבוק ביחידה על תקיפות רשת:
+        אותן הודעות הופיעו כבר בהקלטת <span dir="ltr">Wireshark</span> של התחברות לפייסבוק ביחידה על תקיפות רשת:
         <span dir="ltr">Client Hello</span>, <span dir="ltr">Server Hello</span>, <span dir="ltr">Certificate</span>, <span dir="ltr">Client Key Exchange</span>, <span dir="ltr">Change Cipher Spec</span>, ואז <span dir="ltr">Application Data</span>.
       </p>
     </aside>
@@ -211,7 +211,7 @@
         <li><button data-feedback="לא. ההצפנה יכולה להיות מושלמת ועדיין לא לעזור, אם המפתח סוכם עם הצד הלא נכון. זה בדיוק מה שהשקף מזהיר ממנו: לא להשתמש בכל שלושת השירותים מגדיל את הסיכון.">אין טעות: הצפנה חזקה מספיקה</button></li>
         <li><button data-correct="true" data-feedback="נכון. בלי אימות, ייתכן שהמפתח סוכם עם תוקף שבאמצע שהציג את עצמו כשרת. ההצפנה עובדת מצוין, אבל ישר אל התוקף.">ייתכן שהמפתח החזק סוכם עם תוקף שבאמצע, ואז מצפינים ישר אליו</button></li>
         <li><button data-feedback="לא. הבעיה לא באורך המפתח. גם מפתח ארוך מאוד לא עוזר אם הוא משותף עם התוקף.">הטעות היא שהמפתח קצר מדי</button></li>
-        <li><button data-feedback="לא. TCP דואג למסירה אמינה, וזה לא קשור לשאלה עם מי סיכמנו מפתח.">הטעות היא ש-TCP לא מבטיח שהנתונים יגיעו</button></li>
+        <li><button data-feedback="לא. TCP דואג למסירה אמינה, וזה לא קשור לשאלה עם מי סוכם המפתח.">הטעות היא ש-TCP לא מבטיח שהנתונים יגיעו</button></li>
       </ul>
     </div>
 

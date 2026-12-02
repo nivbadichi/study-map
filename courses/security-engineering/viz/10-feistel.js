@@ -166,7 +166,7 @@
       var e = encDone(), dec = st.decDone > 0;
       var i, top, bot, fv, back;
       if (dec) {
-        i = st.d - st.decDone + 1;                 /* we went from index i to i-1 */
+        i = st.d - st.decDone + 1;                 /* the step goes from index i to i-1 */
         top = st.dec[i]; bot = st.dec[i - 1]; fv = f(top.L);
         wires.setAttribute('transform', 'translate(300 0) scale(-1 1)');
         fVal.setAttribute('x', 196);
@@ -262,7 +262,7 @@
           { l: 'L' + SUB[i - 1] + ' = f(L' + SUB[i] + ') ⊕ R' + SUB[i] + ' = ' + b4(f(top.L)) + ' ⊕ ' + b4(top.R) + ' = ' + b4(bot.L) },
           '. אותה f, מחושבת שוב קדימה. אלה בדיוק הערכים של שורה ' + (i - 1) + ' בהצפנה.']);
       } else {
-        say(note, ['חזרנו בדיוק ל-', { l: '(L₀, R₀) = (' + b4(s0.L) + ', ' + b4(s0.R) + ')' },
+        say(note, ['הפענוח חוזר בדיוק ל-', { l: '(L₀, R₀) = (' + b4(s0.L) + ', ' + b4(s0.R) + ')' },
           (d > 1 ? ', דרך אותם ערכי ביניים בסדר הפוך' : ''), ', בלי להפוך את f אף פעם. לכן f יכולה להיות כל פונקציה.']);
       }
     }

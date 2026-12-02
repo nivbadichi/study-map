@@ -15,12 +15,12 @@
   <section class="lesson-block">
     <h2>1. הרעיון: פייסטל עם פונקציית סבב אמיתית</h2>
     <p>
-      <a href="10-feistel-network.html">בפרק הקודם</a> ראינו ש<span class="term" data-term="feistel-network">רשת פייסטל</span> הפיכה עם כל פונקציה פנימית.
-      אבל הפיכות זה לא מספיק: הצופן צריך גם להיות קשה לשבירה. בפרק הזה נפתח את <span class="term" data-term="des"><span dir="ltr">DES</span></span> ונראה מה יש בתוכו:
+      <a href="10-feistel-network.html">בפרק הקודם</a> הוסבר ש<span class="term" data-term="feistel-network">רשת פייסטל</span> הפיכה עם כל פונקציה פנימית.
+      אבל הפיכות זה לא מספיק: הצופן צריך גם להיות קשה לשבירה. הפרק הזה פותח את <span class="term" data-term="des"><span dir="ltr">DES</span></span> ומראה מה יש בתוכו:
       16 סבבים של פייסטל, פונקציית סבב שנקראת <span dir="ltr">F</span>, ובתוכה שמונה <span class="term" data-term="s-box">תיבות החלפה</span> (<span dir="ltr">S-boxes</span>).
     </p>
     <p>
-      ובסוף נראה למה הבחירה של תיבות ההחלפה היא לב העניין: אם הן <strong>לינאריות</strong>, כל הצופן נופל.
+      ובסוף מוסבר למה הבחירה של תיבות ההחלפה היא לב העניין: אם הן <strong>לינאריות</strong>, כל הצופן נופל.
     </p>
     <aside class="callout callout-key">
       <p><span dir="ltr">DES</span> = 16 סבבי פייסטל. החלק היחיד בו שאינו לינארי הוא תיבות ה-<span dir="ltr">S-box</span>, ולכן הביטחון שלו נשען עליהן.</p>
@@ -54,7 +54,7 @@
 
   <section class="lesson-block">
     <h2>3. בתוך פונקציית הסבב F(k<sub>i</sub>, x)</h2>
-    <p>השקף מצייר ביד את מה שקורה בתוך <span dir="ltr">F</span>. נעקוב אחרי הגדלים:</p>
+    <p>השקף מצייר ביד את מה שקורה בתוך <span dir="ltr">F</span>. מעקב אחרי הגדלים:</p>
     <table>
       <thead><tr><th>שלב</th><th>מה קורה</th><th>גודל</th></tr></thead>
       <tbody>
@@ -74,7 +74,7 @@
     </figure>
     <p>
       שימו לב שכל <span dir="ltr">S-box</span> לוקחת 6 ביטים ומוציאה רק 4. אז היא בכלל לא הפיכה. וזה בסדר גמור, כי ברשת פייסטל הפונקציה הפנימית לא חייבת להיות הפיכה.
-      המבנה מזכיר את מה שראינו ב<a href="09-block-cipher-basics.html">מבוא</a>: <span dir="ltr">XOR</span> עם מפתח סבב, שכבת החלפה (<span dir="ltr">S-boxes</span>) ושכבת תמורה (<span dir="ltr">P</span>).
+      המבנה מזכיר את מה שהוצג ב<a href="09-block-cipher-basics.html">מבוא</a>: <span dir="ltr">XOR</span> עם מפתח סבב, שכבת החלפה (<span dir="ltr">S-boxes</span>) ושכבת תמורה (<span dir="ltr">P</span>).
     </p>
     <aside class="callout callout-key">
       <p><span dir="ltr">F(k<sub>i</sub>, x)</span>: 32 ביטים ← <span dir="ltr">E</span> ל-48 ← <span dir="ltr">XOR k<sub>i</sub></span> (48 ביטים) ← 8 תיבות <span dir="ltr">S</span> של 6←4 ביטים ← 32 ביטים ← <span dir="ltr">P</span>.</p>
@@ -116,7 +116,7 @@
   <section class="lesson-block">
     <h2>5. בחירה רעה: S-box לינארי</h2>
     <p>
-      למה דווקא טבלה מוזרה כזו, ולא נוסחה יפה? השקף מראה מה קורה עם בחירה "יפה" מדי. נניח שה-<span dir="ltr">S-box</span> היה:
+      למה דווקא טבלה מוזרה כזו, ולא נוסחה יפה? השקף מראה מה קורה עם בחירה "יפה" מדי. לדוגמה, אילו ה-<span dir="ltr">S-box</span> היה:
     </p>
 <pre><code>S_i(x1, x2, …, x6) = ( x2⊕x3,  x1⊕x4⊕x5,  x1⊕x6,  x2⊕x3⊕x6 )</code></pre>
     <p>כל ביט פלט הוא <span dir="ltr">XOR</span> של כמה ביטי קלט. אפשר לכתוב את זה גם ככפל של מטריצה בווקטור, מודולו 2:</p>
@@ -146,7 +146,7 @@
     </p>
 <pre><code>DES(k, m) = B · (m, k1, k2, …, k16) = c   (mod 2)</code></pre>
     <p>
-      המטריצה בגודל <span dir="ltr">64 × 832</span>. למה 832? הווקטור שמימין מכיל את ההודעה (64 ביטים) ואת 16 מפתחות הסבב, כל אחד 48 ביטים (כמו שראינו ב-<span dir="ltr">F</span>):
+      המטריצה בגודל <span dir="ltr">64 × 832</span>. למה 832? הווקטור שמימין מכיל את ההודעה (64 ביטים) ואת 16 מפתחות הסבב, כל אחד 48 ביטים (כמו שהוסבר ב-<span dir="ltr">F</span>):
       <span dir="ltr">64 + 16 × 48 = 64 + 768 = 832</span>. ו-64 שורות, כי הפלט <span dir="ltr">c</span> הוא 64 ביטים.
     </p>
     <p>ומה רע בזה? השקף מראה:</p>
@@ -202,7 +202,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: נניח גרסה של <span dir="ltr">DES</span> עם בלוק של 128 ביטים, אותו מבנה פייסטל ואותן תיבות <span dir="ltr">S-box</span> של 6←4 ביטים. כמה תיבות צריך בתוך <span dir="ltr">F</span> כדי שהיא תחזיר בדיוק חצי בלוק?</p>
+      <p class="quiz-q">חשבו: נתונה גרסה של <span dir="ltr">DES</span> עם בלוק של 128 ביטים, אותו מבנה פייסטל ואותן תיבות <span dir="ltr">S-box</span> של 6←4 ביטים. כמה תיבות צריך בתוך <span dir="ltr">F</span> כדי שהיא תחזיר בדיוק חצי בלוק?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="שמונה תיבות מוציאות 8 × 4 = 32 ביטים, וזה חצי בלוק רק כשהבלוק 64 ביטים. כאן חצי בלוק הוא 64 ביטים.">8, כמו ב-DES</button></li>
         <li><button data-feedback="128 / 4 = 32 מחושב לפי הבלוק כולו. ברשת פייסטל F מקבלת ומחזירה חצי בלוק, כלומר 64 ביטים.">32</button></li>
@@ -240,7 +240,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח ש-<span dir="ltr">DES</span> נבנה עם תיבות לינאריות. לתוקף יש רק <strong>שתי</strong> הצפנות באותו מפתח, <span dir="ltr">c<sub>1</sub> = DES(k, m<sub>1</sub>)</span> ו-<span dir="ltr">c<sub>2</sub> = DES(k, m<sub>2</sub>)</span>. האם <span dir="ltr">c<sub>1</sub> ⊕ c<sub>2</sub></span> היא ההצפנה של <span dir="ltr">m<sub>1</sub> ⊕ m<sub>2</sub></span>?</p>
+      <p class="quiz-q">נתון ש-<span dir="ltr">DES</span> נבנה עם תיבות לינאריות. לתוקף יש רק <strong>שתי</strong> הצפנות באותו מפתח, <span dir="ltr">c<sub>1</sub> = DES(k, m<sub>1</sub>)</span> ו-<span dir="ltr">c<sub>2</sub> = DES(k, m<sub>2</sub>)</span>. האם <span dir="ltr">c<sub>1</sub> ⊕ c<sub>2</sub></span> היא ההצפנה של <span dir="ltr">m<sub>1</sub> ⊕ m<sub>2</sub></span>?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="עם שלוש הודעות המפתח מופיע שלוש פעמים, ו-k⊕k⊕k = k. עם שתיים הוא מופיע פעמיים, ו-k⊕k = 0, אז מה שיוצא אינו הצפנה במפתח k.">כן, מאותה סיבה שזה עובד עם שלוש הודעות</button></li>
         <li><button data-correct="true" data-feedback="נכון. B·(m1,k) ⊕ B·(m2,k) = B·(m1⊕m2, k⊕k), ו-k⊕k = 0. זו ״הצפנה״ במפתח אפס, לא ב-k. לכן בשקף לוקחים שלוש הודעות: מספר אי-זוגי של הצפנות משאיר את המפתח, כי k⊕k⊕k = k.">לא: חלק המפתח מופיע פעמיים ומתבטל, ויוצא B · (m<sub>1</sub>⊕m<sub>2</sub>, 0), לא הצפנה במפתח k</button></li>

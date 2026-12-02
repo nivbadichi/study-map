@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: ללמד מחשב לקרוא</h2>
     <p>
-      אנחנו קוראים משפט ומבינים אותו מיד. מחשב רואה רק רצף של תווים. התחום שמנסה לגשר על הפער הזה נקרא
+      אדם קורא משפט ומבין אותו מיד. מחשב רואה רק רצף של תווים. התחום שמנסה לגשר על הפער הזה נקרא
       <span class="term" data-term="nlp">עיבוד שפה טבעית</span> (<span dir="ltr">Natural Language Processing, NLP</span>):
       ענף של בינה מלאכותית שעוזר למחשבים להבין, לפרש ולתפעל שפה אנושית.
       הכותרת של השקף אומרת את זה במשפט אחד: הבנת שפה אנושית בעזרת מכונות.
@@ -29,7 +29,7 @@
     </ul>
     <p>
       בפרק הזה יש שני נושאים, באותו סדר שבו המרצה הציגה אותם: קודם מפרקים טקסט לחתיכות (טוקניזציה),
-      ואחר כך משתמשים בחתיכות כדי לזהות את הטון הרגשי של הטקסט (ניתוח סנטימנט). בסוף נעבור על מחברת פייתון
+      ואחר כך משתמשים בחתיכות כדי לזהות את הטון הרגשי של הטקסט (ניתוח סנטימנט). בסוף מוצגת מחברת פייתון
       שעושה את כל התהליך על ביקורות מוצרים.
     </p>
     <aside class="callout callout-key">
@@ -272,7 +272,7 @@ nltk.download('punkt')
 nltk.download('stopwords')
 nltk.download('wordnet')
 nltk.download('vader_lexicon')</code></pre>
-    <p>בתא שהורץ בפועל במחברת (עמ׳ 20) יש עוד שורת ייבוא אחת, של כלי ההערכה שנשתמש בהם בשלב 5:</p>
+    <p>בתא שהורץ בפועל במחברת (עמ׳ 20) יש עוד שורת ייבוא אחת, של כלי ההערכה שמשמשים בשלב 5:</p>
 <pre><code>from sklearn.metrics import confusion_matrix, classification_report</code></pre>
     <h3>שלב 2: מאגר נתונים קטן</h3>
     <p>
@@ -432,7 +432,7 @@ weighted avg       0.87      0.80      0.80         5</code></pre>
         <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> בעמודת <span dir="ltr">support</span> רואים שיש 3 ביקורות שליליות באמת (0) ו-2 חיוביות (1). לכן השורה הראשונה במטריצה היא הביקורות שהן 0 באמת (סכומה 3), והשנייה היא אלה שהן 1 באמת (סכומה 2).</div>
         <div class="reveal-step"><strong>שורה ראשונה <span dir="ltr">[2 1]</span>:</strong> משלוש השליליות, 2 סווגו נכון כ-0 (שורות 1 ו-4), ואחת סווגה בטעות כ-1: זו <span dir="ltr">"Okay, nothing special."</span>, טעות מסוג <span dir="ltr">False Positive</span>.</div>
         <div class="reveal-step"><strong>שורה שנייה <span dir="ltr">[0 2]</span>:</strong> שתי החיוביות (שורות 0 ו-3) סווגו נכון, ואין אף <span dir="ltr">False Negative</span>.</div>
-        <div class="reveal-step"><strong>המספרים בדוח:</strong> כל מה שסווג 0 באמת היה 0, ולכן ה-<span dir="ltr">precision</span> של 0 הוא <span dir="ltr">2/2 = 1.00</span>, וה-<span dir="ltr">recall</span> שלו <span dir="ltr">2/3 = 0.67</span> (פספסנו אחת). אצל 1 זה הפוך: <span dir="ltr">precision 2/3 = 0.67</span> ו-<span dir="ltr">recall 2/2 = 1.00</span>. הדיוק: <span dir="ltr">(2 + 2) / 5 = 0.80</span>.</div>
+        <div class="reveal-step"><strong>המספרים בדוח:</strong> כל מה שסווג 0 באמת היה 0, ולכן ה-<span dir="ltr">precision</span> של 0 הוא <span dir="ltr">2/2 = 1.00</span>, וה-<span dir="ltr">recall</span> שלו <span dir="ltr">2/3 = 0.67</span> (דוגמה אחת פוספסה). אצל 1 זה הפוך: <span dir="ltr">precision 2/3 = 0.67</span> ו-<span dir="ltr">recall 2/2 = 1.00</span>. הדיוק: <span dir="ltr">(2 + 2) / 5 = 0.80</span>.</div>
       </div>
     </div>
     <p>על השקף המרצה השאירה שלוש שאלות לדיון:</p>
@@ -444,7 +444,7 @@ weighted avg       0.87      0.80      0.80         5</code></pre>
     <aside class="callout callout-exam">
       <p>
         זו נקודת הלימוד המרכזית של הדוגמה, לפי המרצה: שיטות מבוססות מילון מתקשות עם ניסוחים עמומים, ניטרליים
-        או כאלה שיש בהם שלילה. <span dir="ltr">"Okay, nothing special"</span> נשמע לנו שלילי, אבל המילון רואה שתי מילים
+        או כאלה שיש בהם שלילה. <span dir="ltr">"Okay, nothing special"</span> נשמע שלילי לקורא אנושי, אבל המילון רואה שתי מילים
         חיוביות ולא מבין את ההקשר.
       </p>
     </aside>

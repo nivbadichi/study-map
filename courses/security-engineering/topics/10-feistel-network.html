@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: צופן הפיך מחלקים שאינם הפיכים</h2>
     <p>
-      <a href="09-block-cipher-basics.html">בפרק הקודם</a> ראינו ש<span class="term" data-term="block-cipher">צופן בלוקים</span> חייב להיות הפיך, אחרת אי אפשר לפענח.
+      <a href="09-block-cipher-basics.html">בפרק הקודם</a> הוסבר ש<span class="term" data-term="block-cipher">צופן בלוקים</span> חייב להיות הפיך, אחרת אי אפשר לפענח.
       ברשת החלפה-תמורה זה אומר שכל רכיב חייב להיות הפיך בעצמו. זו מגבלה לא קטנה.
     </p>
     <p>
@@ -93,11 +93,11 @@ L_i = R_{i-1}</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>שלב 1:</strong> מהנוסחה <span dir="ltr">L<sub>i</sub> = R<sub>i-1</sub></span> יוצא מיד <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span>. את החצי הימני הישן מקבלים בחינם.</div>
-        <div class="reveal-step"><strong>שלב 2:</strong> עכשיו כשיש לנו את <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span>, אפשר לחשב שוב את <span dir="ltr">f<sub>i</sub>(L<sub>i</sub>)</span>. מתוך <span dir="ltr">R<sub>i</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ L<sub>i-1</sub></span> עושים <span dir="ltr">XOR</span> לשני הצדדים עם <span dir="ltr">f<sub>i</sub>(L<sub>i</sub>)</span>, ומקבלים <span dir="ltr">L<sub>i-1</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ R<sub>i</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> עכשיו כשידוע <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span>, אפשר לחשב שוב את <span dir="ltr">f<sub>i</sub>(L<sub>i</sub>)</span>. מתוך <span dir="ltr">R<sub>i</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ L<sub>i-1</sub></span> עושים <span dir="ltr">XOR</span> לשני הצדדים עם <span dir="ltr">f<sub>i</sub>(L<sub>i</sub>)</span>, ומקבלים <span dir="ltr">L<sub>i-1</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ R<sub>i</sub></span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> לכן:
 <pre><code>R_{i-1} = L_i
 L_{i-1} = f_i(L_i) ⊕ R_i</code></pre>
-        לא היינו צריכים בשום שלב להפוך את <span dir="ltr">f<sub>i</sub></span>. רק לחשב אותה שוב, באותו כיוון.</div>
+        בשום שלב לא היה צורך להפוך את <span dir="ltr">f<sub>i</sub></span>. רק לחשב אותה שוב, באותו כיוון.</div>
       </div>
     </div>
     <figure class="pdf-figure">
@@ -144,7 +144,7 @@ L_{i-1} = f_i(L_i) ⊕ R_i</code></pre>
   <section class="lesson-block">
     <h2>6. דוגמה קטנה ביד</h2>
     <p>
-      הדוגמה הזו אינה מהשקפים, והיא רק כדי לראות את הנוסחאות עובדות. ניקח חצאים של 4 ביטים (<span dir="ltr">n = 4</span>) ופונקציה אחת שאינה הפיכה:
+      הדוגמה הזו אינה מהשקפים, והיא רק כדי לראות את הנוסחאות עובדות. לוקחים חצאים של 4 ביטים (<span dir="ltr">n = 4</span>) ופונקציה אחת שאינה הפיכה:
       <span dir="ltr">f<sub>1</sub>(x) = x AND 0011</span>, כלומר היא מאפסת את שני הביטים השמאליים. למשל <span dir="ltr">f<sub>1</sub>(0110) = 0010</span> וגם <span dir="ltr">f<sub>1</sub>(1110) = 0010</span>, אז אי אפשר להפוך אותה.
       הקלט: <span dir="ltr">L<sub>0</sub> = 1010</span>, <span dir="ltr">R<sub>0</sub> = 0110</span>. חשבו סבב אחד, ואז פענחו אותו חזרה.
     </p>
@@ -152,8 +152,8 @@ L_{i-1} = f_i(L_i) ⊕ R_i</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>הצפנה:</strong> <span dir="ltr">L<sub>1</sub> = R<sub>0</sub> = 0110</span>. <span dir="ltr">f<sub>1</sub>(R<sub>0</sub>) = f<sub>1</sub>(0110) = 0010</span>, ולכן <span dir="ltr">R<sub>1</sub> = 0010 ⊕ 1010 = 1000</span>. הפלט: <span dir="ltr">(L<sub>1</sub>, R<sub>1</sub>) = (0110, 1000)</span>.</div>
-        <div class="reveal-step"><strong>פענוח:</strong> <span dir="ltr">R<sub>0</sub> = L<sub>1</sub> = 0110</span>. <span dir="ltr">L<sub>0</sub> = f<sub>1</sub>(L<sub>1</sub>) ⊕ R<sub>1</sub> = 0010 ⊕ 1000 = 1010</span>. קיבלנו בחזרה את <span dir="ltr">(1010, 0110)</span>.</div>
-        <div class="reveal-step"><strong>המסקנה:</strong> הפענוח הצליח למרות ש-<span dir="ltr">f<sub>1</sub></span> לא הפיכה, כי חישבנו אותה שוב קדימה ולא ניסינו להפוך אותה.</div>
+        <div class="reveal-step"><strong>פענוח:</strong> <span dir="ltr">R<sub>0</sub> = L<sub>1</sub> = 0110</span>. <span dir="ltr">L<sub>0</sub> = f<sub>1</sub>(L<sub>1</sub>) ⊕ R<sub>1</sub> = 0010 ⊕ 1000 = 1010</span>. התוצאה היא שוב <span dir="ltr">(1010, 0110)</span>.</div>
+        <div class="reveal-step"><strong>המסקנה:</strong> הפענוח הצליח למרות ש-<span dir="ltr">f<sub>1</sub></span> לא הפיכה, כי היא חושבה שוב קדימה, בלי ניסיון להפוך אותה.</div>
       </div>
     </div>
     <figure class="viz-wrap">
@@ -166,7 +166,7 @@ L_{i-1} = f_i(L_i) ⊕ R_i</code></pre>
   <section class="lesson-block">
     <h2>7. משפט לובי-רקוף: שלושה סבבים מספיקים</h2>
     <p>
-      עד עכשיו דיברנו רק על <strong>הפיכות</strong>. אבל האם רשת פייסטל גם <strong>בטוחה</strong>? השקף מביא משפט של <span dir="ltr">Luby</span> ו-<span dir="ltr">Rackoff</span> משנת 1985:
+      עד כאן הדיון עסק רק ב<strong>הפיכות</strong>. אבל האם רשת פייסטל גם <strong>בטוחה</strong>? השקף מביא משפט של <span dir="ltr">Luby</span> ו-<span dir="ltr">Rackoff</span> משנת 1985:
     </p>
 <pre><code>"Thm:" (Luby-Rackoff '85)
 f : K × {0,1}^n ⟶ {0,1}^n   a secure PRF

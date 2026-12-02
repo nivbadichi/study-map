@@ -15,14 +15,14 @@
   <section class="lesson-block">
     <h2>1. הרעיון: אם ל-inode אין שם, איפה השמות?</h2>
     <p>
-      בפרק הקודם ראינו ש<span class="term" data-term="inode">inode</span> שומר הכול על קובץ, חוץ מהשם שלו.
+      בפרק הקודם הוסבר ש<span class="term" data-term="inode">inode</span> שומר הכול על קובץ, חוץ מהשם שלו.
       השמות נשמרים ב<strong>תיקיות</strong>. ב-Linux תיקייה היא בעצמה קובץ: יש לה inode ויש לה בלוקי נתונים, כמו לכל קובץ.
       ההבדל הוא מה כתוב בבלוקים: טבלה שממפה שמות למספרי inode.
     </p>
     <p>
       נשארת שאלה אחת: אם כדי למצוא קובץ צריך לקרוא את התיקייה שלו, איך מוצאים את התיקייה הראשונה?
       התשובה: <span class="term" data-term="root-directory">תיקיית השורש</span> יושבת תמיד ב-inode מספר 2. משם מתחיל כל חיפוש.
-      בפרק נלך בדרך הזאת צעד אחרי צעד: <span dir="ltr">inode 2</span>, הבלוק שלו, הרשומות שבו, ועד <span dir="ltr">/home/itzhak</span>.
+      הפרק עובר על הדרך הזאת צעד אחרי צעד: <span dir="ltr">inode 2</span>, הבלוק שלו, הרשומות שבו, ועד <span dir="ltr">/home/itzhak</span>.
     </p>
     <aside class="callout callout-key">
       <p>תיקייה היא קובץ מיוחד שהתוכן שלו הוא טבלה של "שם ← מספר inode". השורש <span dir="ltr">/</span> נמצא תמיד ב-inode 2.</p>
@@ -227,7 +227,7 @@ i_block[0..14] (Extent Header + Leaf):
 │       └── Desktop/, Documents/, Projects/
 └── /dev, /proc, /sys  [Virtual Kernel Mounts]</code></pre>
     <aside class="callout callout-note">
-      <p>בשקפים העץ מחולק לשני עמודים (14 ו-15). כאן חיברנו אותם לעץ אחד, באותן שורות.</p>
+      <p>בשקפים העץ מחולק לשני עמודים (14 ו-15). כאן הם מחוברים לעץ אחד, באותן שורות.</p>
     </aside>
     <table>
       <thead><tr><th>תיקייה</th><th>מה יש בה</th></tr></thead>

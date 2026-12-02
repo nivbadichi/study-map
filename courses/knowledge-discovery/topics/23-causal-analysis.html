@@ -119,7 +119,7 @@
     </p>
     <ol>
       <li><span dir="ltr">Define treatment</span>: מגדירים את המדיניות, כלומר את ה"טיפול".</li>
-      <li><span dir="ltr">Identify outcomes</span>: מזהים את התוצאות שמעניינות אותנו.</li>
+      <li><span dir="ltr">Identify outcomes</span>: מזהים את התוצאות שרוצים לחקור.</li>
       <li><span dir="ltr">Build causal model</span>: בונים <span dir="ltr">DAG</span> של הבעיה.</li>
       <li><span dir="ltr">Identify confounders</span>: מזהים משתנים מבלבלים.</li>
       <li><span dir="ltr">Estimate effect</span>: מעריכים את ההשפעה של המדיניות.</li>
@@ -190,10 +190,10 @@
       <li><b>באבטחת סייבר:</b> איומים דינמיים שמשתנים מהר (<span dir="ltr">Dynamic threats</span>); והתרעות שווא (<span dir="ltr">False positives</span>) בשיטות הזיהוי.</li>
     </ul>
     <aside class="callout callout-key">
-      <p>משתנה מבלבל שלא נמדד הוא בעיה מיוחדת: אם לא מדדנו אותו, אי אפשר לשלוט בו, כמו שעושים בשיטת הדלת האחורית.</p>
+      <p>משתנה מבלבל שלא נמדד הוא בעיה מיוחדת: אם הוא לא נמדד, אי אפשר לשלוט בו, כמו שעושים בשיטת הדלת האחורית.</p>
     </aside>
     <aside class="callout callout-note">
-      <p>בשורת <span dir="ltr">Vulnerability assessment</span> הניסוח העברי בשקף משובש; כתבנו את הכוונה הכללית לפי השם באנגלית.</p>
+      <p>בשורת <span dir="ltr">Vulnerability assessment</span> הניסוח העברי בשקף משובש; כאן מובאת הכוונה הכללית לפי השם באנגלית.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lecture-06.pdf</span>, עמ׳ 116–117</p>
   </section>
@@ -326,7 +326,7 @@ src_bytes → duration → label</code></pre>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-<span dir="ltr">DAG</span> של <span dir="ltr">KDD Cup 99</span>, נניח שחוק חדש משנה ישירות רק את <span dir="ltr">service</span>. לפי החצים, אילו משתנים עשויים להשתנות בעקבות זה?</p>
+      <p class="quiz-q">ב-<span dir="ltr">DAG</span> של <span dir="ltr">KDD Cup 99</span>, אם חוק חדש משנה ישירות רק את <span dir="ltr">service</span>, אילו משתנים עשויים להשתנות בעקבות זה לפי החצים?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="החץ הולך מ-protocol_type אל service, לא להפך. שינוי ב-service לא משפיע אחורה על protocol_type.">‏<span dir="ltr">protocol_type</span>, וגם כל מה שאחרי <span dir="ltr">service</span></button></li>
         <li><button data-correct="true" data-feedback="נכון. החצים יוצאים מ-service אל dst_bytes ואל flag, ומשניהם אל label. כל מה שבהמשך השרשרת יכול להשתנות. protocol_type נמצא לפני service, ו-src_bytes ו-duration בשרשרת נפרדת.">‏<span dir="ltr">dst_bytes</span>, <span dir="ltr">flag</span> ו-<span dir="ltr">label</span></button></li>

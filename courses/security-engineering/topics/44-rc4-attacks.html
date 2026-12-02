@@ -34,7 +34,7 @@
   <section class="lesson-block">
     <h2>2. RC4 בתוך רשומת TLS, ולמה כולם עברו אליו</h2>
     <p>
-      ברשומת TLS עם <span dir="ltr">RC4-128</span> המבנה זהה ל-<span dir="ltr">MAC-Encode-Encrypt</span> שראינו בפרק הקודם:
+      ברשומת TLS עם <span dir="ltr">RC4-128</span> המבנה זהה ל-<span dir="ltr">MAC-Encode-Encrypt</span> שהוצג בפרק הקודם:
       <span dir="ltr">MAC</span> על <span dir="ltr">SQN || HDR || Payload</span>, ואז הצפנה של <span dir="ltr">Payload || MAC tag</span>.
       ההבדל מסומן בשקף בעיגול ריק: <strong>אין ריפוד</strong>. צופן זרם לא צריך בלוקים שלמים, ולכן אין גם ריפוד שאפשר להפוך לאורקל.
     </p>
@@ -135,7 +135,7 @@
     </p>
     <p>
       עכשיו החשבון. בכל הצפנה <span dir="ltr">C = P ⊕ Z</span>, ולכן <span dir="ltr">Z = C ⊕ P</span>.
-      נניח שהתוקף אסף <span dir="ltr">n</span> טקסטים מוצפנים, <span dir="ltr">C<sub>1</sub> ... C<sub>n</sub></span>, ובכולם יושב אותו בית טקסט גלוי במקום <span dir="ltr">r</span>.
+      לדוגמה, התוקף אסף <span dir="ltr">n</span> טקסטים מוצפנים, <span dir="ltr">C<sub>1</sub> ... C<sub>n</sub></span>, ובכולם יושב אותו בית טקסט גלוי במקום <span dir="ltr">r</span>.
       הוא לא יודע מה הבית, אז הוא עובר על כל מועמד <span dir="ltr">p</span> (256 אפשרויות):
     </p>
     <ol>
@@ -296,7 +296,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שזוג בתים מסוים בזרם המפתח מופיע <strong>קצת פחות</strong> מהצפוי בזרם אחיד. התוקף בודק מועמד <span dir="ltr">p</span> לבתים הגלויים, ומגלה שאם <span dir="ltr">p</span> נכון, הזוג הזה הופיע בזרם הרבה יותר מכל זוג אחר. מה כדאי לו להסיק?</p>
+      <p class="quiz-q">נתון שזוג בתים מסוים בזרם המפתח מופיע <strong>קצת פחות</strong> מהצפוי בזרם אחיד. התוקף בודק מועמד <span dir="ltr">p</span> לבתים הגלויים, ומגלה שאם <span dir="ltr">p</span> נכון, הזוג הזה הופיע בזרם הרבה יותר מכל זוג אחר. מה כדאי לו להסיק?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="לא. אם הזוג אמור להיות נדיר, מועמד שגורם לו להופיע הרבה סותר את ההתפלגות הידועה. זה סימן נגד המועמד, לא בעדו.">שהמועמד כנראה נכון, כי מצא זוג שבולט</button></li>
         <li><button data-correct="true" data-feedback="נכון. ההתקפה בוחרת את המועמד שהופך את ההתפלגות המושרית לדומה ביותר להתפלגות הידועה. זוג שאמור להופיע פחות ומופיע הרבה מרחיק את המועמד ממנה. גם הטיה כלפי מטה היא מידע.">שהמועמד כנראה לא נכון, כי הוא גורם לזוג ״נדיר״ להיות נפוץ</button></li>

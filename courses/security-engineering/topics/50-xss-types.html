@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: הקוד של התוקף רץ בתוך האתר שלך</h2>
     <p>
-      <a href="47-same-origin-policy.html">בפרק על מדיניות אותו מקור</a> ראינו ש<span class="term" data-term="same-origin-policy">מדיניות אותו מקור</span> (<span dir="ltr">Same Origin Policy, SOP</span>) שומרת שסקריפט מאתר אחד לא יקרא נתונים של אתר אחר.
+      <a href="47-same-origin-policy.html">בפרק על מדיניות אותו מקור</a> הוסבר ש<span class="term" data-term="same-origin-policy">מדיניות אותו מקור</span> (<span dir="ltr">Same Origin Policy, SOP</span>) שומרת שסקריפט מאתר אחד לא יקרא נתונים של אתר אחר.
       אז איך תוקף בכל זאת מגיע לנתונים של אתר הבנק שלך? הוא לא מנסה לעבור את החומה. הוא מכניס את הסקריפט שלו <strong>לתוך</strong> הדף של האתר עצמו.
     </p>
     <p>
@@ -72,7 +72,7 @@ print "&lt;/html&gt;"</code></pre>
     </ol>
     <figure class="pdf-figure">
       <img src="../figures/50-xss-types/xss-workflow.png" alt="תרשים XSS Workflow: צעד 1 התוקף שולח POST עם תגית script אל example.com/submit-post והאתר שומר אותה במסד; הקוד הפגיע מדפיס את database.latestCommit; צעד 2 הקורבן שולח GET אל example.com/recent-post; צעד 3 האתר עונה 200 OK והדף בדפדפן הקורבן כולל את הסקריפט; צעד 4 הדפדפן שולח GET אל evil.com עם cookie=secretSessionID לשרת התוקף" loading="lazy">
-      <figcaption>ארבעת הצעדים של XSS. את שורות הסקריפט עצמן כיסינו בתמונה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 53</figcaption>
+      <figcaption>ארבעת הצעדים של XSS. שורות הסקריפט עצמן מכוסות בתמונה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 53</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>הבאג הוא שורה אחת: האתר מכניס לדף נתון שהגיע ממשתמש (<span dir="ltr">print database.latestCommit</span>) בלי לטפל בו. מכאן והלאה הדפדפן עושה את כל השאר בעצמו.</p>

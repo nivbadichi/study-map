@@ -15,10 +15,10 @@
   <section class="lesson-block">
     <h2>1. הרעיון: MAC טוב, בדיקה רעה</h2>
     <p>
-      בפרקים הקודמים בנינו <span class="term" data-term="mac">MAC</span> בטוח, למשל <span class="term" data-term="hmac">HMAC</span>. אבל הביטחון של המתמטיקה לא שווה הרבה אם הקוד שבודק את התג מדליף מידע.
+      הפרקים הקודמים בנו <span class="term" data-term="mac">MAC</span> בטוח, למשל <span class="term" data-term="hmac">HMAC</span>. אבל הביטחון של המתמטיקה לא שווה הרבה אם הקוד שבודק את התג מדליף מידע.
     </p>
     <p>
-      בפרק הזה נראה <span class="term" data-term="timing-attack">התקפת תזמון</span> (<span dir="ltr">timing attack</span>): התוקף לא שובר את <span dir="ltr">HMAC</span>,
+      הפרק מציג <span class="term" data-term="timing-attack">התקפת תזמון</span> (<span dir="ltr">timing attack</span>): התוקף לא שובר את <span dir="ltr">HMAC</span>,
       אלא מודד <strong>כמה זמן</strong> לוקח לשרת לדחות תג שגוי. מהזמן הזה הוא לומד, בית אחרי בית, מה התג הנכון.
     </p>
     <aside class="callout callout-note">
@@ -187,7 +187,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שהקומפיילר אכן הופך כל השוואה בקוד להשוואה שעוצרת באי-ההתאמה הראשונה. איזו משתי ההגנות שבשקף עדיין עוצרת את התקפת התזמון?</p>
+      <p class="quiz-q">נתון שהקומפיילר אכן הופך כל השוואה בקוד להשוואה שעוצרת באי-ההתאמה הראשונה. איזו משתי ההגנות שבשקף עדיין עוצרת את התקפת התזמון?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. הגנה 1 עובדת רק אם הזמן באמת קבוע; עם עצירה מוקדמת היא חוזרת להיות ההשוואה הפגיעה. הגנה 2 מניחה מראש שההשוואה עלולה לעצור מוקדם, ודואגת שמה שדולף יהיה על ערכים שהתוקף לא יודע ולא יכול לכוון.">רק הגנה 2</button></li>
         <li><button data-feedback="אם הקומפיילר הוסיף עצירה מוקדמת, הלולאה כבר לא עוברת על כל הבתים בקוד שרץ בפועל. זו בדיוק האזהרה בשקף על קומפיילר שמבצע אופטימיזציות.">רק הגנה 1, כי היא עוברת על כל הבתים</button></li>

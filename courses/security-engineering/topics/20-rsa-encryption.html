@@ -108,7 +108,7 @@ Decrypt:  M ≡ C^d  (mod n)</code></pre>
     <p>כדאי לפרק אותה לצעדים, כי השקף מדלג על שניים מהם:</p>
     <ol>
       <li><span dir="ltr">C<sup>d</sup> = (M<sup>e</sup>)<sup>d</sup> = M<sup>e·d</sup></span>: פשוט חוקי חזקות.</li>
-      <li>בחרנו את <span dir="ltr">d</span> כך ש-<span dir="ltr">e · d ≡ 1 (mod φ(n))</span>. זה אומר ש-<span dir="ltr">e · d</span> גדול בדיוק ב-1 מכפולה של <span dir="ltr">φ(n)</span>, כלומר <span dir="ltr">e · d = 1 + k · φ(n)</span> עבור מספר שלם <span dir="ltr">k</span>.</li>
+      <li>את <span dir="ltr">d</span> בוחרים כך ש-<span dir="ltr">e · d ≡ 1 (mod φ(n))</span>. זה אומר ש-<span dir="ltr">e · d</span> גדול בדיוק ב-1 מכפולה של <span dir="ltr">φ(n)</span>, כלומר <span dir="ltr">e · d = 1 + k · φ(n)</span> עבור מספר שלם <span dir="ltr">k</span>.</li>
       <li>לכן <span dir="ltr">M<sup>e·d</sup> = M · (M<sup>φ(n)</sup>)<sup>k</sup></span>. לפי משפט אוילר <span dir="ltr">M<sup>φ(n)</sup> ≡ 1</span>, ולכן כל הביטוי שווה ל-<span dir="ltr">M · 1<sup>k</sup> = M</span>.</li>
     </ol>
     <aside class="callout callout-warn">
@@ -154,7 +154,7 @@ Decrypt:  M ≡ C^d  (mod n)</code></pre>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>הצפנה:</strong> <span dir="ltr">4<sup>3</sup> = 64</span>, ו-<span dir="ltr">64 − 33 = 31</span>. לכן <span dir="ltr">C = 31</span>.</div>
         <div class="reveal-step"><strong>פענוח, טריק:</strong> <span dir="ltr">31 ≡ −2 (mod 33)</span>, ולכן <span dir="ltr">31<sup>7</sup> ≡ (−2)<sup>7</sup> = −128</span>.</div>
-        <div class="reveal-step"><strong>מחזירים לטווח:</strong> <span dir="ltr">−128 + 4 · 33 = −128 + 132 = 4</span>. קיבלנו בחזרה את <span dir="ltr">M = 4</span>.</div>
+        <div class="reveal-step"><strong>מחזירים לטווח:</strong> <span dir="ltr">−128 + 4 · 33 = −128 + 132 = 4</span>. התוצאה היא שוב <span dir="ltr">M = 4</span>.</div>
       </div>
     </div>
     <aside class="callout callout-exam">
@@ -179,7 +179,7 @@ Decrypt:  M ≡ C^d  (mod n)</code></pre>
       <li>מאמינים ש-RSAP קשה בדיוק כמו IFP, ושלא ניתן לפתור אותה כאשר <span dir="ltr">n</span> גדול.</li>
       <li>לכן <span dir="ltr">n</span> חייב להיות גדול מספיק, כך שזמן הריצה של אלגוריתמי הפירוק הטובים ביותר לא יהיה מעשי לאף תוקף.</li>
       <li>שיא הפירוק בשקף: ב-2009 פורק מודולוס של 768 ביט, בעלות של כ-2000 שנות מעבד (<span dir="ltr">CPU years</span>).</li>
-      <li>"רמת ביטחון של <span dir="ltr">k</span> ביט" פירושה שאנחנו מעריכים שפירוק <span dir="ltr">n</span> ייקח יותר מ-<span dir="ltr">2<sup>k</sup></span> זמן.</li>
+      <li>"רמת ביטחון של <span dir="ltr">k</span> ביט" פירושה שההערכה היא שפירוק <span dir="ltr">n</span> ייקח יותר מ-<span dir="ltr">2<sup>k</sup></span> זמן.</li>
       <li>גודל מפתח מומלץ: לביטחון של 128 ביט, אורך של כ-3072 ביט.</li>
     </ul>
     <aside class="callout callout-warn">
@@ -194,7 +194,7 @@ Decrypt:  M ≡ C^d  (mod n)</code></pre>
   <section class="lesson-block">
     <h2>7. הבעיה של RSA "של ספר": הוא דטרמיניסטי</h2>
     <p>
-      השיטה שראינו עד עכשיו נקראת <span class="term" data-term="textbook-rsa">RSA "של ספר"</span> (<span dir="ltr">textbook RSA</span>), ולפי השקף יש בה בעיה גדולה:
+      השיטה שהוצגה עד כאן נקראת <span class="term" data-term="textbook-rsa">RSA "של ספר"</span> (<span dir="ltr">textbook RSA</span>), ולפי השקף יש בה בעיה גדולה:
       היא <strong>דטרמיניסטית</strong>. אותה הודעה עם אותו מפתח נותנת תמיד את אותו מוצפן.
     </p>
     <p>

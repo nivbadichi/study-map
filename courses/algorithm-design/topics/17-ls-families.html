@@ -24,7 +24,7 @@
     </p>
     <ul>
       <li>לתכנן פונקציית גיבוב רגישת-מקום (<span dir="ltr">locality sensitive</span>) עבור מדד דמיון או מרחק נתון.</li>
-      <li>להפעיל את טכניקת ה"רצועות" (<span dir="ltr">Bands</span>) שלמדנו ב<a href="16-lsh-bands.html">פרק הקודם</a>.</li>
+      <li>להפעיל את טכניקת ה"רצועות" (<span dir="ltr">Bands</span>) שהוסברה ב<a href="16-lsh-bands.html">פרק הקודם</a>.</li>
     </ul>
     <figure class="pdf-figure">
       <img src="../figures/17-ls-families/generalizing-pipeline.png" alt="תרשים הצינור המוכלל: נקודות נכנסות לפונקציית גיבוב, יוצאות חתימות, ואז Locality-Sensitive Hashing מוציא זוגות מועמדים; בועה אחת אומרת לתכנן פונקציית גיבוב רגישת-מקום ובועה שנייה אומרת להפעיל את טכניקת הרצועות" loading="lazy">
@@ -69,7 +69,7 @@
     <h2>3. משפחה של פונקציות גיבוב, ומשפחה (d1, d2, p1, p2)-רגישה</h2>
     <p>שתי הגדרות פשוטות מהשקף:</p>
     <ul>
-      <li><strong>פונקציית גיבוב</strong> היא כל פונקציה שמאפשרת לנו לומר אם שני איברים "שווים". <span dir="ltr">h(x) = h(y)</span> פירושו "<span dir="ltr">h</span> אומרת ש-<span dir="ltr">x</span> ו-<span dir="ltr">y</span> שווים".</li>
+      <li><strong>פונקציית גיבוב</strong> היא כל פונקציה שמאפשרת לקבוע אם שני איברים "שווים". <span dir="ltr">h(x) = h(y)</span> פירושו "<span dir="ltr">h</span> אומרת ש-<span dir="ltr">x</span> ו-<span dir="ltr">y</span> שווים".</li>
       <li><span class="term" data-term="hash-family">משפחה של פונקציות גיבוב</span> (<span dir="ltr">family of hash functions</span>) היא כל קבוצה של פונקציות גיבוב שאפשר לבחור ממנה אחת באקראי ביעילות. דוגמה: קבוצת פונקציות ה-Min-Hash שנוצרות מתמורות של השורות.</li>
     </ul>
     <p>
@@ -128,7 +128,7 @@
     <h2>5. הגברה: בניית AND ובניית OR</h2>
     <p>
       משפחה בסיסית בדרך כלל לא מספיק חדה: <span dir="ltr">p<sub>1</sub></span> לא מספיק קרוב ל-1 ו-<span dir="ltr">p<sub>2</sub></span> לא מספיק קרוב ל-0.
-      טכניקת הרצועות שלמדנו למטריצות חתימה עוברת גם להקשר הכללי הזה, ואפשר לעשות LSH עם כל משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה.
+      טכניקת הרצועות שהוסברה למטריצות חתימה עוברת גם להקשר הכללי הזה, ואפשר לעשות LSH עם כל משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה.
       לזה קוראים <span class="term" data-term="amplification">הגברה</span> (<span dir="ltr">Amplifying a LS Family</span>), ויש שתי בניות:
     </p>
     <ul>
@@ -183,11 +183,11 @@
       <li>OR: עמודות שיש להן לפחות דלי משותף אחד הן מועמדות.</li>
     </ul>
     <p>
-      ניקח נקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> כך ש-<span dir="ltr">Pr[h(x) = h(y)] = s</span> (כלומר <span dir="ltr">H</span> לבדה הייתה הופכת אותן לזוג מועמד בהסתברות <span dir="ltr">s</span>).
+      יהיו <span dir="ltr">x</span> ו-<span dir="ltr">y</span> נקודות כך ש-<span dir="ltr">Pr[h(x) = h(y)] = s</span> (כלומר <span dir="ltr">H</span> לבדה הייתה הופכת אותן לזוג מועמד בהסתברות <span dir="ltr">s</span>).
       הבנייה הופכת את <span dir="ltr">(x, y)</span> לזוג מועמד בהסתברות:
     </p>
 <pre><code>1 − (1 − s^r)^b</code></pre>
-    <p>זו עקומת ה-S, ובשקף כתוב שזה בדיוק מה שעשינו עם Min-Hashing.</p>
+    <p>זו עקומת ה-S, ולפי השקף, זה בדיוק מה שנעשה עם Min-Hashing.</p>
     <p>
       <strong>הדוגמה שבשקף:</strong> מ-<span dir="ltr">H</span> בונים <span dir="ltr">H′</span> בבניית AND עם <span dir="ltr">r = 4</span>, ואז מ-<span dir="ltr">H′</span> בונים <span dir="ltr">H″</span> בבניית OR עם <span dir="ltr">b = 4</span>.
       זה הופך משפחה (<span dir="ltr">.2, .8, .8, .2</span>)-רגישה למשפחה (<span dir="ltr">.2, .8, .8785, .0064</span>)-רגישה.
@@ -245,7 +245,7 @@
     <aside class="callout callout-warn">
       <p>
         בשקף כתוב "<span dir="ltr">Start with a (d1, d2, (1 − d1), (1 − d2))-sensitive family</span>" כאילו זה צעד כללי.
-        אבל הצורה הזאת נכונה ל-Min-Hash עם מרחק ז׳קאר (עמ׳ 7). בפרק הבא נראה שלמרחק קוסינוס המשפחה היא (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 1 − d<sub>1</sub>/π, 1 − d<sub>2</sub>/π</span>)-רגישה,
+        אבל הצורה הזאת נכונה ל-Min-Hash עם מרחק ז׳קאר (עמ׳ 7). הפרק הבא מראה שלמרחק קוסינוס המשפחה היא (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 1 − d<sub>1</sub>/π, 1 − d<sub>2</sub>/π</span>)-רגישה,
         ולמרחק אוקלידי (<span dir="ltr">a/2, 2a, 1/2, 1/3</span>)-רגישה. הצעד הכללי הוא: מתחילים ממשפחה רגישה כלשהי שמתאימה למדד.
       </p>
     </aside>
@@ -297,7 +297,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לעקומת AND-OR מסוימת נקודת השבת היא <span dir="ltr">t = 0.5</span>. משפחה בסיסית היא (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 0.4, 0.3</span>)-רגישה. מה יקרה אם נפעיל עליה את הבנייה שוב ושוב?</p>
+      <p class="quiz-q">לעקומת AND-OR מסוימת נקודת השבת היא <span dir="ltr">t = 0.5</span>. משפחה בסיסית היא (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 0.4, 0.3</span>)-רגישה. מה יקרה אם מפעילים עליה את הבנייה שוב ושוב?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="לא. הבנייה מעלה רק הסתברויות שמעל t. כאן גם p1 = 0.4 מתחת ל-0.5, אז גם הוא יורד.">
           <span dir="ltr">p<sub>1</sub></span> יעלה ל-1 ו-<span dir="ltr">p<sub>2</sub></span> יירד ל-0</button></li>

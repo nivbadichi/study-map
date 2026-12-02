@@ -15,8 +15,8 @@
   <section class="lesson-block">
     <h2>1. הרעיון: שאלת כן או לא שחוזרת אלפי פעמים</h2>
     <p>
-      בפרק הקודם ראינו שהשרת ב-<span class="term" data-term="tls">TLS</span> הישן עונה בשתי הודעות שגיאה שונות: אחת כשה<span class="term" data-term="padding">ריפוד</span> פגום, ואחת כשה-<span class="term" data-term="mac">MAC</span> פגום.
-      זה נשמע כמו פרט טכני קטן. בפרק הזה נראה למה הוא שובר את כל ההצפנה.
+      בפרק הקודם הוסבר שהשרת ב-<span class="term" data-term="tls">TLS</span> הישן עונה בשתי הודעות שגיאה שונות: אחת כשה<span class="term" data-term="padding">ריפוד</span> פגום, ואחת כשה-<span class="term" data-term="mac">MAC</span> פגום.
+      זה נשמע כמו פרט טכני קטן. הפרק מסביר למה הוא שובר את כל ההצפנה.
     </p>
     <p>
       תחשבו על השרת כעל "אורקל" (<span dir="ltr">oracle</span>): מכונה שעונה על שאלה אחת. התוקף שולח לו טקסט מוצפן, והאורקל עונה רק "הריפוד תקין" או "הריפוד לא תקין".
@@ -53,7 +53,7 @@ step 3:  check tag on [ ++ctr_b→s || header || data ]
     <h2>3. איך מבדילים בין השגיאות: הודעות שונות או זמן שונה</h2>
     <p>השקף מראה שתי דרכים שבהן השרת מסגיר איזו בדיקה נכשלה:</p>
     <ul>
-      <li><strong>הודעות שגיאה שונות.</strong> לפי השקף, ב-<span dir="ltr">TLS 1.0</span> הישן ה-padding oracle נבע מהתראות שונות: <span dir="ltr">decryption_failed</span> מול <span dir="ltr">bad_record_mac</span>, כמו שראינו בפרק הקודם.</li>
+      <li><strong>הודעות שגיאה שונות.</strong> לפי השקף, ב-<span dir="ltr">TLS 1.0</span> הישן ה-padding oracle נבע מהתראות שונות: <span dir="ltr">decryption_failed</span> מול <span dir="ltr">bad_record_mac</span>, כמו שהוסבר בפרק הקודם.</li>
       <li><strong>זמן תגובה שונה.</strong> גם כשההודעה זהה, אפשר למדוד כמה זמן לקח לשרת לענות. זו <span class="term" data-term="timing-attack">התקפת תזמון</span> (<span dir="ltr">timing</span>).</li>
     </ul>
     <p>
@@ -84,7 +84,7 @@ step 3:  check tag on [ ++ctr_b→s || header || data ]
 
   <section class="lesson-block">
     <h2>4. תזכורת: ריפוד ב-TLS ופענוח CBC</h2>
-    <p>כדי להבין את ההתקפה צריך שני דברים שכבר ראינו בפרקים על צופני בלוקים.</p>
+    <p>כדי להבין את ההתקפה צריך שני דברים שכבר הוצגו בפרקים על צופני בלוקים.</p>
     <p>
       <strong>הריפוד ב-TLS.</strong> לפי השקף מהמצגת הקודמת: אם צריך <span dir="ltr">n</span> בתים של ריפוד (<span dir="ltr">n &gt; 0</span>), כל אחד מהם הוא הערך <span dir="ltr">n</span>.
       ריפוד של בית אחד הוא <span dir="ltr">01</span>, ריפוד של שני בתים הוא <span dir="ltr">02 02</span>, וכן הלאה. אם לא צריך ריפוד, מוסיפים בלוק דמה (<span dir="ltr">dummy block</span>). בפענוח מסירים את הריפוד.
@@ -114,8 +114,8 @@ m[2] || pad = D(k, c[2]) ⊕ c[1]</code></pre>
     <h2>5. הצעד המרכזי: לנחש בית אחד ולשאול את האורקל</h2>
     <p>זה הלב של ההתקפה, כפי שהוא בשקפים.</p>
     <p>
-      <strong>שלב 1:</strong> נסמן ב-<span dir="ltr">g</span> ניחוש לבית האחרון של <span dir="ltr">m[1]</span>.
-      התוקף לוקח את <span dir="ltr">c[0]</span> ועושה XOR לבית האחרון שלו עם <span dir="ltr">g ⊕ 0x01</span>. נקרא לבלוק ששונה <span dir="ltr">c′[0]</span>.
+      <strong>שלב 1:</strong> מסמנים ב-<span dir="ltr">g</span> ניחוש לבית האחרון של <span dir="ltr">m[1]</span>.
+      התוקף לוקח את <span dir="ltr">c[0]</span> ועושה XOR לבית האחרון שלו עם <span dir="ltr">g ⊕ 0x01</span>. הבלוק ששונה מסומן <span dir="ltr">c′[0]</span>.
     </p>
     <p>
       מה קורה לבית האחרון של <span dir="ltr">m[1]</span> בפענוח? כי <span dir="ltr">m[1] = D(k, c[1]) ⊕ c[0]</span>, השינוי עובר ישר לטקסט הגלוי. הבית האחרון הופך ל:

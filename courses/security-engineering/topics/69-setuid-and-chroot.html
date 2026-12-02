@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: לרדת בהרשאות, ולפעמים לעלות בחזרה</h2>
     <p>
-      <a href="68-unix-access-control.html">בפרק הקודם</a> ראינו שכל בדיקת הרשאה ביוניקס נשענת על הזהות של התהליך: ה-<span class="term" data-term="uid"><span dir="ltr">uid</span></span> שלו ורשימת הקבוצות שלו.
+      <a href="68-unix-access-control.html">בפרק הקודם</a> הוסבר שכל בדיקת הרשאה ביוניקס נשענת על הזהות של התהליך: ה-<span class="term" data-term="uid"><span dir="ltr">uid</span></span> שלו ורשימת הקבוצות שלו.
       עכשיו נשאלות שלוש שאלות מעשיות:
     </p>
     <ol>
@@ -83,8 +83,8 @@ if (chdir(job-&gt;cwd)  &lt; 0) { /* log error */ exit(errno); }</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">למה דווקא בסדר הזה?</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>הסבר מתוך הכלל בעמ׳ 18.</strong> רק <span dir="ltr">root</span> רשאי לקרוא ל-<span dir="ltr">setgid</span>.</div>
-        <div class="reveal-step">אחרי <span dir="ltr">setuid(job-&gt;uid)</span> התהליך כבר איננו <span dir="ltr">root</span>. אם ננסה לקרוא ל-<span dir="ltr">setgid</span> רק אחריו, הקריאה תיכשל.</div>
-        <div class="reveal-step">ואם לא נבדוק את הכישלון, נקבל תהליך עם ה-<span dir="ltr">uid</span> של המשתמש אבל עם הקבוצה של <span dir="ltr">root</span>. לכן מורידים קודם את הקבוצה, כל עוד עדיין מותר, ואת המשתמש בסוף.</div>
+        <div class="reveal-step">אחרי <span dir="ltr">setuid(job-&gt;uid)</span> התהליך כבר איננו <span dir="ltr">root</span>. אם קוראים ל-<span dir="ltr">setgid</span> רק אחריו, הקריאה תיכשל.</div>
+        <div class="reveal-step">ואם לא בודקים את הכישלון, מתקבל תהליך עם ה-<span dir="ltr">uid</span> של המשתמש אבל עם הקבוצה של <span dir="ltr">root</span>. לכן מורידים קודם את הקבוצה, כל עוד עדיין מותר, ואת המשתמש בסוף.</div>
       </div>
     </div>
     <aside class="callout callout-key">
@@ -96,11 +96,11 @@ if (chdir(job-&gt;cwd)  &lt; 0) { /* log error */ exit(errno); }</code></pre>
   <section class="lesson-block">
     <h2>4. לקבל הרשאות בחזרה: קבצי setuid</h2>
     <p>
-      נניח שהתהליך כבר ירד לזהות של משתמש רגיל, ועכשיו הוא צריך משהו שרק <span dir="ltr">root</span> יכול. השקף מציע שתי דרכים:
+      אם התהליך כבר ירד לזהות של משתמש רגיל, ועכשיו הוא צריך משהו שרק <span dir="ltr">root</span> יכול, השקף מציע שתי דרכים:
     </p>
     <ol>
       <li>
-        <strong>העברת מתאר קובץ</strong> (<span dir="ltr">file descriptor passing</span>), כמו שראינו בפרק הקודם: תהליך מורשה פותח את הקובץ ומעביר את המתאר.
+        <strong>העברת מתאר קובץ</strong> (<span dir="ltr">file descriptor passing</span>), כפי שהוסבר בפרק הקודם: תהליך מורשה פותח את הקובץ ומעביר את המתאר.
         החיסרון לפי השקף: צריך לכתוב לשם כך קוד מיוחד.
       </li>
       <li>

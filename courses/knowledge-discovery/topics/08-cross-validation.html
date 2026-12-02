@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: לא בודקים תלמיד על השאלות שהוא שינן</h2>
     <p>
-      בפרק הקודם למדנו לחשב מדדים כמו <span dir="ltr">Accuracy</span> ו-<span dir="ltr">Precision</span>. נשארה שאלה חשובה: על אילו נתונים מחשבים אותם?
+      הפרק הקודם הסביר איך מחשבים מדדים כמו <span dir="ltr">Accuracy</span> ו-<span dir="ltr">Precision</span>. נשארה שאלה חשובה: על אילו נתונים מחשבים אותם?
     </p>
     <p>
       לפי המרצה, הבעיה היא כזו: אם מאמנים מודל על נתונים ובודקים אותו <b>על אותם נתונים</b>, מקבלים תוצאות אופטימיות מדי.
@@ -94,7 +94,7 @@
     <h2>4. מה מודדים בכל סבב: ששת המדדים</h2>
     <p>
       בכל סבב של אימות צולב מודדים את המודל על חלק הבדיקה. המרצה מסכמת בשקף אחד את מטריצת הבלבול ואת ששת המדדים.
-      חמישה מהם כבר הכרנו ב<a href="07-evaluation-metrics.html">פרק מדדי ההערכה</a>; החדש הוא <span dir="ltr">RMSE</span>.
+      חמישה מהם כבר הוצגו ב<a href="07-evaluation-metrics.html">פרק מדדי ההערכה</a>; החדש הוא <span dir="ltr">RMSE</span>.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/08-cross-validation/metrics-cards.png" alt="שקף Model Performance Metrics: מטריצת בלבול 2 על 2 ושישה כרטיסים: Accuracy, Precision, Recall, F1-Score, AUC-ROC ו-RMSE עם הנוסחה וההסבר של כל אחד" loading="lazy">
@@ -105,7 +105,7 @@
       <tbody>
         <tr><td><span class="term" data-term="accuracy">Accuracy</span></td><td><span dir="ltr">(TP + TN) / (TP + TN + FP + FN)</span></td><td>כמה מכל התחזיות נכונות</td></tr>
         <tr><td><span class="term" data-term="precision">Precision</span></td><td><span dir="ltr">TP / (TP + FP)</span></td><td>מתוך כל התחזיות החיוביות, כמה היו נכונות?</td></tr>
-        <tr><td><span class="term" data-term="recall">Recall</span> (<span dir="ltr">Sensitivity</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך כל החיוביים האמיתיים, כמה תפסנו?</td></tr>
+        <tr><td><span class="term" data-term="recall">Recall</span> (<span dir="ltr">Sensitivity</span>)</td><td><span dir="ltr">TP / (TP + FN)</span></td><td>מתוך כל החיוביים האמיתיים, כמה זוהו?</td></tr>
         <tr><td><span class="term" data-term="f1-score">F1-Score</span></td><td><span dir="ltr">2 × (Prec × Rec) / (Prec + Rec)</span></td><td>הממוצע ההרמוני של <span dir="ltr">Precision</span> ו-<span dir="ltr">Recall</span></td></tr>
         <tr><td><span class="term" data-term="auc">AUC-ROC</span></td><td>השטח מתחת לעקומת <span dir="ltr">ROC</span></td><td>מודד את יכולת ההבחנה של המודל על פני כל הספים</td></tr>
         <tr><td><span class="term" data-term="rmse">RMSE</span></td><td><span dir="ltr">√(Σ(y − ŷ)² / n)</span></td><td>שורש ממוצע ריבועי השגיאות (<span dir="ltr">Root Mean Squared Error</span>), עבור רגרסיה</td></tr>
@@ -195,7 +195,7 @@
       <img src="../figures/08-cross-validation/book-chapter8.png" alt="שקף Classification algorithms references: קישור, תוכן העניינים של פרק 8 בספר ועטיפת הספר Data Mining Concepts and Techniques" loading="lazy">
       <figcaption>תוכן העניינים של פרק 8 בספר · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12</figcaption>
     </figure>
-    <p>הסעיפים בפרק שקשורים למה שלמדנו בקורס:</p>
+    <p>הסעיפים בפרק שקשורים לחומר הקורס:</p>
     <ul>
       <li><span dir="ltr">8.2 Decision Tree Induction</span>: עצי החלטה, כולל מדדי בחירת תכונה (<span dir="ltr">Attribute Selection Measures</span>).</li>
       <li><span dir="ltr">8.5 Model Evaluation and Selection</span>: מדדים להערכת מסווג (<span dir="ltr">8.5.1</span>), אימות צולב (<span dir="ltr">8.5.3</span>), והשוואת מסווגים עם עקומות <span dir="ltr">ROC</span> (<span dir="ltr">8.5.6</span>).</li>
@@ -241,7 +241,7 @@
     <div class="quiz">
       <p class="quiz-q">במאגר 100 דוגמאות, ורק 10 מהן חיוביות. מריצים 10-Fold רגיל, בלי ריבוד. מה עלול לקרות?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. בלי ריבוד, החיוביות יכולות להתפזר לא שווה: בחלק אחד שלוש ובאחר אפס. Stratified K-Fold שומר על אותו יחס בכל חלק, כאן חיובית אחת לכל חלק.">בחלק מהחלקים לא תהיה אף דוגמה חיובית, ולא נוכל לבדוק עליהם את זיהוי החיוביות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בלי ריבוד, החיוביות יכולות להתפזר לא שווה: בחלק אחד שלוש ובאחר אפס. Stratified K-Fold שומר על אותו יחס בכל חלק, כאן חיובית אחת לכל חלק.">בחלק מהחלקים לא תהיה אף דוגמה חיובית, ולא יהיה אפשר לבדוק עליהם את זיהוי החיוביות</button></li>
         <li><button data-feedback="החלוקה הרגילה לא מבטיחה יחס בין המחלקות. את זה עושה דווקא הגרסה המרובדת.">כלום, כל חלק יקבל אוטומטית חיובית אחת</button></li>
         <li><button data-feedback="מספר האימונים נקבע רק לפי K. חוסר האיזון משפיע על התוכן של כל חלק, לא על כמות הסבבים.">המודל יאומן יותר מ-10 פעמים</button></li>
       </ul>

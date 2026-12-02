@@ -26,14 +26,14 @@
       <span class="term" data-term="padding-oracle">אורקל ריפוד</span> (<span dir="ltr">Padding Oracle</span>).
     </p>
     <p>
-      בפרק הזה נראה איך מאורקל כזה מוציאים את הטקסט הגלוי בית אחרי בית, איך ניסו לתקן את זה ב-<span dir="ltr">TLS 1.2</span>,
+      הפרק מראה איך מאורקל כזה מוציאים את הטקסט הגלוי בית אחרי בית, איך ניסו לתקן את זה ב-<span dir="ltr">TLS 1.2</span>,
       ולמה גם התיקון השאיר הבדל זמן קטן, שהתקפת <span class="term" data-term="lucky13"><span dir="ltr">Lucky 13</span></span> ניצלה.
     </p>
     <aside class="callout callout-key">
       <p>גם כשהשרת מחזיר אותה הודעת שגיאה בכל מקרה, הבדל בזמן התגובה יכול לחשוף אם הריפוד היה תקין, ומזה אפשר לשחזר את הטקסט הגלוי.</p>
     </aside>
     <aside class="callout callout-note">
-      <p>את מבנה הרשומה של <span dir="ltr">TLS 1.2</span> ואת שתי הודעות השגיאה שלה פגשנו כבר <a href="30-tls-record-protocol.html">בפרק על הצפנה מאומתת ברשומת TLS</a>. כאן ממשיכים מאותה נקודה, לפי מצגת הרשת השנייה.</p>
+      <p>מבנה הרשומה של <span dir="ltr">TLS 1.2</span> ושתי הודעות השגיאה שלה הוצגו כבר <a href="30-tls-record-protocol.html">בפרק על הצפנה מאומתת ברשומת TLS</a>. כאן ממשיכים מאותה נקודה, לפי מצגת הרשת השנייה.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 21–22</p>
   </section>
@@ -108,7 +108,7 @@
   <section class="lesson-block">
     <h2>4. מאורקל לבית של טקסט גלוי</h2>
     <p>
-      נזכור איך מפענחים <span dir="ltr">CBC</span>: כל בלוק מוצפן עובר פענוח בצופן, <span dir="ltr">d<sub>K</sub></span>, ואז עושים
+      תזכורת לאופן שבו מפענחים <span dir="ltr">CBC</span>: כל בלוק מוצפן עובר פענוח בצופן, <span dir="ltr">d<sub>K</sub></span>, ואז עושים
       <span class="term" data-term="xor"><span dir="ltr">XOR</span></span> עם הבלוק המוצפן <strong>הקודם</strong> (ולבלוק הראשון, עם ה-<span class="term" data-term="iv"><span dir="ltr">IV</span></span>):
     </p>
 <pre><code>P<sub>t</sub> = d<sub>K</sub>(C<sub>t</sub>) ⊕ C<sub>t-1</sub></code></pre>
@@ -262,7 +262,7 @@
       <thead><tr><th>אפשרות</th><th>מה כתוב עליה בשקף</th></tr></thead>
       <tbody>
         <tr><td>להוסיף השהיות אקראיות בזמן הפענוח</td><td>"לא יעיל באופן מפתיע" (<span dir="ltr">surprisingly ineffective</span>)</td></tr>
-        <tr><td>לתכנן מחדש את TLS</td><td><span dir="ltr">Pad-MAC-Encrypt</span> או <span dir="ltr">Pad-Encrypt-MAC</span>? (ראינו בבלוק 5 שזה לא קרה)</td></tr>
+        <tr><td>לתכנן מחדש את TLS</td><td><span dir="ltr">Pad-MAC-Encrypt</span> או <span dir="ltr">Pad-Encrypt-MAC</span>? (בבלוק 5 מוסבר שזה לא קרה)</td></tr>
         <tr><td>לעבור ל-<span dir="ltr">TLS 1.2</span> ומעלה</td><td>תמיכה ב-<span dir="ltr">AES-GCM</span> (<span class="term" data-term="gcm"><span dir="ltr">GCM</span></span>) וב-<span dir="ltr">AES-CCM</span>, אבל אז זה עוד לא נתמך באופן רחב בדפדפנים ובשרתים</td></tr>
         <tr><td>לעבור ל-<span class="term" data-term="rc4"><span dir="ltr">RC4</span></span></td><td>הומלץ (שוב) על ידי אנשים רבים. "האם זה רעיון טוב?"</td></tr>
       </tbody>
@@ -283,7 +283,7 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">נניח ש-<span dir="ltr">TLS</span> היה מאמץ את הסדר <span dir="ltr">Pad-Encrypt-MAC</span>: מרפדים, מצפינים, ורק אז מחשבים <span dir="ltr">MAC</span> על הטקסט המוצפן. מה השרת היה עושה עם רשומה שתוקף שינה בה בית?</p>
+      <p class="quiz-q">אילו <span dir="ltr">TLS</span> היה מאמץ את הסדר <span dir="ltr">Pad-Encrypt-MAC</span>: מרפדים, מצפינים, ורק אז מחשבים <span dir="ltr">MAC</span> על הטקסט המוצפן. מה השרת היה עושה עם רשומה שתוקף שינה בה בית?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. כשה-MAC מכסה את הטקסט המוצפן, כולל הריפוד, השרת יכול לבדוק את התג לפני שהוא מפענח ובודק ריפוד. רשומה ששונתה נדחית מיד, ולשאלה אם הריפוד תקין אין השפעה על הזמן. זו הסיבה שהשקף הציע לתכנן מחדש כך שהריפוד יהיה מכוסה.">בודק את התג קודם ודוחה את הרשומה, בלי להגיע בכלל לבדיקת הריפוד</button></li>
         <li><button data-feedback="לא. זה מה שקורה ב-MAC-Encode-Encrypt, שבו הריפוד לא מכוסה ולכן חייבים לבדוק אותו לפני התג. בסדר שבשאלה התג מכסה את הכול.">בודק ריפוד קודם, ואם הוא רע מחזיר שגיאה מהר, כמו היום</button></li>
@@ -321,7 +321,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה של <span class="term" data-term="lucky13">Lucky 13</span> (תג של 20 בתים, בלוקים של 16, ו-13 בתים של <span dir="ltr">SQN || HDR</span>) התוקף בונה רשומה של 4 בלוקים. נניח שהוא בונה במקום זה 5 בלוקים (80 בתים). מה יקרה לשלושת המקרים?</p>
+      <p class="quiz-q">בדוגמה של <span class="term" data-term="lucky13">Lucky 13</span> (תג של 20 בתים, בלוקים של 16, ו-13 בתים של <span dir="ltr">SQN || HDR</span>) התוקף בונה רשומה של 4 בלוקים. נתון שהוא בונה במקום זה 5 בלוקים (80 בתים). מה יקרה לשלושת המקרים?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="לא. בחמישה בלוקים, 13 + 80 − 2 − 20 = 71. זה כבר לא 55, ו-71 נמצא בטווח של 5 הפעלות.">מקרה <span dir="ltr">"01 01"</span> עדיין ייתן 4 הפעלות, והשניים האחרים 5</button></li>
         <li><button data-correct="true" data-feedback="נכון. L יוצא 71, 72 ו-73, וכולם בטווח 56 עד 119, כלומר 5 הפעלות. אין הבדל זמן. לכן התוקף בוחר אורך שבו מקרה 01 01 נופל בדיוק על 55, ממש לפני הקפיצה.">בכל שלושתם יהיו 5 הפעלות, ולכן לא יהיה הבדל זמן למדוד</button></li>

@@ -15,7 +15,7 @@
   <section class="lesson-block">
     <h2>1. הרעיון: ששת השלבים בידיים</h2>
     <p>
-      בשני הפרקים הקודמים למדנו מהו תהליך ה-<span class="term" data-term="kdd">KDD</span> ומה המשימות של כריית נתונים.
+      שני הפרקים הקודמים הסבירו מהו תהליך ה-<span class="term" data-term="kdd">KDD</span> ומה המשימות של כריית נתונים.
       בפרק הזה עושים את זה בפועל, כמו בשיעור: שני תרגילים על נתוני לקוחות, ואחריהם עץ החלטה ראשון בתוכנה בשם WEKA.
     </p>
     <p>
@@ -58,13 +58,13 @@
     <table>
       <thead><tr><th>שלב</th><th>זמן</th><th>מה עושים</th></tr></thead>
       <tbody>
-        <tr><td>מקדים: הבנת התחום</td><td>5 דקות</td><td>מהי המטרה העסקית? איזה סוג ידע אנחנו מחפשים? מה הקריטריונים להצלחה?</td></tr>
+        <tr><td>מקדים: הבנת התחום</td><td>5 דקות</td><td>מהי המטרה העסקית? איזה סוג ידע מחפשים? מה הקריטריונים להצלחה?</td></tr>
         <tr><td>1. בחירת נתונים</td><td>3 דקות</td><td>אילו עמודות רלוונטיות למטרה ואילו לא? טיפ: חשבו איזה מידע יכול לעזור לחזות התנהגות קנייה.</td></tr>
         <tr><td>2. ניקוי נתונים</td><td>7 דקות</td><td>זהו בעיות: ערכים חסרים (<span dir="ltr">NULL</span>, ריק), ערכים חריגים או לא הגיוניים, כפילויות, פורמטים לא עקביים. הציעו פתרון לכל בעיה.</td></tr>
         <tr><td>3. טרנספורמציה</td><td>5 דקות</td><td>צרו קטגוריות גיל: צעיר (18–30), בוגר (31–50), מבוגר (51+). חלקו לקוחות לפי סכום קנייה: קטן, בינוני, גדול. ספרו כמה מוצרים יש בכל הזמנה.</td></tr>
         <tr><td>4. כריית נתונים</td><td>7 דקות</td><td>חוקי קשר: אילו מוצרים נקנים יחד? אשכולות: אילו סוגי לקוחות יש? דפוסים: האם יש מגמות לפי עיר או גיל?</td></tr>
-        <tr><td>5. הערכה</td><td>3 דקות</td><td>מה למדנו? האם הדפוסים הגיוניים? מה ההמלצות העסקיות לחנות?</td></tr>
-        <tr><td>6. הצגת התוצאות</td><td>לא צוין</td><td>באיזה אופן נציג את התוצאות: היסטוגרמה, טבלה וכו׳?</td></tr>
+        <tr><td>5. הערכה</td><td>3 דקות</td><td>אילו מסקנות עולות? האם הדפוסים הגיוניים? מה ההמלצות העסקיות לחנות?</td></tr>
+        <tr><td>6. הצגת התוצאות</td><td>לא צוין</td><td>באיזה אופן מציגים את התוצאות: היסטוגרמה, טבלה וכו׳?</td></tr>
       </tbody>
     </table>
     <aside class="callout callout-note">
@@ -188,13 +188,13 @@
     <p>
       השם הוא ראשי תיבות של <span dir="ltr">Waikato Environment for Knowledge Analysis</span>, והיא פותחה באוניברסיטת וואיקטו בניו זילנד.
       במסך הפתיחה (<span dir="ltr">GUI Chooser</span>) יש ארבעה יישומים: <span dir="ltr">Explorer, Experimenter, KnowledgeFlow, Simple CLI</span>.
-      אנחנו עובדים ב-<span dir="ltr">Explorer</span>.
+      בתרגול עובדים ב-<span dir="ltr">Explorer</span>.
     </p>
-    <p>מה נשתמש בו היום ב-WEKA, לפי השקף:</p>
+    <p>החלקים של WEKA שבהם משתמשים בשיעור, לפי השקף:</p>
     <ol>
       <li><strong><span dir="ltr">Pre-process</span>:</strong> טוענים את הנתונים, מנתחים ומסננים אותם.</li>
       <li><strong><span dir="ltr">Visualize</span>:</strong> משווים זוגות של תכונות ומציירים מטריצות.</li>
-      <li><strong><span dir="ltr">Classify</span>:</strong> כל האלגוריתמים שראינו בכיתה.</li>
+      <li><strong><span dir="ltr">Classify</span>:</strong> כל האלגוריתמים שהוצגו בכיתה.</li>
     </ol>
     <p>
       להורדה, השקף מפנה לדף <a href="https://waikato.github.io/weka-wiki/downloading_weka/"><span dir="ltr">waikato.github.io/weka-wiki/downloading_weka</span></a>.
@@ -286,7 +286,7 @@
     </aside>
     <p>
       בהרצה בשקף, האלגוריתם רץ עם ההגדרות <span dir="ltr">J48 -C 0.25 -M 2</span>, ובאפשרויות הבדיקה נבחר <span dir="ltr">Cross-validation</span> עם 10 קפלים (<span dir="ltr">Folds 10</span>).
-      מה זה אימות צולב נלמד בפרק "אימות צולב ובדיקת ביצועים".
+      אימות צולב מוסבר בפרק "אימות צולב ובדיקת ביצועים".
     </p>
     <figure class="pdf-figure">
       <img src="../figures/03-weka-practice/j48-output.png" alt="לשונית Classify ב-WEKA עם J48: פלט המסווג, 7 רשומות שסווגו לא נכון שהן 50%, טבלת דיוק לפי מחלקה ומטריצת בלבול" loading="lazy">
@@ -303,7 +303,7 @@
       סך הכול <span dir="ltr">2 + 5 = 7</span> נכונים מתוך 14, ולכן בפלט כתוב <span dir="ltr">Incorrectly Classified Instances 7, 50%</span>.
     </p>
     <aside class="callout callout-note">
-      <p>בפלט יש עוד מספרים (<span dir="ltr">Precision, Recall, F-Measure, ROC Area</span> ועוד). השקף לא מסביר אותם כאן. נלמד אותם בפרק "מטריצת בלבול ומדדי הערכה".</p>
+      <p>בפלט יש עוד מספרים (<span dir="ltr">Precision, Recall, F-Measure, ROC Area</span> ועוד). השקף לא מסביר אותם כאן. הם מוסברים בפרק "מטריצת בלבול ומדדי הערכה".</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 67–69</p>
   </section>
@@ -356,7 +356,7 @@ Size of the tree :        8</code></pre>
       <p>בעץ החלטה: בצמתים יש תכונות, על הענפים יש ערכים, ובעלים יש מחלקות. כדי לסווג יום חדש הולכים מהשורש לעלה.</p>
     </aside>
     <aside class="callout callout-note">
-      <p>איך J48 החליט לשים את <span dir="ltr">outlook</span> בשורש? את החישוב, צעד אחר צעד, נעשה בפרק "בניית עץ החלטה: האם לשחק גולף היום?".</p>
+      <p>איך J48 החליט לשים את <span dir="ltr">outlook</span> בשורש? החישוב, צעד אחר צעד, מופיע בפרק "בניית עץ החלטה: האם לשחק גולף היום?".</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 70–71</p>
   </section>
@@ -366,7 +366,7 @@ Size of the tree :        8</code></pre>
     <p>
       בסוף ההרצאה יש עוד שני תרגילים באותו מבנה של ששת השלבים: תרגיל 4, ניבוי מצב לחץ דם (תקין, גבוה, גבוה מאוד), ותרגיל 5, המלצה על סוג דיאטה.
       בשני הסטים יש בעיות לשלב הניקוי, כמו ערכים חסרים (<span dir="ltr">?</span>) וערכים לא הגיוניים (למשל גיל 1555 בתרגיל 4, והערך <span dir="ltr">AA</span> בתרגיל 5).
-      את שני התרגילים נעבוד בפרק "בניית עץ החלטה: האם לשחק גולף היום?".
+      העבודה על שני התרגילים מופיעה בפרק "בניית עץ החלטה: האם לשחק גולף היום?".
     </p>
     <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 72–85</p>
   </section>

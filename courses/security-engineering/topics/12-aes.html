@@ -16,7 +16,7 @@
     <h2>1. הרעיון: מחליף של DES, בנוי אחרת</h2>
     <p>
       <a href="11-des-internals.html"><span dir="ltr">DES</span></a> נשבר בגלל המפתח הקצר שלו, והיה צריך מחליף. המחליף הוא <span class="term" data-term="aes"><span dir="ltr">AES</span></span> (<span dir="ltr">Advanced Encryption Standard</span>).
-      ההבדל הגדול במבנה: <span dir="ltr">AES</span> <strong>אינו</strong> <span class="term" data-term="feistel-network">רשת פייסטל</span>. הוא <span class="term" data-term="spn">רשת החלפה-תמורה</span> (<span dir="ltr">SPN</span>), כמו שראינו ב<a href="09-block-cipher-basics.html">מבוא</a>.
+      ההבדל הגדול במבנה: <span dir="ltr">AES</span> <strong>אינו</strong> <span class="term" data-term="feistel-network">רשת פייסטל</span>. הוא <span class="term" data-term="spn">רשת החלפה-תמורה</span> (<span dir="ltr">SPN</span>), כמו שהוצג ב<a href="09-block-cipher-basics.html">מבוא</a>.
     </p>
     <p>
       במקום לחצות את הבלוק לשני חצאים, <span dir="ltr">AES</span> מסדר את 16 הבתים של הבלוק בריבוע של 4 × 4, ובכל סבב מפעיל עליו ארבעה שלבים פשוטים.
@@ -83,7 +83,7 @@
     <aside class="callout callout-note">
       <p>
         השקפים משתמשים בשני סטים של שמות לאותם שלבים: בעמ׳ 25–26 <span dir="ltr">ByteSub</span>, <span dir="ltr">ShiftRow</span>, <span dir="ltr">MixColumn</span>, ובעמ׳ 27–32 <span dir="ltr">SubBytes</span>, <span dir="ltr">ShiftRows</span>, <span dir="ltr">MixColumns</span>.
-        כאן נשתמש בשמות השניים. בתמונות של עמ׳ 25–26 המילה מופיעה כ-<span dir="ltr">"ShinRow"</span> או <span dir="ltr">"ShiORows"</span>: זו תקלה בגופן, והכוונה ל-<span dir="ltr">ShiftRow(s)</span>.
+        הדף משתמש בשמות השניים. בתמונות של עמ׳ 25–26 המילה מופיעה כ-<span dir="ltr">"ShinRow"</span> או <span dir="ltr">"ShiORows"</span>: זו תקלה בגופן, והכוונה ל-<span dir="ltr">ShiftRow(s)</span>.
       </p>
     </aside>
     <aside class="callout callout-key">
@@ -162,7 +162,7 @@
       <li>כל <strong>עמודה</strong> במצב מתעדכנת בכפל במטריצה <span dir="ltr">M</span>.</li>
       <li>הכפל הזה הוא מעל "שדה סופי" (<span dir="ltr">finite field</span>), <strong>לא</strong> כפל רגיל של מספרים שלמים. השקפים לא מפרטים איך הוא מחושב.</li>
       <li>אם בית אחד בקלט משתנה, <strong>כל</strong> בתי הפלט באותה עמודה משתנים.</li>
-      <li>השלב הזה <strong>מושמט בסבב האחרון</strong> (כמו שראינו במבנה של <span dir="ltr">AES-128</span>).</li>
+      <li>השלב הזה <strong>מושמט בסבב האחרון</strong> (כמו שמופיע במבנה של <span dir="ltr">AES-128</span>).</li>
     </ul>
     <p>
       שימו לב איך שני השלבים משלימים זה את זה: <span dir="ltr">ShiftRows</span> מפזר בין עמודות, ו-<span dir="ltr">MixColumns</span> מפזר בתוך עמודה. יחד הם נותנים <span class="term" data-term="diffusion">פיזור</span>.
@@ -178,8 +178,8 @@
 <pre><code>b_ij = a_ij ⊕ k_ij^(r)</code></pre>
     <ul>
       <li>השקף קורא לזה בנייה "מתחלפת-מפתח" (<span dir="ltr">Key-alternating construction</span>): עושים <span dir="ltr">XOR</span> של מפתח הסבב <span dir="ltr">k<sup>(r)</sup></span> של סבב <span dir="ltr">r</span> עם המצב.</li>
-      <li>מפתחות הסבב נגזרים מהמפתח <span dir="ltr">K</span> בעזרת <strong>תזמון המפתחות</strong> (<span dir="ltr">key schedule</span>), שהוא הרחבת המפתח שראינו קודם. הפרטים מושמטים בשקף; כתוב רק שהוא משתמש בפעולות דומות לאלה של פונקציית הסבב.</li>
-      <li>יש עוד <span dir="ltr">AddRoundKey</span> אחד <strong>לפני הסבב הראשון</strong>. זה ה-<span dir="ltr">XOR</span> עם <span dir="ltr">k<sub>0</sub></span> שראינו במבנה.</li>
+      <li>מפתחות הסבב נגזרים מהמפתח <span dir="ltr">K</span> בעזרת <strong>תזמון המפתחות</strong> (<span dir="ltr">key schedule</span>), שהוא הרחבת המפתח שהוצגה קודם. הפרטים מושמטים בשקף; כתוב רק שהוא משתמש בפעולות דומות לאלה של פונקציית הסבב.</li>
+      <li>יש עוד <span dir="ltr">AddRoundKey</span> אחד <strong>לפני הסבב הראשון</strong>. זה ה-<span dir="ltr">XOR</span> עם <span dir="ltr">k<sub>0</sub></span> שמופיע במבנה.</li>
     </ul>
     <p>
       זה השלב היחיד שבו המפתח נכנס לצופן. בלעדיו כל שאר השלבים קבועים וידועים לכולם, וכל אחד היה יכול להפוך אותם.

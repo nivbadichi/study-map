@@ -15,13 +15,13 @@
   <section class="lesson-block">
     <h2>1. הרעיון: MAC מפונקציית גיבוב</h2>
     <p>
-      בפרק הקודם בנינו <span class="term" data-term="mac">MAC</span> מצופן בלוקים. אבל יש לנו כבר עוד כלי חזק ונפוץ:
+      הפרק הקודם בנה <span class="term" data-term="mac">MAC</span> מצופן בלוקים. אבל כבר קיים עוד כלי חזק ונפוץ:
       <span class="term" data-term="hash-function">פונקציית גיבוב</span> (<span dir="ltr">hash function</span>) כמו <span dir="ltr">SHA-256</span>.
       הכותרת של החלק הזה בשקפים: "<span dir="ltr">HMAC: a MAC from SHA-256</span>".
     </p>
     <p>
       הבעיה: פונקציית גיבוב היא בלי מפתח, ולכן כל אחד יכול לחשב אותה. כדי לקבל <span dir="ltr">MAC</span> צריך לערבב בה מפתח סודי.
-      בפרק הזה נראה שהדרך הפשוטה ביותר לעשות את זה שבורה, ואיך <span class="term" data-term="hmac">HMAC</span> מתקן אותה.
+      הפרק מראה שהדרך הפשוטה ביותר לעשות את זה שבורה, ואיך <span class="term" data-term="hmac">HMAC</span> מתקן אותה.
     </p>
     <aside class="callout callout-key">
       <p><span dir="ltr">HMAC</span> הופך פונקציית גיבוב (בלי מפתח) ל-<span dir="ltr">MAC</span> (עם מפתח). צריך לעשות את זה בזהירות, כי השילוב הפשוט של מפתח והודעה לא בטוח.</p>

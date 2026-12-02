@@ -15,13 +15,13 @@
   <section class="lesson-block">
     <h2>1. הרעיון: שברים כהסתברויות</h2>
     <p>
-      בפרק הקודם, <a href="09-set-cover-lp-rounding.html">עיגול לכיסוי קבוצות</a>, פתרנו את
+      בפרק הקודם, <a href="09-set-cover-lp-rounding.html">עיגול לכיסוי קבוצות</a>, השיטה הייתה לפתור את
       <span class="term" data-term="lp-relaxation">הרלקסציה</span> (<span dir="ltr">LP-relaxation</span>) של
-      <span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>), ואז לקחנו כל קבוצה שערכה לפחות <span dir="ltr">1/f</span>.
+      <span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>), ואז לקחת כל קבוצה שערכה לפחות <span dir="ltr">1/f</span>.
       זה עיגול "דטרמיניסטי": אותו קלט תמיד נותן אותה תשובה.
     </p>
     <p>
-      כאן הרעיון אחר. כל קבוצה קיבלה בפתרון השברי ערך בין 0 ל-1. מה אם נתייחס לערך הזה כאל הסתברות, ונטיל מטבע מוטה כדי להחליט אם לקחת את הקבוצה?
+      כאן הרעיון אחר. כל קבוצה קיבלה בפתרון השברי ערך בין 0 ל-1. מה אם מתייחסים לערך הזה כאל הסתברות, ומטילים מטבע מוטה כדי להחליט אם לקחת את הקבוצה?
       זה <span class="term" data-term="randomized-rounding">עיגול אקראי</span> (<span dir="ltr">Randomized Rounding</span>).
     </p>
     <p>התוכנית של המרצה, בארבעה משפטים:</p>
@@ -43,7 +43,7 @@
   <section class="lesson-block">
     <h2>2. סבב אחד: כמה הוא עולה בתוחלת</h2>
     <p>
-      נסמן ב-<span dir="ltr">p</span> פתרון אופטימלי של הרלקסציה: מערך עם כניסה אחת לכל קבוצה. לכל <span dir="ltr">S ∈ F</span>, מכניסים את
+      מסמנים ב-<span dir="ltr">p</span> פתרון אופטימלי של הרלקסציה: מערך עם כניסה אחת לכל קבוצה. לכל <span dir="ltr">S ∈ F</span>, מכניסים את
       <span dir="ltr">S</span> לאוסף <span dir="ltr">C</span> בהסתברות <span dir="ltr">p<sub>S</sub></span>, בלי קשר לשאר הקבוצות.
     </p>
     <p>תוחלת העלות של <span dir="ltr">C</span>, כפי שהיא בשקף:</p>
@@ -61,7 +61,7 @@
   <section class="lesson-block">
     <h2>3. ההסתברות שאיבר מכוסה: לפחות <span dir="ltr">1 − 1/e</span></h2>
     <p>
-      ניקח איבר <span dir="ltr">x ∈ X</span> שמופיע ב-<span dir="ltr">k</span> קבוצות של <span dir="ltr">F</span>, וההסתברויות שלהן
+      יהי <span dir="ltr">x ∈ X</span> איבר שמופיע ב-<span dir="ltr">k</span> קבוצות של <span dir="ltr">F</span>, וההסתברויות שלהן
       <span dir="ltr">p<sub>1</sub>, …, p<sub>k</sub></span>.
       האילוץ של הרלקסציה עבור <span dir="ltr">x</span> אומר ש-<span dir="ltr">x</span> מכוסה שברית:
     </p>
@@ -240,7 +240,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שבמרקוב היו בוחרים סף <span dir="ltr">t = 2d log n · OPT<sub>f</sub></span> (פי 2 מהחסם על התוחלת, במקום פי 4). כמה הרצות נצטרך בתוחלת בשיטת &quot;בודקים וחוזרים&quot;?</p>
+      <p class="quiz-q">אילו במרקוב היו בוחרים סף <span dir="ltr">t = 2d log n · OPT<sub>f</sub></span> (פי 2 מהחסם על התוחלת, במקום פי 4). כמה הרצות נדרשות בתוחלת בשיטת &quot;בודקים וחוזרים&quot;?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="2 מתאים להצלחה בהסתברות 1/2, כמו בשקף. עם סף נמוך יותר מאורע B סביר יותר, וההצלחה יורדת.">2, כמו בשקף</button></li>
         <li><button data-correct="true" data-feedback="נכון. Pr[B] ≤ (d log n · OPT_f)/(2d log n · OPT_f) = 1/2, ו-Pr[A] ≤ 1/4. לכן Pr[A או B] ≤ 3/4, הצלחה בהסתברות לפחות 1/4, ותוחלת ההרצות 1/(1/4) = 4.">4</button></li>

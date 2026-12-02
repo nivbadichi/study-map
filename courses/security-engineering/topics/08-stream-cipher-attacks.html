@@ -32,7 +32,7 @@
     <h2>2. התקפה 1: ״פנקס דו-פעמי״ אינו בטוח</h2>
     <p>
       הכותרת בשקף: <span class="term" data-term="two-time-pad">פנקס דו-פעמי</span> (<span dir="ltr">two time pad</span>) אינו בטוח, ולעולם לא משתמשים במפתח של צופן זרם יותר מפעם אחת.
-      נניח ששתי הודעות הוצפנו עם אותו מפתח:
+      בהנחה ששתי הודעות הוצפנו עם אותו מפתח:
     </p>
 <pre><code>C1 ← m1 ⊕ PRG(k)
 C2 ← m2 ⊕ PRG(k)</code></pre>
@@ -97,7 +97,7 @@ key for frame #2:  (2 || k)
 ...</code></pre>
     <p>
       בכתב יד בשקף: החלק הראשון הוא 24 ביטים (ה-IV), והחלק השני, <span dir="ltr">k</span>, הוא 104 ביטים.
-      כל המפתחות כמעט זהים: הם נבדלים רק בחלק הקטן שבהתחלה. אלה <span class="term" data-term="related-key-attack">מפתחות קשורים</span> (<span dir="ltr">related keys</span>), וזו בדיוק החולשה השלישית של <span class="term" data-term="rc4">RC4</span> שראינו ב<a href="06-prg-stream-ciphers.html">פרק על RC4</a>.
+      כל המפתחות כמעט זהים: הם נבדלים רק בחלק הקטן שבהתחלה. אלה <span class="term" data-term="related-key-attack">מפתחות קשורים</span> (<span dir="ltr">related keys</span>), וזו בדיוק החולשה השלישית של <span class="term" data-term="rc4">RC4</span> שהוצגה ב<a href="06-prg-stream-ciphers.html">פרק על RC4</a>.
     </p>
     <p>לפי השקף, כשהמחולל הוא RC4:</p>
     <ul>

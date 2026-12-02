@@ -15,16 +15,16 @@
   <section class="lesson-block">
     <h2>1. הרעיון: שורה אחת ב-C, מסע שלם עד הדיסק</h2>
     <p>
-      בהרצאות הקודמות התקנו את המחשב של איציק מאפס, ועל ה-SSD שלו יש עכשיו מחיצת
+      בהרצאות הקודמות המחשב של איציק הותקן מאפס, ועל ה-SSD שלו יש עכשיו מחיצת
       <span class="term" data-term="ext4">EXT4</span> מלאה ב-<span dir="ltr">inodes</span>, ב-<span dir="ltr">Extents</span> ובבלוקי נתונים של <span dir="ltr">4KB</span>.
       ההרצאה הזו עונה על השאלה הבאה: מה קורה כשתוכנית C שאיציק כתב רוצה לפתוח קובץ, לקרוא ממנו ולכתוב אליו?
     </p>
     <p>
       התשובה הקצרה: התוכנית לא נוגעת בדיסק בעצמה. היא מבקשת מה-<span dir="ltr">kernel</span> לעשות את זה בשבילה, דרך
       <span class="term" data-term="system-call">קריאת מערכת</span> (<span dir="ltr">system call</span>).
-      בפרק הזה נעקוב אחרי המסלול של קריאה אחת, ונכיר את השכבה שמאפשרת לאותה קריאה לעבוד עם כל סוגי מערכות הקבצים.
+      הפרק הזה עוקב אחרי המסלול של קריאה אחת, ומציג את השכבה שמאפשרת לאותה קריאה לעבוד עם כל סוגי מערכות הקבצים.
     </p>
-    <p>שלושת הכרטיסים שפותחים את ההרצאה מזכירים איפה אנחנו בסיפור:</p>
+    <p>שלושת הכרטיסים שפותחים את ההרצאה מזכירים איפה הסיפור עומד:</p>
     <table>
       <thead><tr><th>כרטיס בשקף</th><th>מה כתוב בו</th></tr></thead>
       <tbody>
@@ -34,7 +34,7 @@
       </tbody>
     </table>
     <aside class="callout callout-warn">
-      <p>בכרטיס <span dir="ltr">Logged-In Identity</span> בשקף הטקסט משובש (חלק מהתווים הפוכים). מה שאפשר לקרוא בבירור: המשתמש <span dir="ltr">itzhak</span>, <span dir="ltr">UID 1000</span>, והתיקייה <span dir="ltr">/home/itzhak</span>. רק את זה כתבנו בטבלה.</p>
+      <p>בכרטיס <span dir="ltr">Logged-In Identity</span> בשקף הטקסט משובש (חלק מהתווים הפוכים). מה שאפשר לקרוא בבירור: המשתמש <span dir="ltr">itzhak</span>, <span dir="ltr">UID 1000</span>, והתיקייה <span dir="ltr">/home/itzhak</span>. רק זה נכתב בטבלה.</p>
     </aside>
     <aside class="callout callout-note">
       <p>בשקף הפתיחה כתוב שההרצאה עוקבת אחרי <span dir="ltr">open()</span>, <span dir="ltr">read()</span>, <span dir="ltr">write()</span>, <span dir="ltr">lseek()</span>, <span dir="ltr">close()</span>, <span dir="ltr">dup()</span> ו-<span dir="ltr">fork()</span>. אבל אף שקף בקובץ לא מסביר את <span dir="ltr">dup()</span>. לפי הסילבוס, <span dir="ltr">dup()</span> ו-<span dir="ltr">dup2()</span> נלמדות במפגש 10.</p>
@@ -147,7 +147,7 @@
       במחיצת ה-<span dir="ltr">FAT32</span>, תחת <span dir="ltr">/proc</span> שבכלל לא קיים על דיסק, או שזה צינור. ה-<span dir="ltr">VFS</span> הוא שמחליט לאיזה מנהל התקן להעביר את הבקשה.
     </p>
     <aside class="callout callout-note">
-      <p>השקפים בהרצאה הזו לא מפרטים מה יש בתוך <span dir="ltr">struct dentry</span>. את <span dir="ltr">struct file</span> ואת <span dir="ltr">struct inode</span> נפגוש מקרוב <a href="10-open-file-tables.html">בפרק הבא</a>: הראשון הוא רשומה בטבלת הקבצים הפתוחים, והשני הוא ה-<span class="term" data-term="inode">inode</span> כפי שהוא נשמר בזיכרון.</p>
+      <p>השקפים בהרצאה הזו לא מפרטים מה יש בתוך <span dir="ltr">struct dentry</span>. את <span dir="ltr">struct file</span> ואת <span dir="ltr">struct inode</span> מציג מקרוב <a href="10-open-file-tables.html">הפרק הבא</a>: הראשון הוא רשומה בטבלת הקבצים הפתוחים, והשני הוא ה-<span class="term" data-term="inode">inode</span> כפי שהוא נשמר בזיכרון.</p>
     </aside>
     <aside class="callout callout-key">
       <p>ה-<span dir="ltr">VFS</span> נותן לתוכנית ממשק אחד (<span dir="ltr">open, read, write, lseek, close</span>) ומעביר כל בקשה למנהל ההתקן של מערכת הקבצים המתאימה: <span dir="ltr">EXT4</span>, <span dir="ltr">FAT32</span>, <span dir="ltr">procfs/sysfs</span> או <span dir="ltr">devtmpfs/pipefs</span>.</p>
@@ -217,7 +217,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נניח שמוסיפים ל-<span dir="ltr">kernel</span> מנהל התקן לסוג חדש של מערכת קבצים. מה צריך לשנות בתוכניות קיימות כדי שיקראו קבצים ממנה?</p>
+      <p class="quiz-q">מוסיפים ל-<span dir="ltr">kernel</span> מנהל התקן לסוג חדש של מערכת קבצים. מה צריך לשנות בתוכניות קיימות כדי שיקראו קבצים ממנה?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. זה הפולימורפיזם של ה-VFS: ממשק אחד (open, read, write, lseek, close) ומימושים רבים מתחתיו. מימוש חדש מצטרף מתחת לממשק, והתוכניות לא רואות את ההבדל.">כלום: הן ממשיכות לקרוא ל-<span dir="ltr">open</span> ו-<span dir="ltr">read</span>, וה-<span dir="ltr">VFS</span> יעביר את הבקשות למנהל ההתקן החדש</button></li>
         <li><button data-feedback="קריאות המערכת לא תלויות במערכת הקבצים: חמש הקריאות זהות לכל הסוגים. ההבדל מוסתר בתוך ה-kernel.">צריך להוסיף להן קריאות מערכת חדשות, מיוחדות לסוג החדש</button></li>
