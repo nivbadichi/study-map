@@ -252,7 +252,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (מבוסס רק על עמ׳ 7 בהרצאה 4).</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים</strong> (מבוסס רק על עמ׳ 7 בהרצאה 4).</div>
         <div class="reveal-step"><strong>שלב 1:</strong> שני הדפים לא ב-<span dir="ltr">RAM</span>, ולכן ביט ה-<span dir="ltr">Present</span> של כל אחד מהם הוא 0. כל גישה גורמת ל-<span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> תופס אותה.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> הערימה מסומנת <span dir="ltr">Anon</span>, כלומר דף אנונימי. ה-<span dir="ltr">kernel</span> מביא אותו ממחיצת ה-<span dir="ltr">Swap</span>, <span dir="ltr">/dev/nvme0n1p2</span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> הקוד מסומן <span dir="ltr">File-backed</span>. ה-<span dir="ltr">kernel</span> מביא אותו ממערכת הקבצים <span dir="ltr">EXT4</span>, <span dir="ltr">/dev/nvme0n1p3</span>, שבה שמור קובץ ההרצה.</div>

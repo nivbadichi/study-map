@@ -82,7 +82,7 @@ if (chdir(job-&gt;cwd)  &lt; 0) { /* log error */ exit(errno); }</code></pre>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">למה דווקא בסדר הזה?</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>הסבר שלנו, מתוך הכלל בעמ׳ 18.</strong> רק <span dir="ltr">root</span> רשאי לקרוא ל-<span dir="ltr">setgid</span>.</div>
+        <div class="reveal-step"><strong>הסבר מתוך הכלל בעמ׳ 18.</strong> רק <span dir="ltr">root</span> רשאי לקרוא ל-<span dir="ltr">setgid</span>.</div>
         <div class="reveal-step">אחרי <span dir="ltr">setuid(job-&gt;uid)</span> התהליך כבר איננו <span dir="ltr">root</span>. אם ננסה לקרוא ל-<span dir="ltr">setgid</span> רק אחריו, הקריאה תיכשל.</div>
         <div class="reveal-step">ואם לא נבדוק את הכישלון, נקבל תהליך עם ה-<span dir="ltr">uid</span> של המשתמש אבל עם הקבוצה של <span dir="ltr">root</span>. לכן מורידים קודם את הקבוצה, כל עוד עדיין מותר, ואת המשתמש בסוף.</div>
       </div>

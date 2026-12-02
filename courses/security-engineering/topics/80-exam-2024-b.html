@@ -107,7 +107,7 @@
         <aside class="callout callout-warn">
           <p>שתי שגיאות כתיב בקובץ: "<span dir="ltr">smarf</span>" הוא <span class="term" data-term="smurf-attack"><span dir="ltr">Smurf attack</span></span>, ו-"<span dir="ltr">BGP poising</span>" הוא הרעלה (<span dir="ltr">poisoning</span>) של <span dir="ltr">BGP</span>, שבשקפים נקראת גם <span class="term" data-term="bgp-hijacking">חטיפת BGP</span>.</p>
         </aside>
-        <div class="reveal-step"><strong>תוספת שלנו, מהשקפים: במה פוגע כל אחד.</strong> בשקף מודל האיום של יחידת הרשת יש ארבע יכולות, וכל אחת פוגעת במטרה אחרת:
+        <div class="reveal-step"><strong>תוספת מהשקפים: במה פוגע כל אחד.</strong> בשקף מודל האיום של יחידת הרשת יש ארבע יכולות, וכל אחת פוגעת במטרה אחרת:
           <table>
             <thead><tr><th>היכולת</th><th>מה התוקף עושה</th><th>במה הוא פוגע</th></tr></thead>
             <tbody>
@@ -140,7 +140,7 @@
     <aside class="callout callout-note">
       <p>
         השאלה הזו כמעט זהה לתרגיל הבית המדורג של מצגת הנוזקות (לסכם את סוגי הנוזקות, לסווג אותן לפי מטרות, דרכי התפשטות ודרכי הסתרה, ולסכם את דרכי ההגנה של האנטי-וירוסים).
-        התשובה שבקובץ המבחן היא קטעים מתוך ערך הוויקיפדיה שהתרגיל מבקש לסכם, ובקובץ כתוב שזה "המאמר אותו הייתם אמורים לסכם בשיעורי הבית". לכן היא לא מובאת כאן, וגם לא פתרון שלנו. מה שכן: איפה באתר נמצא החומר מהשקפים.
+        התשובה שבקובץ המבחן היא קטעים מתוך ערך הוויקיפדיה שהתרגיל מבקש לסכם, ובקובץ כתוב שזה "המאמר אותו הייתם אמורים לסכם בשיעורי הבית". לכן היא לא מובאת כאן, וגם לא פתרון מוצע. מה שכן: איפה באתר נמצא החומר מהשקפים.
       </p>
     </aside>
     <table>
@@ -203,7 +203,7 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">type of PRNG, by shifting and xor data</span>.</p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: הצפנה סימטרית, צופני זרם. אוגר הזזה עם משוב לינארי: בכל צעד האוגר זז מקום אחד והביט שבקצה יוצא כפלט, וה-<span dir="ltr">XOR</span> של כמה תאים נבחרים נכנס חזרה לתחילתו. הזרע הוא הערך ההתחלתי של התאים. הקשר לאבטחה: מחולל זול ומהיר בחומרה, אבל כל המערכות שבשקף שנבנו עליו נשברו: <span dir="ltr">CSS</span> של DVD, <span class="term" data-term="a5-1"><span dir="ltr">A5/1</span></span> ו-<span dir="ltr">A5/2</span> של הסלולר, ו-<span dir="ltr">E0</span> של <span dir="ltr">Bluetooth</span>. בפרק <a href="07-lfsr-and-estream.html">LFSR ו-eStream</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: הצפנה סימטרית, צופני זרם. אוגר הזזה עם משוב לינארי: בכל צעד האוגר זז מקום אחד והביט שבקצה יוצא כפלט, וה-<span dir="ltr">XOR</span> של כמה תאים נבחרים נכנס חזרה לתחילתו. הזרע הוא הערך ההתחלתי של התאים. הקשר לאבטחה: מחולל זול ומהיר בחומרה, אבל כל המערכות שבשקף שנבנו עליו נשברו: <span dir="ltr">CSS</span> של DVD, <span class="term" data-term="a5-1"><span dir="ltr">A5/1</span></span> ו-<span dir="ltr">A5/2</span> של הסלולר, ו-<span dir="ltr">E0</span> של <span dir="ltr">Bluetooth</span>. בפרק <a href="07-lfsr-and-estream.html">LFSR ו-eStream</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29</p>
       </div>
     </div>
@@ -213,7 +213,7 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">mode of block cipher which encrypts a running counter</span>.</p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: צופני בלוקים, אופני הפעלה. במצב מונה <span dir="ltr">c[i] = m[i] ⊕ F(k, IV + i)</span>: מצפינים מונה רץ ועושים <span dir="ltr">XOR</span> עם ההודעה, כך שצופן הבלוקים הופך לצופן זרם. הקשר לאבטחה: כל בלוק מקבל ערך מונה אחר, ולכן בלוקים גלויים זהים לא נותנים בלוקים מוצפנים זהים כמו ב-<span dir="ltr">ECB</span>; אסור שערך מונה יחזור באותו מפתח. יתרון לפי השקף: אפשר להצפין את כל הבלוקים במקביל. בפרקים <a href="13-ecb-and-det-ctr.html">ECB ומצב מונה</a> ו-<a href="15-nonce-cbc-ctr-gcm.html">אופני הפעלה עם nonce</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: צופני בלוקים, אופני הפעלה. במצב מונה <span dir="ltr">c[i] = m[i] ⊕ F(k, IV + i)</span>: מצפינים מונה רץ ועושים <span dir="ltr">XOR</span> עם ההודעה, כך שצופן הבלוקים הופך לצופן זרם. הקשר לאבטחה: כל בלוק מקבל ערך מונה אחר, ולכן בלוקים גלויים זהים לא נותנים בלוקים מוצפנים זהים כמו ב-<span dir="ltr">ECB</span>; אסור שערך מונה יחזור באותו מפתח. יתרון לפי השקף: אפשר להצפין את כל הבלוקים במקביל. בפרקים <a href="13-ecb-and-det-ctr.html">ECB ומצב מונה</a> ו-<a href="15-nonce-cbc-ctr-gcm.html">אופני הפעלה עם nonce</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 37, 49–50</p>
       </div>
     </div>
@@ -223,7 +223,7 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">symmetric cipher based authentication of a message</span>.</p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: שלמות ואימות. <span class="term" data-term="mac"><span dir="ltr">MAC</span></span> הוא זוג אלגוריתמים: <span dir="ltr">S(k, m)</span> מייצר תג, ו-<span dir="ltr">V(k, m, t)</span> אומר "כן" או "לא". שני הצדדים חולקים את אותו מפתח סודי. הקשר לאבטחה: מגן על שלמות ועל אותנטיות, גם בלי סודיות. בניגוד לסכום ביקורת כמו <span dir="ltr">CRC</span>, תוקף בלי המפתח לא יכול לחשב תג חדש להודעה ששינה. בפרק <a href="25-mac-definition.html">הגדרת MAC</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: שלמות ואימות. <span class="term" data-term="mac"><span dir="ltr">MAC</span></span> הוא זוג אלגוריתמים: <span dir="ltr">S(k, m)</span> מייצר תג, ו-<span dir="ltr">V(k, m, t)</span> אומר "כן" או "לא". שני הצדדים חולקים את אותו מפתח סודי. הקשר לאבטחה: מגן על שלמות ועל אותנטיות, גם בלי סודיות. בניגוד לסכום ביקורת כמו <span dir="ltr">CRC</span>, תוקף בלי המפתח לא יכול לחשב תג חדש להודעה ששינה. בפרק <a href="25-mac-definition.html">הגדרת MAC</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 20–22, 25–26</p>
       </div>
     </div>
@@ -236,7 +236,7 @@
         <aside class="callout callout-warn">
           <p>"<span dir="ltr">a mode of the MAC</span>" מתכוון לכרטיס הרשת, לא לכתובת ה-MAC, ו-"<span dir="ltr">packages</span>" הן חבילות, או ליתר דיוק מסגרות (<span dir="ltr">frames</span>).</p>
         </aside>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: תקיפות רשת, שכבת הקו. <span class="term" data-term="promiscuous-mode">מצב מתירני</span> הוא מצב של כרטיס הרשת שבו הוא מעביר למחשב גם מסגרות שלא נשלחו לכתובת ה-MAC שלו. הקשר לאבטחה: כך מאזינים לתעבורה של אחרים ברשת מקומית. הוא לא שולח ולא משנה כלום, ולכן הוא כלי של מאזין ולא של אדם שבתווך. בפרק <a href="34-link-layer-attacks.html">תקיפות בשכבת הקו</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: תקיפות רשת, שכבת הקו. <span class="term" data-term="promiscuous-mode">מצב מתירני</span> הוא מצב של כרטיס הרשת שבו הוא מעביר למחשב גם מסגרות שלא נשלחו לכתובת ה-MAC שלו. הקשר לאבטחה: כך מאזינים לתעבורה של אחרים ברשת מקומית. הוא לא שולח ולא משנה כלום, ולכן הוא כלי של מאזין ולא של אדם שבתווך. בפרק <a href="34-link-layer-attacks.html">תקיפות בשכבת הקו</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 13–15</p>
       </div>
     </div>
@@ -249,7 +249,7 @@
         <aside class="callout callout-warn">
           <p>"<span dir="ltr">serves as a firewall</span>" חזק ממה שהשקפים אומרים. לפי השקפים <span dir="ltr">NAT</span> "משפר את האבטחה" כי הוא מסתיר את הרשת, ולא שהוא חומת אש. חומת אש היא נושא נפרד, ביחידת מנגנוני ההגנה.</p>
         </aside>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: רשת. <span class="term" data-term="nat">תרגום כתובות</span>: קופסה שמחזיקה טבלת תרגום בין כתובת פרטית ופורט לבין פורט על הכתובת הציבורית שלה, וכך רשת שלמה יוצאת לאינטרנט מכתובת אחת. הקשר לאבטחה: מבחוץ רואים כתובת אחת בלבד, ולכן קשה לכוון התקפה אל מכשיר מסוים מאחורי הקופסה. בפרק <a href="37-nat.html">תרגום כתובות (NAT)</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: רשת. <span class="term" data-term="nat">תרגום כתובות</span>: קופסה שמחזיקה טבלת תרגום בין כתובת פרטית ופורט לבין פורט על הכתובת הציבורית שלה, וכך רשת שלמה יוצאת לאינטרנט מכתובת אחת. הקשר לאבטחה: מבחוץ רואים כתובת אחת בלבד, ולכן קשה לכוון התקפה אל מכשיר מסוים מאחורי הקופסה. בפרק <a href="37-nat.html">תרגום כתובות (NAT)</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 39–45</p>
       </div>
     </div>
@@ -259,7 +259,7 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a sort of defense against stack overflow attacks.</span></p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: קוד מאובטח. <span class="term" data-term="stack-canary">קנרית</span> היא ערך ידוע שהקומפיילר שם בין החוצץ לכתובת החזרה, ובודק אותו ממש לפני שהפונקציה חוזרת. הקשר לאבטחה: היא לא מונעת את הגלישה, אבל גלישה שהגיעה לכתובת החזרה דרסה גם את הקנרית, ולכן מתגלה והתוכנית נעצרת. החולשה שלה: היא בטוחה רק כל עוד הערך שלה סודי. בפרק <a href="64-stack-canary-safe-stack.html">קנרית מחסנית ומחסנית בטוחה</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: קוד מאובטח. <span class="term" data-term="stack-canary">קנרית</span> היא ערך ידוע שהקומפיילר שם בין החוצץ לכתובת החזרה, ובודק אותו ממש לפני שהפונקציה חוזרת. הקשר לאבטחה: היא לא מונעת את הגלישה, אבל גלישה שהגיעה לכתובת החזרה דרסה גם את הקנרית, ולכן מתגלה והתוכנית נעצרת. החולשה שלה: היא בטוחה רק כל עוד הערך שלה סודי. בפרק <a href="64-stack-canary-safe-stack.html">קנרית מחסנית ומחסנית בטוחה</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 44–51</p>
       </div>
     </div>

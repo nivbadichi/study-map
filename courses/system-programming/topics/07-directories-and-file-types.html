@@ -134,7 +134,7 @@ i_block[0..14] (Extent Header + Leaf):
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
         <div class="reveal-step"><strong>שלב 1:</strong> רשומה עם שם של 1 עד 4 תווים: כותרת של 8 בתים ועוד 4 בתים לשם = 12. כך ל-<span dir="ltr">".", "..", "boot", "etc", "usr", "var", "home"</span>: <span dir="ltr">7 × 12 = 84</span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">"lost+found"</span> הוא 10 תווים, מרופד ל-12: <span dir="ltr">8 + 12 = 20</span>. עד כאן <span dir="ltr">84 + 20 = 104</span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> הרשומה האחרונה, <span dir="ltr">"tmp"</span>, תופסת את כל השאר: <span dir="ltr">104 + 3992 = 4096</span>. בדיוק בלוק אחד.</div>
@@ -168,7 +168,7 @@ i_block[0..14] (Extent Header + Leaf):
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> אותם צעדים כמו בדוגמה של <span dir="ltr">/home/itzhak</span>.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> אותם צעדים כמו בדוגמה של <span dir="ltr">/home/itzhak</span>.</div>
         <div class="reveal-step"><strong>שלב 1:</strong> מתחילים ב-inode 2 וקוראים את בלוק 9216.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> מוצאים את <span dir="ltr">"etc"</span>, וקופצים ל-<span dir="ltr">inode 262145</span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> קוראים את בלוק הנתונים של <span dir="ltr">/etc</span> ומוצאים בו את השם <span dir="ltr">"passwd"</span>, שמוביל ל-inode של הקובץ. מספר ה-inode של <span dir="ltr">passwd</span> לא מופיע בשקפים.</div>

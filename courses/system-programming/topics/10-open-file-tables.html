@@ -245,7 +245,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> משתמשים רק בשני כללים מטבלת הסיכום: <span dir="ltr">read</span> מעתיקה <em>עד</em> <span dir="ltr">count</span> בתים החל מ-<span dir="ltr">f_pos</span> ומקדמת אותו, ומחזירה את מספר הבתים שנקראו, כש-0 פירושו <span dir="ltr">EOF</span>.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> משתמשים רק בשני כללים מטבלת הסיכום: <span dir="ltr">read</span> מעתיקה <em>עד</em> <span dir="ltr">count</span> בתים החל מ-<span dir="ltr">f_pos</span> ומקדמת אותו, ומחזירה את מספר הבתים שנקראו, כש-0 פירושו <span dir="ltr">EOF</span>.</div>
         <div class="reveal-step"><strong>שלב 1:</strong> כמה בתים נשארו? הקובץ בגודל <span dir="ltr">i_size = 100</span> ואנחנו ב-<span dir="ltr">f_pos = 40</span>, אז נשארו <span dir="ltr">100 − 40 = 60</span> בתים (הבתים <span dir="ltr">[40..99]</span>).</div>
         <div class="reveal-step"><strong>שלב 2:</strong> ביקשנו 100, אבל יש רק 60. "עד <span dir="ltr">count</span>" אומר שמקבלים פחות כשאין יותר: <span dir="ltr">read</span> מחזירה <strong>60</strong>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">f_pos</span> מתקדם ב-60: <span dir="ltr">40 + 60 = 100</span>. עכשיו <span dir="ltr">f_pos = 100</span>, בדיוק בסוף הקובץ.</div>

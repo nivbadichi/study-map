@@ -22,7 +22,7 @@
     <table>
       <thead><tr><th>מה כתוב מתחת לשאלה</th><th>מה זה אומר</th></tr></thead>
       <tbody>
-        <tr><td>פתרון שלנו, לא מהשקפים</td><td>השקפים עונים על השאלה, ואנחנו כתבנו תשובה קצרה. הניסוח שלנו, לא של המרצה; העובדות מהשקפים שבשורת המקור.</td></tr>
+        <tr><td>פתרון מוצע, לא מהשקפים</td><td>השקפים עונים על השאלה, והתשובה הקצרה כתובה כאן. הניסוח אינו של המרצה; העובדות מהשקפים שבשורת המקור.</td></tr>
         <tr><td>אותה שאלה במבחן התרגול לדוגמה</td><td>השאלה מופיעה גם ב<a href="81-sample-exam.html">מבחן התרגול לדוגמה</a>, ושם יש תשובה של המרצה עם תיקונים.</td></tr>
         <tr><td>משימה מתרגיל הבית</td><td>השאלה היא גם משימה מתרגיל בית של הקורס (המטלות הן 20% מהציון), ולכן אין כאן תשובה, רק הפרק שמלמד את החומר.</td></tr>
         <tr><td>השקפים לא מלמדים</td><td>הנושא לא מופיע בשקפים שבתיקיית הקורס, ולכן אין תשובה. כדאי לשאול את המרצה.</td></tr>
@@ -109,7 +109,7 @@
       <figcaption>חמש הטעויות של שאלה 7א הן בדיוק השקף הזה · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 60</figcaption>
     </figure>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>הניסיון הראשון:</strong> הצפנה במצב <span class="term" data-term="ecb"><span dir="ltr">ECB</span></span> (<span dir="ltr">AES/ECB</span>). ב-<span dir="ltr">ECB</span> כל בלוק מוצפן לבד באותו מפתח, ולכן בלוקים זהים בטקסט הגלוי נותנים בלוקים זהים בטקסט המוצפן. זו הטעות הראשונה ברשימה. הקוד הזה מופיע בשקפים כגרסת 2010 של מנהל הסיסמאות.</div>
         <div class="reveal-step"><strong>הניסיון השני:</strong> עברו ל-<span class="term" data-term="cbc"><span dir="ltr">CBC</span></span>, אבל עם <span class="term" data-term="iv"><span dir="ltr">IV</span></span> של 16 אפסים, כלומר <span dir="ltr">IV</span> קבוע וידוע מראש. אותה הודעה תוצפן תמיד לאותו טקסט מוצפן. זו הטעות השנייה ברשימה. בשקפים זו הגרסה "אחרי 6 ימים".</div>
@@ -123,7 +123,7 @@
     <h2>4. הצפנה אסימטרית (שאלה 22)</h2>
     <p><strong>שאלה 22:</strong> איך לחשב <span class="term" data-term="diffie-hellman"><span dir="ltr">Diffie-Helman</span></span>, למה צריך הצפנה לא סימטרית, ולמה היא לא מועילה.</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>איך מחשבים:</strong> הפרמטרים הציבוריים הם ראשוני <span dir="ltr">p</span> ויוצר <span dir="ltr">α</span>. אליס בוחרת סוד <span dir="ltr">a</span> ושולחת <span dir="ltr">α<sup>a</sup> mod p</span>; בוב בוחר סוד <span dir="ltr">b</span> ושולח <span dir="ltr">α<sup>b</sup> mod p</span>. כל צד מעלה את מה שקיבל בחזקת הסוד שלו, ושניהם מגיעים ל-<span dir="ltr">K ≡ α<sup>ab</sup> mod p</span>. בדוגמה מהשקף: <span dir="ltr">p = 11</span>, <span dir="ltr">α = 2</span>, <span dir="ltr">a = 3</span>, <span dir="ltr">b = 5</span>; אליס שולחת 8, בוב שולח 10, והמפתח המשותף הוא 10.</div>
         <div class="reveal-step"><strong>למה צריך <span class="term" data-term="asymmetric-encryption">הצפנה אסימטרית</span>:</strong> לפי השקפים, להצפנה סימטרית יש שתי בעיות. הפצת מפתחות: עם <span dir="ltr">n</span> משתמשים צריך <span dir="ltr">n·(n−1)/2</span> מפתחות סודיים, וכל משתמש חדש צריך מפתח מול כל השאר. ויחסי אמון סימטריים: שני הצדדים מחזיקים אותו מפתח, אי אפשר ליצור קשר חדש בלי סוד משותף מראש, ואין אי-התכחשות.</div>
@@ -143,7 +143,7 @@
     <h2>5. גיבוב, MAC וחתימות (שאלות 16, 23–29)</h2>
     <p><strong>שאלה 16:</strong> מהו <span dir="ltr">PBKDF2</span> ולמה הוא משמש? (<span dir="ltr">What is PBKDF2 and what is it used for?</span>)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step">בשקף שמבדיל בין סוגי "גיבוב", <span dir="ltr">PBKDF2</span> הוא הדוגמה לגיבוב סיסמאות או לפונקציית גזירת מפתח (<span dir="ltr">Password Hash / Key Derivation Function</span>): פונקציה שממפה סיסמה לגיבוב סיסמה או למפתח. לפי השקף, הדרישות ממנה חזקות יותר מאלה של <span class="term" data-term="hash-function">פונקציית גיבוב</span> קריפטוגרפית רגילה.</div>
         <div class="reveal-step">השקפים לא מפרטים איך <span dir="ltr">PBKDF2</span> בנוי. הקשר לשאלה 7א: הטעות הרביעית ברשימה, "מעט איטרציות בהצפנה מבוססת סיסמה", היא בדיוק גזירת מפתח מסיסמה שנעשית בזול מדי.</div>
@@ -179,7 +179,7 @@
       <figcaption>מגן שלם מול תוקף מחוץ לנתיב, מגן סדוק מול אדם שבתווך · <span dir="ltr">n1-network.pdf</span>, עמ׳ 36</figcaption>
     </figure>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים (סעיף b)</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים (סעיף b)</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>הוא רואה את התעבורה.</strong> תוקף מחוץ לנתיב לא יושב על הדרך בין הלקוח לשרת. ב-<span dir="ltr">TCP</span>, לפי השקף, הוא יודע את כתובות ה-<span dir="ltr">IP</span> ואת הפורטים, אבל לא את מספרי הרצף. האדם שבתווך רואה כל חבילה, כולל מספרי הרצף.</div>
         <div class="reveal-step"><strong>הוא לא צריך לנחש.</strong> כדי להרעיל <span dir="ltr">DNS</span>, תוקף מחוץ לנתיב צריך לשלוח תשובה מזויפת "בעיוורון" ולקוות שתתאים לשאלה ותגיע לפני האמיתית. האדם שבתווך פשוט רואה את השאלה ועונה עליה, או משנה את התשובה האמיתית.</div>
@@ -200,7 +200,7 @@
     <h2>7. אבטחת אפליקציות ווב (שאלה 6)</h2>
     <p><strong>שאלה 6:</strong> הסבר מהי התקפת ה-<span class="term" data-term="xss"><span dir="ltr">cross site scripting (XSS)</span></span>, ומהן הדרכים להתגוננות מפניה?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>מה זה:</strong> התוקף מצליח להריץ סקריפט משלו בתוך דף של אתר לגיטימי. הסקריפט רץ כאילו הוא חלק מהאתר, ולכן מקבל את מה שמותר לאתר, למשל את עוגיית המושב.</div>
         <div class="reveal-step"><strong>שלושת הסוגים בשקף:</strong> מאוחסן (<span dir="ltr">Stored</span>, "<span dir="ltr">Persistent</span>"): התוקף שומר את הסקריפט במסד הנתונים של האתר, למשל בתגובה בבלוג, וכל קורבן שפותח את הדף מריץ אותו. משתקף (<span dir="ltr">Reflected</span>, "<span dir="ltr">Non-Persistent</span>"): הסקריפט הוא חלק מכתובת הבקשה ו"מוחזר" בתשובה; משמש לרוב בהודעות פישינג. מבוסס <span dir="ltr">DOM</span>: ההזרקה קורית בצד הלקוח, והשרת לא מעורב בכלל.</div>
@@ -235,7 +235,7 @@
 
     <p><strong>שאלה 9:</strong> מהן השיטות לקידוד בטוח?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step">שקף המגננות במצגת על קוד מאובטח מונה שבע שיטות נגד <span class="term" data-term="buffer-overflow">גלישת חוצץ</span>:</div>
         <div class="reveal-step">

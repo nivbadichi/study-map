@@ -32,7 +32,7 @@
       מבחני התרגול נמשכים שלוש שעות, בחומר סגור, ומותר מחשבון. כדאי לפתור כאן באותם תנאים: דף, עט, מחשבון, בלי השקפים.
     </p>
     <aside class="callout callout-key">
-      <p>פתרו לבד ורק אז פתחו את הפתרון. כל פתרון כאן הוא שלנו, לא מהשקפים: הוא בנוי רק מעובדות שבשקפים, מפנה לפרק באתר שמלמד את הנושא, ונגמר בשם המצגת והעמוד.</p>
+      <p>פתרו לבד ורק אז פתחו את הפתרון. כל פתרון כאן הוא פתרון מוצע, לא מהשקפים: הוא בנוי רק מעובדות שבשקפים, מפנה לפרק באתר שמלמד את הנושא, ונגמר בשם המצגת והעמוד.</p>
     </aside>
     <aside class="callout callout-note">
       <p>ביחידה יש גם מבחן תרגול ברמה קלה (זכירה והגדרות) ומבחן ברמה קשה (תרחישים שמחברים כמה נושאים). אם כאן היה קשה מדי, התחילו מהקל; אם היה קל, עברו לקשה.</p>
@@ -47,7 +47,7 @@
       <span dir="ltr">m = 1100101</span> והמפתח הוא <span dir="ltr">k = 0110110</span>.
       חשבו את הטקסט המוצפן <span dir="ltr">c</span>. אחר כך: תוקף שראה גם את <span dir="ltr">m</span> וגם את <span dir="ltr">c</span> רוצה את המפתח. מה הוא מחשב, ומה יוצא לו?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="05-one-time-pad.html">פנקס חד-פעמי (One Time Pad)</a>.</p>
         <div class="reveal-step"><strong>שלב 1, ההצפנה:</strong> לפי השקף <span dir="ltr">c = k ⊕ m</span>, ביט מול ביט. ב-<span class="term" data-term="xor">XOR</span> שני ביטים שווים נותנים 0 ושני ביטים שונים נותנים 1:
@@ -74,9 +74,9 @@ k = 0 1 1 0 1 1 0</code></pre>
       <li>הראו ש-<span dir="ltr">f</span> אינה הפיכה (שני קלטים עם אותו פלט), והסבירו למה הפענוח הצליח בכל זאת.</li>
     </ol>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
-        <p>נלמד בפרק <a href="10-feistel-network.html">רשת פייסטל (Feistel Network)</a>. הנוסחאות מהשקפים, המספרים שלנו.</p>
+        <p>נלמד בפרק <a href="10-feistel-network.html">רשת פייסטל (Feistel Network)</a>. הנוסחאות מהשקפים, המספרים לדוגמה.</p>
         <div class="reveal-step"><strong>שלב 1, הנוסחאות:</strong> הצפנה בסבב <span dir="ltr">i</span>:
           <span dir="ltr">L<sub>i</sub> = R<sub>i-1</sub></span> ו-<span dir="ltr">R<sub>i</sub> = f(R<sub>i-1</sub>) ⊕ L<sub>i-1</sub></span>.
           הסבב ההפוך: <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span> ו-<span dir="ltr">L<sub>i-1</sub> = f(L<sub>i</sub>) ⊕ R<sub>i</sub></span>.</div>
@@ -99,7 +99,7 @@ k = 0 1 1 0 1 1 0</code></pre>
       <span class="term" data-term="iv">IV</span> אקראי. מה יראה מאזין בכל אחד מהמקרים? הסבירו בעזרת נוסחאות ההצפנה.
       ובנוסף: ב-<span dir="ltr">CBC</span>, אילו בלוקים מוצפנים צריך כדי לפענח את <span dir="ltr">m[2]</span>?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="13-ecb-and-det-ctr.html">אופני הפעלה עם מפתח חד-פעמי (ECB, CTR)</a> ו-<a href="14-cbc-and-beast.html">CBC עם IV אקראי</a>.</p>
         <div class="reveal-step"><strong>ECB:</strong> כל בלוק מוצפן לבד באותו מפתח, <span dir="ltr">c[i] = E(k, m[i])</span>. לכן לפי השקף, אם <span dir="ltr">m[0] = m[2]</span> אז <span dir="ltr">c[0] = c[2]</span>.
@@ -120,7 +120,7 @@ k = 0 1 1 0 1 1 0</code></pre>
       <li>מנהל המערכת רוצה שה<span class="term" data-term="generic-attack">התקפה הגנרית</span> תעלה <span dir="ltr">2<sup>128</sup></span> חישובי גיבוב. מה אורך הפלט הדרוש?</li>
     </ol>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="23-collision-resistance-birthday.html">עמידות להתנגשויות ופרדוקס יום ההולדת</a>.</p>
         <div class="reveal-step"><strong>שלב 1, המשפט:</strong> לפי השקף, כשמגרילים <span dir="ltr">n = 1.2 × B<sup>1/2</sup></span> ערכים מתוך <span dir="ltr">B</span> אפשרויות, ההסתברות ששניים מהם שווים היא לפחות חצי.</div>
@@ -139,7 +139,7 @@ k = 0 1 1 0 1 1 0</code></pre>
     <p><strong>א. (6 נקודות)</strong> החלפת מפתחות <span class="term" data-term="diffie-hellman">דיפי-הלמן</span> עם הפרמטרים הציבוריים <span dir="ltr">p = 13</span> ו-<span dir="ltr">α = 2</span>.
       אליס בוחרת <span dir="ltr">a = 5</span> ובוב בוחר <span dir="ltr">b = 8</span>. מה כל אחד שולח? חשבו את המפתח המשותף אצל אליס ואצל בוב, ובדקו שיצא אותו מספר.</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="19-diffie-hellman.html">החלפת מפתחות דיפי-הלמן</a>.</p>
         <div class="reveal-step"><strong>שלב 1, אליס שולחת</strong> <span dir="ltr">α<sup>a</sup> mod p</span>: <span dir="ltr">2<sup>5</sup> = 32</span>, ו-<span dir="ltr">32 − 26 = 6</span>. אליס שולחת 6.</div>
@@ -155,7 +155,7 @@ k = 0 1 1 0 1 1 0</code></pre>
 
     <p><strong>ב. (3 נקודות)</strong> סטודנט מציע להשאיר <span dir="ltr">p = 13</span> אבל לבחור <span dir="ltr">α = 3</span>. חשבו את החזקות של 3 מודולו 13, והסבירו למה זו בחירה גרועה.</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="18-number-theory-recap.html">תזכורת: חשבון מודולרי</a> (יוצר) ו-<a href="19-diffie-hellman.html">דיפי-הלמן</a>.</p>
         <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">3<sup>1</sup> = 3</span>, <span dir="ltr">3<sup>2</sup> = 9</span>, <span dir="ltr">3<sup>3</sup> = 27 = 26 + 1 ≡ 1</span>. מכאן הכול חוזר: 3, 9, 1, 3, 9, 1 ...</div>
@@ -176,7 +176,7 @@ k = 0 1 1 0 1 1 0</code></pre>
       <li>הצפינו את <span dir="ltr">M = 2</span>, והראו שהפענוח מחזיר 2.</li>
     </ol>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="20-rsa-encryption.html">הצפנת RSA</a>.</p>
         <div class="reveal-step"><strong>1:</strong> <span dir="ltr">n = p · q = 5 · 13 = 65</span>. לפי השקף <span dir="ltr">φ(pq) = (p − 1)(q − 1) = 4 · 12 = 48</span>.</div>
@@ -199,7 +199,7 @@ k = 0 1 1 0 1 1 0</code></pre>
     <p><strong>ד. (4 נקודות)</strong> מלורי יושב בין אליס לשרת ויכול להחליף כל הודעה שעוברת. למה החישוב שבסעיף א׳ לבדו לא מגן על אליס מפני
       <span class="term" data-term="mitm">האדם שבאמצע (<span dir="ltr">Man in the Middle</span>)</span>? ומה מוסיפה <span class="term" data-term="certificate">תעודה</span> של השרת?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="19-diffie-hellman.html">דיפי-הלמן</a> ו-<a href="40-https-certificates.html">HTTPS ותעודות דיגיטליות</a>.</p>
         <div class="reveal-step"><strong>הבעיה:</strong> בסעיף א׳ אין שום דבר שמראה מי שלח את המספר 9. אליס רק מעלה בחזקה את מה שקיבלה. אם מלורי מחליף את המספרים של שני הצדדים במספרים שלו, אליס מסכמת מפתח עם מלורי ולא עם השרת, והוא יכול לפתוח, לקרוא ולהצפין מחדש. בשקף על <span dir="ltr">HTTPS</span>: אין טעם להצפין אם מצפינים במפתח ששייך בעצם לתוקף שבאמצע.
@@ -224,7 +224,7 @@ db.execute(query)</code></pre>
       <li>כתבו את השורה המתוקנת לפי ההגנה שבשקפים, והסבירו למה היא עוצרת את ההתקפה.</li>
     </ol>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="46-sql-injection.html">הזרקת SQL (SQL Injection)</a>.</p>
         <div class="reveal-step"><strong>1, הפגם:</strong> <span class="term" data-term="sql-injection">הזרקת SQL</span>. השאילתה נבנית בהדבקת מחרוזות, ולכן מה שהמשתמש מקליד נכנס לתוך טקסט הפקודה. מסד הנתונים לא יודע איזה חלק כתב המתכנת ואיזה חלק הקליד המשתמש. קלט שמכיל גרש סוגר את המחרוזת, ומה שבא אחריו מתפרש כחלק מהפקודה: הנתונים והפקודות עוברים באותו ערוץ.</div>
@@ -254,7 +254,7 @@ db.execute(query, {'param1': author})</code></pre>
       <li>מה התיקון לפי השקפים: איזה טיפול, ומתי בדיוק עושים אותו? הוסיפו בדיקה אחת שעושים כשהקלט מגיע.</li>
     </ol>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="50-xss-types.html">הזרקת סקריפטים בין אתרים (XSS)</a> ו-<a href="51-xss-defenses-csp.html">הגנות מפני XSS ו-CSP</a>.</p>
         <div class="reveal-step"><strong>1:</strong> <span class="term" data-term="xss">הזרקת סקריפטים בין אתרים (<span dir="ltr">XSS</span>)</span> מסוג
@@ -275,7 +275,7 @@ db.execute(query, {'param1': author})</code></pre>
       <li>מפתח טוען שעכשיו האתר מוגן גם מפני <span class="term" data-term="csrf">זיוף בקשות בין אתרים (<span dir="ltr">CSRF</span>)</span>. הוא צודק? מה ההגנה שהשקפים מציעים, ולמה התוקף לא יכול פשוט לקרוא אותה?</li>
     </ol>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="48-cookies.html">עוגיות HTTP</a>, <a href="51-xss-defenses-csp.html">הגנות מפני XSS</a> ו-<a href="52-csrf.html">זיוף בקשות בין אתרים (CSRF)</a>.</p>
         <div class="reveal-step"><strong>1:</strong> עוגייה עם <span dir="ltr">HttpOnly</span> נשלחת רק בבקשות <span dir="ltr">HTTP</span>, ואין אליה גישה מ-<span dir="ltr">JavaScript</span>. לכן סקריפט שהוזרק לא יכול לקרוא את <span dir="ltr">document.cookie</span>: גניבת העוגייה נעצרת.
@@ -300,7 +300,7 @@ db.execute(query, {'param1': author})</code></pre>
 
     <p><strong>א. (5 נקודות)</strong> מצאו שני פגמים בקוד. תנו שם לכל אחד והסבירו במשפט למה הוא מסוכן.</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="60-variable-overflow.html">גלישת חוצץ וגלישת משתנה</a> ו-<a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>.</p>
         <div class="reveal-step"><strong>פגם 1, <span class="term" data-term="buffer-overflow">גלישת חוצץ</span>:</strong> <span class="term" data-term="strcpy">strcpy</span> מעתיקה עד שמחרוזת המקור נגמרת (התו <span dir="ltr">'\0'</span>), ואין לה שום מידע על גודל היעד. קלט ארוך מ-16 תווים ממשיך להיכתב מעבר לסוף <span dir="ltr">name</span>, על מה שיושב אחריו במחסנית.</div>
@@ -311,7 +311,7 @@ db.execute(query, {'param1': author})</code></pre>
 
     <p><strong>ב. (6 נקודות)</strong> ציירו את <span class="term" data-term="stack-frame">מסגרת המחסנית</span> של <span dir="ltr">greet</span>, מהכתובת הנמוכה לגבוהה (בלי הגנות). מה דורס קלט ארוך מאוד, ובאיזה סדר? ומה קורה ברגע שהפונקציה חוזרת?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="61-stack-frames-x86.html">המחסנית וקריאה לפונקציה ב-x86</a> ו-<a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>.</p>
         <div class="reveal-step"><strong>המסגרת:</strong>
@@ -333,7 +333,7 @@ db.execute(query, {'param1': author})</code></pre>
 
     <p><strong>ג. (4 נקודות)</strong> כתבו את שורת ההעתקה המתוקנת לפי השקפים, והסבירו מה צריך להשתנות בשורת ההדפסה.</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרקים <a href="63-why-defense-is-hard.html">למה הגנה קשה</a> ו-<a href="65-aslr-dep-sandbox.html">ASLR, DEP וארגז חול</a>.</p>
         <div class="reveal-step"><strong>ההעתקה:</strong> לפי רשימת ההגנות שבשקף, בסקירת קוד מאובטח מחליפים את <span dir="ltr">strcpy</span> ב-<span dir="ltr">strncpy</span>, שמקבלת מספר מרבי של תווים להעתקה, לפי גודל החוצץ:
@@ -354,7 +354,7 @@ printf("%s", name);</code></pre>
     <p><strong>ד. (5 נקודות)</strong> התוכנית (בגרסה הפגיעה) קומפלה ב-<span dir="ltr">gcc</span> עם הגדרות ברירת המחדל. האם החוצץ <span dir="ltr">name</span> מוגן ב<span class="term" data-term="stack-canary">קנרית מחסנית</span> לפי השקף? איפה הקנרית יושבת ומתי בודקים אותה?
       ולמה השורה <span dir="ltr">printf(name)</span> מחלישה את ההגנה הזו?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="64-stack-canary-safe-stack.html">קנרית מחסנית ומחסנית בטוחה</a>.</p>
         <div class="reveal-step"><strong>האם מוגן:</strong> לפי השקף, קנריות הן ברירת המחדל ב-<span dir="ltr">gcc</span>, אבל רק לחוצצים גדולים מ-8 בתים. <span dir="ltr">name</span> הוא 16 בתים, ולכן הוא מוגן. (את כל החוצצים מגינים עם הדגל <span dir="ltr">-fstack-protector-all</span>.)</div>
@@ -378,7 +378,7 @@ printf("%s", name);</code></pre>
 
     <p><strong>1. פונקציה חד-כיוונית עם דלת סתרים</strong> (ומה ההבדל בינה לבין פונקציה חד-כיוונית רגילה)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="20-rsa-encryption.html">הצפנת RSA</a>.</p>
         <div class="reveal-step"><strong>נושא:</strong> הצפנה אסימטרית (קריפטוגרפיה 3).</div>
@@ -390,7 +390,7 @@ printf("%s", name);</code></pre>
 
     <p><strong>2. מדיניות אבטחת תוכן (CSP)</strong> (ומה ההבדל בינה לבין קידוד בפלט)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="51-xss-defenses-csp.html">הגנות מפני XSS ומדיניות אבטחת תוכן (CSP)</a>.</p>
         <div class="reveal-step"><strong>נושא:</strong> אבטחת אפליקציות ווב, הגנה מפני <span dir="ltr">XSS</span>.</div>
@@ -402,7 +402,7 @@ printf("%s", name);</code></pre>
 
     <p><strong>3. ASLR</strong> (ומה משותף לו ולקנרית המחסנית)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="65-aslr-dep-sandbox.html">ASLR, DEP וארגז חול</a>.</p>
         <div class="reveal-step"><strong>נושא:</strong> קוד מאובטח, הגנות מפני ניצול גלישת חוצץ.</div>
@@ -414,7 +414,7 @@ printf("%s", name);</code></pre>
 
     <p><strong>4. קובץ setuid</strong> (ולמה קובץ setuid root מסוכן במיוחד)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="69-setuid-and-chroot.html">החלפת זהות וכלא chroot</a>.</p>
         <div class="reveal-step"><strong>נושא:</strong> אבטחת מערכת ההפעלה, הפרדת הרשאות ביוניקס.</div>
@@ -426,7 +426,7 @@ printf("%s", name);</code></pre>
 
     <p><strong>5. וירוס פולימורפי</strong> (ואיך האנטי-וירוס ענה עליו)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="77-polymorphic-metamorphic.html">וירוסים פולימורפיים ומטמורפיים</a>.</p>
         <div class="reveal-step"><strong>נושא:</strong> נוזקות ואנטי-וירוס, דרכי הסתתרות.</div>
@@ -438,7 +438,7 @@ printf("%s", name);</code></pre>
 
     <p><strong>6. רשות אישורים (CA)</strong> (ומה קורה כשתוקף משנה את המפתח שבתעודה)</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <p>נלמד בפרק <a href="40-https-certificates.html">HTTPS ותעודות דיגיטליות</a>.</p>
         <div class="reveal-step"><strong>נושא:</strong> אבטחת רשת, <span dir="ltr">HTTPS</span> ו-<span dir="ltr">TLS</span>; ההגנה מפני האדם שבאמצע.</div>

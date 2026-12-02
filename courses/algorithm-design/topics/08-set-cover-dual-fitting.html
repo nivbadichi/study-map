@@ -49,7 +49,7 @@
     </figure>
     <p>בדוגמה שבציור: <span dir="ltr">F = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>, S<sub>4</sub>, S<sub>5</sub>, S<sub>6</sub>}</span>, והכיסוי האופטימלי הוא <span dir="ltr">C* = {S<sub>3</sub>, S<sub>4</sub>, S<sub>5</sub>}</span>, עם <span dir="ltr">|C*| = 3</span>.</p>
     <aside class="callout callout-warn">
-      <p>בשקף 13 הבעיה מוגדרת <strong>בלי עלויות</strong>: מחפשים כיסוי בגודל מינימלי. אבל משקף 14 והלאה כל קבוצה מקבלת עלות <span dir="ltr">c(S)</span> ומחפשים כיסוי בעלות מינימלית, והעלות הזאת לא מוגדרת בשום מקום. כך כדאי לקרוא (פתרון שלנו, לא מהשקפים): לכל קבוצה יש עלות אי-שלילית <span dir="ltr">c(S)</span>, ועלות כיסוי היא סכום העלויות של הקבוצות שבו. כשכל העלויות שוות 1, העלות היא בדיוק מספר הקבוצות, וחוזרים להגדרה של שקף 13.</p>
+      <p>בשקף 13 הבעיה מוגדרת <strong>בלי עלויות</strong>: מחפשים כיסוי בגודל מינימלי. אבל משקף 14 והלאה כל קבוצה מקבלת עלות <span dir="ltr">c(S)</span> ומחפשים כיסוי בעלות מינימלית, והעלות הזאת לא מוגדרת בשום מקום. כך כדאי לקרוא (פתרון מוצע, לא מהשקפים): לכל קבוצה יש עלות אי-שלילית <span dir="ltr">c(S)</span>, ועלות כיסוי היא סכום העלויות של הקבוצות שבו. כשכל העלויות שוות 1, העלות היא בדיוק מספר הקבוצות, וחוזרים להגדרה של שקף 13.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 13 (השכבה הטקסטואלית של העמוד משובשת; הנוסח נלקח מהתמונה)</p>
   </section>
@@ -78,7 +78,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הגרסה המתוקנת">הצגת הגרסה המתוקנת</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> <span dir="ltr">U</span> = האיברים שעוד לא כוסו, <span dir="ltr">C</span> = הקבוצות שנבחרו.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> <span dir="ltr">U</span> = האיברים שעוד לא כוסו, <span dir="ltr">C</span> = הקבוצות שנבחרו.</div>
 <pre><code>Greedy-Set-Cover-v2(X,F)      // corrected
 1) U ⟵ X                      // uncovered elements
 2) C ⟵ ∅                      // chosen sets
@@ -102,7 +102,7 @@
       לפי הענן בשקף, אפשר לממש את האלגוריתם בזמן ליניארי, <span dir="ltr">O(Σ<sub>S∈F</sub> |S|)</span>.
     </p>
     <aside class="callout callout-note">
-      <p>כשכל העלויות 1, <span dir="ltr">α = 1/(מספר האיברים החדשים)</span>, ולכן "מזער את <span dir="ltr">α</span>" זה בדיוק "בחר את הקבוצה שמכסה הכי הרבה איברים חדשים", כמו בגרסה של <a href="05-set-cover.html">פרק 5</a> (הערה שלנו, לא מהשקפים).</p>
+      <p>כשכל העלויות 1, <span dir="ltr">α = 1/(מספר האיברים החדשים)</span>, ולכן "מזער את <span dir="ltr">α</span>" זה בדיוק "בחר את הקבוצה שמכסה הכי הרבה איברים חדשים", כמו בגרסה של <a href="05-set-cover.html">פרק 5</a> (הערה משלימה, לא מהשקפים).</p>
     </aside>
     <aside class="callout callout-key">
       <p>סכום ה-<span dir="ltr">price(e)</span> על כל האיברים שווה בדיוק לעלות הכיסוי שהחמדן בחר, כי כל קבוצה שנבחרה מחלקת את כל העלות שלה בין האיברים החדשים שלה.</p>
@@ -161,7 +161,7 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
         <div class="reveal-step"><strong>שלב 1:</strong> נסו <span dir="ltr">y<sub>e</sub> = y<sub>h</sub> = y<sub>g</sub> = 1/2</span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> בכל קבוצה יש שני איברים, אז סכום החומר בה הוא <span dir="ltr">1/2 + 1/2 = 1 ≤ 1 = c(S)</span>. אף קבוצה לא נארזה יותר מדי, והפתרון חוקי.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> ערך המטרה <span dir="ltr">3/2</span>. לפי הדואליות החלשה מהפרק הקודם, אף כיסוי שברי לא זול מ-<span dir="ltr">3/2</span>, ולכן הכיסוי השברי בעלות <span dir="ltr">3/2</span> מהשקף הוא האופטימלי.</div>
@@ -180,7 +180,7 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
       <li>העלות של כל פתרון חוקי לדואל היא חסם תחתון על <span dir="ltr">OPT<sub>f</sub></span>, ולכן גם על <span dir="ltr">OPT</span>.</li>
     </ul>
     <p>
-      למה "ברור"? (הסבר שלנו, לא מהשקפים): כל כיסוי אמיתי, עם ערכי 0 ו-1, הוא גם פתרון חוקי של הרלקסציה. לכן המינימום של הרלקסציה לא יכול להיות גבוה ממנו.
+      למה "ברור"? (הסבר משלים, לא מהשקפים): כל כיסוי אמיתי, עם ערכי 0 ו-1, הוא גם פתרון חוקי של הרלקסציה. לכן המינימום של הרלקסציה לא יכול להיות גבוה ממנו.
     </p>
     <p>
       זה החסם התחתון שהחמדן משתמש בו. האלגוריתם מגדיר משתנה דואלי <span dir="ltr">c<sub>x</sub></span> לכל איבר <span dir="ltr">x ∈ X</span>, כך שעלות הכיסוי שנבחר נספרת במלואה על ידי הפתרון הדואלי הזה.
@@ -220,7 +220,7 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
         <div class="reveal-step"><strong>צעד 5:</strong> מחלקים ב-<span dir="ltr">H(n)</span>: <span dir="ltr">y<sub>x<sub>i</sub></sub> = c<sub>x<sub>i</sub></sub> / H(n) ≤ (1 / H(n)) · c(S) / (k − i + 1)</span>.</div>
         <div class="reveal-step"><strong>צעד 6:</strong> סוכמים על כל האיברים של <span dir="ltr">S</span>:
           <span dir="ltr">Σ<sub>i=1..k</sub> y<sub>x<sub>i</sub></sub> ≤ (c(S) / H(n)) · (1/k + 1/(k−1) + … + 1/1) = (H(k) / H(n)) · c(S) ≤ c(S)</span>.</div>
-        <div class="reveal-step"><strong>למה האי-שוויון האחרון?</strong> (הסבר שלנו, לא מהשקפים): <span dir="ltr">S</span> היא תת-קבוצה של <span dir="ltr">X</span>, אז <span dir="ltr">k ≤ n</span>, ולכן <span dir="ltr">H(k) ≤ H(n)</span>.</div>
+        <div class="reveal-step"><strong>למה האי-שוויון האחרון?</strong> (הסבר משלים, לא מהשקפים): <span dir="ltr">S</span> היא תת-קבוצה של <span dir="ltr">X</span>, אז <span dir="ltr">k ≤ n</span>, ולכן <span dir="ltr">H(k) ≤ H(n)</span>.</div>
       </div>
     </div>
     <aside class="callout callout-key">
@@ -230,7 +230,7 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
         <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">k = 3</span>. האיבר הראשון: <span dir="ltr">6/3 = 2</span>. השני: <span dir="ltr">6/2 = 3</span>. השלישי: <span dir="ltr">6/1 = 6</span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> הסכום <span dir="ltr">2 + 3 + 6 = 11 = 6 · (1/3 + 1/2 + 1) = 6 · H(3)</span>. בלי הכיווץ, <span dir="ltr">S</span> עלולה לקבל עד 11 יחידות חומר, יותר מהעלות שלה, 6.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> אחרי חלוקה ב-<span dir="ltr">H(n)</span>, ו-<span dir="ltr">H(3) ≤ H(n)</span> כי <span dir="ltr">n ≥ 3</span>, הסכום לכל היותר 6. הקבוצה לא נארזת יותר מדי.</div>

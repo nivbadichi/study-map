@@ -229,7 +229,7 @@ o = {  1    v > 0
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הבדיקה">הצגת הבדיקה</button>
       <div class="reveal-body" hidden>
-        <p>השקף נותן רק את המשקלות ואת טבלת האמת. החישוב הבא הוא שלנו, לפי אותו כלל:</p>
+        <p>השקף נותן רק את המשקלות ואת טבלת האמת. החישוב הבא אינו מהשקף, והוא נעשה לפי אותו כלל:</p>
         <div class="reveal-step"><strong><span dir="ltr">AND</span>, קלט (1,1):</strong> <span dir="ltr">0.5 + 0.6 = 1.1 &gt; 1</span>, ולכן 1.</div>
         <div class="reveal-step"><strong><span dir="ltr">AND</span>, קלט (1,0) או (0,1):</strong> <span dir="ltr">0.5</span> או <span dir="ltr">0.6</span>, שניהם קטנים מ-1, ולכן 0. בקלט (0,0) הסכום 0, ולכן 0.</div>
         <div class="reveal-step"><strong><span dir="ltr">OR</span>:</strong> כל קלט שיש בו 1 נותן לפחות <span dir="ltr">1.2</span> (או <span dir="ltr">1.4</span>, או <span dir="ltr">2.6</span>), יותר מ-1, ולכן 1. רק (0,0) נותן 0.</div>
@@ -366,7 +366,7 @@ o = {  1    v > 0
             </tbody>
           </table>
         </div>
-        <div class="reveal-step"><strong>למה זה עובד (החשבון שלנו, לא מהשקף):</strong> נוירון <span dir="ltr">j</span> מקבל (מספר האחדים) כפול המשקל שלו. נוירון 2 יורה מ-2 אחדים (<span dir="ltr">2·0.5 = 1</span>), נוירון 3 מ-3 (<span dir="ltr">3·0.35 = 1.05</span>, ואילו <span dir="ltr">2·0.35 = 0.7</span> לא מספיק), נוירון 4 מ-4 (<span dir="ltr">4·0.25 = 1</span>), ונוירון 5 רק מ-5 (<span dir="ltr">5·0.2 = 1</span>). כך עם 3 אחדים יורים בדיוק נוירונים 1–3: <span dir="ltr">11100</span>.</div>
+        <div class="reveal-step"><strong>למה זה עובד (חישוב משלים, לא מהשקף):</strong> נוירון <span dir="ltr">j</span> מקבל (מספר האחדים) כפול המשקל שלו. נוירון 2 יורה מ-2 אחדים (<span dir="ltr">2·0.5 = 1</span>), נוירון 3 מ-3 (<span dir="ltr">3·0.35 = 1.05</span>, ואילו <span dir="ltr">2·0.35 = 0.7</span> לא מספיק), נוירון 4 מ-4 (<span dir="ltr">4·0.25 = 1</span>), ונוירון 5 רק מ-5 (<span dir="ltr">5·0.2 = 1</span>). כך עם 3 אחדים יורים בדיוק נוירונים 1–3: <span dir="ltr">11100</span>.</div>
         <div class="reveal-step"><strong>מסקנה:</strong> מקרה I אפשרי עם שכבה אחת. כל נוירון פלט הוא בעצם "יש לפחות <span dir="ltr">j</span> אחדים", וזו הפרדה ליניארית.</div>
       </div>
     </div>
@@ -378,7 +378,7 @@ o = {  1    v > 0
           <img src="../figures/14-perceptron/count-ones-solution-2.png" alt="שתי שורות של חמישה נוירונים; כל נוירון בשורה העליונה מחובר לנוירון שמתחתיו במשקל 1, ולנוירון שמשמאל לזה במשקל -1" loading="lazy">
           <figcaption>פתרון II: שכבה נוספת מעל הפלט של פתרון I · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 92</figcaption>
         </figure>
-        <div class="reveal-step"><strong>דוגמה (החשבון שלנו):</strong> עם 2 אחדים, פתרון I מוציא <span dir="ltr">11000</span>. נוירון 1 החדש: <span dir="ltr">1 − 1 = 0</span>. נוירון 2: <span dir="ltr">1 − 0 = 1</span>. השאר 0. מתקבל <span dir="ltr">01000</span>, כנדרש.</div>
+        <div class="reveal-step"><strong>דוגמה (חישוב משלים):</strong> עם 2 אחדים, פתרון I מוציא <span dir="ltr">11000</span>. נוירון 1 החדש: <span dir="ltr">1 − 1 = 0</span>. נוירון 2: <span dir="ltr">1 − 0 = 1</span>. השאר 0. מתקבל <span dir="ltr">01000</span>, כנדרש.</div>
         <div class="reveal-step"><strong>מה לא כתוב:</strong> השקף פותר את מקרה II בעזרת שכבה שנייה, אבל לא אומר במילים אם פרספטרון חד-שכבתי לבדו יכול לעשות זאת.</div>
       </div>
     </div>

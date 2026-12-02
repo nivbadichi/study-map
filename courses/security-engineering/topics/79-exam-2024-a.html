@@ -37,7 +37,7 @@
     </table>
     <p>
       בקובץ המבחן יש תשובה לכל שאלה. היא מופיעה כאן מאחורי כפתור, בשם "התשובה שבקובץ". איפה שהתשובה שבקובץ שגויה או חסרה, יש לידה אזהרה,
-      ואיפה שצריך, גם "פתרון שלנו", שבנוי רק מעובדות שבשקפים.
+      ואיפה שצריך, גם "פתרון מוצע", שבנוי רק מעובדות שבשקפים.
     </p>
     <aside class="callout callout-key">
       <p>מבנה המבחן: 3 מתוך 4 שאלות פתוחות (60 נקודות), ואחר כך 4 מתוך 6 מושגים (40 נקודות). בכל מושג עונים על שלוש שאלות: לאיזה נושא הוא שייך, מה הוא, ומה הקשר שלו לאבטחה.</p>
@@ -101,7 +101,7 @@ Stack variables</code></pre>
           ובקובץ נוסף: "בכל התשובות לעיל, במעבד מסוג אינטל צריך לקחת בחשבון שהבתים כתובים ׳הפוך׳ מהכנסתם (<span dir="ltr">little endian</span>)".
         </div>
         <aside class="callout callout-warn">
-          <p>נראה שבסעיף ב יש בקובץ טעות: הערך <span dir="ltr">0x00007ffeefbff8f0</span> הוא ה-<span dir="ltr">rsp</span> של <span dir="ltr">main</span> <em>לפני</em> הקריאה. אבל לפי השקפים, לפני ש-<span dir="ltr">rbp</span> מקבל את <span dir="ltr">rsp</span> קורות שתי דחיפות: <span dir="ltr">CALL</span> דוחפת את כתובת החזרה, והפונקציה דוחפת את ה-<span dir="ltr">base pointer</span> הקודם. כל אחת מורידה את מצביע המחסנית. החישוב המלא בפתרון שלנו למטה.</p>
+          <p>נראה שבסעיף ב יש בקובץ טעות: הערך <span dir="ltr">0x00007ffeefbff8f0</span> הוא ה-<span dir="ltr">rsp</span> של <span dir="ltr">main</span> <em>לפני</em> הקריאה. אבל לפי השקפים, לפני ש-<span dir="ltr">rbp</span> מקבל את <span dir="ltr">rsp</span> קורות שתי דחיפות: <span dir="ltr">CALL</span> דוחפת את כתובת החזרה, והפונקציה דוחפת את ה-<span dir="ltr">base pointer</span> הקודם. כל אחת מורידה את מצביע המחסנית. החישוב המלא בפתרון המוצע למטה.</p>
         </aside>
         <aside class="callout callout-warn">
           <p>סעיף ד מבקש "תשובה מספרית", אבל השאלה לא מראה את הקוד של <span dir="ltr">process_req</span>, ולכן אי אפשר לדעת איפה החוצץ ובאיזה גודל המשתנים המקומיים שלה. גם בקובץ החלק הזה נשאר "<span dir="ltr">Stack variables</span>". אפשר לתת במספרים רק את שני הערכים שמעל המשתנים: מה נכתב במקום ה-<span dir="ltr">base pointer</span> השמור ומה במקום כתובת החזרה.</p>
@@ -110,9 +110,9 @@ Stack variables</code></pre>
     </div>
 
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון שלנו לסעיפים ב–ד</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון המוצע לסעיפים ב–ד</button>
       <div class="reveal-body" hidden>
-        <p><strong>פתרון שלנו, לא מהשקפים.</strong> הכללים מהשקפים, והמספרים מהשאלה. בשקפים (32 ביט) כל דחיפה מורידה את מצביע המחסנית ב-4 בתים; כאן הרגיסטרים בני 64 ביט, ולכן נראה שכל דחיפה מורידה 8 בתים (<span dir="ltr">0x8</span>).</p>
+        <p><strong>פתרון מוצע, לא מהשקפים.</strong> הכללים מהשקפים, והמספרים מהשאלה. בשקפים (32 ביט) כל דחיפה מורידה את מצביע המחסנית ב-4 בתים; כאן הרגיסטרים בני 64 ביט, ולכן נראה שכל דחיפה מורידה 8 בתים (<span dir="ltr">0x8</span>).</p>
         <div class="reveal-step"><strong>שלב 1, לפני הקריאה:</strong> <span dir="ltr">rsp = 0x00007ffeefbff8f0</span> ו-<span dir="ltr">rbp = 0x00007ffeefbff910</span> (מהפלט). שימו לב ש-<span dir="ltr">main</span> עצמה הקצתה <span dir="ltr">0x20</span> בתים (<span dir="ltr">subq $0x20, %rsp</span>), ואכן <span dir="ltr">0x...910 − 0x20 = 0x...8f0</span>.</div>
         <div class="reveal-step"><strong>שלב 2, <span dir="ltr">callq</span>:</strong> דוחפת את כתובת הפקודה הבאה, <span dir="ltr">0x100000edb</span>. מצביע המחסנית יורד ל-<span dir="ltr">0x00007ffeefbff8e8</span>, ושם נכתבת כתובת החזרה.</div>
         <div class="reveal-step"><strong>שלב 3, תחילת <span dir="ltr">process_req</span>:</strong> כמו כל פונקציה בשקפים, היא מתחילה ב-<span dir="ltr">push</span> של ה-<span dir="ltr">base pointer</span>: מצביע המחסנית יורד ל-<span dir="ltr">0x00007ffeefbff8e0</span>, ושם נכתב <span dir="ltr">0x00007ffeefbff910</span>. אחר כך <span dir="ltr">mov</span> מעתיקה את מצביע המחסנית ל-<span dir="ltr">rbp</span>.</div>
@@ -245,7 +245,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
           <p>התשובה לסעיף 1 שגויה. לפי השקף, המפתח המשותף הוא <strong>המספר שקיבלתם מהצד השני, בחזקת הסוד שלכם</strong>, מודולו <span dir="ltr">p</span>. כאן זה <span dir="ltr">11<sup>x</sup> mod 13</span>. בקובץ העלו בחזקה את המודולוס 13 עצמו, וזה תמיד 0, לכל <span dir="ltr">x</span>, כך שזה לא יכול להיות מפתח.</p>
         </aside>
         <aside class="callout callout-warn">
-          <p>וגם הנתונים של סעיף 1 לא מסתדרים. בדיפי-הלמן הבסיס <span dir="ltr">α</span> צריך להיות <span class="term" data-term="generator">יוצר</span> של <span dir="ltr">ℤ<sub>13</sub><sup>*</sup></span>. אבל <span dir="ltr">3<sup>1</sup> = 3</span>, <span dir="ltr">3<sup>2</sup> = 9</span>, <span dir="ltr">3<sup>3</sup> = 27 ≡ 1</span>: החזקות של 3 נותנות רק 1, 3 ו-9, ולכן 3 אינו יוצר. שרת שבאמת שלח <span dir="ltr">3<sup>b</sup> mod 13</span> לא יכול היה לשלוח 11. בפתרון שלנו פשוט מקבלים את 11 כנתון.</p>
+          <p>וגם הנתונים של סעיף 1 לא מסתדרים. בדיפי-הלמן הבסיס <span dir="ltr">α</span> צריך להיות <span class="term" data-term="generator">יוצר</span> של <span dir="ltr">ℤ<sub>13</sub><sup>*</sup></span>. אבל <span dir="ltr">3<sup>1</sup> = 3</span>, <span dir="ltr">3<sup>2</sup> = 9</span>, <span dir="ltr">3<sup>3</sup> = 27 ≡ 1</span>: החזקות של 3 נותנות רק 1, 3 ו-9, ולכן 3 אינו יוצר. שרת שבאמת שלח <span dir="ltr">3<sup>b</sup> mod 13</span> לא יכול היה לשלוח 11. בפתרון המוצע פשוט מקבלים את 11 כנתון.</p>
         </aside>
         <aside class="callout callout-note">
           <p>התשובה לסעיף 2 נכונה. כדאי להוסיף בדיקה אחת: 11 זר ל-120 (120 = 2·2·2·3·5), ולכן מותר לבחור אותו כמפתח ציבורי. ושיצא <span dir="ltr">d = e = 11</span> זה צירוף מקרים של מספרים קטנים.</p>
@@ -253,9 +253,9 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
       </div>
     </div>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון שלנו לסעיף 1</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון המוצע לסעיף 1</button>
       <div class="reveal-body" hidden>
-        <p><strong>פתרון שלנו, לא מהשקפים.</strong> השיטה היא המתכון של השקף; המספרים מהשאלה. נסמן את שלוש הספרות האחרונות של תעודת הזהות ב-<span dir="ltr">x</span>.</p>
+        <p><strong>פתרון מוצע, לא מהשקפים.</strong> השיטה היא המתכון של השקף; המספרים מהשאלה. נסמן את שלוש הספרות האחרונות של תעודת הזהות ב-<span dir="ltr">x</span>.</p>
         <div class="reveal-step"><strong>שלב 1, המפתח:</strong> <span dir="ltr">K = 11<sup>x</sup> mod 13</span>.</div>
         <div class="reveal-step"><strong>שלב 2, להקטין את החזקה:</strong> 13 ראשוני, ולכן <span dir="ltr">φ(13) = 12</span>, ולפי <span class="term" data-term="euler-theorem">משפט אוילר</span> <span dir="ltr">11<sup>12</sup> ≡ 1 (mod 13)</span>. אם <span dir="ltr">x = 12k + r</span>, אז <span dir="ltr">11<sup>x</sup> = (11<sup>12</sup>)<sup>k</sup> · 11<sup>r</sup> ≡ 11<sup>r</sup></span>. כלומר צריך רק את השארית <span dir="ltr">r = x mod 12</span>.</div>
         <div class="reveal-step"><strong>שלב 3, טבלת החזקות:</strong> מכפילים ב-11 ומצמצמים מודולו 13 אחרי כל כפל:
@@ -285,7 +285,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">is a command that changes the root of the file system (/) to a point to a certain directory</span>.</p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: אבטחת מערכת ההפעלה ובידוד. <span class="term" data-term="chroot"><span dir="ltr">chroot</span></span> משנה את <span dir="ltr">/</span> של התהליך, ומה שמחוץ לתיקייה פשוט לא קיים בשבילו. הקשר לאבטחה: כלא לאפליקציה, כך שפריצה לתהליך אחד נשארת בתוך התיקייה שלו. כדי שהכלא יחזיק, התהליך בתוכו לא צריך להיות <span dir="ltr">root</span>. בפרק <a href="69-setuid-and-chroot.html">החלפת זהות וכלא chroot</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: אבטחת מערכת ההפעלה ובידוד. <span class="term" data-term="chroot"><span dir="ltr">chroot</span></span> משנה את <span dir="ltr">/</span> של התהליך, ומה שמחוץ לתיקייה פשוט לא קיים בשבילו. הקשר לאבטחה: כלא לאפליקציה, כך שפריצה לתהליך אחד נשארת בתוך התיקייה שלו. כדי שהכלא יחזיק, התהליך בתוכו לא צריך להיות <span dir="ltr">root</span>. בפרק <a href="69-setuid-and-chroot.html">החלפת זהות וכלא chroot</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 22–23</p>
       </div>
     </div>
@@ -295,7 +295,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a mechanism used between two malwares to communicate by measuring the time it takes to read an address. One reads and reloads the other measures reads and flushes.</span></p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: נוזקות, ודרכי ההסתתרות שלהן מפני האנטי-וירוס. <span class="term" data-term="flush-and-reload"><span dir="ltr">Flush and reload</span></span> הוא <span class="term" data-term="side-channel-attack">ערוץ צד</span>: בשקף שני תהליכים מתקשרים בלי "חוט" ביניהם, דרך המעבד המשותף ושעון, והאנטי-וירוס שמעליהם לא רואה ערוץ גלוי. בפרק <a href="76-antivirus-signatures.html">אנטי-וירוס וחתימות</a>, בלוק 7.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: נוזקות, ודרכי ההסתתרות שלהן מפני האנטי-וירוס. <span class="term" data-term="flush-and-reload"><span dir="ltr">Flush and reload</span></span> הוא <span class="term" data-term="side-channel-attack">ערוץ צד</span>: בשקף שני תהליכים מתקשרים בלי "חוט" ביניהם, דרך המעבד המשותף ושעון, והאנטי-וירוס שמעליהם לא רואה ערוץ גלוי. בפרק <a href="76-antivirus-signatures.html">אנטי-וירוס וחתימות</a>, בלוק 7.</p>
         <aside class="callout callout-warn">
           <p>המשפט השני בתשובה שבקובץ ("אחד קורא וטוען מחדש, השני מודד קריאות ומרוקן") מבולבל, והשקפים עצמם מראים את המנגנון רק בציור. במבחן עדיף לכתוב את מה שבשקף: שני תהליכים מעבירים מידע דרך תופעת לוואי של המעבד ומדידת זמן, ולא דרך ערוץ תקשורת רגיל.</p>
         </aside>
@@ -308,7 +308,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">is a description of the attacker capabilities as assessed by the security report.</span></p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: מושגי היסוד של אבטחה. <span class="term" data-term="threat-model">מודל איום</span> הוא אחד מארבעת הרכיבים של דוח אבטחה, לצד מטרות, מדיניות ופגיעויות, והוא עונה על השאלה: ממי מגינים, ומה הפרופיל והיכולות של התוקף. הקשר לאבטחה: מדיניות שמתאימה לתוקף חלש לא תעזור מול תוקף חזק. בפרק <a href="01-security-model.html">מודל האבטחה</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: מושגי היסוד של אבטחה. <span class="term" data-term="threat-model">מודל איום</span> הוא אחד מארבעת הרכיבים של דוח אבטחה, לצד מטרות, מדיניות ופגיעויות, והוא עונה על השאלה: ממי מגינים, ומה הפרופיל והיכולות של התוקף. הקשר לאבטחה: מדיניות שמתאימה לתוקף חלש לא תעזור מול תוקף חזק. בפרק <a href="01-security-model.html">מודל האבטחה</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 6–7</p>
       </div>
     </div>
@@ -321,7 +321,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
         <aside class="callout callout-warn">
           <p>בקובץ כתוב <span dir="ltr">TLS 1.1</span>, אבל לפי השקפים הבאג היה ב-<span dir="ltr">SSL 3.0</span> וב-<span dir="ltr">TLS 1.0</span>: שם ה-IV של רשומה הוא הבלוק המוצפן האחרון של הרשומה הקודמת. <span dir="ltr">TLS 1.1</span> הוא כבר הגרסה שמשתמשת ב-IV אקראי.</p>
         </aside>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: TLS וצופני בלוקים במצב <span dir="ltr">CBC</span>. ב-<span class="term" data-term="beast-attack"><span dir="ltr">BEAST</span></span> התוקף יודע מראש מה יהיה ה-IV, ולכן יכול לבחור בלוק גלוי שבודק ניחוש ולראות אם יוצא אותו בלוק מוצפן. כך חולצה עוגיית המושב מתוך תעבורה מוצפנת. ההגנה: IV אקראי ובלתי צפוי. בפרקים <a href="14-cbc-and-beast.html">CBC ו-BEAST</a> ו-<a href="42-beast-crime.html">התקפות BEAST ו-CRIME</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: TLS וצופני בלוקים במצב <span dir="ltr">CBC</span>. ב-<span class="term" data-term="beast-attack"><span dir="ltr">BEAST</span></span> התוקף יודע מראש מה יהיה ה-IV, ולכן יכול לבחור בלוק גלוי שבודק ניחוש ולראות אם יוצא אותו בלוק מוצפן. כך חולצה עוגיית המושב מתוך תעבורה מוצפנת. ההגנה: IV אקראי ובלתי צפוי. בפרקים <a href="14-cbc-and-beast.html">CBC ו-BEAST</a> ו-<a href="42-beast-crime.html">התקפות BEAST ו-CRIME</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 17–18; <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 43–45</p>
       </div>
     </div>
@@ -331,7 +331,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a malware that can replicate by itself and moves using the network from one computer to another.</span></p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: נוזקות, לפי דרך ההתפשטות. <span class="term" data-term="worm">תולעת</span> שונה מווירוס בכך שהיא לא צריכה מארח: היא רצה בעצמה ומתפשטת בעצמה, בדרך כלל דרך רשת ובעזרת חולשה. הדוגמה המפורסמת: <span class="term" data-term="morris-worm">תולעת מוריס</span> מ-1988, שנכנסה דרך חולשות ב-Unix כמו גלישת חוצץ. בפרק <a href="74-malware-types.html">סוגי נוזקות</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: נוזקות, לפי דרך ההתפשטות. <span class="term" data-term="worm">תולעת</span> שונה מווירוס בכך שהיא לא צריכה מארח: היא רצה בעצמה ומתפשטת בעצמה, בדרך כלל דרך רשת ובעזרת חולשה. הדוגמה המפורסמת: <span class="term" data-term="morris-worm">תולעת מוריס</span> מ-1988, שנכנסה דרך חולשות ב-Unix כמו גלישת חוצץ. בפרק <a href="74-malware-types.html">סוגי נוזקות</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 6–10</p>
       </div>
     </div>
@@ -341,7 +341,7 @@ e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
       <div class="reveal-body" hidden>
         <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a sandbox which virtualizes the file system libraries and binaries and does not let you harm the hosting machine.</span></p>
-        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: ארגזי חול ובידוד. <span class="term" data-term="container">מכולה</span> היא אפליקציה עם הספריות שלה, מעל <span dir="ltr">Docker Engine</span> ומערכת ההפעלה המארחת, בלי מערכת הפעלה אורחת כמו במכונה וירטואלית. הבידוד מגיע מתכונות של ליבת לינוקס, ולכן כל המכולות על מחשב אחד תלויות באותה ליבה. בפרק <a href="71-vms-and-containers.html">מכונות וירטואליות ומכולות</a>.</p>
+        <p><strong>תוספת מהשקפים:</strong> נושא: ארגזי חול ובידוד. <span class="term" data-term="container">מכולה</span> היא אפליקציה עם הספריות שלה, מעל <span dir="ltr">Docker Engine</span> ומערכת ההפעלה המארחת, בלי מערכת הפעלה אורחת כמו במכונה וירטואלית. הבידוד מגיע מתכונות של ליבת לינוקס, ולכן כל המכולות על מחשב אחד תלויות באותה ליבה. בפרק <a href="71-vms-and-containers.html">מכונות וירטואליות ומכולות</a>.</p>
         <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 39–40, 42</p>
       </div>
     </div>

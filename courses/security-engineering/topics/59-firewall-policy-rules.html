@@ -47,8 +47,8 @@
       </tbody>
     </table>
     <p>
-      קוראים את הכלל כמשפט: <strong>אם</strong> חבילה מגיעה מכל מקור שהוא (<span dir="ltr">any</span>), אל האתר שלנו (<span dir="ltr">our_website</span>), לשירות <span dir="ltr">TCP</span> בפורט 80,
-      <strong>אז</strong> מעבירים אותה (<span dir="ltr">allow</span>). כלומר: כל אחד באינטרנט רשאי להגיע לאתר שלנו בפורט הזה.
+      קוראים את הכלל כמשפט: <strong>אם</strong> חבילה מגיעה מכל מקור שהוא (<span dir="ltr">any</span>), אל האתר של הארגון (<span dir="ltr">our_website</span>), לשירות <span dir="ltr">TCP</span> בפורט 80,
+      <strong>אז</strong> מעבירים אותה (<span dir="ltr">allow</span>). כלומר: כל אחד באינטרנט רשאי להגיע לאתר של הארגון בפורט הזה.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/59-firewall-policy-rules/policy-table.png" alt="שקף Firewall Policy: טבלת FIREWALL POLICY עם העמודות #, Source IP, Destination IP, Service תחת if ו-Action תחת then; שורה 1: any, our_website, TCP/80, allow; שורות 2 ו-3 ריקות" loading="lazy">
@@ -73,7 +73,7 @@
     </table>
     <p>
       שימו לב לכלל 3: <span dir="ltr">any / any / any → deny</span>. הוא מתאים לכל חבילה. אם הוא היה הכלל היחיד, שום דבר לא היה עובר.
-      הוא עובד כאן כי הכללים הספציפיים באים לפניו: חבילה לאתר שלנו בפורט 80 נתפסת בכלל 1 ועוברת, וכל מה שלא נתפס באף כלל מעליו נופל לכלל 3 ונזרק.
+      הוא עובד כאן כי הכללים הספציפיים באים לפניו: חבילה לאתר של הארגון בפורט 80 נתפסת בכלל 1 ועוברת, וכל מה שלא נתפס באף כלל מעליו נופל לכלל 3 ונזרק.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/59-firewall-policy-rules/best-match.png" alt="שקף Best match: טבלת FIREWALL POLICY עם שלושה כללים: 1 any, our_website, TCP/80, allow; 2 any, web-server, TCP/90, deny; 3 any, any, any, deny" loading="lazy">
@@ -130,7 +130,7 @@
       <figcaption>רשימה לבנה: כלל נגד זיוף, כלל היתר אחד, וכלל ניקוי שדוחה את השאר · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 39</figcaption>
     </figure>
     <p>
-      <strong>למה "רשימה לבנה"?</strong> כי ברירת המחדל היא לדחות. כלל הניקוי בסוף זורק כל מה שלא הותר במפורש, ולכן עובר רק מה שמופיע ברשימה: כאן, גלישה לאתר שלנו בפורט 80.
+      <strong>למה "רשימה לבנה"?</strong> כי ברירת המחדל היא לדחות. כלל הניקוי בסוף זורק כל מה שלא הותר במפורש, ולכן עובר רק מה שמופיע ברשימה: כאן, גלישה לאתר של הארגון בפורט 80.
       כל שירות חדש שרוצים לפתוח צריך כלל <span dir="ltr">allow</span> משלו, מעל כלל הניקוי.
     </p>
     <p>
@@ -167,7 +167,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> לכל חבילה בודקים את הכללים לפי הסדר, ועוצרים בראשון שכל שלושת התנאים שלו מתאימים.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> לכל חבילה בודקים את הכללים לפי הסדר, ועוצרים בראשון שכל שלושת התנאים שלו מתאימים.</div>
         <div class="reveal-step"><strong>חבילה א:</strong> כלל 1? המקור לא מתחיל ב-10, לא מתאים. כלל 2? מקור <span dir="ltr">any</span>, יעד <span dir="ltr">our-web-site</span>, שירות 80: מתאים. <strong>עוברת</strong> (<span dir="ltr">allow</span>).</div>
         <div class="reveal-step"><strong>חבילה ב:</strong> כלל 1 לא מתאים (המקור לא 10). כלל 2 לא מתאים, כי השירות 22 ולא 80. כלל 3 מתאים לכל דבר. <strong>נזרקת</strong> (<span dir="ltr">deny</span>): זה בדיוק תפקיד כלל הניקוי.</div>
         <div class="reveal-step"><strong>חבילה ג:</strong> כלל 1: המקור <span dir="ltr">10.1.2.3</span> מתאים ל-<span dir="ltr">10.*.*.*</span>. <strong>נזרקת</strong> כבר בכלל הראשון, למרות שהיעד והשירות היו עוברים בכלל 2.</div>
@@ -205,7 +205,7 @@
     <div class="quiz">
       <p class="quiz-q">במדיניות הרשימה הלבנה של שקף 39, מגיעה מבחוץ חבילה אל <span dir="ltr">our-web-site</span> בפורט 443. מה יקרה לה, ולמה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="כלל 2 מתיר רק את פורט 80. היעד אמנם האתר שלנו, אבל השירות לא מתאים, ולכן הכלל לא חל עליה.">תעבור, כי היעד הוא האתר שלנו</button></li>
+        <li><button data-feedback="כלל 2 מתיר רק את פורט 80. היעד אמנם האתר של הארגון, אבל השירות לא מתאים, ולכן הכלל לא חל עליה.">תעבור, כי היעד הוא האתר של הארגון</button></li>
         <li><button data-correct="true" data-feedback="נכון. כלל 1 לא מתאים (המקור לא 10), כלל 2 לא מתאים (השירות לא 80), וכלל 3 מתאים לכל דבר. ברשימה לבנה כל מה שלא הותר במפורש נדחה.">תיזרק בכלל הניקוי, כי אף כלל לא התיר את פורט 443</button></li>
         <li><button data-feedback="אין מצב של חבילה שאף כלל לא מתאים לה: כלל 3, any/any/any, תופס כל מה שלא נתפס מעליו.">אף כלל לא יחול עליה, והחומה תעביר אותה כברירת מחדל</button></li>
       </ul>

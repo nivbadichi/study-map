@@ -39,6 +39,16 @@ function checkLinks(file, html) {
   }
 }
 
+/* The site speaks as a professional study guide, never in the first person:
+   the word "ours" (שלנו / משלנו) may not appear anywhere (owner's ruling 2026-12-03).
+   Other words that only contain the letters, such as לנושא or רשלנות, are fine. */
+function checkNoFirstPerson(file, text) {
+  for (const m of text.matchAll(/(?<![א-ת])מ?שלנו(?![א-ת])/g)) {
+    const at = text.slice(Math.max(0, m.index - 30), m.index + 20).replace(/<[^>]+>|\s+/g, ' ').trim();
+    err(rel(file), `uses the word "ours" (שלנו): "…${at}…" — write it neutrally, e.g. "פתרון מוצע, לא מהשקפים"`);
+  }
+}
+
 function checkQuizzes(file, html) {
   const blocks = html.split(/class="(?:quiz|exam-q)"/).slice(1);
   blocks.forEach((b, i) => {
@@ -143,6 +153,16 @@ for (const slug of folders) {
     }
   }
 }
+
+/* ---------- no first person anywhere a reader sees ---------- */
+(function walk(d) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    if (e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'tools' || e.name === 'docs') continue;
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (/\.(html|js|json)$/.test(e.name)) checkNoFirstPerson(p, fs.readFileSync(p, 'utf8'));
+  }
+})(ROOT);
 
 for (const w of warnings) console.log(`warning  ${w}`);
 for (const e of errors) console.log(`ERROR    ${e}`);

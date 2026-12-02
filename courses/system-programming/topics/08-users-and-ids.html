@@ -114,7 +114,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
       </tbody>
     </table>
     <aside class="callout callout-note">
-      <p>העמודה האחרונה היא תרגום שלנו, באותה שיטה שבה השקף כותב <span dir="ltr">0755</span> כ-<span dir="ltr">rwxr-xr-x</span> (בפרק הקודם). הספרה האחרונה היא "כל השאר": 4 (קריאה) ב-<span dir="ltr">passwd</span>, ו-0 (כלום) ב-<span dir="ltr">shadow</span>.</p>
+      <p>העמודה האחרונה היא תרגום, באותה שיטה שבה השקף כותב <span dir="ltr">0755</span> כ-<span dir="ltr">rwxr-xr-x</span> (בפרק הקודם). הספרה האחרונה היא "כל השאר": 4 (קריאה) ב-<span dir="ltr">passwd</span>, ו-0 (כלום) ב-<span dir="ltr">shadow</span>.</p>
     </aside>
     <details class="ext-box">
       <summary>מעבר למבחן: מה המספרים בסוף השורה</summary>
@@ -181,7 +181,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> הוא נשען רק על העובדות של <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> הוא נשען רק על העובדות של <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16.</div>
         <div class="reveal-step"><strong>בלי sudo:</strong> התהליך רץ בתור <span dir="ltr">UID 1000</span>, משתמש אנושי רגיל שמוגבל בבדיקות DAC. הקובץ במצב <span dir="ltr">0640</span>, root בלבד, ולכן הקרנל מסרב.</div>
         <div class="reveal-step"><strong>עם sudo:</strong> הפקודה רצה זמנית בתור <span dir="ltr">UID 0</span>. root עוקף את בדיקות ה-<span dir="ltr">rwx</span>, ולכן הקריאה מצליחה.</div>
         <div class="reveal-step"><strong>הנקודה:</strong> הקרנל לא בודק את השם <span dir="ltr">"itzhak"</span>. הוא בודק את המספר שהתהליך רץ בו, 1000 או 0, מול ההרשאות של הקובץ.</div>

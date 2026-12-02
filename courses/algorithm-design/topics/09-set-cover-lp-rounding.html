@@ -82,7 +82,7 @@
       <li>האלגוריתם המתוקן המוצע (עם הסף <span dir="ltr">1/f</span>) מבטיח יחס קירוב <span dir="ltr">f</span>, ובדרך כלל בוחר פחות קבוצות.</li>
     </ul>
     <p>
-      למה "פחות קבוצות"? כל קבוצה שעוברת את הסף <span dir="ltr">1/f</span> היא בפרט לא אפס, ולכן נבחרת גם בעיגול הפשוט. ההפך לא נכון: קבוצה עם ערך קטן מאוד מעל אפס נבחרת בעיגול הפשוט בלבד (הסבר שלנו, לא מהשקפים).
+      למה "פחות קבוצות"? כל קבוצה שעוברת את הסף <span dir="ltr">1/f</span> היא בפרט לא אפס, ולכן נבחרת גם בעיגול הפשוט. ההפך לא נכון: קבוצה עם ערך קטן מאוד מעל אפס נבחרת בעיגול הפשוט בלבד (הסבר משלים, לא מהשקפים).
     </p>
     <aside class="callout callout-note">
       <p>שני המשפטים בענן השני ("<span dir="ltr">Ω(n)</span>" מול "<span dir="ltr">f</span>") נראים במבט ראשון כסותרים. השקפים לא מסבירים איך הם מתיישבים. זה בדיוק מה ששאלה 1 בתרגיל הבית מבקשת להראות, ולכן לא נפתור את זה כאן.</p>
@@ -103,13 +103,13 @@
       <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>חלק א׳, כיסוי חוקי.</strong> ניקח איבר כלשהו <span dir="ltr">x</span>. הוא מופיע לכל היותר ב-<span dir="ltr">f</span> קבוצות, ולכן לפחות אחת מהן חייבת לקבל בפתרון השברי (שורה 3) ערך של לפחות <span dir="ltr">1/f</span>.</div>
-        <div class="reveal-step"><strong>למה "חייבת"?</strong> (הסבר שלנו, לא מהשקפים): אילוץ הכיסוי של <span dir="ltr">x</span> אומר שסכום הערכים של הקבוצות שלו לפחות 1. אם כל אחת מלכל היותר <span dir="ltr">f</span> הקבוצות הייתה קטנה מ-<span dir="ltr">1/f</span>, הסכום היה קטן מ-1.</div>
+        <div class="reveal-step"><strong>למה "חייבת"?</strong> (הסבר משלים, לא מהשקפים): אילוץ הכיסוי של <span dir="ltr">x</span> אומר שסכום הערכים של הקבוצות שלו לפחות 1. אם כל אחת מלכל היותר <span dir="ltr">f</span> הקבוצות הייתה קטנה מ-<span dir="ltr">1/f</span>, הסכום היה קטן מ-1.</div>
         <div class="reveal-step"><strong>מסקנת חלק א׳:</strong> הקבוצה הזאת נבחרת, ולכן <span dir="ltr">x</span> מכוסה על ידי <span dir="ltr">C</span>. זה נכון לכל איבר, אז <span dir="ltr">C</span> הוא כיסוי חוקי.</div>
         <div class="reveal-step"><strong>חלק ב׳, עלות.</strong> העיגול מגדיל את <span dir="ltr">x<sub>S</sub></span> של כל <span dir="ltr">S ∈ C</span> פי <span dir="ltr">f</span> לכל היותר, כי <span dir="ltr">x<sub>S</sub> ≥ 1/f</span> והוא עולה ל-1.</div>
         <div class="reveal-step"><strong>מסקנת חלק ב׳:</strong> לכן עלות <span dir="ltr">C</span> היא לכל היותר <span dir="ltr">f</span> כפול עלות הכיסוי השברי, וזו לכל היותר עלות הפתרון השלם האופטימלי.</div>
       </div>
     </div>
-    <p>אותה הוכחה בשרשרת אחת (הניסוח בסימנים שלנו, לא מהשקפים; התוכן הוא של שקף 26):</p>
+    <p>אותה הוכחה בשרשרת אחת (הניסוח בסימנים שאינם מהשקפים; התוכן הוא של שקף 26):</p>
     <p><span dir="ltr">c(C) = Σ<sub>S∈C</sub> c(S) ≤ Σ<sub>S∈C</sub> c(S) · f · x<sub>S</sub> ≤ f · Σ<sub>S∈F</sub> c(S) x<sub>S</sub> = f · OPT<sub>f</sub> ≤ f · OPT</span></p>
     <figure class="pdf-figure">
       <img src="../figures/09-set-cover-lp-rounding/rounding-theorem.png" alt="שקף המשפט: יחס הקירוב של Set-Cover-via-LP-Rounding הוא f, עם ההוכחה במילים: כל איבר מכוסה כי אחת מלכל היותר f קבוצותיו קיבלה לפחות 1/f, והעיגול מגדיל כל x_S פי f לכל היותר" loading="lazy">
@@ -131,14 +131,14 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (השקפים לא מריצים את האלגוריתם הזה על דוגמה).</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים</strong> (השקפים לא מריצים את האלגוריתם הזה על דוגמה).</div>
         <div class="reveal-step"><strong>שלב 1:</strong> הסף הוא <span dir="ltr">1/f = 1/2</span>. לכל קבוצה <span dir="ltr">x<sub>S</sub> = 1/2 ≥ 1/2</span>, ולכן כל שלוש הקבוצות נבחרות.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> עלות הכיסוי 3. הוא חוקי (בעצם יותר ממספיק).</div>
         <div class="reveal-step"><strong>שלב 3:</strong> המשפט מבטיח <span dir="ltr">c(C) ≤ f · OPT<sub>f</sub> = 2 · 3/2 = 3</span>. בדיוק על הגבול.</div>
         <div class="reveal-step"><strong>שלב 4:</strong> מול האופטימום האמיתי, 2, היחס הוא <span dir="ltr">3/2</span>, וזה לכל היותר <span dir="ltr">f = 2</span>, כמו שהמשפט מבטיח.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 16, 25–26, 49 (ההרצה עצמה שלנו)</p>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 16, 25–26, 49 (ההרצה עצמה אינה מהשקפים)</p>
   </section>
 
   <section class="lesson-block">

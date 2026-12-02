@@ -53,7 +53,7 @@
   glossary keeps the English term from the slides as the headword, with the Hebrew explanation under
   it, so a word seen on a slide can be looked up.
 - Slide mistakes keep the slide's value with a warning box beside it; our own worked answers are
-  marked "פתרון שלנו, לא מהשקפים". Guest lecturers are named in the source tags.
+  marked "פתרון מוצע, לא מהשקפים" (never first person: no "ours" anywhere on the site, his ruling 2026-12-03). Guest lecturers are named in the source tags.
 - Grading: the owner ruled on 2026-12-02 that the syllabus is current (exam 40%, exercises 40%,
   project 20%, pass with 60). The first-meeting slide's other split was removed from the banner.
 - Left out: the YouTube link on intro-kdd.pdf p59 (its last character could not be read).

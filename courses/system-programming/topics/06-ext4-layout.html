@@ -85,7 +85,7 @@
       המרחק בין המידע על קובץ לבין התוכן שלו קטן. בנוסף, כמה ליבות יכולות להקצות מקום בקבוצות שונות במקביל, בלי לחכות למנעול אחד גלובלי.
       הרצאה 3 מסכמת את זה במילים "שומר על קרבה במרחב" (<span dir="ltr">Preserves Spatial Locality</span>).</p>
     <aside class="callout callout-note">
-      <p>החישובים בפסקה שמעל הם שלנו, מתוך המספרים שבשקף.</p>
+      <p>החישובים בפסקה שמעל אינם מהשקף, והם נעשו מתוך המספרים שבשקף.</p>
     </aside>
     <aside class="callout callout-warn">
       <p>בשקף כתוב שמפת ה-inodes היא "<span dir="ltr">1 Block = 8,192 bits</span>". אבל בלוק של 4,096 בתים מחזיק 32,768 ביטים. הכוונה היא שמפת ה-inodes תופסת בלוק שלם, ורק 8,192 מהביטים בו משמשים, ביט אחד לכל inode בקבוצה.</p>
@@ -219,7 +219,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> הוא נשען רק על הכללים שבשקף של הרצאה 4, עמ׳ 10.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> הוא נשען רק על הכללים שבשקף של הרצאה 4, עמ׳ 10.</div>
         <div class="reveal-step"><strong>קובץ ריק (0 בתים):</strong> 0 בלוקים. זה אחד משני יוצאי הדופן בשקף.</div>
         <div class="reveal-step"><strong>קובץ של בית אחד:</strong> הקובץ לא ריק, ולכן הוא מקבל לפחות בלוק שלם אחד: 1 בלוק, כלומר 4,096 בתים על הדיסק עבור בית אחד של תוכן.</div>
         <div class="reveal-step"><strong>קובץ של 10,000 בתים:</strong> בלוק מחזיק 4,096 בתים. שני בלוקים מחזיקים 8,192 בתים, וזה לא מספיק. שלושה בלוקים מחזיקים 12,288 בתים, וזה מספיק. לכן 3 בלוקים.</div>
@@ -227,7 +227,7 @@
         <div class="reveal-step"><strong>ובשביל ה-extent:</strong> אם שלושת הבלוקים צמודים, extent אחד באורך 3 מתאר את כולם, בדיוק כמו בדוגמה של בלוקים 9220 עד 9222.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: הכללים מ-<span dir="ltr">lecture-04.pdf</span>, עמ׳ 10; הפתרון שלנו</p>
+    <p class="source-tag">מקור: הכללים מ-<span dir="ltr">lecture-04.pdf</span>, עמ׳ 10; פתרון מוצע</p>
   </section>
 
   <section class="lesson-block">

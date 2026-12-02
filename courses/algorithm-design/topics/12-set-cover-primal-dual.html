@@ -77,7 +77,7 @@
     <aside class="callout callout-note">
       <p>
         ולמה זה תמיד מתקיים? כשכל <span dir="ltr">x<sub>S</sub></span> הוא 0 או 1, הסכום <span dir="ltr">Σ<sub>S: x∈S</sub> x<sub>S</sub></span> סופר כמה מהקבוצות של האיבר נבחרו.
-        האיבר נמצא בלכל היותר <span dir="ltr">f</span> קבוצות (זו ההגדרה של <span dir="ltr">f</span>), אז הוא לא יכול להיות מכוסה יותר מ-<span dir="ltr">f</span> פעמים. (הסבר שלנו, לא מהשקפים.)
+        האיבר נמצא בלכל היותר <span dir="ltr">f</span> קבוצות (זו ההגדרה של <span dir="ltr">f</span>), אז הוא לא יכול להיות מכוסה יותר מ-<span dir="ltr">f</span> פעמים. (הסבר משלים, לא מהשקפים.)
       </p>
     </aside>
     <figure class="pdf-figure">
@@ -109,7 +109,7 @@
 11) return C</code></pre>
     <p>בשקפים 45–48 המרצה מוסיפה הערה ליד שורות שונות:</p>
     <table>
-      <thead><tr><th>שורה</th><th>ההערה בשקף</th><th>במילים שלנו</th></tr></thead>
+      <thead><tr><th>שורה</th><th>ההערה בשקף</th><th>במילים פשוטות</th></tr></thead>
       <tbody>
         <tr><td>4: <span dir="ltr">y ← 0</span></td><td><span dir="ltr">We begin with no overpacked sets</span></td><td>עם <span dir="ltr">y = 0</span> שום קבוצה לא עוברת את המחיר שלה: הדואלי אפשרי מההתחלה.</td></tr>
         <tr><td>5: <span dir="ltr">while U ≠ ∅</span></td><td><span dir="ltr">All elements will eventually be covered</span></td><td>הלולאה רצה עד שאין איבר לא מכוסה, אז בסוף הכיסוי תקין.</td></tr>
@@ -132,7 +132,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
         <div class="reveal-step"><strong>שלב 1:</strong> כשמעלים את <span dir="ltr">y<sub>a</sub></span>, הסכום ב-<span dir="ltr">S<sub>1</sub></span> וב-<span dir="ltr">S<sub>2</sub></span> הוא <span dir="ltr">y<sub>a</sub></span> (כי <span dir="ltr">y<sub>b</sub> = 0</span>). <span dir="ltr">S<sub>1</sub></span> מתמלאת ראשונה, ב-<span dir="ltr">y<sub>a</sub> = 2</span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">S<sub>1</sub></span> נכנסת ל-<span dir="ltr">C</span>, ו-<span dir="ltr">U = {b}</span>. <span dir="ltr">S<sub>2</sub></span> לא הדוקה: הסכום בה 2 והמחיר 3.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> בוחרים את <span dir="ltr">b</span> ומעלים את <span dir="ltr">y<sub>b</sub></span>. הסכום ב-<span dir="ltr">S<sub>2</sub></span> הוא <span dir="ltr">2 + y<sub>b</sub></span>, ומגיע ל-3 ב-<span dir="ltr">y<sub>b</sub> = 1</span>.</div>
@@ -165,7 +165,7 @@
     <aside class="callout callout-note">
       <p>
         שימו לב לסדר הרכיבים: ב-<span dir="ltr">x = (1,0,1)</span> הסדר הוא <span dir="ltr">S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub></span>, וב-<span dir="ltr">y = (1,0,0)</span> הסדר הוא <span dir="ltr">e, h, g</span>.
-        ערך הדואלי הוא 1, והעלות 2 היא בדיוק <span dir="ltr">f · 1</span>. (החישוב האחרון שלנו, לא מהשקפים.)
+        ערך הדואלי הוא 1, והעלות 2 היא בדיוק <span dir="ltr">f · 1</span>. (החישוב האחרון אינו מהשקפים.)
       </p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 49–53</p>
@@ -189,7 +189,7 @@
     <aside class="callout callout-note">
       <p>
         השקף לא אומר את זה, אבל כדאי לשים לב: כאן <span dir="ltr">OPT = 1</span>, כי <span dir="ltr">S<sub>4</sub></span> לבדה מכסה את כל האיברים במחיר 1.
-        לכן העלות 3 היא <strong>בדיוק</strong> <span dir="ltr">f · OPT</span>: החסם <span dir="ltr">f</span> מושג במלואו, והאלגוריתם משלם פי 3 מהאופטימום כי הוא לוקח כל קבוצה הדוקה, גם כשהיא מיותרת. (הבחנה שלנו, לא מהשקפים.)
+        לכן העלות 3 היא <strong>בדיוק</strong> <span dir="ltr">f · OPT</span>: החסם <span dir="ltr">f</span> מושג במלואו, והאלגוריתם משלם פי 3 מהאופטימום כי הוא לוקח כל קבוצה הדוקה, גם כשהיא מיותרת. (הבחנה משלימה, לא מהשקפים.)
       </p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 54</p>

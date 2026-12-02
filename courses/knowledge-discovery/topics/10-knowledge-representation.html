@@ -517,7 +517,7 @@ ex:CS101 ex:title "Databases" .</code></pre>
     <h3>תרגיל 1: רשת סמנטית</h3>
     <p>"<span dir="ltr">Dana is a professor. Professors are employees. Dana teaches CS101, which is a course. Employees have a salary.</span>" ציירו את הרשת. אילו תכונות <span dir="ltr">Dana</span> יורשת? ולמרצים אורחים (<span dir="ltr">Visiting professors</span>) אין משכורת: מה משתנה, ואיזה סוג הסקה זה?</p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>הרשת:</strong> <span dir="ltr">Dana –instance-of→ Professor</span>; <span dir="ltr">Professor –is-a→ Employee</span>; <span dir="ltr">Employee –has→ Salary</span>; <span dir="ltr">Dana –teaches→ CS101</span>; <span dir="ltr">CS101 –instance-of→ Course</span>.</div>
         <div class="reveal-step"><strong>ירושה:</strong> לאורך הקשתות, <span dir="ltr">Dana</span> היא עובדת ויש לה משכורת.</div>
@@ -528,7 +528,7 @@ ex:CS101 ex:title "Databases" .</code></pre>
     <h3>תרגיל 2: תרגום ללוגיקה מסדר ראשון</h3>
     <p>תרגמו: <span dir="ltr">Every course has a lecturer; Nobody takes every course; Alice takes exactly one course; Only professors teach courses.</span></p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>1.</strong> <span dir="ltr">∀x (Course(x) → ∃y Teaches(y, x))</span> (כך בדיוק מנוסחת האקסיומה הראשונה בתרגיל 3 של המרצה)</div>
         <div class="reveal-step"><strong>2.</strong> <span dir="ltr">¬∃x ∀c (Course(c) → Takes(x, c))</span></div>
@@ -544,7 +544,7 @@ ex:CS101 ex:title "Databases" .</code></pre>
       הוכיחו <span dir="ltr">∃y Professor(y)</span> ברזולוציה. רמז מהשקף: עשו סקולמיזציה (<span dir="ltr">Skolemize</span>) לאקסיומה הראשונה.
     </p>
     <div class="reveal">
-      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון מוצע, לא מהשקפים</button>
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>C1.</strong> <span dir="ltr">¬Course(x) ∨ Teaches(f(x), x)</span> (ה-<span dir="ltr">y</span> הקיים הוחלף בפונקציה <span dir="ltr">f(x)</span>, "המרצה של <span dir="ltr">x</span>")</div>
         <div class="reveal-step"><strong>C2.</strong> <span dir="ltr">¬Teaches(y, x) ∨ Professor(y)</span></div>

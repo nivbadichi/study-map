@@ -103,7 +103,7 @@
     </figure>
     <figure class="viz-wrap">
       <div class="viz" data-viz="07-lfsr-a5"></div>
-      <figcaption>האוגר הראשון של A5/1, עם התאים 13, 16, 17 ו-18 שבציור. צעדו, וראו מה יוצא לפלט ומה נכנס לתא 0. הזרע לדוגמה הוא שלנו; אפשר לכתוב אחר · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29, 31</figcaption>
+      <figcaption>האוגר הראשון של A5/1, עם התאים 13, 16, 17 ו-18 שבציור. צעדו, וראו מה יוצא לפלט ומה נכנס לתא 0. הזרע הוא לדוגמה בלבד; אפשר לכתוב אחר · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29, 31</figcaption>
     </figure>
     <p>
       בציור של A5/2 יש שעון (<span dir="ltr">clock</span>) שמקדם אוגר <span dir="ltr">R<sub>1</sub></span>. הפלט של <span dir="ltr">R<sub>1</sub></span> עובר דרך שני שערי AND (באחד מהם הוא הפוך), ולכן הוא קובע בכל צעד אם יתקדם <span dir="ltr">R<sub>2</sub></span> או <span dir="ltr">R<sub>3</sub></span>. הפלט הוא XOR של <span dir="ltr">R<sub>2</sub></span> ו-<span dir="ltr">R<sub>3</sub></span>.
@@ -166,7 +166,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
         <div class="reveal-step"><strong>שלב 1:</strong> עם מפתח של 128 ביטים, <span dir="ltr">k</span> הוא 16 בתים ו-<span dir="ltr">r</span> הוא 8 בתים (64 ביטים). כדי שיחד יהיו 32 בתים, גם המונה <span dir="ltr">i</span> הוא 8 בתים, כלומר 64 ביטים. לכן יש <span dir="ltr">2<sup>64</sup></span> ערכי מונה, כלומר <span dir="ltr">2<sup>64</sup></span> בלוקים.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> כל בלוק הוא 64 בתים, שהם <span dir="ltr">512 = 2<sup>9</sup></span> ביטים.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">2<sup>64</sup> · 2<sup>9</sup> = 2<sup>73</sup></span> ביטים, בדיוק המקסימום שבשקף.</div>
@@ -212,7 +212,7 @@
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לזרע של CSS יש 40 ביטים, אבל לפי השקף שוברים אותו בזמן של כ-<span dir="ltr">2<sup>17</sup></span>. יצרן אחר מתגאה: "בצופן שלנו זרע של 60 ביט, אז הוא בטוח פי מיליון". מה חסר בטענה?</p>
+      <p class="quiz-q">לזרע של CSS יש 40 ביטים, אבל לפי השקף שוברים אותו בזמן של כ-<span dir="ltr">2<sup>17</sup></span>. יצרן אחר מתגאה: "בצופן הזה יש זרע של 60 ביט, אז הוא בטוח פי מיליון". מה חסר בטענה?</p>
       <ul class="quiz-opts">
         <li><button data-feedback="לא. גודל הזרע קובע רק כמה עולה לנסות את כל הזרעים. אם יש התקפה חכמה יותר, היא זו שקובעת.">שום דבר: הביטחון נקבע לפי מספר הזרעים</button></li>
         <li><button data-correct="true" data-feedback="נכון. CSS מראה את זה: 2^40 זרעים, אבל התקפה שמנצלת את המבנה לוקחת רק 2^17. הביטחון הוא המחיר של ההתקפה הכי טובה, וגודל הזרע הוא רק גבול עליון. בדיוק כמו צופן ההחלפה עם 26!.">הביטחון נקבע לפי ההתקפה הכי זולה, לא לפי גודל הזרע</button></li>

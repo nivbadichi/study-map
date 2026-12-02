@@ -49,7 +49,7 @@
       <li>ידוע ש-<span dir="ltr">HC</span> היא <span class="term" data-term="np-complete">NP-שלמה</span> (<span dir="ltr">NP-complete</span>), ולכן פתרון פולינומי שלה גורר <span dir="ltr">P = NP</span>. זו סתירה להנחה <span dir="ltr">P ≠ NP</span>.</li>
     </ol>
     <aside class="callout callout-note">
-      <p><strong>הסבר שלנו, לא מהשקפים:</strong> למה מותר לעגל את <span dir="ltr">ρ</span>? אם מעגלים כלפי מעלה למספר שלם <span dir="ltr">ρ' ≥ ρ</span>, אלגוריתם שמחזיר לכל היותר פי <span dir="ltr">ρ</span> מהאופטימום מחזיר בוודאי גם לכל היותר פי <span dir="ltr">ρ'</span>. כך אפשר לעבוד עם מספר שלם בלי לאבד דבר.</p>
+      <p><strong>הסבר משלים, לא מהשקפים:</strong> למה מותר לעגל את <span dir="ltr">ρ</span>? אם מעגלים כלפי מעלה למספר שלם <span dir="ltr">ρ' ≥ ρ</span>, אלגוריתם שמחזיר לכל היותר פי <span dir="ltr">ρ</span> מהאופטימום מחזיר בוודאי גם לכל היותר פי <span dir="ltr">ρ'</span>. כך אפשר לעבוד עם מספר שלם בלי לאבד דבר.</p>
     </aside>
     <aside class="callout callout-key">
       <p>זה דפוס הוכחה שחוזר: "אילו היה קירוב טוב, הוא היה פותר בעיה NP-שלמה". מכאן שקירוב כזה לא קיים, אלא אם <span dir="ltr">P = NP</span>.</p>
@@ -75,7 +75,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">למה בגרף הימני אין מעגל המילטוני?</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (השקף רק מסמן איקס). הצלעות שבציור: <span dir="ltr">u–v, u–w, x–v, x–w, z–v, z–w</span>.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים</strong> (השקף רק מסמן איקס). הצלעות שבציור: <span dir="ltr">u–v, u–w, x–v, x–w, z–v, z–w</span>.</div>
         <div class="reveal-step"><strong>שלב 1:</strong> במעגל המילטוני כל צומת משתמש בדיוק בשתי צלעות. לצמתים <span dir="ltr">u</span>, <span dir="ltr">x</span> ו-<span dir="ltr">z</span> יש בדיוק שתי צלעות כל אחד, ולכן כל הצלעות שלהם חייבות להיות במעגל.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> אבל אז הצומת <span dir="ltr">v</span> מקבל שלוש צלעות במעגל (אל <span dir="ltr">u</span>, <span dir="ltr">x</span> ו-<span dir="ltr">z</span>), וזה לא ייתכן במעגל פשוט. לכן אין מעגל המילטוני.</div>
       </div>
@@ -142,7 +142,7 @@ c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
       </div>
     </div>
     <aside class="callout callout-note">
-      <p><strong>הערה שלנו, לא מהשקפים:</strong> למה זה לא סותר את הקירוב-2 מהפרק הקודם? כי המחירים בבנייה לא מקיימים את אי-שוויון המשולש: אם <span dir="ltr">(u,w)</span> לא בגרף אבל <span dir="ltr">(u,v)</span> ו-<span dir="ltr">(v,w)</span> כן, אז <span dir="ltr">c(u,w) = ρ·|V| + 1</span> גדול מ-<span dir="ltr">c(u,v) + c(v,w) = 2</span>. הקירוב-2 עובד רק כשההנחה הזאת מתקיימת.</p>
+      <p><strong>הערה משלימה, לא מהשקפים:</strong> למה זה לא סותר את הקירוב-2 מהפרק הקודם? כי המחירים בבנייה לא מקיימים את אי-שוויון המשולש: אם <span dir="ltr">(u,w)</span> לא בגרף אבל <span dir="ltr">(u,v)</span> ו-<span dir="ltr">(v,w)</span> כן, אז <span dir="ltr">c(u,w) = ρ·|V| + 1</span> גדול מ-<span dir="ltr">c(u,v) + c(v,w) = 2</span>. הקירוב-2 עובד רק כשההנחה הזאת מתקיימת.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 27</p>
   </section>
@@ -181,7 +181,7 @@ c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
       <p class="quiz-q">למה ההוכחה בונה מופע <span dir="ltr">TSP</span> מגרף של <span dir="ltr">HC</span>, ולא להפך?</p>
       <ul class="quiz-opts">
         <li><button data-correct="true" data-feedback="נכון. זו רדוקציה מ-HC אל הבעיה שהאלגוריתם A פותר: אלגוריתם מהיר שם הופך לאלגוריתם מהיר ל-HC. כך מראים שקירוב כזה קשה לפחות כמו HC.">כי רוצים להשתמש באלגוריתם הקירוב כדי להכריע <span dir="ltr">HC</span>, ולכן צריך להפוך כל מופע של <span dir="ltr">HC</span> לקלט עבורו</button></li>
-        <li><button data-feedback="לרדוקציה יש כיוון. המרה מ-TSP ל-HC הייתה מראה רק שהבעיה שלנו 'קלה' יותר מ-HC, וזה לא מה שרוצים להוכיח.">כי הכיוון לא משנה, רק שתהיה המרה פולינומית</button></li>
+        <li><button data-feedback="לרדוקציה יש כיוון. המרה מ-TSP ל-HC הייתה מראה רק שהבעיה הזאת 'קלה' יותר מ-HC, וזה לא מה שרוצים להוכיח.">כי הכיוון לא משנה, רק שתהיה המרה פולינומית</button></li>
         <li><button data-feedback="הנימוק אינו טכני. הכיוון נקבע לפי המטרה: להשתמש ב-A כדי להכריע בעיה שידוע שהיא NP-שלמה.">כי אי אפשר להפוך מופע של <span dir="ltr">TSP</span> לגרף</button></li>
       </ul>
     </div>

@@ -69,7 +69,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הבדיקה">הצגת הבדיקה</button>
       <div class="reveal-body" hidden>
-        <p>הבדיקה הזו שלנו, לא מהשקפים; היא קוראת את הספים כ"יורה כשהסכום מגיע לסף".</p>
+        <p>הבדיקה הזו אינה מהשקפים; היא קוראת את הספים כ"יורה כשהסכום מגיע לסף".</p>
         <table>
           <thead><tr><th><span dir="ltr">x, y</span></th><th>שמאלי</th><th>אמצעי (AND)</th><th>ימני</th><th>סכום בפלט</th><th><span dir="ltr">z</span></th></tr></thead>
           <tbody>
@@ -238,7 +238,7 @@ S_i^l = g( h_i^l )</code></pre>
     <p>
       זו הדגמת הלמידה של המרצה. הקלט הוא <span dir="ltr">1</span> ו-<span dir="ltr">0</span>, ועוד קלט <span class="term" data-term="bias">הטיה</span> (<span dir="ltr">bias</span>) קבוע 1.
       יש שכבה חבויה של שלושה נוירונים, שכבה חבויה שנייה של שניים, ונוירון פלט אחד. כל הנוירונים סיגמואידים.
-      כדי לדבר עליהם נקרא לשכבה הראשונה <span dir="ltr">H1, H2, H3</span> (מלמעלה למטה) ולשנייה <span dir="ltr">A, B</span>; השמות האלה שלנו, לא מהשקף.
+      כדי לדבר עליהם נקרא לשכבה הראשונה <span dir="ltr">H1, H2, H3</span> (מלמעלה למטה) ולשנייה <span dir="ltr">A, B</span>; השמות האלה אינם מהשקף.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/15-backpropagation/backprop-forward.png" alt="רשת עם קלטים 1, 0 והטיה 1, שכבה של שלושה נוירונים, שכבה של שניים ונוירון פלט; ליד כל נוירון כתובים sum ו-out, ולמטה הנוסחאות Sum = Σ w·out ו-out = sigmoid(sum)" loading="lazy">
@@ -261,7 +261,7 @@ out_i^k = sigmoid(sum_i^k)</code></pre>
       <p>בשקף כתוב שהסכום של נוירון <span dir="ltr">B</span> הוא 0.8, אבל לפי המשקלות המצוירים יוצא <span dir="ltr">0.3·0.69 + 0.6·0.62 + 0.4·0.475 = 0.769</span>. הפלט שבשקף, 0.683, הוא בדיוק <span dir="ltr">sigmoid(0.769)</span>, כך שהטעות היא רק במספר 0.8, והחישוב ממשיך נכון.</p>
     </aside>
     <aside class="callout callout-note">
-      <p>גם הסכום של נוירון הפלט מעוגל בשקף: <span dir="ltr">0.5·0.476 + 0.7·0.683 ≈ 0.716</span>, והפלט 0.672 מתאים לערך הזה (החשבון שלנו).</p>
+      <p>גם הסכום של נוירון הפלט מעוגל בשקף: <span dir="ltr">0.5·0.476 + 0.7·0.683 ≈ 0.716</span>, והפלט 0.672 מתאים לערך הזה (חישוב משלים).</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 111</p>
   </section>
@@ -402,7 +402,7 @@ correct_j^k = out_j^k (1 − out_j^k) · Σ_{all edges to i that leave j} w_{i,j
    12   10   73    0 |  c = primary_hypothyroid
     2    0    0    0 |  d = secondary_hypothyroid</code></pre>
     <aside class="callout callout-note">
-      <p>קריאה שלנו של התוצאה: 93.8% נשמע מצוין, אבל רוב הרשומות הן <span dir="ltr">negative</span>. במחלקה <span dir="ltr">secondary_hypothyroid</span> יש רק 2 רשומות, והרשת אף פעם לא חוזה אותה (עמודה <span dir="ltr">d</span> כולה אפסים), ולכן ה-<span dir="ltr">Precision</span> שלה לא מוגדר ומופיע כ-<span dir="ltr">?</span>.</p>
+      <p>קריאת התוצאה: 93.8% נשמע מצוין, אבל רוב הרשומות הן <span dir="ltr">negative</span>. במחלקה <span dir="ltr">secondary_hypothyroid</span> יש רק 2 רשומות, והרשת אף פעם לא חוזה אותה (עמודה <span dir="ltr">d</span> כולה אפסים), ולכן ה-<span dir="ltr">Precision</span> שלה לא מוגדר ומופיע כ-<span dir="ltr">?</span>.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 116–120</p>
   </section>

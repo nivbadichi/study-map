@@ -142,7 +142,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> <strong>שלב 1:</strong> מחיר <span dir="ltr">1/k</span> פירושו שהקבוצה כיסתה <span dir="ltr">k</span> איברים חדשים: 6, אחר כך 3, אחר כך 2, ובסוף 1. יחד <span dir="ltr">6 + 3 + 2 + 1 = 12</span>, כל הנקודות בציור.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> <strong>שלב 1:</strong> מחיר <span dir="ltr">1/k</span> פירושו שהקבוצה כיסתה <span dir="ltr">k</span> איברים חדשים: 6, אחר כך 3, אחר כך 2, ובסוף 1. יחד <span dir="ltr">6 + 3 + 2 + 1 = 12</span>, כל הנקודות בציור.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> סכום המחירים: <span dir="ltr">6·(1/6) + 3·(1/3) + 2·(1/2) + 1·1 = 1 + 1 + 1 + 1 = 4</span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> יצא בדיוק <span dir="ltr">|C| = 4</span>. זה לא מקרה: כל קבוצה תורמת 1 בדיוק, וזה השוויון הראשון של ההוכחה בבלוק הבא.</div>
       </div>
@@ -165,14 +165,14 @@
         <div class="reveal-step"><strong>שלב 1:</strong> בכל צעד של האלגוריתם מחולקת יחידת מחיר אחת, ולכן <span dir="ltr">|C| = ∑<sub>x∈X</sub> c<sub>x</sub></span>.</div>
         <div class="reveal-step"><strong>שלב 2, אי-שוויון (1):</strong> המחיר ש"מוקצה" לכיסוי האופטימלי, אם סוכמים לכל קבוצה ב-<span dir="ltr">C*</span> את מחירי האיברים שלה, הוא לפחות סכום המחירים של כל האיברים:
 <pre><code>∑_{S∈C*} ∑_{x∈S} c_x  ≥  ∑_{x∈X} c_x  =  |C|        (1)</code></pre></div>
-        <div class="reveal-step"><strong>הסבר שלנו, לא מהשקפים:</strong> למה <span dir="ltr">≥</span>? כי <span dir="ltr">C*</span> הוא כיסוי, אז כל איבר <span dir="ltr">x</span> נמצא לפחות בקבוצה אחת של <span dir="ltr">C*</span> ונספר לפחות פעם אחת. איבר שנמצא בכמה קבוצות נספר יותר מפעם אחת, והמחירים חיוביים.</div>
+        <div class="reveal-step"><strong>הסבר משלים, לא מהשקפים:</strong> למה <span dir="ltr">≥</span>? כי <span dir="ltr">C*</span> הוא כיסוי, אז כל איבר <span dir="ltr">x</span> נמצא לפחות בקבוצה אחת של <span dir="ltr">C*</span> ונספר לפחות פעם אחת. איבר שנמצא בכמה קבוצות נספר יותר מפעם אחת, והמחירים חיוביים.</div>
         <div class="reveal-step"><strong>שלב 3, אי-שוויון (2):</strong> לכל קבוצה <span dir="ltr">S ∈ F</span>, סכום המחירים של האיברים שלה הוא לכל היותר <span dir="ltr">H(|S|)</span>:
 <pre><code>∑_{x∈S} c_x  ≤  H(|S|)        (2)</code></pre>
         את (2) מוכיחים בבלוק הבא.</div>
         <div class="reveal-step"><strong>שלב 4:</strong> מחברים את (1) ו-(2):
 <pre><code>|C| ≤ ∑_{S∈C*} H(|S|) ≤ |C*| · H(max_{S∈F} |S|) ≤ |C*| · (ln n + 1)</code></pre>
         וזה המשפט.</div>
-        <div class="reveal-step"><strong>הסבר שלנו, לא מהשקפים:</strong> האי-שוויון האמצעי נכון כי כל אחד מ-<span dir="ltr">|C*|</span> המחוברים הוא לכל היותר <span dir="ltr">H</span> של הקבוצה הגדולה ביותר. האחרון נכון כי כל קבוצה מוכלת ב-<span dir="ltr">X</span>, ולכן <span dir="ltr">max|S| ≤ n</span>, ו-<span dir="ltr">H(m) ≤ ln m + 1</span>.</div>
+        <div class="reveal-step"><strong>הסבר משלים, לא מהשקפים:</strong> האי-שוויון האמצעי נכון כי כל אחד מ-<span dir="ltr">|C*|</span> המחוברים הוא לכל היותר <span dir="ltr">H</span> של הקבוצה הגדולה ביותר. האחרון נכון כי כל קבוצה מוכלת ב-<span dir="ltr">X</span>, ולכן <span dir="ltr">max|S| ≤ n</span>, ו-<span dir="ltr">H(m) ≤ ln m + 1</span>.</div>
       </div>
     </div>
     <figure class="viz-wrap">

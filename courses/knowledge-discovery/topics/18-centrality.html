@@ -84,7 +84,7 @@
         <aside class="callout callout-warn">
           <p>בשקף יש סתירה: שדה התשובה אומר <span dir="ltr">Admin</span>, אבל טקסט ההסבר אומר <span dir="ltr">Main</span>, ״שמחובר ישירות ל־<span dir="ltr">Admin, ER, OR</span>״. אלה בעצם הקשתות של <span dir="ltr">Admin</span>. לפי החישוב, סכום המרחקים מ־<span dir="ltr">Admin</span> הוא 13 ומ־<span dir="ltr">Main</span> הוא 14, ולכן התשובה הנכונה היא <span dir="ltr">Admin</span>.</p>
         </aside>
-        <div class="reveal-step"><strong>החישוב (שלנו, לא מהשקפים):</strong> מ־<span dir="ltr">Admin</span>: <span dir="ltr">ER, Main, OR</span> במרחק 1, ו־<span dir="ltr">Lab, ICU, Pharm, Records, Surg</span> במרחק 2. הסכום <span dir="ltr">3 + 10 = 13</span>.
+        <div class="reveal-step"><strong>החישוב (לא מהשקפים):</strong> מ־<span dir="ltr">Admin</span>: <span dir="ltr">ER, Main, OR</span> במרחק 1, ו־<span dir="ltr">Lab, ICU, Pharm, Records, Surg</span> במרחק 2. הסכום <span dir="ltr">3 + 10 = 13</span>.
           מ־<span dir="ltr">Main</span>: <span dir="ltr">Admin, ICU, Pharm, Records</span> במרחק 1, <span dir="ltr">ER, OR</span> במרחק 2, <span dir="ltr">Lab, Surg</span> במרחק 3. הסכום <span dir="ltr">4 + 4 + 6 = 14</span>.</div>
       </div>
     </div>
@@ -175,7 +175,7 @@ C*_C(v) = (n − 1) / Σ_{u≠v} d(u, v)      (normalized: multiply by n − 1)<
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>בכוכב:</strong> עלה נמצא במרחק 1 מ־<span dir="ltr">A</span>, ובמרחק 2 מכל אחד מחמשת העלים האחרים. הסכום <span dir="ltr">1 + 5·2 = 11</span>, ולכן <span dir="ltr">1/11</span>. ל־<span dir="ltr">A</span> עצמו: 6 צמתים במרחק 1, סכום 6, ולכן <span dir="ltr">1/6</span>.</div>
         <div class="reveal-step"><strong>בקו:</strong> מ־<span dir="ltr">B</span> המרחקים הם <span dir="ltr">1</span> (ל־A), <span dir="ltr">1, 2, 3, 4, 5</span> (ל־C עד G). הסכום 16, ולכן <span dir="ltr">1/16</span>.</div>
-        <div class="reveal-step">(החישוב שלנו; התוצאות הן אלה שבשקפים.)</div>
+        <div class="reveal-step">(החישוב אינו מהשקפים; התוצאות הן אלה שבשקפים.)</div>
       </div>
     </div>
     <aside class="callout callout-key">
@@ -210,7 +210,7 @@ C*_B(v) = [2 / ((n−1)(n−2))] · C_B(v)      (normalized: divide by (n−1 ch
       <div class="reveal-body" hidden>
         <div class="reveal-step"><strong>כוכב:</strong> בין כל שני עלים יש מסלול קצר אחד בלבד, והוא עובר דרך <span dir="ltr">A</span>. מספר זוגות העלים: <span dir="ltr">(6 choose 2) = 15</span>.</div>
         <div class="reveal-step"><strong>קו:</strong> <span dir="ltr">D</span> נמצא בין <span dir="ltr">{A, B, C}</span> לבין <span dir="ltr">{E, F, G}</span>: <span dir="ltr">3 × 3 = 9</span> זוגות. <span dir="ltr">C</span> נמצא בין <span dir="ltr">{A, B}</span> לבין <span dir="ltr">{D, E, F, G}</span>: <span dir="ltr">2 × 4 = 8</span>. <span dir="ltr">B</span> בין <span dir="ltr">A</span> לחמשת האחרים: 5.</div>
-        <div class="reveal-step">(החישוב שלנו; התוצאות הן אלה שבשקפים.)</div>
+        <div class="reveal-step">(החישוב אינו מהשקפים; התוצאות הן אלה שבשקפים.)</div>
       </div>
     </div>
     <figure class="viz-wrap">
@@ -270,7 +270,7 @@ C*_B(v) = [2 / ((n−1)(n−2))] · C_B(v)      (normalized: divide by (n−1 ch
       סיבוכיות בשקף: <span dir="ltr">Θ(V³)</span>.
     </p>
     <aside class="callout callout-note">
-      <p>השקף לא מסביר במילים מהו ״ערך הנרמול״. מהחישוב (שלנו) רואים שזה אורך הווקטור: באיטרציה 1, <span dir="ltr">√(9+4+9+9+4+9+4+4) = √52 ≈ 7.21</span>, וכל איבר מחולק בו, למשל <span dir="ltr">3/7.21 ≈ 0.416</span>.</p>
+      <p>השקף לא מסביר במילים מהו ״ערך הנרמול״. מהחישוב רואים שזה אורך הווקטור: באיטרציה 1, <span dir="ltr">√(9+4+9+9+4+9+4+4) = √52 ≈ 7.21</span>, וכל איבר מחולק בו, למשל <span dir="ltr">3/7.21 ≈ 0.416</span>.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 101–104 (שקפים של <span dir="ltr">Omri Ben-Eliezer</span>; הדוגמה: <span dir="ltr">Dr. Natarajan Meghanathan</span>)</p>
   </section>

@@ -475,8 +475,8 @@ P[D] = 0.15/4 + 0.85*1*P[C]</code></pre>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>א.</strong> את הרופאים (התשובה בשקף כתובה ביד, וקשה לקרוא אותה; היא נראית כמו "הצג את שמות הרופאים"). לפי השלשות (השלמה שלנו): <span dir="ltr">Avi Cohen</span> ו-<span dir="ltr">Ronit Levy</span>.</div>
-        <div class="reveal-step"><strong>ב.</strong> את המטופלים שגרים בחיפה (גם כאן כתב יד, שנראה כמו "הצג רשימת מטופלים מחיפה"). לפי השלשות (השלמה שלנו): <span dir="ltr">Dina Chen</span>. שתי השלשות בתוך הסוגריים חייבות להתקיים יחד.</div>
+        <div class="reveal-step"><strong>א.</strong> את הרופאים (התשובה בשקף כתובה ביד, וקשה לקרוא אותה; היא נראית כמו "הצג את שמות הרופאים"). לפי השלשות (השלמה, לא מהשקף): <span dir="ltr">Avi Cohen</span> ו-<span dir="ltr">Ronit Levy</span>.</div>
+        <div class="reveal-step"><strong>ב.</strong> את המטופלים שגרים בחיפה (גם כאן כתב יד, שנראה כמו "הצג רשימת מטופלים מחיפה"). לפי השלשות (השלמה, לא מהשקף): <span dir="ltr">Dina Chen</span>. שתי השלשות בתוך הסוגריים חייבות להתקיים יחד.</div>
       </div>
     </div>
     <p><strong>נסחו ב-<span dir="ltr">SPARQL</span></strong> (תרגיל מהשקפים, עם פתרון):</p>
@@ -510,8 +510,8 @@ WHERE
   ?lor instanceof drug
   ?lor medicatedin dper.
   ?lor dname "loratadine"}</code></pre>
-        <div class="reveal-step"><strong>איך לקרוא את שאילתה 1 (הסבר שלנו, לא מהשקפים):</strong> מחפשים מרשם <span dir="ltr">?per</span> שניתן למטופל <span dir="ltr">?pat</span> על ידי <span dir="ltr">?doc</span>, ודורשים ש-<span dir="ltr">?doc</span> יהיה גם מטופל וגם רופא. הרופא היחיד שהוא גם מטופל הוא אבי כהן, והוא נתן את מרשם 2 לדינה חן, ולכן התשובה היא <span dir="ltr">"Dina"</span>.</div>
-        <div class="reveal-step"><strong>איך לקרוא את שאילתה 2 (הסבר שלנו, לא מהשקפים):</strong> הרופא בעל ההתמחות <span dir="ltr">"allergy and immunology"</span> נתן מרשם, שבו יש פריט תרופה (<span dir="ltr">?dper</span>) של 4 ימים, והתרופה בו היא לורטדין. לפי השלשות זה <span dir="ltr">drugpresc2</span> במרשם 1, ולכן התשובה היא רונית לוי.</div>
+        <div class="reveal-step"><strong>איך לקרוא את שאילתה 1 (הסבר משלים, לא מהשקפים):</strong> מחפשים מרשם <span dir="ltr">?per</span> שניתן למטופל <span dir="ltr">?pat</span> על ידי <span dir="ltr">?doc</span>, ודורשים ש-<span dir="ltr">?doc</span> יהיה גם מטופל וגם רופא. הרופא היחיד שהוא גם מטופל הוא אבי כהן, והוא נתן את מרשם 2 לדינה חן, ולכן התשובה היא <span dir="ltr">"Dina"</span>.</div>
+        <div class="reveal-step"><strong>איך לקרוא את שאילתה 2 (הסבר משלים, לא מהשקפים):</strong> הרופא בעל ההתמחות <span dir="ltr">"allergy and immunology"</span> נתן מרשם, שבו יש פריט תרופה (<span dir="ltr">?dper</span>) של 4 ימים, והתרופה בו היא לורטדין. לפי השלשות זה <span dir="ltr">drugpresc2</span> במרשם 1, ולכן התשובה היא רונית לוי.</div>
       </div>
     </div>
     <aside class="callout callout-warn">

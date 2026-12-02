@@ -84,7 +84,7 @@
       זה מסביר את המשפט של שקף 37: הצד שמובטח במלואו מקבל פרמטר 1.
     </p>
     <aside class="callout callout-note">
-      <p>החלק הימני בתנאי הפרימלי, <span dir="ltr">Σ a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span>, הוא בדיוק אילוץ של התוכנית הדואלית. החלק השמאלי בתנאי הדואלי, <span dir="ltr">b<sub>i</sub> ≤ Σ a<sub>ij</sub>x<sub>j</sub></span>, הוא בדיוק אילוץ של התוכנית הפרימלית. החדש באמת הוא רק <span dir="ltr">c<sub>j</sub>/α</span> מצד אחד ו-<span dir="ltr">β · b<sub>i</sub></span> מהצד השני. (הבחנה שלנו, לא מהשקפים.)</p>
+      <p>החלק הימני בתנאי הפרימלי, <span dir="ltr">Σ a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span>, הוא בדיוק אילוץ של התוכנית הדואלית. החלק השמאלי בתנאי הדואלי, <span dir="ltr">b<sub>i</sub> ≤ Σ a<sub>ij</sub>x<sub>j</sub></span>, הוא בדיוק אילוץ של התוכנית הפרימלית. החדש באמת הוא רק <span dir="ltr">c<sub>j</sub>/α</span> מצד אחד ו-<span dir="ltr">β · b<sub>i</sub></span> מהצד השני. (הבחנה משלימה, לא מהשקפים.)</p>
     </aside>
     <figure class="pdf-figure">
       <img src="../figures/11-primal-dual-schema/relaxed-conditions.png" alt="שקף תנאי המשלימות המרוככים: התנאי הפרימלי עם אלפא גדול או שווה ל-1, התנאי הדואלי עם בטא גדול או שווה ל-1, והלמה שעלות הפרימלי לכל היותר אלפא כפול בטא כפול ערך הדואלי" loading="lazy">
@@ -102,7 +102,7 @@
     <p>
       למה זה מה שצריך לקירוב: הצד השמאלי הוא העלות של הפתרון שהאלגוריתם מחזיר. הצד הימני הוא ערך של פתרון דואלי אפשרי, וכל פתרון דואלי אפשרי הוא חסם תחתון על האופטימום
       (זו הדואליות החלשה, <span dir="ltr">Weak Duality</span>, מהפרק על <a href="07-lp-duality.html">דואליות</a>).
-      אז העלות שלנו היא לכל היותר <span dir="ltr">αβ</span> כפול משהו שקטן מהאופטימום.
+      אז עלות הפתרון היא לכל היותר <span dir="ltr">αβ</span> כפול משהו שקטן מהאופטימום.
     </p>
     <aside class="callout callout-key">
       <p>הלמה היא הלב של הסכמה: מי שמקיים את התנאים המרוככים מקבל יחס קירוב <span dir="ltr">αβ</span> "בחינם", בלי לנתח את האלגוריתם עצמו.</p>
@@ -156,7 +156,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (הוא רק מחבר שני דברים שבשקפים).</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים</strong> (הוא רק מחבר שני דברים שבשקפים).</div>
         <div class="reveal-step"><strong>שלב 1:</strong> לפי הלמה, עלות הפתרון השלם שהאלגוריתם מחזיר היא <span dir="ltr">Σ c<sub>j</sub>x<sub>j</sub> ≤ αβ · Σ b<sub>i</sub>y<sub>i</sub></span>.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">y</span> אפשרי לדואלי, ולכן לפי הדואליות החלשה <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub></span> קטן או שווה לאופטימום של הרלקסציה, שקטן או שווה ל-<span dir="ltr">OPT</span> של הבעיה השלמה.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> משני השלבים: עלות האלגוריתם <span dir="ltr">≤ αβ · OPT</span>.</div>

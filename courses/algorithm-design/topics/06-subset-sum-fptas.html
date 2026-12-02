@@ -81,12 +81,12 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">רעיון האינדוקציה</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> <strong>בסיס:</strong> <span dir="ltr">P<sub>0</sub> = {0}</span> (הסכום של תת-הקבוצה הריקה), ו-<span dir="ltr">L<sub>0</sub> = ⟨0⟩</span>.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> <strong>בסיס:</strong> <span dir="ltr">P<sub>0</sub> = {0}</span> (הסכום של תת-הקבוצה הריקה), ו-<span dir="ltr">L<sub>0</sub> = ⟨0⟩</span>.</div>
         <div class="reveal-step"><strong>צעד:</strong> ערך <span dir="ltr">y ∈ P<sub>i</sub></span> עם <span dir="ltr">y ≤ t</span> הוא או ערך של <span dir="ltr">P<sub>i−1</sub></span>, או <span dir="ltr">y' + x<sub>i</sub></span> עם <span dir="ltr">y' ∈ P<sub>i−1</sub></span>. בשני המקרים הערך מ-<span dir="ltr">P<sub>i−1</sub></span> קטן או שווה ל-<span dir="ltr">y ≤ t</span>, ולכן לפי ההנחה הוא ב-<span dir="ltr">L<sub>i−1</sub></span>. אחרי שורה 4, <span dir="ltr">y</span> נמצא ב-<span dir="ltr">L<sub>i</sub></span>, ושורה 5 לא מוחקת אותו כי <span dir="ltr">y ≤ t</span>.</div>
       </div>
     </div>
     <aside class="callout callout-note">
-      <p>לפי השקף ל-<span dir="ltr">Exact-Subset-Sum</span> יש <strong>זמן ריצה מעריכי</strong> (<span dir="ltr">exponential cost</span>). <strong>הסבר שלנו:</strong> בכל סיבוב הרשימה יכולה כמעט להכפיל את עצמה, ולכן <span dir="ltr">L<sub>i</sub></span> יכולה להגיע לסדר גודל של <span dir="ltr">2<sup>i</sup></span> סכומים.</p>
+      <p>לפי השקף ל-<span dir="ltr">Exact-Subset-Sum</span> יש <strong>זמן ריצה מעריכי</strong> (<span dir="ltr">exponential cost</span>). <strong>הסבר:</strong> בכל סיבוב הרשימה יכולה כמעט להכפיל את עצמה, ולכן <span dir="ltr">L<sub>i</sub></span> יכולה להגיע לסדר גודל של <span dir="ltr">2<sup>i</sup></span> סכומים.</p>
     </aside>
     <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 38–39</p>
   </section>
@@ -200,7 +200,7 @@
           <span dir="ltr">OPT / z* = 307/302 &lt; 1.017 ≤ (1 + ε) = 1.4</span>.</div>
       </div>
     </div>
-    <p class="source-tag">החישובים שבסוגריים (למה כל איבר נמחק) הם שלנו, לפי שורה 5 של <span dir="ltr">Trim</span>; הרשימות עצמן מהשקפים.</p>
+    <p class="source-tag">החישובים שבסוגריים (למה כל איבר נמחק) נעשו לפי שורה 5 של <span dir="ltr">Trim</span>; הרשימות עצמן מהשקפים.</p>
     <figure class="pdf-figure">
       <img src="../figures/06-subset-sum-fptas/trace-l4.png" alt="שקף הסיבוב הרביעי: אחרי שורה 4 L4 = ⟨0,101,102,201,203,302,303,404⟩, אחרי הגיזום ⟨0,101,201,302,404⟩ ואחרי הסרת מה שמעל t ⟨0,101,201,302⟩" loading="lazy">
       <figcaption>הסיבוב האחרון, כפי שהוא בשקף · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 46</figcaption>
@@ -240,7 +240,7 @@
       </div>
     </div>
     <aside class="callout callout-note">
-      <p><strong>הערה שלנו, לא מהשקפים:</strong> בשקף כתוב ש-<span dir="ltr">z* ≤ y*</span> נובע "משורה 6". שורה 6 נותנת רק ש-<span dir="ltr">z* ≤ t</span>. הסיבה המלאה: <span dir="ltr">z*</span> הוא סכום של תת-קבוצה (שלב 1) שאינו עולה על <span dir="ltr">t</span>, ו-<span dir="ltr">y*</span> הוא <strong>הגדול ביותר</strong> מבין הסכומים האלה. לכן <span dir="ltr">z* ≤ y*</span>.</p>
+      <p><strong>הערה משלימה, לא מהשקפים:</strong> בשקף כתוב ש-<span dir="ltr">z* ≤ y*</span> נובע "משורה 6". שורה 6 נותנת רק ש-<span dir="ltr">z* ≤ t</span>. הסיבה המלאה: <span dir="ltr">z*</span> הוא סכום של תת-קבוצה (שלב 1) שאינו עולה על <span dir="ltr">t</span>, ו-<span dir="ltr">y*</span> הוא <strong>הגדול ביותר</strong> מבין הסכומים האלה. לכן <span dir="ltr">z* ≤ y*</span>.</p>
     </aside>
     <aside class="callout callout-note">
       <p>גם כאן, כמו בטענה על האלגוריתם המדויק, השקף כותב "<span dir="ltr">By induction we can show</span>" ולא נותן את האינדוקציה עצמה. היא לא מופיעה בחומר הקורס.</p>
