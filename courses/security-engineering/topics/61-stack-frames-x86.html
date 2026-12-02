@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>המחסנית וקריאה לפונקציה ב-x86</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="61-stack-frames-x86">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לכל קריאה לפונקציה יש "מסגרת" במחסנית</h2>
+    <p>
+      <a href="60-variable-overflow.html">בפרק הקודם</a> ראינו שקלט ארוך גולש מהחוצץ ודורס את מה שאחריו. כדי לדעת <em>מה</em> נמצא אחריו, צריך להכיר את המחסנית:
+      האזור בזיכרון שבו כל פונקציה שומרת את המשתנים המקומיים שלה, ואת מה שצריך כדי לחזור למי שקרא לה.
+    </p>
+    <p>
+      בכל קריאה לפונקציה נבנית במחסנית <span class="term" data-term="stack-frame">מסגרת מחסנית</span> (<span dir="ltr">Stack Frame</span>). בשקף הפתיחה של הנושא כל מסגרת בנויה משלושה חלקים:
+    </p>
+    <ul>
+      <li><span class="term" data-term="return-address">כתובת החזרה</span> השמורה (<span dir="ltr">saved return address</span>): לאן להמשיך כשהפונקציה תסתיים.</li>
+      <li>מצביע הבסיס השמור (<span dir="ltr">saved base pointer</span>): ערך ה-<span dir="ltr">EBP</span> של הפונקציה הקוראת, כדי שאפשר יהיה להחזיר לה אותו.</li>
+      <li>המשתנים המקומיים (<span dir="ltr">local variables</span>): כאן יושבים גם החוצצים, כמו <span dir="ltr">buf[6]</span> מהפרק הקודם.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/61-stack-frames-x86/stack-recap.png" alt="ציור מחסנית: ליד 0x7FF... למעלה מסגרת אפורה שמסומנת last frame ובה saved return address, saved base pointer ו-local variables; מתחתיה מסגרת שחורה עם אותם שלושה חלקים; למטה ליד 0x000... שלוש נקודות" loading="lazy">
+      <figcaption>שתי מסגרות במחסנית: האפורה של הפונקציה הקוראת, השחורה של הפונקציה שנקראה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>במסגרת של כל פונקציה המשתנים המקומיים (וגם החוצצים) יושבים ליד מצביע הבסיס השמור וכתובת החזרה. זו הסיבה שגלישה מחוצץ יכולה להגיע אליהם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 12–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. רגיסטרים, ו-main אחרי קומפילציה</h2>
+    <p>ההרצאה מתחילה מהתוכנית הכי קטנה שיש, <span dir="ltr">main</span> שמחזירה 0, ומסתכלת על חלון ה-<span dir="ltr">disassembly</span> (הפקודות שהמהדר יצר):</p>
+<pre><code>1:    int main()
+2:    {
+00401030   push   ebp
+00401031   mov    ebp,esp
+3:        return 0;
+00401033   xor    eax,eax
+4:    }
+00401035   pop    ebp
+00401036   ret</code></pre>
+    <p>
+      המילים <span dir="ltr">ebp</span>, <span dir="ltr">esp</span> ו-<span dir="ltr">eax</span> הן <span class="term" data-term="cpu-register">רגיסטרים</span> (<span dir="ltr">Registers</span>): פיסות זיכרון קטנות בתוך המעבד עצמו.
+      רוב הפקודות פועלות על רגיסטרים. במעבד אינטל של 32 ביט הרגיסטרים הנפוצים הם:
+    </p>
+<pre><code>EAX, EBX, ECX, EDX, ESI, EDI, EIP, ESP, EBP, EFL</code></pre>
+    <p>כולם באורך 32 ביט. שלושה מהם חשובים לנו במיוחד:</p>
+    <table>
+      <thead><tr><th>רגיסטר</th><th>מה הוא מחזיק (לפי השקפים)</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="esp-register"><span dir="ltr">ESP</span></span></td><td>מצביע המחסנית (<span dir="ltr">Extended Stack Pointer</span>): מצביע על האיבר ה"אחרון" במחסנית.</td></tr>
+        <tr><td><span class="term" data-term="ebp"><span dir="ltr">EBP</span></span></td><td>מצביע הבסיס: זוכר את הערך המקורי של <span dir="ltr">ESP</span> בתחילת הפונקציה, ומשמש נקודת ייחוס לארגומנטים ולמשתנים המקומיים.</td></tr>
+        <tr><td><span class="term" data-term="eip"><span dir="ltr">EIP</span></span></td><td>מצביע הפקודה (<span dir="ltr">instruction pointer</span>): הכתובת של הפקודה שהמעבד מריץ. כשקוראים לפונקציה, <span dir="ltr">EIP</span> מקבל את הכתובת שלה.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בקוד שלמעלה, למשל, הפקודה <span dir="ltr">mov ebp,esp</span> מעתיקה את התוכן של <span dir="ltr">ESP</span> לתוך <span dir="ltr">EBP</span>.
+      ושימו לב לשורה <span dir="ltr">return 0</span>: היא הופכת ל-<span dir="ltr">xor eax,eax</span>, כלומר ערך ההחזרה של הפונקציה נכתב לרגיסטר <span dir="ltr">EAX</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף של עמ׳ 14, תיבת הקוד העליונה מראה <span dir="ltr">main(int argc, char* argv[])</span>, אבל ה-<span dir="ltr">disassembly</span> שמתחתיה הוא של <span dir="ltr">main()</span> בלי פרמטרים. זה לא משנה את התוצאה: בעמ׳ 19 ההרצאה מוסיפה את הפרמטרים ומקבלת בדיוק אותן חמש פקודות, רק בכתובות אחרות (<span dir="ltr">0040D340</span> עד <span dir="ltr">0040D346</span>), עם ההערה "אין הבדל!" (<span dir="ltr">No difference!</span>).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ESP</span> מצביע על ראש המחסנית, <span dir="ltr">EBP</span> הוא נקודת הייחוס הקבועה של הפונקציה, ו-<span dir="ltr">EIP</span> אומר למעבד איזו פקודה להריץ עכשיו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 14–16, 18–19, 21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. המחסנית: PUSH ו-POP</h2>
+    <p>
+      פיזית, המחסנית היא פשוט חתיכת זיכרון שיש לכל <span dir="ltr">thread</span> בתהליך. קוראים לה "מחסנית" כי ניגשים אליה בשיטת <span dir="ltr">LIFO</span>: מה שנכנס אחרון יוצא ראשון.
+      איבר רגיל במחסנית הוא בגודל 32 ביט, כלומר 4 בתים.
+    </p>
+    <p>
+      הפקודה <span dir="ltr">PUSH</span> מוסיפה איבר למחסנית, והפקודה <span dir="ltr">POP</span> מוציאה איבר. שתיהן מעדכנות את <span dir="ltr">ESP</span> בהתאם. הנה הדוגמה בשקף:
+    </p>
+    <table>
+      <thead><tr><th>מצב</th><th><span dir="ltr">ESP</span></th><th>מה יש בזיכרון</th></tr></thead>
+      <tbody>
+        <tr><td>התחלה</td><td dir="ltr">0012FF80</td><td>—</td></tr>
+        <tr><td>אחרי <span dir="ltr">PUSH 17</span></td><td dir="ltr">0012FF7C</td><td>הערך 17 נכתב בכתובת <span dir="ltr">0012FF7C</span></td></tr>
+        <tr><td>אחרי <span dir="ltr">POP</span></td><td dir="ltr">0012FF80</td><td><span dir="ltr">ESP</span> חוזר לערך המקורי</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/61-stack-frames-x86/push-pop.png" alt="שלושה ציורי מחסנית עם הכתובות 0012FF78 עד 0012FF88 מלמעלה למטה: בהתחלה ESP = 0012FF80; אחרי PUSH 17 הערך 17 נמצא ב-0012FF7C ו-ESP = 0012FF7C; אחרי POP ESP חוזר ל-0012FF80" loading="lazy">
+      <figcaption><span dir="ltr">PUSH 17</span> ואז <span dir="ltr">POP</span>: <span dir="ltr">ESP</span> יורד ב-4 ועולה ב-4 · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 17</figcaption>
+    </figure>
+    <p>
+      הנקודה החשובה: <span dir="ltr">PUSH</span> <strong>מקטין</strong> את <span dir="ltr">ESP</span> (מ-<span dir="ltr">...80</span> ל-<span dir="ltr">...7C</span>, כלומר ב-4), ו-<span dir="ltr">POP</span> מגדיל אותו בחזרה.
+      המחסנית גדלה לכיוון הכתובות הנמוכות.
+    </p>
+    <aside class="callout callout-warn">
+      <p>השקפים מציירים את המחסנית בשני כיוונים הפוכים. בעמ׳ 13 (וגם בעמ׳ 53) הכתובות הגבוהות (<span dir="ltr">0x7FF...</span>) למעלה. בעמ׳ 17, 20 ו-26 הכתובות הנמוכות למעלה, והשקף אומר "נניח שהזיכרון רץ מלמעלה למטה ושהמחסנית גדלה כלפי מעלה". בפרק הזה נשתמש בציור של עמ׳ 17–26 (כתובות נמוכות למעלה). בשני הציורים העובדה זהה: <span dir="ltr">PUSH</span> כותב בכתובת נמוכה יותר. בנוסף, עמ׳ 17 פותח ב"ראינו ש-<span dir="ltr">ESP</span> גדל כשהוצאנו ערך", אבל שום שקף לפניו לא הראה את זה; הדוגמה עצמה נמצאת באותו שקף.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>כל <span dir="ltr">PUSH</span> מוריד את <span dir="ltr">ESP</span> ב-4 וכותב שם; כל <span dir="ltr">POP</span> מעלה אותו ב-4. המחסנית גדלה כלפי כתובות נמוכות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 13, 16–17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. CALL, ושמירת ה-EBP הקודם</h2>
+    <p>
+      גם <span dir="ltr">main</span> היא פונקציה שמישהו קורא לה: קוד ההפעלה של התוכנית קורא לה עם הפקודה <span class="term" data-term="call-instruction"><span dir="ltr">CALL</span></span>. מה <span dir="ltr">CALL</span> עושה:
+    </p>
+    <ol>
+      <li>דוחפת למחסנית את הכתובת של <strong>הפקודה הבאה</strong>, זו שאחרי ה-<span dir="ltr">CALL</span>. זו כתובת החזרה.</li>
+      <li>מכניסה ל-<span dir="ltr">EIP</span> את הכתובת של הפונקציה שאליה רוצים לקפוץ.</li>
+    </ol>
+    <p>עכשיו אפשר להבין את הפקודות הראשונות והאחרונות של <span dir="ltr">main</span>:</p>
+    <table>
+      <thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">push ebp</td><td>שומרת במחסנית את ה-<span dir="ltr">EBP</span> של הפונקציה הקוראת (<span dir="ltr">Previous EBP</span>).</td></tr>
+        <tr><td dir="ltr">mov ebp,esp</td><td>קובעת את <span dir="ltr">EBP</span> החדש: הוא זוכר את <span dir="ltr">ESP</span> של עכשיו, ומעכשיו הוא נקודת הייחוס של הפונקציה.</td></tr>
+        <tr><td dir="ltr">pop ebp</td><td>בסוף הפונקציה: מחזירה ל-<span dir="ltr">EBP</span> את הערך של הפונקציה הקוראת.</td></tr>
+        <tr><td dir="ltr">ret</td><td>חוזרת למי שקרא, לכתובת ששמורה במחסנית.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה כל זה? כי לכל פונקציה יש <span dir="ltr">EBP</span> משלה, וגם הפונקציה הקוראת תרצה לקבל את ה-<span dir="ltr">EBP</span> שלה בחזרה כשהפונקציה שקראה לה תסתיים.
+      השקף אומר שהשמירה והשחזור האלה "חיוניים כדי שהפונקציה הקוראת תשרוד". באופן כללי, פונקציות צריכות לשחזר את <span dir="ltr">ESI</span>, <span dir="ltr">EDI</span>, <span dir="ltr">EBX</span> ו-<span dir="ltr">EBP</span> אם הן השתמשו בהם.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקפים מתארים במפורש רק את <span dir="ltr">CALL</span>. שהפקודה <span dir="ltr">ret</span> קופצת לכתובת ששמורה במחסנית רואים בפרק <a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>: כשהערך השמור הזה נדרס, המעבד ממשיך לרוץ בכתובת שנכתבה שם.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">CALL</span> דוחפת את כתובת הפקודה שאחריה (כתובת החזרה) וקופצת לפונקציה. הפונקציה דוחפת את ה-<span dir="ltr">EBP</span> הקודם ומעתיקה את <span dir="ltr">ESP</span> ל-<span dir="ltr">EBP</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 18, 21–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איפה הארגומנטים: EBP+8 ומעלה</h2>
+    <p>כך נראית המחסנית בתוך הפונקציה, אחרי <span dir="ltr">push ebp</span> ו-<span dir="ltr">mov ebp,esp</span> (בשקף <span dir="ltr">EBP = 0012FF80</span>):</p>
+    <table>
+      <thead><tr><th>כתובת</th><th>תוכן</th><th>גישה דרך <span dir="ltr">EBP</span></th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">0012FF80</td><td><span dir="ltr">Previous EBP</span></td><td>כאן בדיוק מצביע <span dir="ltr">EBP</span></td></tr>
+        <tr><td dir="ltr">0012FF84</td><td><span dir="ltr">Return Addr.</span></td><td dir="ltr">[EBP+4]</td></tr>
+        <tr><td dir="ltr">0012FF88</td><td><span dir="ltr">Arg. 1</span></td><td dir="ltr">[EBP+8]</td></tr>
+        <tr><td dir="ltr">0012FF8C</td><td><span dir="ltr">Arg. 2</span></td><td dir="ltr">[EBP+0Ch]</td></tr>
+        <tr><td dir="ltr">0012FF90</td><td><span dir="ltr">Arg. 3</span></td><td dir="ltr">[EBP+10h]</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/61-stack-frames-x86/stack-during-call.png" alt="מחסנית עם כתובות 0012FF78 עד 0012FF90 מלמעלה למטה: 0012FF78 ו-0012FF7C ריקים, 0012FF80 Previous EBP, 0012FF84 Return Addr., 0012FF88 Arg. 1 עם [EBP+8], 0012FF8C Arg. 2 עם [EBP+0Ch], 0012FF90 Arg. 3 עם [EBP+10h]; מתחת EBP = 0012FF80" loading="lazy">
+      <figcaption>המחסנית בזמן קריאה: הארגומנטים מעל כתובת החזרה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <p>
+      למה דווקא <span dir="ltr">+8</span>? כי <span dir="ltr">EBP</span> מצביע על ה-<span dir="ltr">EBP</span> הקודם (4 בתים), אחריו כתובת החזרה (עוד 4 בתים), ורק אחריהם הארגומנט הראשון:
+      <span dir="ltr">0 + 4 + 4 = 8</span>. כל ארגומנט נוסף רחוק עוד 4 בתים: <span dir="ltr">0Ch = 12</span> ו-<span dir="ltr">10h = 16</span> (בבסיס 16).
+    </p>
+    <p>
+      בגלל שכל זה נמדד מ-<span dir="ltr">EBP</span>, ההרצאה מסכמת שזה התפקיד שלו: לזכור את הערך המקורי של <span dir="ltr">ESP</span>, וכך להיות נקודת ייחוס שדרכה מוצאים את כל הארגומנטים. וזה נכון לכל פונקציה, לא רק ל-<span dir="ltr">main</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>הכותרת של עמ׳ 20 היא "המחסנית בזמן <span dir="ltr">CALL</span> – המשך", אבל אין בשקפים חלק ראשון. כל מה שצריך נמצא בציור עצמו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ארגומנטים נמצאים <strong>מעל</strong> <span dir="ltr">EBP</span> (<span dir="ltr">[EBP+8]</span> ומעלה), כי בינם לבין <span dir="ltr">EBP</span> יושבים ה-<span dir="ltr">EBP</span> הקודם וכתובת החזרה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 19–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. משתנים מקומיים: EBP פחות משהו</h2>
+    <p>השימוש השלישי של המחסנית הוא משתנים מקומיים. מוסיפים ל-<span dir="ltr">main</span> שני משתנים מסוג <span dir="ltr">int</span>:</p>
+<pre><code>int main(int argc, char* argv[])
+{
+    int x, y;
+    return argc;
+}</code></pre>
+    <p>והקוד שהמהדר יצר:</p>
+<pre><code>0040D340   push   ebp
+0040D341   mov    ebp,esp
+0040D343   sub    esp,8
+0040D346   mov    dword ptr [ebp-8],0CCCCCCCCh
+0040D34D   mov    dword ptr [ebp-4],0CCCCCCCCh
+0040D354   mov    eax,dword ptr [ebp+8]
+0040D357   mov    esp,ebp
+0040D359   pop    ebp
+0040D35A   ret</code></pre>
+    <p>מה חדש כאן:</p>
+    <ul>
+      <li><strong><span dir="ltr">sub esp,8</span></strong>: כל ה<span class="term" data-term="local-variable">משתנים המקומיים</span> מוקצים בפקודה אחת. שני <span dir="ltr">int</span> של 4 בתים כל אחד הם 8 בתים, אז מורידים 8 מ-<span dir="ltr">ESP</span>.</li>
+      <li><strong>הגישה למשתנים</strong> שוב דרך <span dir="ltr">EBP</span>, אבל הפעם <em>מחסירים</em> ממנו: המשתנה הראשון (<span dir="ltr">x</span>) ב-<span dir="ltr">EBP-4</span>, והשני (<span dir="ltr">y</span>) ב-<span dir="ltr">EBP-8</span>.</li>
+      <li><strong><span dir="ltr">mov eax,dword ptr [ebp+8]</span></strong>: זו השורה <span dir="ltr">return argc</span>. הארגומנט הראשון (<span dir="ltr">argc</span>, ב-<span dir="ltr">[EBP+8]</span>) מועתק ל-<span dir="ltr">EAX</span>, הרגיסטר של ערך ההחזרה.</li>
+      <li><strong><span dir="ltr">mov esp,ebp</span></strong>: בסוף מחזירים את <span dir="ltr">ESP</span> ל-<span dir="ltr">EBP</span>, וכך "משחררים" בבת אחת את כל המשתנים המקומיים, לפני <span dir="ltr">pop ebp</span> ו-<span dir="ltr">ret</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/61-stack-frames-x86/frame-with-locals.png" alt="מחסנית מלאה מלמעלה למטה: 0012FF78 Var. 2 [EBP-8], 0012FF7C Var. 1 [EBP-4], 0012FF80 Previous EBP, 0012FF84 Return Addr., 0012FF88 Arg. 1 [EBP+8], 0012FF8C Arg. 2 [EBP+0Ch], 0012FF90 Arg. 3 [EBP+10h]; EBP = 0012FF80" loading="lazy">
+      <figcaption>המסגרת המלאה: משתנים מקומיים מתחת ל-<span dir="ltr">EBP</span>, ארגומנטים מעליו · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>השקפים לא מסבירים את הערך <span dir="ltr">0CCCCCCCCh</span> שנכתב לשני המשתנים. נראה שזה ערך מילוי שמהדר מוסיף בגרסת דיבאג למשתנים שעוד לא קיבלו ערך; הוא לא חלק מהרעיון של המסגרת.</p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="61-stack-frame"></div>
+      <figcaption>הריצו את <span dir="ltr">main</span> פקודה אחרי פקודה ועקבו אחרי <span dir="ltr">ESP</span> ו-<span dir="ltr">EBP</span>: המסגרת נבנית, המשתנים נכתבים מתחת ל-<span dir="ltr">EBP</span>, ובסוף הכול משתחרר בשלוש פקודות · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 23–26</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>משתנים מקומיים נמצאים <strong>מתחת</strong> ל-<span dir="ltr">EBP</span> (<span dir="ltr">EBP-4</span>, <span dir="ltr">EBP-8</span>), ומוקצים כולם יחד בפקודה <span dir="ltr">sub esp</span>. ערך ההחזרה עובר ב-<span dir="ltr">EAX</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 23–26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. התמונה המלאה: מי מקצה כל חלק, ולמה זה מסוכן</h2>
+    <p>מחברים הכול לטבלה אחת. מלמעלה (כתובות נמוכות) למטה (כתובות גבוהות), כמו בעמ׳ 26:</p>
+    <table>
+      <thead><tr><th>חלק במסגרת</th><th>גישה</th><th>מי שם אותו שם</th></tr></thead>
+      <tbody>
+        <tr><td>משתנים מקומיים (וחוצצים)</td><td dir="ltr">[EBP-8], [EBP-4]</td><td>הפונקציה שנקראה, בפקודה <span dir="ltr">sub esp</span></td></tr>
+        <tr><td><span dir="ltr">Previous EBP</span></td><td dir="ltr">[EBP]</td><td>הפונקציה שנקראה, בפקודה <span dir="ltr">push ebp</span> בתחילתה</td></tr>
+        <tr><td>כתובת החזרה</td><td dir="ltr">[EBP+4]</td><td>פקודת ה-<span dir="ltr">CALL</span> של הפונקציה הקוראת</td></tr>
+        <tr><td>ארגומנטים</td><td dir="ltr">[EBP+8], [EBP+0Ch], ...</td><td>הפונקציה הקוראת, לפני ה-<span dir="ltr">CALL</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>השקפים לא אומרים במילים מי דוחף את הארגומנטים. זה עולה מהסדר בציור: <span dir="ltr">CALL</span> דוחפת את כתובת החזרה, והארגומנטים יושבים <em>מעליה</em>, כלומר הם נדחפו לפניה, על ידי הפונקציה הקוראת.</p>
+    </aside>
+    <p>
+      ועכשיו החיבור לפרק הקודם. חוצץ הוא משתנה מקומי, ולכן הוא יושב מתחת ל-<span dir="ltr">EBP</span>. כשכותבים לחוצץ, ממלאים אותו מהכתובת הנמוכה לגבוהה, כמו בציור של <span dir="ltr">strcpy</span>.
+      גלישה מהחוצץ ממשיכה אם כן כלפי מטה בטבלה: אל ה-<span dir="ltr">Previous EBP</span>, ואחריו אל כתובת החזרה. בדיוק את זה נראה <a href="62-return-address-overwrite.html">בפרק הבא</a>.
+    </p>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה (שאלה 4) וברשימת שאלות התרגול (שאלה 7) נשאלת אותה שאלה: נתונה הפונקציה <span dir="ltr">int add(int x){ char buff[5]={0}; ... return buff[0]; }</span>, "כיצד נראה ה-<span dir="ltr">stack</span> של פונקציה זו", ובמבחן התרגול לדוגמה גם "וע״י מי מוקצה כל חלק". זו בדיוק הטבלה שלמעלה. נסו לבנות אותה לבד לפני שפותחים.</p>
+    </aside>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לפי השקפים.</strong> מסדרים את המסגרת של <span dir="ltr">add</span> כמו בעמ׳ 26, מהכתובת הגבוהה לנמוכה.</div>
+        <div class="reveal-step"><strong>הארגומנט <span dir="ltr">x</span></strong>: ב-<span dir="ltr">[EBP+8]</span>. שם אותו הקורא, לפני ה-<span dir="ltr">CALL</span>.</div>
+        <div class="reveal-step"><strong>כתובת החזרה</strong>: ב-<span dir="ltr">[EBP+4]</span>. נדחפת על ידי פקודת ה-<span dir="ltr">CALL</span> של הקורא, והיא כתובת הפקודה שאחרי ה-<span dir="ltr">CALL</span>.</div>
+        <div class="reveal-step"><strong>ה-<span dir="ltr">EBP</span> הקודם</strong>: ב-<span dir="ltr">[EBP]</span>. הפונקציה <span dir="ltr">add</span> דוחפת אותו (<span dir="ltr">push ebp</span>) ואז <span dir="ltr">mov ebp,esp</span>.</div>
+        <div class="reveal-step"><strong>החוצץ <span dir="ltr">buff[5]</span></strong>: מתחת ל-<span dir="ltr">EBP</span>, במקום שהפונקציה <span dir="ltr">add</span> הקצתה עם <span dir="ltr">sub esp</span>. <span dir="ltr">buff[0]</span> בכתובת הנמוכה, ו-<span dir="ltr">buff[4]</span> הכי קרוב ל-<span dir="ltr">EBP</span> הקודם.</div>
+        <div class="reveal-step"><strong>ערך ההחזרה</strong>: לפי השקפים הוא לא תופס מקום במחסנית אלא עובר ברגיסטר <span dir="ltr">EAX</span> (כמו <span dir="ltr">return 0</span> שהופך ל-<span dir="ltr">xor eax,eax</span>). בפתרון המקוצר שבקובץ מבחן התרגול לדוגמה כתוב "<span dir="ltr">Return value (caller)</span>" כתא במחסנית; לפי השקפים של ההרצאה זה לא מה שקורה בדוגמאות שלה.</div>
+        <div class="reveal-step"><strong>מה לקחת מכאן:</strong> המהדר יכול להשאיר מקום נוסף ליד חוצץ, ולכן הגודל המדויק של האזור תלוי בקומפילציה. את הסדר, לעומת זאת, צריך לדעת בעל פה: חוצץ, <span dir="ltr">EBP</span> קודם, כתובת חזרה, ארגומנטים.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול 2024, מועד א׳ (שאלה 1) נתון קוד אסמבלי של שרת (במעבד 64 ביט, ולכן הרגיסטרים נקראים <span dir="ltr">rsp</span> ו-<span dir="ltr">rbp</span> במקום <span dir="ltr">ESP</span> ו-<span dir="ltr">EBP</span>), ושואלים במספרים מדויקים: מהי כתובת החזרה של הקריאה <span dir="ltr">callq</span>, מה יהיו ערכי <span dir="ltr">rsp</span> ו-<span dir="ltr">rbp</span> אחרי הקריאה, ומה ייכתב במחסנית. הכלים לכך בפרק הזה: כתובת החזרה היא כתובת הפקודה שאחרי הקריאה (בלוק 4), הפונקציה דוחפת את ה-<span dir="ltr">base pointer</span> הקודם ומעתיקה את מצביע המחסנית אליו, ואז מורידה את מצביע המחסנית לפי גודל המשתנים המקומיים (בלוקים 4 ו-6).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הסדר במסגרת, מהכתובת הנמוכה לגבוהה: משתנים מקומיים וחוצצים, <span dir="ltr">EBP</span> קודם, כתובת חזרה, ארגומנטים. גלישה מחוצץ מתקדמת לכיוון כתובת החזרה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 6, 14, 18, 20–26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בתוך פונקציה עם <span dir="ltr">EBP</span> סטנדרטי מופיעה הפקודה <span dir="ltr">mov eax, [ebp+0Ch]</span>. מה היא קוראת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="משתנים מקומיים יושבים מתחת ל-EBP, בהיסט שלילי (EBP-4, EBP-8). היסט חיובי מוביל אל מה שהפונקציה הקוראת השאירה: כתובת החזרה והארגומנטים.">את המשתנה המקומי השני</button></li>
+        <li><button data-feedback="כתובת החזרה צמודה ל-EBP הקודם, ב-EBP+4. הערך 0Ch הוא 12, כלומר שלוש מילים של 4 בתים מעל EBP.">את כתובת החזרה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-[EBP] יושב ה-EBP הקודם, ב-EBP+4 כתובת החזרה, ב-EBP+8 הארגומנט הראשון, וכל ארגומנט נוסף רחוק עוד 4 בתים: EBP+0Ch (12) הוא השני.">את הארגומנט השני של הפונקציה</button></li>
+        <li><button data-feedback="הארגומנט הראשון יושב ב-EBP+8, כי בינו לבין EBP יש את ה-EBP הקודם ואת כתובת החזרה. 0Ch רחוק ממנו עוד 4 בתים.">את הארגומנט הראשון של הפונקציה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באמצע הקוד שלה, פונקציה דוחפת ערך זמני למחסנית בפקודת <span dir="ltr">PUSH</span>. מה קורה אחרי זה למרחק של הארגומנט הראשון מ-<span dir="ltr">EBP</span> ומ-<span dir="ltr">ESP</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. PUSH מזיז רק את ESP (מוריד אותו ב-4). EBP קבוע מאז mov ebp,esp ועד pop ebp, ולכן הוא נקודת ייחוס יציבה. בשביל זה ניגשים לארגומנטים דרכו ולא דרך ESP.">המרחק מ-<span dir="ltr">EBP</span> נשאר <span dir="ltr">+8</span>, והמרחק מ-<span dir="ltr">ESP</span> גדל ב-4</button></li>
+        <li><button data-feedback="PUSH מעדכן רק את ESP. EBP לא זז באמצע הפונקציה, ולכן המרחק ממנו לארגומנט לא משתנה.">שני המרחקים גדלים ב-4</button></li>
+        <li><button data-feedback="זה היה נכון אילו EBP זז עם כל PUSH. הוא לא זז, ולכן הארגומנט נשאר ב-EBP+8.">המרחק מ-<span dir="ltr">EBP</span> הופך ל-<span dir="ltr">+12</span></button></li>
+        <li><button data-feedback="PUSH מוריד את ESP ב-4 וכותב שם. מי שלא משתנה הוא EBP.">אף מרחק לא משתנה, כי <span dir="ltr">PUSH</span> לא נוגע ב-<span dir="ltr">ESP</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בפונקציה עם שני משתנים מקומיים (<span dir="ltr">sub esp,8</span>) המהדר "שכח" את <span dir="ltr">mov esp,ebp</span> בסוף, ונשארו רק <span dir="ltr">pop ebp</span> ו-<span dir="ltr">ret</span>. לאן תקפוץ <span dir="ltr">ret</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ret לא מחפשת את כתובת החזרה; היא לוקחת את מה שנמצא בראש המחסנית, איפה ש-ESP מצביע. בלי mov esp,ebp, ESP עדיין מצביע על המשתנים המקומיים.">לכתובת החזרה הנכונה, כי <span dir="ltr">ret</span> יודעת איפה היא שמורה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ESP עדיין מצביע על המשתנה ב-EBP-8, אז pop ebp לוקחת אותו, ו-ret לוקחת את הערך הבא, זה שב-EBP-4, כאילו היה כתובת חזרה. בשביל זה mov esp,ebp משחררת את המשתנים לפני היציאה.">לכתובת שכתובה במשתנה המקומי הראשון (<span dir="ltr">[EBP-4]</span>)</button></li>
+        <li><button data-feedback="את הערך שב-EBP-8 לוקחת pop ebp, שרצה קודם. ret לוקחת את הערך שאחריו.">לכתובת שכתובה במשתנה המקומי השני (<span dir="ltr">[EBP-8]</span>)</button></li>
+        <li><button data-feedback="ESP עוד לא הגיע אליו: בדרך יש שני משתנים מקומיים, ו-pop ו-ret לוקחות קודם אותם.">לכתובת ששמורה כ-<span dir="ltr">Previous EBP</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">גלישה מחוצץ מקומי דרסה את ה-<span dir="ltr">Previous EBP</span> השמור, אבל נעצרה לפני כתובת החזרה. מה צפוי לקרות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ret משתמשת בכתובת החזרה, והיא לא נדרסה. הנזק מגיע מאוחר יותר, כשהפונקציה הקוראת משתמשת ב-EBP שלה.">המעבד קופץ לכתובת זבל כבר ב-<span dir="ltr">ret</span></button></li>
+        <li><button data-feedback="הפונקציה הקוראת מגיעה למשתנים ולארגומנטים שלה דרך EBP שלה, ו-pop ebp מחזירה לה בדיוק את הערך שנדרס.">שום דבר, כי אחרי החזרה אף אחד לא משתמש ב-EBP הקודם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כתובת החזרה שלמה, אז ret עובדת. אבל pop ebp מחזירה לקורא ערך דרוס, וכל גישה שלו דרך EBP (כמו EBP-4 או EBP+8) מגיעה עכשיו למקום אחר. לכן השקף אומר ששמירת ה-EBP חיונית כדי שהקורא ישרוד.">הפונקציה תחזור למקום הנכון, אבל הפונקציה הקוראת תקבל <span dir="ltr">EBP</span> שגוי ולא תמצא נכון את המשתנים והארגומנטים שלה</button></li>
+        <li><button data-feedback="הפונקציה ניגשת לארגומנטים דרך הרגיסטר EBP, והוא לא השתנה. הערך השמור במחסנית משמש רק אחרי pop ebp, כלומר את הקורא.">הפונקציה עצמה לא תמצא את הארגומנטים שלה לפני שהיא חוזרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הפונקציה <span dir="ltr">f</span> קוראת לעצמה (רקורסיה). בכל קריאה יש לה משתנה מקומי <span dir="ltr">x</span> ב-<span dir="ltr">[EBP-4]</span>. מה נכון לגבי ה-<span dir="ltr">x</span> של הקריאה הפנימית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="EBP-4 הוא מרחק, לא כתובת. כל קריאה קובעת לעצמה EBP חדש (mov ebp,esp בתחילתה), ולכן אותו מרחק מוביל למקום אחר.">זה אותו תא זיכרון, כי בשתי הקריאות הוא ב-<span dir="ltr">EBP-4</span></button></li>
+        <li><button data-feedback="PUSH ו-sub esp מורידים את ESP, ולכן מסגרת חדשה נבנית תמיד בכתובות נמוכות יותר מהמסגרת של מי שקרא לה.">הוא בכתובת גבוהה יותר, מעל המסגרת של הקריאה החיצונית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל קריאה בונה מסגרת משלה מתחת לקודמת (המחסנית גדלה לכתובות נמוכות), עם EBP משלה. לכן לכל קריאה יש x נפרד.">הוא בכתובת נמוכה יותר, ושינוי שלו לא משנה את ה-<span dir="ltr">x</span> של הקריאה החיצונית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מיד אחרי <span dir="ltr">call func</span>, הפונקציה הקוראת מריצה <span dir="ltr">mov [ebp-4], eax</span>. מה השורה הזו עושה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ערך ההחזרה עובר ב-EAX (כמו return 0 שהופך ל-xor eax,eax), ו-[EBP-4] הוא המשתנה המקומי הראשון של מי שמריץ את השורה, כלומר הקוראת.">שומרת את ערך ההחזרה של <span dir="ltr">func</span> במשתנה המקומי הראשון של הפונקציה הקוראת</button></li>
+        <li><button data-feedback="אחרי ret המשתנים של func כבר שוחררו, ו-pop ebp החזירה את ה-EBP של הקוראת. לכן EBP-4 כאן שייך לקוראת.">כותבת את ערך ההחזרה לתוך המסגרת של <span dir="ltr">func</span></button></li>
+        <li><button data-feedback="כתובת החזרה נלקחה מהמחסנית ב-ret. ב-EAX נמצא ערך ההחזרה, לא כתובת.">שומרת את כתובת החזרה במשתנה מקומי</button></li>
+        <li><button data-feedback="ארגומנטים יושבים מעל EBP של הפונקציה שנקראת (EBP+8 ומעלה). EBP-4 הוא משתנה מקומי.">מכינה ארגומנט לפונקציה הבאה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הפקודה <span dir="ltr">call func</span> נמצאת בכתובת <span dir="ltr">00402010</span>, והפקודה שאחריה ב-<span dir="ltr">00402015</span>. בתוך <span dir="ltr">func</span>, אחרי <span dir="ltr">push ebp</span> ו-<span dir="ltr">mov ebp,esp</span>, מה נמצא ב-<span dir="ltr">[EBP+4]</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו הכתובת של CALL עצמה. חזרה אליה הייתה מריצה את הקריאה שוב; CALL דוחפת את כתובת הפקודה שאחריה."><span dir="ltr">00402010</span></button></li>
+        <li><button data-feedback="ה-EBP הקודם נמצא בדיוק ב-[EBP], כי mov ebp,esp רצה מיד אחרי שהוא נדחף. EBP+4 היא המילה שמעליו.">ה-<span dir="ltr">EBP</span> של הפונקציה הקוראת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. CALL דוחפת את כתובת הפקודה הבאה, ואחריה הפונקציה דוחפת את EBP. לכן כתובת החזרה יושבת מיד מעל ה-EBP הקודם, ב-EBP+4."><span dir="ltr">00402015</span></button></li>
+        <li><button data-feedback="הכתובת של func נכנסת ל-EIP, היא לא נשמרת במחסנית.">הכתובת של <span dir="ltr">func</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/61-stack-frame.js" defer></script>
+</body>
+</html>

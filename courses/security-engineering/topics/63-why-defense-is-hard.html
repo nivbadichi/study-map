@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>למה הגנה קשה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="63-why-defense-is-hard">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לתקן את הבאג זה לא סוף הסיפור</h2>
+    <p>
+      ראינו <a href="62-return-address-overwrite.html">בפרק הקודם</a> איך קלט ארוך ב-<span dir="ltr">readPIN</span> דורס את כתובת החזרה ומדלג על בדיקת ה-PIN.
+      ההרצאה פותחת עכשיו את החלק של ההגנות (<span dir="ltr">Mitigations</span>). לפני שמגיעים להגנות עצמן, היא שואלת שאלה בסיסית יותר: אם תיקנו את הבאג, האם התוכנית בטוחה?
+    </p>
+    <p>
+      התשובה של הפרק: קשה מאוד להוכיח שקוד בטוח, ו<span class="term" data-term="attacker">התוקף</span> צריך למצוא רק חור אחד.
+      לכן עדיף הגנה שמחסלת <strong>סוג שלם</strong> של באגים, ולא תיקון של באג אחד בכל פעם.
+    </p>
+    <aside class="callout callout-key">
+      <p>תיקון באג אחד לא מוכיח שהקוד בטוח. ההגנה הטובה יותר מחסלת סוג שלם של באגים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 36–43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הקוד המתוקן</h2>
+    <p>השקף "הקוד המתוקן" (<span dir="ltr">The fixed Code</span>) מחליף שורה אחת ב-<span dir="ltr">readPIN</span>:</p>
+<pre><code>uint32_t readPIN() {
+    char buffer[16];
+    printf("Enter PIN:\n");
+    fgets(buffer, 16, stdin);
+    if(getenv("DEBUG")) printf(buffer);
+    return atoi(buffer);
+}</code></pre>
+    <p>
+      במקום <span class="term" data-term="gets"><span dir="ltr">gets(buffer)</span></span> יש עכשיו <span class="term" data-term="fgets"><span dir="ltr">fgets(buffer, 16, stdin)</span></span>.
+      ההבדל הוא המספר 16: <span dir="ltr">fgets</span> מקבלת את גודל החוצץ, ולא כותבת מעבר לו. כך קלט ארוך כבר לא מגיע ל-<span dir="ltr">BP</span> השמור ולכתובת החזרה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/63-why-defense-is-hard/fixed-code.png" alt="שקף The fixed Code: דמות אדם שחורה משמאל, ומימין הפונקציה readPIN עם char buffer[16], printf של Enter PIN, fgets(buffer, 16, stdin), השורה if(getenv(&quot;DEBUG&quot;)) printf(buffer), ו-return atoi(buffer)" loading="lazy">
+      <figcaption>הקוד המתוקן: <span dir="ltr">fgets</span> עם גבול במקום <span dir="ltr">gets</span> · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 37</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף הבא (עמ׳ 38) כתוב "נפטרנו מפגיעות מחרוזת הפורמט", אבל בקוד המתוקן של עמ׳ 37 השורה <span dir="ltr">printf(buffer)</span> עדיין שם, בדיוק כמו בעמ׳ 27. כלומר הקוד בשקף תיקן רק את <span dir="ltr">gets</span>. ה<span class="term" data-term="format-string">פגיעות מחרוזת הפורמט</span> שסומנה בעמ׳ 27 נשארה בקוד הזה.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>התיקון המקובל לשורה הזו הוא להעביר את הקלט כנתון ולא כמחרוזת הפורמט: <span dir="ltr">printf("%s", buffer)</span>. וגם על <span dir="ltr">fgets</span> כדאי לדעת: היא כותבת לכל היותר 15 תווים ועוד תו סיום <span dir="ltr">'\0'</span>, כך שהיא נשארת בתוך 16 הבתים.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 27, 37–38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. האם אפשר להוכיח שהקוד לא ניתן לניצול?</h2>
+    <p>השקף "לתקן את כל הדברים" (<span dir="ltr">Fix all the things</span>) מסכם את מה שהשגנו:</p>
+    <ul>
+      <li>נפטרנו מ-<span dir="ltr">gets</span>.</li>
+      <li>נפטרנו מפגיעות מחרוזת הפורמט (לפי השקף; ראו את האזהרה למעלה).</li>
+      <li>לא מצאנו באגים אחרים.</li>
+      <li>הקוד שלנו "<strong>נראה</strong> בטוח".</li>
+    </ul>
+    <p>
+      בשקף הקוד נקרא "אמולטור ה-<span dir="ltr">FSM</span>", כלומר מכונת מצבים: התוכנית עוברת ממצב למצב לפי הקלט.
+      ההרצאה בוחרת במילה "נראה" בכוונה, כי השקף הבא, "קוד שלא ניתן לניצול?" (<span dir="ltr">Non-exploitable Code?</span>), שואל אם אפשר <strong>להראות</strong> שאי אפשר לנצל אותו. התשובה: "לא ממש".
+    </p>
+    <ol>
+      <li>כדי להראות את זה, צריך לבדוק כל <span class="term" data-term="weird-state">מצב מוזר</span> ולוודא שאי אפשר לנצל אותו.</li>
+      <li>אבל איך יודעים לאילו מצבים מוזרים אפשר בכלל להגיע?</li>
+      <li>זה תלוי ב<span class="term" data-term="threat-model">מודל התוקף</span> (<span dir="ltr">attacker model</span>): מה התוקף יכול לעשות.</li>
+      <li>וקשה לחשוב על מודלי תוקף שעוד לא התגלו.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>זה מתחבר להיסטוריה <a href="62-return-address-overwrite.html">מהפרק הקודם</a>: כל כמה שנים מישהו המציא דרך חדשה להגיע למצבים מוזרים (חזרה ל-libc, <span dir="ltr">ROP</span>, <span dir="ltr">Rowhammer</span>). כל טכניקה חדשה היא בעצם מודל תוקף שלא חשבו עליו קודם.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אי אפשר באמת להוכיח שקוד לא ניתן לניצול: זה תלוי במה שהתוקף יכול לעשות, וקשה לחזות יכולות שעוד לא התגלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 38–39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. למגן יש חיסרון</h2>
+    <p>
+      "הגנה במדעי המחשב קשה באופן מפתיע", אומר השקף. כדי להמחיש, ההרצאה מביאה את "כלל 3:1" ממשחקי מלחמה קלאסיים: תוקף צריך פי שלושה חיילים מהמגן.
+      זה לא חוק (יש הרבה יוצאים מן הכלל), רק כלל אצבע. בשדה הקרב המגן נהנה מיתרון. במחשבים זה הפוך:
+    </p>
+    <table>
+      <thead><tr><th></th><th>מה הוא צריך כדי לנצח</th></tr></thead>
+      <tbody>
+        <tr><td>התוקף</td><td>למצוא <strong>פגיעות אחת</strong></td></tr>
+        <tr><td>המגן</td><td>להגן מפני <strong>כל</strong> ההתקפות האפשריות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      אם המגן מפספס <span class="term" data-term="vulnerability">פגיעות</span> אחת, התוקף מנצח. ולכן גם המשפט "ההגנה הטובה ביותר היא התקפה טובה" לא עובד כאן.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/63-why-defense-is-hard/defender-disadvantage.png" alt="שקף The defender has a disadvantage: דמות אדם שחורה שמכסה את הפנים בידיים, ולידה חמש נקודות: למגן יש חיסרון; תוקף: למצוא פגיעות one; מגן: להגן מפני all ההתקפות; אם המגן מפספס פגיעות אחת התוקף מנצח; ההגנה הטובה ביותר היא התקפה טובה לא עובד" loading="lazy">
+      <figcaption>למגן יש חיסרון: תוקף צריך חור אחד, מגן צריך לסגור את כולם · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 41</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>במחשבים, התוקף צריך למצוא פגיעות אחת, והמגן צריך להגן מפני כולן. פספוס אחד מספיק כדי להפסיד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 40–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. אסטרטגיה 1: לנצל, לתקן, להרגיש בטוחים, לחזור</h2>
+    <p>
+      האסטרטגיה הנפוצה נקראת בשקף <span dir="ltr">Exploit. Fix. Feel Safe. Repeat</span>: מישהו מוצא באג, מתקנים אותו, וזהו. היא נראית פשוטה (וזולה), ולכן משתמשים בה הרבה.
+    </p>
+    <p>
+      מאחוריה עומדת הנחה: "לקח לתוקף או לחוקר יותר מ-n חודשים למצוא באג, אז גם למצוא את הבאג הבא יעלה לפחות n חודשים". השקף מסמן את ההנחה הזו בבירור כ<strong>שגויה</strong>.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף לא מסביר במילים למה ההנחה שגויה. מה שכן נובע משני הבלוקים הקודמים: הבאג הבא יכול לחכות במקום אחר בקוד (כמו <span dir="ltr">printf(buffer)</span> שנשאר אחרי שתוקן <span dir="ltr">gets</span>), או לבוא ממודל תוקף חדש שעוד לא חשבו עליו. הזמן שלקח למצוא את הבאג הקודם לא אומר כמה זמן ייקח למצוא את הבא.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>לתקן כל באג שמתגלה זה זול ופשוט, אבל זה לא אומר שהבאג הבא יהיה קשה יותר למציאה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. אסטרטגיה 2: לחסל סוג שלם של באגים</h2>
+    <p>השקף "הדרך האקדמית" (<span dir="ltr">Strategy #2: The Academic Way</span>) מציע כיוון אחר:</p>
+    <ul>
+      <li>עדיף הגנה שמחסלת <strong>סוג שלם של באגים</strong> (<span dir="ltr">class of bugs</span>), למשל את כל <span class="term" data-term="buffer-overflow">גלישות החוצץ</span>.</li>
+      <li>זה יכול להיות קשה מאוד: לא קל למצוא תוכניות בלי באגים בכלל.</li>
+      <li>אבל אנחנו כבר מנצחים אם <strong>מונעים את הניצול</strong> (<span dir="ltr">prevent exploitation</span>). הבאג אולי עדיין שם, אבל התוקף לא מצליח להפוך אותו לשליטה בתוכנית.</li>
+    </ul>
+    <p>
+      זה הבסיס להגנות שבפרקים הבאים של היחידה: קנרית מחסנית ומחסנית בטוחה, ואחר כך <span dir="ltr">ASLR</span>, <span dir="ltr">DEP</span> וארגז חול.
+      אף אחת מהן לא מתקנת את <span dir="ltr">gets</span> בקוד; כל אחת מנסה לעצור את הניצול של כל גלישות החוצץ מסוג מסוים.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף מוסיף "ויש לנו הגדרה מוצקה של ניצול", אבל ההגדרה עצמה לא מופיעה באף שקף בקובץ. לפי מספרי העמודים בתחתית השקפים (הם קופצים מ-60 ל-67), כמה שקפים מהמקור הושמטו, וכנראה ההגדרה הייתה באחד מהם.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול (שאלה 9): "מהן השיטות לקידוד בטוח?". הפרק הזה נותן את המסגרת לתשובה: תיקון באג בודד (אסטרטגיה 1) לא מספיק, ועדיף הגנה שמונעת ניצול של סוג שלם של באגים (אסטרטגיה 2). את השיטות עצמן ההרצאה מונה ברשימה אחת (עמ׳ 61), והן מוסברות בפרקים הבאים:</p>
+      <ul>
+        <li>סקירת קוד לקידוד בטוח, למשל <span dir="ltr">strncpy()</span> במקום <span dir="ltr">strcpy()</span>.</li>
+        <li>כלים שעוזרים למתכנתים למצוא באגים (ניתוח סטטי).</li>
+        <li>שפה בטוחה לזיכרון (<span dir="ltr">JavaScript</span>, <span dir="ltr">C#</span>, <span dir="ltr">Python</span>).</li>
+        <li><span dir="ltr">ASLR</span>, <span dir="ltr">DEP</span>, קנריות ומחסניות בטוחות.</li>
+      </ul>
+    </aside>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת תשובה לדוגמה</button>
+      <div class="reveal-body" hidden>
+        <p><strong>תשובה שלנו, לפי השקפים.</strong>קודם כל לכתוב קוד בלי פונקציות לא בטוחות (<span dir="ltr">fgets</span> במקום <span dir="ltr">gets</span>, <span dir="ltr">strncpy</span> במקום <span dir="ltr">strcpy</span>) ולבדוק אותו בסקירה ובכלי ניתוח סטטי, או לכתוב בשפה בטוחה לזיכרון. אבל כיוון שאי אפשר להוכיח שלא נשאר אף באג, מוסיפים הגנות שמונעות את הניצול של סוג שלם של באגים: קנרית, מחסנית בטוחה, <span dir="ltr">ASLR</span> ו-<span dir="ltr">DEP</span>.</p>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>המטרה של אסטרטגיה 2 היא לא תוכנית בלי באגים, אלא תוכנית שאי אפשר לנצל את הבאגים שלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 43, 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות מצא השנה שלושה באגים בתוכנה, ולכל אחד מהם לקח חצי שנה להגיע. המנהל מסיק: "גם הבא ייקח לפחות חצי שנה, אז בחצי השנה הקרובה אנחנו בטוחים". מה הבעיה בהסקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו ההנחה של &quot;לנצל, לתקן, להרגיש בטוחים, לחזור&quot;. השקף מסמן אותה כשגויה: תיקון באג אחד לא הופך את הבא לקשה יותר.">אין בעיה: כל תיקון מקשה על מציאת הבאג הבא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל באג עומד לבדו, ותוקף אחר עם יכולת אחרת יכול למצוא את הבא מחר. זו בדיוק ההנחה שהשקף מסמן כשגויה.">הזמן שלקח למצוא את הקודמים לא אומר כלום על הבא: הוא יכול לחכות בחלק אחר של הקוד, או לבוא ממודל תוקף חדש</button></li>
+        <li><button data-feedback="סוג התיקון לא משנה את הטענה. הבעיה היא בהנחה על הזמן, לא באיכות התיקונים.">ההסקה נכונה רק אם כל התיקונים נעשו עם <span dir="ltr">fgets</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לחברה יש הרבה קוד <span dir="ltr">C</span> ישן. הצעה א: לשכור בודקים שימצאו ויתקנו כל גלישת חוצץ. הצעה ב: להוסיף מנגנון שמונע מכל גלישת חוצץ במחסנית להפוך לשליטה בתוכנית, גם אם הבאג נשאר. איזו הצעה מתאימה לאסטרטגיה 2 של ההרצאה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקף מודה שתוכנית בלי באגים היא מטרה קשה מאוד, וגם אחרי בדיקה יסודית אי אפשר להוכיח שלא נשאר אף באג.">הצעה א, כי תוכנית בלי באגים עדיפה על תוכנית עם באגים</button></li>
+        <li><button data-feedback="הצעה א מטפלת בבאג אחרי באג, כמו אסטרטגיה 1. הצעה ב מטפלת בסוג כולו בבת אחת; זה ההבדל שהפרק מדגיש.">שתיהן שקולות, כי שתיהן מטפלות בגלישות חוצץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. &quot;אנחנו כבר מנצחים אם מונעים את הניצול&quot;. הצעה ב לא תלויה במציאה של כל באג ובאג.">הצעה ב, כי היא עוצרת את הניצול של סוג שלם של באגים, גם של אלה שעוד לא נמצאו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לחברה 100 שרתים, ו-99 מהם עודכנו נגד פגיעות ידועה. קצין האבטחה מדווח: "אנחנו מוגנים ב-99%". לפי הפרק, למה הדיווח מטעה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זה החיסרון של המגן: התוקף מחפש פגיעות אחת, והשרת שלא עודכן הוא בדיוק מה שהוא צריך כדי לנצח.">לתוקף מספיק שרת פגיע אחד, והמגן צריך לסגור את כולם</button></li>
+        <li><button data-feedback="כלל 3:1 שייך למשחקי מלחמה, שבהם דווקא המגן נהנה מיתרון. במחשבים המצב הפוך, ולכן הכלל לא עוזר כאן.">כי צריך פי שלושה שרתים מעודכנים כדי להגן</button></li>
+        <li><button data-feedback="תוקף לא בוחר שרת באקראי; הוא מחפש את החור. לכן שרת פגיע אחד מספיק לו.">הדיווח לא מטעה: הסיכון באמת 1%</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">את <span dir="ltr">readPIN</span> המתוקן (עם <span dir="ltr">fgets</span>) מריצים כשמשתנה הסביבה <span dir="ltr">DEBUG</span> מוגדר. איזו בעיה עדיין פתוחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="fgets מקבלת את גודל החוצץ ולא כותבת מעבר לו, ולכן קלט ארוך כבר לא מגיע לכתובת החזרה.">PIN ארוך עדיין דורס את כתובת החזרה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התיקון החליף רק את gets. השורה printf(buffer) רצה כש-DEBUG מוגדר, ואיתה החולשה שסומנה עוד בקוד המקורי.">הקלט עדיין מגיע ל-<span dir="ltr">printf</span> כמחרוזת פורמט, כך שפגיעות מחרוזת הפורמט נשארה</button></li>
+        <li><button data-feedback="השקף אכן אומר את זה, אבל הקוד שבו לא מתאים: printf(buffer) עדיין שם. מה שקובע הוא הקוד, לא הסיכום.">אין בעיה: השקף אומר שנפטרנו מפגיעות מחרוזת הפורמט</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שתוכנה נבדקה מול כל ההתקפות המוכרות של הזרקת קוד לחוצץ, ונמצאה עמידה. שנה אחר כך מתפרסמת טכניקה חדשה שמשתמשת רק בקוד שכבר קיים בספרייה. מה הסיפור הזה ממחיש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם בדיקה מושלמת מול כל ההתקפות המוכרות לא מכסה התקפות שעוד לא הומצאו. זו הנקודה של הפרק, לא איכות הבודקים.">שהבדיקה הראשונה נעשתה ברשלנות</button></li>
+        <li><button data-feedback="אין בפרק כלל כזה על זמן. הבעיה היא שאי אפשר לחזות מראש יכולות של תוקף שעוד לא התגלו.">שתיקונים תמיד מאחרים בשנה אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבדיקה הייתה טובה רק מול היכולות שהיו ידועות. טכניקה חדשה היא יכולת חדשה של התוקף, ולכן אי אפשר באמת להראות שקוד &quot;לא ניתן לניצול&quot;.">אילו מצבים מוזרים אפשר להשיג תלוי במודל התוקף, ומודל חדש פותח מצבים שהבדיקה לא כיסתה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח הריץ את <span dir="ltr">readPIN</span> המתוקן עם הרבה קלטים ארוכים, ושום דבר לא קרס. הוא כותב בדוח "הקוד מוכח כבטוח". מה הבעיה בטענה, לפי הפרק?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הקוד רק 'נראה' בטוח: printf(buffer) עדיין בקוד, ובדיקה של קלטים מסוג אחד לא מכסה מצבים מוזרים של מודלי תוקף אחרים.">הוא בדק רק סוג אחד של התקפה; <span dir="ltr">printf(buffer)</span> עדיין בקוד, ואי אפשר לכסות מודלי תוקף שעוד לא התגלו</button></li>
+        <li><button data-feedback="לא. fgets עם גבול 16 אכן עוצרת את דריסת כתובת החזרה דרך הקלט הארוך; הבעיה היא במה שהוא לא בדק.">הקלטים לא היו ארוכים מספיק כדי להגיע לכתובת החזרה</button></li>
+        <li><button data-feedback="לא. הבעיה היא לא בניסוח הדוח אלא בטענה עצמה: אי אפשר להוכיח שקוד לא ניתן לניצול.">אין בעיה: אם שום קלט לא גרם לקריסה, הקוד בטוח</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

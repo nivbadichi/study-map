@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשת פייסטל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="10-feistel-network">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: צופן הפיך מחלקים שאינם הפיכים</h2>
+    <p>
+      <a href="09-block-cipher-basics.html">בפרק הקודם</a> ראינו ש<span class="term" data-term="block-cipher">צופן בלוקים</span> חייב להיות הפיך, אחרת אי אפשר לפענח.
+      ברשת החלפה-תמורה זה אומר שכל רכיב חייב להיות הפיך בעצמו. זו מגבלה לא קטנה.
+    </p>
+    <p>
+      <span class="term" data-term="feistel-network">רשת פייסטל</span> (<span dir="ltr">Feistel Network</span>) פותרת את זה בתחבולה יפה:
+      לוקחים פונקציות <strong>כלשהן</strong>, גם כאלה שאי אפשר להפוך, ובונים מהן פונקציה שאפשר להפוך תמיד.
+      זה הרעיון שבליבו של <span class="term" data-term="des"><span dir="ltr">DES</span></span>, ולכן השקפים קוראים לו "<span dir="ltr">DES: core idea</span>".
+    </p>
+    <aside class="callout callout-key">
+      <p>רשת פייסטל הופכת כל אוסף של פונקציות, הפיכות או לא, לפונקציה הפיכה. לכן אפשר לבחור את הפונקציה הפנימית רק לפי כמה טוב היא מערבלת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11, 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. קצת היסטוריה: מ-Lucifer ל-DES ול-AES</h2>
+    <p>השקף מספר את סיפורו של <span dir="ltr">DES</span> (<span dir="ltr">The Data Encryption Standard</span>):</p>
+    <table>
+      <thead><tr><th>מתי</th><th>מה קרה</th></tr></thead>
+      <tbody>
+        <tr><td>תחילת שנות ה-70</td><td><span dir="ltr">Horst Feistel</span> מתכנן ב-<span dir="ltr">IBM</span> את הצופן <span dir="ltr">Lucifer</span>: מפתח של 128 ביטים, בלוק של 128 ביטים</td></tr>
+        <tr><td>1973</td><td><span dir="ltr">NBS</span> מבקש הצעות לצופן בלוקים. <span dir="ltr">IBM</span> מגישה גרסה של <span dir="ltr">Lucifer</span></td></tr>
+        <tr><td>1976</td><td><span dir="ltr">NBS</span> מאמץ את <span dir="ltr">DES</span> כתקן פדרלי: מפתח של <strong>56 ביטים</strong>, בלוק של <strong>64 ביטים</strong></td></tr>
+        <tr><td>1997</td><td><span dir="ltr">DES</span> נשבר ב<span class="term" data-term="exhaustive-search">חיפוש ממצה</span> (<span dir="ltr">exhaustive search</span>), כלומר בניסיון של כל המפתחות</td></tr>
+        <tr><td>2000</td><td><span dir="ltr">NIST</span> מאמץ את <span dir="ltr">Rijndael</span> בתור <span class="term" data-term="aes"><span dir="ltr">AES</span></span>, כדי להחליף את <span dir="ltr">DES</span></td></tr>
+      </tbody>
+    </table>
+    <p>השקף מוסיף ש-<span dir="ltr">DES</span> נפוץ מאוד בבנקאות (<span dir="ltr">ACH</span>) ובמסחר.</p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">DES</span>: תקן מ-1976, מפתח 56 ביטים, בלוק 64 ביטים. נשבר ב-1997 בחיפוש ממצה, והוחלף ב-<span dir="ltr">AES</span> ב-2000.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 9–10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. סבב אחד של רשת פייסטל</h2>
+    <p>נתונות <span dir="ltr">d</span> פונקציות, כל אחת מקבלת <span dir="ltr">n</span> ביטים ומחזירה <span dir="ltr">n</span> ביטים:</p>
+<pre><code>Given functions  f1, …, fd : {0,1}^n ⟶ {0,1}^n
+Goal:  build invertible function  F : {0,1}^2n ⟶ {0,1}^2n</code></pre>
+    <p>
+      המטרה: פונקציה <strong>הפיכה</strong> <span dir="ltr">F</span> על בלוקים כפולים, של <span dir="ltr">2n</span> ביטים.
+      מחלקים את הבלוק לשני חצאים של <span dir="ltr">n</span> ביטים, <span dir="ltr">L</span> (שמאל) ו-<span dir="ltr">R</span> (ימין), ובכל סבב <span dir="ltr">i</span>:
+    </p>
+<pre><code>R_i = f_i(R_{i-1}) ⊕ L_{i-1}
+L_i = R_{i-1}</code></pre>
+    <p>במילים:</p>
+    <ul>
+      <li>החצי הימני הישן <span dir="ltr">R<sub>i-1</sub></span> עובר <strong>כמו שהוא</strong> להיות החצי השמאלי החדש <span dir="ltr">L<sub>i</sub></span>.</li>
+      <li>במקביל, <span dir="ltr">R<sub>i-1</sub></span> נכנס לפונקציה <span dir="ltr">f<sub>i</sub></span>, והתוצאה עוברת <span class="term" data-term="xor"><span dir="ltr">XOR</span></span> עם החצי השמאלי הישן <span dir="ltr">L<sub>i-1</sub></span>. זה החצי הימני החדש <span dir="ltr">R<sub>i</sub></span>.</li>
+    </ul>
+    <p>הקלט הוא <span dir="ltr">(L<sub>0</sub>, R<sub>0</sub>)</span>, ואחרי <span dir="ltr">d</span> סבבים הפלט הוא <span dir="ltr">(L<sub>d</sub>, R<sub>d</sub>)</span>.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-feistel-network/feistel.png" alt="שקף DES: core idea – Feistel Network. שרשרת סבבים: בכל סבב החצי R נכנס לפונקציה f, התוצאה עוברת XOR עם החצי L והופכת ל-R הבא, ו-R הישן עובר בקו מוצלב להיות L הבא; מ-(R0, L0) בקלט עד (Rd, Ld) בפלט. בכתב יד אדום: Ri = fi(Ri-1) XOR Li-1, Li = Ri-1" loading="lazy">
+      <figcaption>רשת פייסטל: בכל סבב חצי אחד עובר כמו שהוא, והשני עובר <span dir="ltr">XOR</span> עם <span dir="ltr">f</span> של הראשון · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בתרשימים של עמ׳ 11–14 חלק מהאינדקסים נשברו בהמרה ונראים כמו <span dir="ltr">R<sub>d1</sub></span> או <span dir="ltr">L<sub>d2</sub></span>. הכוונה היא <span dir="ltr">R<sub>d-1</sub></span>, <span dir="ltr">L<sub>d-2</sub></span>, וכך גם <span dir="ltr">R<sub>i-1</sub></span> ו-<span dir="ltr">L<sub>i-1</sub></span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>סבב פייסטל: <span dir="ltr">L<sub>i</sub> = R<sub>i-1</sub></span> ו-<span dir="ltr">R<sub>i</sub> = f<sub>i</sub>(R<sub>i-1</sub>) ⊕ L<sub>i-1</sub></span>. הפונקציה <span dir="ltr">f<sub>i</sub></span> מופעלת רק על חצי אחד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. למה רשת פייסטל תמיד הפיכה</h2>
+    <p>השקף מנסח טענה (<span dir="ltr">Claim</span>):</p>
+<pre><code>Claim: for all f1, …, fd : {0,1}^n ⟶ {0,1}^n
+       Feistel network F : {0,1}^2n ⟶ {0,1}^2n  is invertible</code></pre>
+    <p>
+      שימו לב למילה "לכל" (<span dir="ltr">for all</span>): הטענה נכונה גם כשהפונקציות <span dir="ltr">f<sub>i</sub></span> עצמן אינן הפיכות.
+      ההוכחה (<span dir="ltr">Proof: construct inverse</span>) היא פשוט לבנות את הסבב ההפוך: בהינתן <span dir="ltr">(L<sub>i</sub>, R<sub>i</sub>)</span>, למצוא את <span dir="ltr">(L<sub>i-1</sub>, R<sub>i-1</sub>)</span>.
+      נסו לבד לפני שאתם פותחים.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> מהנוסחה <span dir="ltr">L<sub>i</sub> = R<sub>i-1</sub></span> יוצא מיד <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span>. את החצי הימני הישן מקבלים בחינם.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> עכשיו כשיש לנו את <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span>, אפשר לחשב שוב את <span dir="ltr">f<sub>i</sub>(L<sub>i</sub>)</span>. מתוך <span dir="ltr">R<sub>i</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ L<sub>i-1</sub></span> עושים <span dir="ltr">XOR</span> לשני הצדדים עם <span dir="ltr">f<sub>i</sub>(L<sub>i</sub>)</span>, ומקבלים <span dir="ltr">L<sub>i-1</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ R<sub>i</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> לכן:
+<pre><code>R_{i-1} = L_i
+L_{i-1} = f_i(L_i) ⊕ R_i</code></pre>
+        לא היינו צריכים בשום שלב להפוך את <span dir="ltr">f<sub>i</sub></span>. רק לחשב אותה שוב, באותו כיוון.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/10-feistel-network/inverse-round.png" alt="שקף הטענה: for all f1..fd, Feistel network F is invertible. Proof: construct inverse. משמאל סבב רגיל מ-(Ri-1, Li-1) ל-(Ri, Li); חץ inverse; מימין הסבב ההפוך: Li נכנס ל-fi, התוצאה עוברת XOR עם Ri ונותנת את Li-1, ו-Li עובר בקו מוצלב להיות Ri-1" loading="lazy">
+      <figcaption>הסבב ההפוך: אותה <span dir="ltr">f<sub>i</sub></span>, מופעלת באותו כיוון · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בעמ׳ 12 הנוסחה של <span dir="ltr">L<sub>i-1</sub></span> מוסתרת מתחת לריבוע כחול (היא נחשפת באנימציה במצגת). הנוסחה שבפתרון למעלה היא זו שמופיעה בטקסט של השקף.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ההופכי של סבב פייסטל: <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span>, <span dir="ltr">L<sub>i-1</sub> = f<sub>i</sub>(L<sub>i</sub>) ⊕ R<sub>i</sub></span>. לא צריך להפוך את <span dir="ltr">f<sub>i</sub></span>, ולכן היא יכולה להיות כל פונקציה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 12–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מעגל הפענוח: אותו מעגל, בסדר הפוך</h2>
+    <p>
+      כשמחברים את כל הסבבים ההפוכים מקבלים את <strong>מעגל הפענוח</strong> (<span dir="ltr">Decryption circuit</span>):
+      מתחילים מ-<span dir="ltr">(R<sub>d</sub>, L<sub>d</sub>)</span>, מפעילים <span dir="ltr">f<sub>d</sub></span>, אחר כך <span dir="ltr">f<sub>d-1</sub></span>, וכך עד <span dir="ltr">f<sub>1</sub></span>, ומגיעים חזרה ל-<span dir="ltr">(R<sub>0</sub>, L<sub>0</sub>)</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-feistel-network/decryption.png" alt="שקף Decryption circuit: שרשרת סבבים הפוכים מ-(Rd, Ld) דרך fd, fd-1 עד f1 ועד (R0, L0). מתחת: Inversion is basically the same circuit, with f1..fd applied in reverse order; General method for building invertible functions (block ciphers) from arbitrary functions; Used in many block ciphers … but not AES" loading="lazy">
+      <figcaption>מעגל הפענוח של רשת פייסטל · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <p>שלוש המסקנות שבשקף:</p>
+    <ol>
+      <li>ההיפוך הוא <strong>בעצם אותו מעגל</strong>, רק שהפונקציות <span dir="ltr">f<sub>1</sub>, …, f<sub>d</sub></span> מופעלות <strong>בסדר הפוך</strong>.</li>
+      <li>זו <strong>שיטה כללית</strong> לבנות פונקציות הפיכות, כלומר צופני בלוקים, מפונקציות שרירותיות.</li>
+      <li>רשת פייסטל משמשת בהרבה צופני בלוקים, <strong>אבל לא ב-<span dir="ltr">AES</span></strong>.</li>
+    </ol>
+    <p>
+      כלומר, אותו מבנה משמש גם להצפנה וגם לפענוח; רק סדר הפונקציות מתהפך.
+    </p>
+    <aside class="callout callout-key">
+      <p>פענוח ברשת פייסטל = אותו מעגל עם <span dir="ltr">f<sub>d</sub>, …, f<sub>1</sub></span> בסדר הפוך. <span dir="ltr">DES</span> בנוי כך; <span dir="ltr">AES</span> לא.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">Feistel Network</span> מופיע ברשימת המושגים של הקורס (״שאלות באבטחת מידע״). כדאי לדעת לצייר סבב, לכתוב את שתי הנוסחאות של ההצפנה ואת שתי הנוסחאות של ההופכי, ולהסביר למה <span dir="ltr">f</span> לא צריכה להיות הפיכה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. דוגמה קטנה ביד</h2>
+    <p>
+      הדוגמה הזו שלנו, לא מהשקפים, והיא רק כדי לראות את הנוסחאות עובדות. ניקח חצאים של 4 ביטים (<span dir="ltr">n = 4</span>) ופונקציה אחת שאינה הפיכה:
+      <span dir="ltr">f<sub>1</sub>(x) = x AND 0011</span>, כלומר היא מאפסת את שני הביטים השמאליים. למשל <span dir="ltr">f<sub>1</sub>(0110) = 0010</span> וגם <span dir="ltr">f<sub>1</sub>(1110) = 0010</span>, אז אי אפשר להפוך אותה.
+      הקלט: <span dir="ltr">L<sub>0</sub> = 1010</span>, <span dir="ltr">R<sub>0</sub> = 0110</span>. חשבו סבב אחד, ואז פענחו אותו חזרה.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הצפנה:</strong> <span dir="ltr">L<sub>1</sub> = R<sub>0</sub> = 0110</span>. <span dir="ltr">f<sub>1</sub>(R<sub>0</sub>) = f<sub>1</sub>(0110) = 0010</span>, ולכן <span dir="ltr">R<sub>1</sub> = 0010 ⊕ 1010 = 1000</span>. הפלט: <span dir="ltr">(L<sub>1</sub>, R<sub>1</sub>) = (0110, 1000)</span>.</div>
+        <div class="reveal-step"><strong>פענוח:</strong> <span dir="ltr">R<sub>0</sub> = L<sub>1</sub> = 0110</span>. <span dir="ltr">L<sub>0</sub> = f<sub>1</sub>(L<sub>1</sub>) ⊕ R<sub>1</sub> = 0010 ⊕ 1000 = 1010</span>. קיבלנו בחזרה את <span dir="ltr">(1010, 0110)</span>.</div>
+        <div class="reveal-step"><strong>המסקנה:</strong> הפענוח הצליח למרות ש-<span dir="ltr">f<sub>1</sub></span> לא הפיכה, כי חישבנו אותה שוב קדימה ולא ניסינו להפוך אותה.</div>
+      </div>
+    </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="10-feistel"></div>
+      <figcaption>הצפינו סבב אחרי סבב ואז פענחו חזרה. <span dir="ltr">f</span> מאפסת את שני הביטים השמאליים ולכן אינה הפיכה, ובכל זאת חוזרים לקלט. המספרים מהדוגמה שלמעלה; עם יותר מסבב אחד, אותה <span dir="ltr">f</span> בכל סבב · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11–13</figcaption>
+    </figure>
+    <p class="source-tag">מקור: הנוסחאות מתוך <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11–12; המספרים שלנו</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. משפט לובי-רקוף: שלושה סבבים מספיקים</h2>
+    <p>
+      עד עכשיו דיברנו רק על <strong>הפיכות</strong>. אבל האם רשת פייסטל גם <strong>בטוחה</strong>? השקף מביא משפט של <span dir="ltr">Luby</span> ו-<span dir="ltr">Rackoff</span> משנת 1985:
+    </p>
+<pre><code>"Thm:" (Luby-Rackoff '85)
+f : K × {0,1}^n ⟶ {0,1}^n   a secure PRF
+⇒  3-round Feistel  F : K^3 × {0,1}^2n ⟶ {0,1}^2n   a secure PRP</code></pre>
+    <p>בעברית: אם <span dir="ltr">f</span> היא <span class="term" data-term="prf"><span dir="ltr">PRF</span></span> בטוחה, אז רשת פייסטל של <strong>שלושה סבבים</strong> היא <span class="term" data-term="prp"><span dir="ltr">PRP</span></span> בטוחה. שני פרטים בהגדרה:</p>
+    <ul>
+      <li><span dir="ltr">f</span> מקבלת גם מפתח מתוך <span dir="ltr">K</span>, ולכן היא פונקציה עם מפתח.</li>
+      <li>ל-<span dir="ltr">F</span> יש <span dir="ltr">K<sup>3</sup></span>: שלושה מפתחות. בכתב היד בשקף, בכל סבב משתמשים באותה <span dir="ltr">f</span> עם מפתח אחר: <span dir="ltr">f(k<sub>0</sub>, R<sub>0</sub>)</span>, <span dir="ltr">f(k<sub>1</sub>, R<sub>1</sub>)</span>, <span dir="ltr">f(k<sub>2</sub>, R<sub>2</sub>)</span>, כלומר <strong>שלושה מפתחות בלתי תלויים</strong> (<span dir="ltr">3 independent keys</span>).</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/10-feistel-network/luby-rackoff.png" alt="שקף Thm (Luby-Rackoff '85): f: K × {0,1}^n → {0,1}^n a secure PRF ⇒ 3-round Feistel F: K^3 × {0,1}^2n → {0,1}^2n a secure PRP. מתחת רשת פייסטל של שלושה סבבים מ-(R0, L0) ל-(R3, L3), ובכתב יד אדום f(k0,R0), f(k1,R1), f(k2,R2) ⇒ 3 independent keys" loading="lazy">
+      <figcaption>משפט לובי-רקוף: פייסטל של שלושה סבבים עם שלושה מפתחות בלתי תלויים · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף המילה <span dir="ltr">"Thm:"</span> כתובה במירכאות, והמשפט מוצג בלי הוכחה. וגם <span dir="ltr">PRF</span> ו-<span dir="ltr">PRP</span> לא מוגדרים במצגת הזו. מה שאפשר לומר מהשקפים: <span dir="ltr">PRF</span> היא פונקציה עם מפתח כמו <span dir="ltr">f</span> כאן, ו-<span dir="ltr">PRP</span> היא פונקציה עם מפתח שהיא גם הפיכה, כמו צופן בלוקים (בהמשך המצגת כתוב <span dir="ltr">"Let (E,D) be a PRP"</span>).</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        באופן כללי, <span dir="ltr">PRF</span> הם ראשי התיבות של <span dir="ltr">Pseudo Random Function</span>: פונקציה עם מפתח שמי שלא יודע את המפתח לא יכול להבדיל בינה לבין פונקציה אקראית לגמרי.
+        <span dir="ltr">PRP</span> הוא <span dir="ltr">Pseudo Random Permutation</span>: אותו רעיון, אבל לתמורה, כלומר לפונקציה הפיכה. לכן המשפט אומר שמשלושה סבבים של פונקציה "שנראית אקראית" מקבלים צופן בלוקים "שנראה אקראי".
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>לובי-רקוף 1985: אם <span dir="ltr">f</span> היא <span dir="ltr">PRF</span> בטוחה, פייסטל של 3 סבבים עם 3 מפתחות בלתי תלויים היא <span dir="ltr">PRP</span> בטוחה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 15 (וגם עמ׳ 40 לביטוי <span dir="ltr">"Let (E,D) be a PRP"</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חצאים של 4 ביטים, <span dir="ltr">f<sub>1</sub>(x) = x AND 1100</span> (פונקציה לא הפיכה). אחרי סבב אחד התקבל <span dir="ltr">(L<sub>1</sub>, R<sub>1</sub>) = (1001, 0110)</span>. מה היה הקלט <span dir="ltr">(L<sub>0</sub>, R<sub>0</sub>)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. R0 = L1 = 1001. אחר כך L0 = f1(L1) ⊕ R1 = (1001 AND 1100) ⊕ 0110 = 1000 ⊕ 0110 = 1110. לא היה צורך להפוך את f1, רק לחשב אותה שוב.">(1110, 1001)</button></li>
+        <li><button data-feedback="כאן הפעילו את f1 על R1 במקום על L1. בהיפוך, f1 מופעלת על L1, כי L1 הוא בדיוק R0, הקלט המקורי של f1.">(1101, 1001)</button></li>
+        <li><button data-feedback="החישוב נכון, אבל החצאים הפוכים: L1 עבר מ-R0, ולכן R0 = 1001, ו-L0 הוא החצי שמחושב.">(1001, 1110)</button></li>
+        <li><button data-feedback="דווקא אפשר. ברשת פייסטל לא צריך להפוך את f1: מחשבים אותה שוב קדימה על L1, שהוא החצי שעבר כמו שהוא.">אי אפשר לדעת, כי f1 לא הפיכה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו "משפר" את סבב פייסטל: <span dir="ltr">L<sub>i</sub> = f<sub>i</sub>(L<sub>i-1</sub>)</span> ו-<span dir="ltr">R<sub>i</sub> = f<sub>i</sub>(R<sub>i-1</sub>)</span>, כדי ששני החצאים יעברו ערבוב. ה-<span dir="ltr">f<sub>i</sub></span> אינן הפיכות. מה קורה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההפיכות של פייסטל באה מכך שחצי אחד עובר כמו שהוא. כאן אין חצי כזה, ולכן אין דרך לחשב שוב את הקלט של f.">הצופן חזק יותר ועדיין הפיך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בפייסטל הפענוח עובד כי החצי שנכנס ל-f עובר גם הלאה כמו שהוא, אז אפשר לחשב את f שוב. כאן כל חצי עובר רק דרך f, וכדי לחזור צריך להפוך אותה. אם f לא הפיכה, הפענוח בלתי אפשרי.">הצופן כבר לא הפיך, כי כדי לחזור צריך להפוך את f</button></li>
+        <li><button data-feedback="לא. הפענוח לא יעבוד באף סדר. סדר הפונקציות הוא לא הבעיה; הבעיה היא שהמבנה כבר לא פייסטל.">הוא הפיך, רק צריך להפעיל את הפונקציות בסדר הפוך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">גרסה אחרת: <span dir="ltr">L<sub>i</sub> = L<sub>i-1</sub></span> ו-<span dir="ltr">R<sub>i</sub> = f<sub>i</sub>(L<sub>i-1</sub>) ⊕ R<sub>i-1</sub></span>, בלי החלפת חצאים בין הסבבים, 16 סבבים. האם היא הפיכה, והאם היא טובה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. היא דווקא הפיכה: R_{i-1} = f_i(L_i) ⊕ R_i. הבעיה היא במקום אחר.">לא הפיכה, כי חסרה החלפת החצאים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההיפוך עובד: R_{i-1} = f_i(L_i) ⊕ R_i. אבל L אף פעם לא משתנה, אז אחרי 16 סבבים L16 = L0: חצי מהבלוק המוצפן הוא פשוט חצי מהטקסט הגלוי. החלפת החצאים היא מה שגורם לכל חצי לעבור דרך f.">הפיכה, אבל החצי השמאלי יוצא בדיוק כמו שנכנס, כלומר גלוי</button></li>
+        <li><button data-feedback="לא. 16 סבבים לא עוזרים כשהחצי השמאלי לא משתנה באף אחד מהם. הוא נשאר גלוי בפלט.">הפיכה ובטוחה, כי יש 16 סבבים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מימוש של פענוח פייסטל משתמש באותו מעגל כמו ההצפנה, עם <span dir="ltr">f<sub>1</sub>, f<sub>2</sub>, …, f<sub>d</sub></span> באותו סדר כמו בהצפנה (וכל <span dir="ltr">f<sub>i</sub></span> שונה). מה ייצא?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כל סבב הפוך מבטל רק את הסבב שאותו הוא הופך. כדי לבטל קודם את הסבב האחרון, צריך להתחיל ב-f_d.">הבלוק המקורי, כי המעגל זהה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסבב האחרון בהצפנה השתמש ב-f_d, ולכן הוא הראשון שצריך לבטל. אם מתחילים ב-f_1, מבטלים סבב שעוד לא הגיעו אליו, והתוצאה לא הקלט המקורי. לכן הפענוח הוא אותו מעגל עם הפונקציות בסדר הפוך.">בלוק אחר, לא המקורי, כי צריך לבטל קודם את הסבב האחרון</button></li>
+        <li><button data-feedback="לא. הבעיה היא לא שהפונקציות לא הפיכות; גם בסדר הנכון לא הופכים אותן. הבעיה היא הסדר עצמו.">שגיאה, כי צריך את ההופכיים של כל f<sub>i</sub></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות בונה פייסטל של 3 סבבים מ-<span dir="ltr">PRF</span> בטוחה <span dir="ltr">f</span>, אבל כדי לחסוך משתמש באותו מפתח בשלושת הסבבים. מה משפט לובי-רקוף אומר על הצופן שלהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המשפט מניח שלושה מפתחות בלתי תלויים (K^3). כשהתנאי לא מתקיים, המשפט לא אומר שהצופן בטוח.">שהוא PRP בטוחה, כי f בטוחה ויש 3 סבבים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המשפט נותן ביטחון רק כשכל התנאים מתקיימים: f היא PRF בטוחה, 3 סבבים, ושלושה מפתחות בלתי תלויים. כאן התנאי האחרון נשבר, ולכן המשפט פשוט לא חל, ואין להם הבטחה ממנו.">כלום: המשפט דורש שלושה מפתחות בלתי תלויים, אז הוא לא מבטיח להם ביטחון</button></li>
+        <li><button data-feedback="לא. ההפיכות של פייסטל לא תלויה במפתחות או ב-f; היא נכונה תמיד. המפתחות קשורים לביטחון, לא להפיכות.">שהוא לא הפיך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">פייסטל של 3 סבבים שבו כל <span dir="ltr">f<sub>i</sub></span> היא פונקציה קבועה, <span dir="ltr">f<sub>i</sub>(x) = 1111</span>. האם הצופן הפיך, והאם הוא בטוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. רשת פייסטל הפיכה לכל בחירה של הפונקציות, גם קבועות. השאלה היא אם היא בטוחה.">לא הפיך, כי פונקציה קבועה לא הפיכה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הוא הפיך, כמו כל פייסטל. אבל אם עוקבים אחרי הנוסחאות מקבלים R3 = L0: חצי מהפלט הוא חצי מהקלט, גלוי. הפיכות לא אומרת ביטחון. לובי-רקוף דורש ש-f תהיה PRF בטוחה, ופונקציה קבועה רחוקה מזה.">הפיך, אבל לא בטוח: אחד מחצאי הפלט יוצא שווה לחצי של הקלט</button></li>
+        <li><button data-feedback="לא. שלושה סבבים מספיקים רק אם f היא PRF בטוחה. פונקציה קבועה לא מערבבת כלום, ואפשר לחשב שהפלט חושף את הקלט.">הפיך ובטוח, כי לפי לובי-רקוף 3 סבבים מספיקים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q"><span dir="ltr">DES</span> נשבר ב-1997 בחיפוש ממצה. סטודנט מסיק: "זה מוכיח שמבנה פייסטל חלש". מה הבעיה במסקנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. חיפוש ממצה פשוט מנסה את כל המפתחות, ולא מנצל שום דבר במבנה של הצופן. הוא הצליח כי מפתח של 56 ביטים קטן מדי. אותה התקפה הייתה עובדת על כל צופן עם מפתח באורך הזה.">חיפוש ממצה מנסה את כל המפתחות; הוא מראה שהמפתח קצר מדי, לא שהמבנה חלש</button></li>
+        <li><button data-feedback="לא. AES אכן לא בנוי כרשת פייסטל, אבל השבירה של DES בחיפוש ממצה לא אומרת כלום על המבנה. היא אומרת שהמפתח קצר.">אין בעיה: לכן AES נבנה בלי פייסטל</button></li>
+        <li><button data-feedback="לא. ההפיכות של פייסטל לא קשורה לשבירה. חיפוש ממצה עובד בגלל מספר המפתחות הקטן.">המבנה חלש כי הוא הפיך, ולכן קל לחזור מהפלט לקלט</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/10-feistel.js" defer></script>
+</body>
+</html>

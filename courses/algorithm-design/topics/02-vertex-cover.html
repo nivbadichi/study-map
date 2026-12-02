@@ -117,6 +117,10 @@
       התוצאה: <span dir="ltr">|C| = 6</span>, ואילו הכיסוי האופטימלי מעמ׳ 8 בגודל <span dir="ltr">|C<sup>*</sup>| = 3</span>. האלגוריתם החזיר כיסוי כפול מהאופטימלי.
       בענן שבשקף זמן הריצה: <span dir="ltr">Θ(E)</span>, ליניארי במספר הצלעות. ובענן העליון שואלת המרצה: "<span dir="ltr">What is the approximation ratio guarantee?</span>", כמה גרוע זה יכול להיות? על זה עונה המשפט בבלוק הבא.
     </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="02-approx-vertex-cover"></div>
+      <figcaption>לחצו "צעד" כדי להריץ את האלגוריתם כמו בשקף, או בחרו בעצמכם צלע אחרת בכל סיבוב. שימו לב שבכל סיבוב נכנסים שני צמתים, ולכן תמיד <span dir="ltr">|C| = 2|A|</span> · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 10–13</figcaption>
+    </figure>
     <aside class="callout callout-note">
       <p>
         <strong>מתרגיל הבית</strong> (שאלה 1): תנו דוגמה לגרף שעליו APPROX-VERTEX-COVER מחזיר תמיד פתרון לא אופטימלי.
@@ -172,65 +176,65 @@
     <h2>6. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">לפי ההגדרה, מתי קבוצה <span dir="ltr">V′ ⊆ V</span> היא כיסוי צמתים?</p>
+      <p class="quiz-q">גרף על ארבעה צמתים: הריבוע <span dir="ltr">a–b, b–c, c–d, d–a</span> ועוד האלכסון <span dir="ltr">a–c</span>. איזו קבוצה היא כיסוי צמתים?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. מספיק שכל צלע תיגע בצומת אחד מהקבוצה; לא צריך את כל הצמתים.">כשהיא מכילה את כל הצמתים של הגרף</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לכל צלע (u, v) ∈ E מתקיים u ∈ V′ או v ∈ V′.">כשכל צלע נוגעת בלפחות צומת אחד מהקבוצה</button></li>
-        <li><button data-feedback="לא. דורשים צומת אחד לפחות מכל צלע, לא את שני הקצוות.">כששני הקצוות של כל צלע נמצאים בקבוצה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. a נוגע ב-a–b, d–a ו-a–c, ו-c נוגע ב-b–c ו-c–d. כל חמש הצלעות נוגעות בצומת מהקבוצה."><span dir="ltr">{a, c}</span></button></li>
+        <li><button data-feedback="b ו-d מכסים את ארבע צלעות הריבוע, אבל האלכסון a–c לא נוגע באף אחד מהם."><span dir="ltr">{b, d}</span></button></li>
+        <li><button data-feedback="הצלע c–d לא נוגעת לא ב-a ולא ב-b. צריך לבדוק כל צלע, לא רק את רובן."><span dir="ltr">{a, b}</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף מהשקף (צלעות <span dir="ltr">a–b, b–c, c–d, c–e, d–e, d–f, e–f, d–g</span>), האם <span dir="ltr">{b, c, d}</span> היא כיסוי צמתים?</p>
+      <p class="quiz-q">מריצים את <span dir="ltr">Approx-Vertex-Cover</span> על אותו גרף (הריבוע <span dir="ltr">a–b–c–d</span> עם האלכסון <span dir="ltr">a–c</span>), ובסיבוב הראשון נבחרת הצלע <span dir="ltr">(a, b)</span>. איזה כיסוי יוחזר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="בדקו את הצלע e–f: אף אחד מהקצוות שלה לא בקבוצה.">כן, כי יש בה שלושה צמתים, כמו בכיסוי האופטימלי</button></li>
-        <li><button data-correct="true" data-feedback="נכון. הצלע e–f לא נוגעת באף צומת מהקבוצה, ולכן היא לא מכוסה.">לא, הצלע e–f לא מכוסה</button></li>
-        <li><button data-feedback="a–b נוגעת ב-b, שנמצא בקבוצה. הצלע שלא מכוסה היא e–f.">לא, הצלע a–b לא מכוסה</button></li>
+        <li><button data-feedback="אחרי (a, b) נמחקות a–b, b–c, d–a ו-a–c, אבל c–d עוד לא מכוסה, אז יש סיבוב נוסף."><span dir="ltr">{a, b}</span></button></li>
+        <li><button data-feedback="בכל סיבוב נכנסים שני הקצוות של הצלע שנבחרה. בסיבוב השני נבחרת c–d, ונכנסים גם c וגם d."><span dir="ltr">{a, b, c}</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. סיבוב 1: C = {a, b}, ונשארת רק c–d. סיבוב 2: C = {a, b, c, d}. ארבעה צמתים, כשקיים כיסוי בגודל 2 ({a, c}): בדיוק פי 2, כפי שהמשפט מרשה."><span dir="ltr">{a, b, c, d}</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה עושה שורה 6 של האלגוריתם?</p>
+      <p class="quiz-q">מריצים את האלגוריתם על משולש <span dir="ltr">p–q, q–r, r–p</span>. מה יקרה, בכל סדר בחירה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="שורה 6 לא מוחקת צמתים מ-C. היא מוחקת צלעות מ-E′.">מוחקת את u ואת v מהגרף</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כל צלע שנוגעת ב-u או ב-v כבר מכוסה, ולכן היא יוצאת מ-E′.">מוחקת מ-E′ כל צלע שנוגעת ב-u או ב-v</button></li>
-        <li><button data-feedback="לא. היא מוחקת את כל הצלעות שנוגעות ב-u או ב-v, לא רק את (u, v).">מוחקת מ-E′ רק את הצלע (u, v)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצלע שנבחרת מכניסה שני צמתים, והצלע השלישית נוגעת באחד מהם, אז שורה 6 מוחקת את כולן ונגמר. ובמשולש אי אפשר פחות משניים: צומת אחד משאיר את הצלע שמולו לא מכוסה.">יוחזרו שני צמתים, וזה גם הכיסוי הקטן ביותר</button></li>
+        <li><button data-feedback="אחרי הסיבוב הראשון שני צמתים בכיסוי, וכל צלע במשולש נוגעת באחד מהם. שורה 6 מוחקת את כולן, ואין סיבוב שני.">יוחזרו שלושה צמתים, כי יש שלוש צלעות</button></li>
+        <li><button data-feedback="צומת אחד, נניח p, מכסה את p–q ואת r–p, אבל לא את q–r. במשולש הכיסוי הקטן ביותר הוא שני צמתים, ולכן כאן האלגוריתם אופטימלי.">יוחזרו שני צמתים, אבל צומת אחד היה מספיק</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מריצים את האלגוריתם על המסלול <span dir="ltr">a–b–c–d</span> (שלוש צלעות), ובסיבוב הראשון הוא בוחר את <span dir="ltr">(a, b)</span>. כמה צמתים יהיו ב-<span dir="ltr">C</span> בסוף?</p>
+      <p class="quiz-q">סטודנט 'משפר' את שורה 5 כך שתוסיף ל-<span dir="ltr">C</span> רק את <span dir="ltr">u</span>, ומשאיר את שורה 6 כמו שהיא. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="אחרי (a, b) נמחקות a–b ו-b–c, אבל c–d עדיין לא מכוסה, אז יש סיבוב נוסף.">2</button></li>
-        <li><button data-feedback="לפי השקף |C| = 2|A|, ולכן |C| תמיד זוגי. אחרי (a, b) נשארת עוד צלע לא מכוסה.">3</button></li>
-        <li><button data-correct="true" data-feedback="נכון. סיבוב 1: C = {a, b}, נמחקות a–b ו-b–c. סיבוב 2: נשארה רק c–d, אז C = {a, b, c, d}.">4</button></li>
+        <li><button data-feedback="גודל קטן יותר לא שווה כלום אם התוצאה אינה כיסוי. ויחס 1 פירושו פתרון אופטימלי תמיד, בזמן Θ(E), לבעיה NP-שלמה.">אין בעיה: הכיסוי קטן פי 2, ולכן היחס יורד ל-1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שורה 6 מניחה ששני הקצוות כבר ב-C. אם נוסף רק u, צלע (v, w) עם w מחוץ ל-C נמחקת מ-E′ בלי שאף קצה שלה בכיסוי, והחלק בהוכחה שאומר 'זה באמת כיסוי' נשבר.">הפלט עלול לא להיות כיסוי: שורה 6 מוחקת גם צלעות שנוגעות רק ב-<span dir="ltr">v</span>, ו-<span dir="ltr">v</span> לא נוסף</button></li>
+        <li><button data-feedback="זמן הריצה לא משתנה. מה שנשבר הוא הנכונות: צלעות שנוגעות רק ב-v נמחקות בלי להיות מכוסות.">הפלט עדיין כיסוי, אבל זמן הריצה כבר לא ליניארי</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">על אותו מסלול <span dir="ltr">a–b–c–d</span>, הפעם בסיבוב הראשון האלגוריתם בוחר את <span dir="ltr">(b, c)</span>. כמה צמתים יהיו ב-<span dir="ltr">C</span>?</p>
+      <p class="quiz-q">על גרף כלשהו האלגוריתם בחר בשורה 4 ארבע צלעות (<span dir="ltr">|A| = 4</span>). מה אפשר לומר על גודל הכיסוי המינימלי <span dir="ltr">|C<sup>*</sup>|</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. b ו-c נוגעים בכל שלוש הצלעות, אז כולן נמחקות בשורה 6 והאלגוריתם עוצר עם C = {b, c}. סדר הבחירה משנה את התוצאה.">2</button></li>
-        <li><button data-feedback="אחרי (b, c) כל שלוש הצלעות כבר נוגעות ב-b או ב-c, ולא נשאר מה לבחור.">4</button></li>
-        <li><button data-feedback="לפי השקף |C| = 2|A|, ולכן |C| לא יכול להיות אי-זוגי.">3</button></li>
+        <li><button data-feedback="|C*| ≥ |A| הוא רק חסם תחתון. בדוגמה מהשקף הוא מתקיים בשוויון, אבל זה לא מובטח בכל גרף.">הוא בדיוק 4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מההוכחה |C*| ≥ |A| = 4. מצד שני האלגוריתם החזיר כיסוי בגודל |C| = 2|A| = 8, והמינימום לא גדול מכיסוי שכבר מצאנו."><span dir="ltr">4 ≤ |C<sup>*</sup>| ≤ 8</span></button></li>
+        <li><button data-feedback="8 הוא גודל הכיסוי שהאלגוריתם החזיר. הוא חסם עליון על המינימום, לא תחתון."><span dir="ltr">|C<sup>*</sup>| ≥ 8</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">האלגוריתם רץ על גרף כלשהו ובחר בשורה 4 חמש צלעות (<span dir="ltr">|A| = 5</span>). מה גודל הכיסוי שהוא מחזיר?</p>
+      <p class="quiz-q"><span dir="ltr">VC</span> היא NP-שלמה, ובכל זאת <span dir="ltr">Approx-Vertex-Cover</span> רץ בזמן <span dir="ltr">Θ(E)</span>. איך זה מתיישב?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לפי השקף |C| = 2|A|, לא |A|.">5</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי ההוכחה בשקף, |C| = 2|A| = 10.">10</button></li>
-        <li><button data-feedback="אין בשקפים קשר כזה. לפי ההוכחה |C| = 2|A|.">25</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקושי הוא במציאת הכיסוי המינימלי בדיוק. אלגוריתם קירוב מוותר על הדיוק ומבטיח רק |C| ≤ 2|C*|, ואת זה אפשר לעשות מהר.">האלגוריתם לא מבטיח את הכיסוי הקטן ביותר, רק כיסוי שגדול ממנו לכל היותר פי 2</button></li>
+        <li><button data-feedback="כדי ש-VC תהיה ב-P צריך אלגוריתם פולינומי שמוצא את הכיסוי המינימלי. האלגוריתם הזה יכול להחזיר כיסוי כפול מהמינימום, כמו בדוגמה מהשקף (6 מול 3).">זה מוכיח ש-<span dir="ltr">VC</span> בעצם ב-<span dir="ltr">P</span></button></li>
+        <li><button data-feedback="Θ(E) הוא זמן ליניארי בכל גרף. ההבדל מהבעיה המדויקת הוא באיכות הפתרון, לא בגודל הגרף.">האלגוריתם מהיר רק על גרפים קטנים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה זמן הריצה של APPROX-VERTEX-COVER לפי השקפים?</p>
+      <p class="quiz-q">שני סטודנטים הריצו את האלגוריתם על אותו גרף. אחד קיבל כיסוי בגודל 4, והשני בגודל 6. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. בענן שבשקף: Approximating VC is easy: Θ(E).">ליניארי במספר הצלעות, <span dir="ltr">Θ(E)</span></button></li>
-        <li><button data-feedback="לא. בשקף כתוב Θ(E), ליניארי במספר הצלעות.">ריבועי במספר הצמתים</button></li>
-        <li><button data-feedback="לא. הבעיה המדויקת קשה, אבל האלגוריתם המקרב רץ בזמן Θ(E).">מעריכי, כי VC היא NP-שלמה</button></li>
+        <li><button data-feedback="שורה 4 בוחרת צלע באופן שרירותי, וסדר בחירה שונה נותן כיסוי שונה על אותו גרף.">אחד מהם טעה, כי האלגוריתם תמיד מחזיר אותה תוצאה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבחירה השרירותית יכולה לתת גדלים שונים. המשפט חל על כל ריצה: 6 ≤ 2|C*|, ולכן |C*| ≥ 3. ומהריצה הראשונה ידוע שיש כיסוי בגודל 4, ולכן |C*| ≤ 4.">ייתכן ששניהם צדקו, ומהתוצאה 6 נובע ש-<span dir="ltr">|C<sup>*</sup>| ≥ 3</span></button></li>
+        <li><button data-feedback="4 ≤ 2|C*| נותן רק |C*| ≥ 2, לא שוויון. והריצה השנייה, עם 6, נותנת חסם חזק יותר: |C*| ≥ 3.">ייתכן ששניהם צדקו, ומהתוצאה 4 נובע ש-<span dir="ltr">|C<sup>*</sup>| = 2</span></button></li>
       </ul>
     </div>
   </section>
@@ -239,5 +243,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/02-approx-vertex-cover.js" defer></script>
 </body>
 </html>

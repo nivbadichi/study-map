@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול שלנו: רמה בינונית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="85-mock-exam-medium">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. לפני שמתחילים</h2>
+    <p>
+      זה מבחן תרגול שכתבנו בעצמנו, באותה תבנית של מבחני התרגול של הקורס. הרמה בינונית: פחות "מה זה", יותר "למה",
+      "מה ההבדל" ו"חשבו". יש כאן חישובים קטנים בשיטות של השקפים (<span dir="ltr">XOR</span>, רשת פייסטל, דיפי-הלמן, <span dir="ltr">RSA</span>, פרדוקס יום ההולדת),
+      וקטעי קוד קצרים שבהם צריך למצוא את הפגם ולכתוב את התיקון.
+    </p>
+    <p>המבנה, כמו במבחני התרגול:</p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th><th>ניקוד</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>עונים על 3 מתוך 4 השאלות</td><td>20 נקודות לשאלה, 60 בסך הכול</td></tr>
+        <tr><td>חלק ב׳: מושגים</td><td>בוחרים 4 מתוך 6 מושגים ומסבירים: לאיזה נושא הם שייכים, מה הם, ומה הקשר שלהם לאבטחת מידע</td><td>10 נקודות למושג, 40 בסך הכול</td></tr>
+        <tr><td>חלק ג׳: בדקו את עצמכם</td><td>8 שאלות אמריקאיות עם ציון מיידי. זה לא חלק מתבנית המבחן, רק תרגול נוסף</td><td>לא נספר</td></tr>
+      </tbody>
+    </table>
+    <p>
+      מבחני התרגול נמשכים שלוש שעות, בחומר סגור, ומותר מחשבון. כדאי לפתור כאן באותם תנאים: דף, עט, מחשבון, בלי השקפים.
+    </p>
+    <aside class="callout callout-key">
+      <p>פתרו לבד ורק אז פתחו את הפתרון. כל פתרון כאן הוא שלנו, לא מהשקפים: הוא בנוי רק מעובדות שבשקפים, מפנה לפרק באתר שמלמד את הנושא, ונגמר בשם המצגת והעמוד.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>ביחידה יש גם מבחן תרגול שלנו ברמה קלה (זכירה והגדרות) ומבחן ברמה קשה (תרחישים שמחברים כמה נושאים). אם כאן היה קשה מדי, התחילו מהקל; אם היה קל, עברו לקשה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, <span dir="ltr">exam-2024-b.docx</span> (מבנה המבחן, משך, חומר סגור ומחשבון)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חלק א׳, שאלה 1: הצפנה סימטרית וגיבוב (20 נקודות)</h2>
+
+    <p><strong>א. (4 נקודות)</strong> בהצפנת <span class="term" data-term="one-time-pad">פנקס חד-פעמי (<span dir="ltr">One Time Pad</span>)</span> ההודעה היא
+      <span dir="ltr">m = 1100101</span> והמפתח הוא <span dir="ltr">k = 0110110</span>.
+      חשבו את הטקסט המוצפן <span dir="ltr">c</span>. אחר כך: תוקף שראה גם את <span dir="ltr">m</span> וגם את <span dir="ltr">c</span> רוצה את המפתח. מה הוא מחשב, ומה יוצא לו?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="05-one-time-pad.html">פנקס חד-פעמי (One Time Pad)</a>.</p>
+        <div class="reveal-step"><strong>שלב 1, ההצפנה:</strong> לפי השקף <span dir="ltr">c = k ⊕ m</span>, ביט מול ביט. ב-<span class="term" data-term="xor">XOR</span> שני ביטים שווים נותנים 0 ושני ביטים שונים נותנים 1:
+<pre><code>m = 1 1 0 0 1 0 1
+k = 0 1 1 0 1 1 0
+c = 1 0 1 0 0 1 1</code></pre>
+          כלומר <span dir="ltr">c = 1010011</span>.</div>
+        <div class="reveal-step"><strong>שלב 2, המפתח:</strong> לפי השקף <span dir="ltr">k = m ⊕ c</span>, כי <span dir="ltr">m ⊕ (k ⊕ m) = k</span>: ההודעה מבטלת את עצמה.
+<pre><code>m = 1 1 0 0 1 0 1
+c = 1 0 1 0 0 1 1
+k = 0 1 1 0 1 1 0</code></pre>
+          יוצא בדיוק <span dir="ltr">0110110</span>, המפתח כולו.</div>
+        <div class="reveal-step"><strong>שלב 3, המשמעות:</strong> מי שמכיר הודעה אחת ואת ההצפנה שלה מקבל את כל המפתח בפעולה אחת. לכן משתמשים במפתח של <span dir="ltr">OTP</span> פעם אחת בלבד.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 17–19</p>
+      </div>
+    </div>
+
+    <p><strong>ב. (6 נקודות)</strong> <span class="term" data-term="feistel-network">רשת פייסטל (<span dir="ltr">Feistel network</span>)</span> עם חצאים של 4 ביטים ושני סבבים.
+      בשני הסבבים אותה פונקציה <span dir="ltr">f</span>: היא לוקחת את שני הביטים השמאליים של הקלט וכותבת אותם פעמיים. למשל <span dir="ltr">f(0110) = 0101</span>.
+      הקלט: <span dir="ltr">L<sub>0</sub> = 1011</span>, <span dir="ltr">R<sub>0</sub> = 0110</span>.</p>
+    <ol>
+      <li>חשבו את <span dir="ltr">(L<sub>2</sub>, R<sub>2</sub>)</span>.</li>
+      <li>פענחו חזרה מ-<span dir="ltr">(L<sub>2</sub>, R<sub>2</sub>)</span> בעזרת נוסחאות הסבב ההפוך.</li>
+      <li>הראו ש-<span dir="ltr">f</span> אינה הפיכה (שני קלטים עם אותו פלט), והסבירו למה הפענוח הצליח בכל זאת.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="10-feistel-network.html">רשת פייסטל (Feistel Network)</a>. הנוסחאות מהשקפים, המספרים שלנו.</p>
+        <div class="reveal-step"><strong>שלב 1, הנוסחאות:</strong> הצפנה בסבב <span dir="ltr">i</span>:
+          <span dir="ltr">L<sub>i</sub> = R<sub>i-1</sub></span> ו-<span dir="ltr">R<sub>i</sub> = f(R<sub>i-1</sub>) ⊕ L<sub>i-1</sub></span>.
+          הסבב ההפוך: <span dir="ltr">R<sub>i-1</sub> = L<sub>i</sub></span> ו-<span dir="ltr">L<sub>i-1</sub> = f(L<sub>i</sub>) ⊕ R<sub>i</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 2, סבב 1:</strong> <span dir="ltr">L<sub>1</sub> = R<sub>0</sub> = 0110</span>.
+          <span dir="ltr">f(0110) = 0101</span> (השניים השמאליים הם 01, פעמיים), ולכן <span dir="ltr">R<sub>1</sub> = 0101 ⊕ 1011 = 1110</span>.</div>
+        <div class="reveal-step"><strong>שלב 3, סבב 2:</strong> <span dir="ltr">L<sub>2</sub> = R<sub>1</sub> = 1110</span>.
+          <span dir="ltr">f(1110) = 1111</span>, ולכן <span dir="ltr">R<sub>2</sub> = 1111 ⊕ 0110 = 1001</span>.
+          הפלט: <span dir="ltr">(L<sub>2</sub>, R<sub>2</sub>) = (1110, 1001)</span>.</div>
+        <div class="reveal-step"><strong>שלב 4, פענוח סבב 2:</strong> <span dir="ltr">R<sub>1</sub> = L<sub>2</sub> = 1110</span>, ו-<span dir="ltr">L<sub>1</sub> = f(1110) ⊕ 1001 = 1111 ⊕ 1001 = 0110</span>.</div>
+        <div class="reveal-step"><strong>שלב 5, פענוח סבב 1:</strong> <span dir="ltr">R<sub>0</sub> = L<sub>1</sub> = 0110</span>, ו-<span dir="ltr">L<sub>0</sub> = f(0110) ⊕ 1110 = 0101 ⊕ 1110 = 1011</span>.
+          קיבלנו בחזרה את <span dir="ltr">(1011, 0110)</span>. בפענוח הפונקציות מופעלות בסדר הפוך, כמו במעגל הפענוח שבשקף.</div>
+        <div class="reveal-step"><strong>שלב 6, למה זה עבד:</strong> <span dir="ltr">f(0100) = 0101</span> וגם <span dir="ltr">f(0110) = 0101</span>, אז אי אפשר לדעת מהפלט מה היה הקלט: <span dir="ltr">f</span> אינה הפיכה.
+          אבל בסבב ההפוך אף פעם לא צריך להפוך את <span dir="ltr">f</span>. החצי שנכנס ל-<span dir="ltr">f</span> עובר לצד השני כמו שהוא, ולכן בפענוח מחשבים את <span dir="ltr">f</span> שוב, באותו כיוון, ומבטלים את ה-XOR. זו הטענה שבשקף: רשת פייסטל הפיכה לכל פונקציות <span dir="ltr">f<sub>1</sub>, …, f<sub>d</sub></span>.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11–14</p>
+      </div>
+    </div>
+
+    <p><strong>ג. (5 נקודות)</strong> קובץ של ארבעה בלוקים, שבו הבלוק הראשון והשלישי זהים: <span dir="ltr">m[0] = m[2]</span>.
+      מצפינים אותו פעם במצב <span class="term" data-term="ecb">ECB</span> ופעם במצב <span class="term" data-term="cbc">CBC</span> עם
+      <span class="term" data-term="iv">IV</span> אקראי. מה יראה מאזין בכל אחד מהמקרים? הסבירו בעזרת נוסחאות ההצפנה.
+      ובנוסף: ב-<span dir="ltr">CBC</span>, אילו בלוקים מוצפנים צריך כדי לפענח את <span dir="ltr">m[2]</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="13-ecb-and-det-ctr.html">אופני הפעלה עם מפתח חד-פעמי (ECB, CTR)</a> ו-<a href="14-cbc-and-beast.html">CBC עם IV אקראי</a>.</p>
+        <div class="reveal-step"><strong>ECB:</strong> כל בלוק מוצפן לבד באותו מפתח, <span dir="ltr">c[i] = E(k, m[i])</span>. לכן לפי השקף, אם <span dir="ltr">m[0] = m[2]</span> אז <span dir="ltr">c[0] = c[2]</span>.
+          המאזין רואה ששני בלוקים מוצפנים זהים, ויודע שבמקומות האלה יש אותו תוכן. זו בדיוק תמונת הדיוקן שבשקף: קווי המתאר נשארים גלויים גם אחרי <span dir="ltr">AES</span>.</div>
+        <div class="reveal-step"><strong>CBC:</strong> לפני ההצפנה כל בלוק עובר <span dir="ltr">XOR</span> עם הבלוק המוצפן הקודם, והראשון עם ה-<span dir="ltr">IV</span>:
+          <span dir="ltr">c[0] = E(k, IV ⊕ m[0])</span> ו-<span dir="ltr">c[2] = E(k, c[1] ⊕ m[2])</span>.
+          אף ש-<span dir="ltr">m[0] = m[2]</span>, הם מתערבבים עם ערכים שונים (<span dir="ltr">IV</span> מול <span dir="ltr">c[1]</span>), ולכן נכנסים לצופן קלטים שונים ויוצאים בלוקים מוצפנים שונים.
+          ועוד יתרון: ה-<span dir="ltr">IV</span> האקראי שונה בכל הצפנה, ולכן גם אותו קובץ שמוצפן פעמיים ייתן טקסט מוצפן אחר.</div>
+        <div class="reveal-step"><strong>פענוח m[2]:</strong> לפי נוסחת הפענוח <span dir="ltr">m[i] = D(k, c[i]) ⊕ c[i-1]</span>, צריך את <span dir="ltr">c[2]</span> ואת <span dir="ltr">c[1]</span> בלבד. שניהם נמצאים בטקסט המוצפן.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 35–36, 40–41</p>
+      </div>
+    </div>
+
+    <p><strong>ד. (5 נקודות)</strong> שרת מזהה קבצים כפולים לפי תג גיבוב באורך 32 ביט. תוקף רוצה שני קבצים שונים עם אותו תג, כלומר
+      <span class="term" data-term="collision">התנגשות (<span dir="ltr">Collision</span>)</span>.</p>
+    <ol>
+      <li>לפי משפט <span class="term" data-term="birthday-paradox">פרדוקס יום ההולדת</span> שבשקף, בערך כמה קבצים אקראיים עליו לגבב כדי שהסיכוי לזוג מתנגש יהיה לפחות חצי?</li>
+      <li>מנהל המערכת רוצה שה<span class="term" data-term="generic-attack">התקפה הגנרית</span> תעלה <span dir="ltr">2<sup>128</sup></span> חישובי גיבוב. מה אורך הפלט הדרוש?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="23-collision-resistance-birthday.html">עמידות להתנגשויות ופרדוקס יום ההולדת</a>.</p>
+        <div class="reveal-step"><strong>שלב 1, המשפט:</strong> לפי השקף, כשמגרילים <span dir="ltr">n = 1.2 × B<sup>1/2</sup></span> ערכים מתוך <span dir="ltr">B</span> אפשרויות, ההסתברות ששניים מהם שווים היא לפחות חצי.</div>
+        <div class="reveal-step"><strong>שלב 2, המספרים:</strong> לתג של 32 ביט יש <span dir="ltr">B = 2<sup>32</sup></span> ערכים, ולכן <span dir="ltr">B<sup>1/2</sup> = 2<sup>16</sup> = 65,536</span>.
+          <span dir="ltr">n = 1.2 × 65,536 = 78,643.2</span>, כלומר בערך 79 אלף קבצים. זה זעיר לעומת <span dir="ltr">2<sup>32</sup> ≈ 4.3</span> מיליארד ערכי התג: תג של 32 ביט לא עמיד בכלל להתנגשויות.</div>
+        <div class="reveal-step"><strong>שלב 3, אורך הפלט:</strong> ההתקפה הגנרית על גיבוב של <span dir="ltr">n</span> ביט עולה <span dir="ltr">O(2<sup>n/2</sup>)</span>. כדי ש-<span dir="ltr">n/2 = 128</span> צריך <span dir="ltr">n = 256</span> ביט. זו בדיוק השורה של <span dir="ltr">SHA-256</span> בטבלה שבשקף: פלט של 256 ביט, התקפה גנרית של <span dir="ltr">2<sup>128</sup></span>.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 9–10, 13</p>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 17–19; <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 11–14, 35–41; <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 9–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חלק א׳, שאלה 2: דיפי-הלמן, RSA והאדם שבאמצע (20 נקודות)</h2>
+
+    <p><strong>א. (6 נקודות)</strong> החלפת מפתחות <span class="term" data-term="diffie-hellman">דיפי-הלמן</span> עם הפרמטרים הציבוריים <span dir="ltr">p = 13</span> ו-<span dir="ltr">α = 2</span>.
+      אליס בוחרת <span dir="ltr">a = 5</span> ובוב בוחר <span dir="ltr">b = 8</span>. מה כל אחד שולח? חשבו את המפתח המשותף אצל אליס ואצל בוב, ובדקו שיצא אותו מספר.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="19-diffie-hellman.html">החלפת מפתחות דיפי-הלמן</a>.</p>
+        <div class="reveal-step"><strong>שלב 1, אליס שולחת</strong> <span dir="ltr">α<sup>a</sup> mod p</span>: <span dir="ltr">2<sup>5</sup> = 32</span>, ו-<span dir="ltr">32 − 26 = 6</span>. אליס שולחת 6.</div>
+        <div class="reveal-step"><strong>שלב 2, בוב שולח</strong> <span dir="ltr">α<sup>b</sup> mod p</span>: <span dir="ltr">2<sup>8</sup> = 256</span>, ו-<span dir="ltr">256 − 247 = 9</span> (כי <span dir="ltr">13 · 19 = 247</span>). בוב שולח 9.</div>
+        <div class="reveal-step"><strong>שלב 3, המפתח אצל אליס:</strong> <span dir="ltr">K<sub>AB</sub> ≡ (α<sup>b</sup>)<sup>a</sup> = 9<sup>5</sup></span>.
+          <span dir="ltr">9<sup>2</sup> = 81 ≡ 3</span> (כי <span dir="ltr">78 = 6 · 13</span>), <span dir="ltr">9<sup>4</sup> ≡ 3<sup>2</sup> = 9</span>, <span dir="ltr">9<sup>5</sup> ≡ 9 · 9 = 81 ≡ 3</span>.</div>
+        <div class="reveal-step"><strong>שלב 4, המפתח אצל בוב:</strong> <span dir="ltr">K<sub>BA</sub> ≡ (α<sup>a</sup>)<sup>b</sup> = 6<sup>8</sup></span>.
+          <span dir="ltr">6<sup>2</sup> = 36 ≡ 10</span>, <span dir="ltr">6<sup>4</sup> ≡ 100 ≡ 9</span> (כי <span dir="ltr">91 = 7 · 13</span>), <span dir="ltr">6<sup>8</sup> ≡ 81 ≡ 3</span>.</div>
+        <div class="reveal-step"><strong>בדיקה:</strong> שניהם קיבלו 3. וגם לפי הנכונות שבשקף זה <span dir="ltr">α<sup>a·b</sup> = 2<sup>40</sup></span>: החזקות של 2 מודולו 13 חוזרות ל-1 אחרי 12 צעדים (<span dir="ltr">2<sup>12</sup> ≡ 1</span>), ו-<span dir="ltr">40 = 3 · 12 + 4</span>, אז <span dir="ltr">2<sup>40</sup> ≡ 2<sup>4</sup> = 16 ≡ 3</span>. המפתח המשותף הוא 3.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 18–19</p>
+      </div>
+    </div>
+
+    <p><strong>ב. (3 נקודות)</strong> סטודנט מציע להשאיר <span dir="ltr">p = 13</span> אבל לבחור <span dir="ltr">α = 3</span>. חשבו את החזקות של 3 מודולו 13, והסבירו למה זו בחירה גרועה.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="18-number-theory-recap.html">תזכורת: חשבון מודולרי</a> (יוצר) ו-<a href="19-diffie-hellman.html">דיפי-הלמן</a>.</p>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">3<sup>1</sup> = 3</span>, <span dir="ltr">3<sup>2</sup> = 9</span>, <span dir="ltr">3<sup>3</sup> = 27 = 26 + 1 ≡ 1</span>. מכאן הכול חוזר: 3, 9, 1, 3, 9, 1 ...</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> החזקות של 3 מכסות רק שלושה ערכים מתוך 12 האיברים של <span dir="ltr">ℤ<sub>13</sub>*</span>, ולכן 3 אינו <span class="term" data-term="generator">יוצר</span>. ההגדרה של דיפי-הלמן בשקף דורשת ש-<span dir="ltr">α</span> יהיה יוצר של <span dir="ltr">ℤ<sub>p</sub>*</span>.</div>
+        <div class="reveal-step"><strong>שלב 3, למה זה מסוכן:</strong> המפתח <span dir="ltr">α<sup>a·b</sup></span> הוא תמיד חזקה של 3, ולכן הוא תמיד אחד מ-<span dir="ltr">{1, 3, 9}</span>. תוקף פשוט מנחש. גם הערכים שנשלחים בערוץ יכולים להיות רק 1, 3 או 9.</div>
+        <aside class="callout callout-exam">
+          <p>במבחן התרגול 2024, מועד א׳ (שאלה 4, סעיף 1) החבורה היא בסיס 3 ומודולו 13, בדיוק המקרה של הסעיף הזה. לכן כדאי לבדוק תמיד קודם אם הבסיס הוא באמת יוצר.</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 12, 18</p>
+      </div>
+    </div>
+
+    <p><strong>ג. (7 נקודות)</strong> הצפנת <span class="term" data-term="rsa">RSA</span> עם <span dir="ltr">p = 5</span> ו-<span dir="ltr">q = 13</span>.</p>
+    <ol>
+      <li>חשבו את <span dir="ltr">n</span> ואת <span class="term" data-term="euler-phi">φ(n)</span>.</li>
+      <li>האם <span dir="ltr">e = 3</span> יכול לשמש מעריך ציבורי? ומה לגבי <span dir="ltr">e = 5</span>?</li>
+      <li>עבור <span dir="ltr">e = 5</span> מצאו את המעריך הפרטי <span dir="ltr">d</span>.</li>
+      <li>הצפינו את <span dir="ltr">M = 2</span>, והראו שהפענוח מחזיר 2.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="20-rsa-encryption.html">הצפנת RSA</a>.</p>
+        <div class="reveal-step"><strong>1:</strong> <span dir="ltr">n = p · q = 5 · 13 = 65</span>. לפי השקף <span dir="ltr">φ(pq) = (p − 1)(q − 1) = 4 · 12 = 48</span>.</div>
+        <div class="reveal-step"><strong>2:</strong> השקף דורש ש-<span dir="ltr">e</span> יהיה <span class="term" data-term="co-prime">זר</span> ל-<span dir="ltr">φ(n)</span>.
+          3 מחלק את 48 (<span dir="ltr">48 = 3 · 16</span>), ולכן <span dir="ltr">e = 3</span> לא מתאים: לא יהיה לו הופכי מודולו 48. ל-5 ול-48 אין מחלק משותף, אז <span dir="ltr">e = 5</span> מתאים.</div>
+        <div class="reveal-step"><strong>3:</strong> מחפשים <span dir="ltr">d</span> כך ש-<span dir="ltr">5 · d ≡ 1 (mod 48)</span>. עוברים על <span dir="ltr">1 + 48k</span> עד שמתחלק ב-5:
+          49 לא, 97 לא, <span dir="ltr">145 = 5 · 29</span> כן. לכן <span dir="ltr">d = 29</span>. בדיקה: <span dir="ltr">5 · 29 = 145 = 3 · 48 + 1</span>.
+          המפתח הציבורי <span dir="ltr">(e, n) = (5, 65)</span>, והפרטי <span dir="ltr">(d, n) = (29, 65)</span>.</div>
+        <div class="reveal-step"><strong>4, הצפנה:</strong> <span dir="ltr">C ≡ M<sup>e</sup> = 2<sup>5</sup> = 32 (mod 65)</span>. כלומר <span dir="ltr">C = 32</span>.</div>
+        <div class="reveal-step"><strong>4, פענוח:</strong> <span dir="ltr">M ≡ C<sup>d</sup> = 32<sup>29</sup> = (2<sup>5</sup>)<sup>29</sup> = 2<sup>145</sup></span>.
+          <span dir="ltr">145 = 3 · 48 + 1</span>, ו-2 זר ל-65, אז לפי משפט אוילר שבשקף <span dir="ltr">2<sup>48</sup> ≡ 1</span>. לכן <span dir="ltr">2<sup>145</sup> = (2<sup>48</sup>)<sup>3</sup> · 2 ≡ 1 · 2 = 2</span>. קיבלנו בחזרה <span dir="ltr">M = 2</span>.</div>
+        <div class="reveal-step"><strong>בדיקה ביד, בלי אוילר:</strong> <span dir="ltr">2<sup>6</sup> = 64 ≡ −1 (mod 65)</span>, ולכן <span dir="ltr">2<sup>12</sup> ≡ 1</span>. <span dir="ltr">145 = 12 · 12 + 1</span>, אז שוב <span dir="ltr">2<sup>145</sup> ≡ 2</span>.</div>
+        <aside class="callout callout-exam">
+          <p>חישוב דיפי-הלמן ו-RSA במספרים קטנים נשאל במבחן התרגול 2024, מועד א׳ (שאלה 4), עם "הראה חישובים מפורטים". כתבו כל צעד, כמו כאן.</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 26–27</p>
+      </div>
+    </div>
+
+    <p><strong>ד. (4 נקודות)</strong> מלורי יושב בין אליס לשרת ויכול להחליף כל הודעה שעוברת. למה החישוב שבסעיף א׳ לבדו לא מגן על אליס מפני
+      <span class="term" data-term="mitm">האדם שבאמצע (<span dir="ltr">Man in the Middle</span>)</span>? ומה מוסיפה <span class="term" data-term="certificate">תעודה</span> של השרת?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="19-diffie-hellman.html">דיפי-הלמן</a> ו-<a href="40-https-certificates.html">HTTPS ותעודות דיגיטליות</a>.</p>
+        <div class="reveal-step"><strong>הבעיה:</strong> בסעיף א׳ אין שום דבר שמראה מי שלח את המספר 9. אליס רק מעלה בחזקה את מה שקיבלה. אם מלורי מחליף את המספרים של שני הצדדים במספרים שלו, אליס מסכמת מפתח עם מלורי ולא עם השרת, והוא יכול לפתוח, לקרוא ולהצפין מחדש. בשקף על <span dir="ltr">HTTPS</span>: אין טעם להצפין אם מצפינים במפתח ששייך בעצם לתוקף שבאמצע.
+          לכן בשקף, ערוץ מאובטח בנוי משלושה חלקים: אימות (אסימטרי), הסכמה על מפתח (אסימטרי) ותקשורת (סימטרי). דיפי-הלמן הוא רק החלק השני.</div>
+        <div class="reveal-step"><strong>מה התעודה מוסיפה:</strong> תעודה קושרת את שם השרת ואת שם ה-<span dir="ltr">DNS</span> שלו למפתח ציבורי, והקשר הזה חתום בידי <span class="term" data-term="certificate-authority">רשות אישורים (<span dir="ltr">CA</span>)</span> שהדפדפן סומך עליה.
+          כך אליס יכולה לוודא שהמפתח באמת שייך לשרת. אם מלורי מחליף את המפתח בתעודה, החתימה כבר לא מתאימה, והדפדפן מגלה זאת.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 17; <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 4–5</p>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 12, 17–19, 26–27; <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 4–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חלק א׳, שאלה 3: אבטחת אפליקציות ווב (20 נקודות)</h2>
+
+    <p><strong>א. (7 נקודות)</strong> בשרת של חנות ספרים נמצאה השורה הבאה. המשתנה <span dir="ltr">author</span> מגיע ישר מטופס החיפוש:</p>
+<pre><code>query = "SELECT title FROM books WHERE author = '" + author + "'"
+db.execute(query)</code></pre>
+    <ol>
+      <li>מה הפגם, ולמה הוא קורה?</li>
+      <li>השקפים מראים שלוש תוצאות של אותה חולשה. לאיזו מטרת אבטחה פוגעת כל אחת? משפט לכל אחת.</li>
+      <li>כתבו את השורה המתוקנת לפי ההגנה שבשקפים, והסבירו למה היא עוצרת את ההתקפה.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="46-sql-injection.html">הזרקת SQL (SQL Injection)</a>.</p>
+        <div class="reveal-step"><strong>1, הפגם:</strong> <span class="term" data-term="sql-injection">הזרקת SQL</span>. השאילתה נבנית בהדבקת מחרוזות, ולכן מה שהמשתמש מקליד נכנס לתוך טקסט הפקודה. מסד הנתונים לא יודע איזה חלק כתב המתכנת ואיזה חלק הקליד המשתמש. קלט שמכיל גרש סוגר את המחרוזת, ומה שבא אחריו מתפרש כחלק מהפקודה: הנתונים והפקודות עוברים באותו ערוץ.</div>
+        <div class="reveal-step"><strong>2, שלוש התוצאות שבשקפים:</strong>
+          <table>
+            <thead><tr><th>השקף</th><th>מה התוקף משנה</th><th>מה נפגע</th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">privilege escalation</span></td><td>תנאי שתמיד נכון, והערה שמבטלת את בדיקת הסיסמה</td><td>ההזדהות: כניסה לחשבון של אחר בלי סיסמה</td></tr>
+              <tr><td><span dir="ltr">Data exposure</span></td><td>שאילתה שנייה עם <span dir="ltr">UNION SELECT</span> מטבלת המשתמשים</td><td>הסודיות: שמות וסיסמאות מוצגים באתר</td></tr>
+              <tr><td><span dir="ltr">Denial of Service</span></td><td>פקודה נוספת אחרי נקודה-פסיק שמוחקת טבלה</td><td>הזמינות: האתר נשאר ריק</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>3, התיקון:</strong> <span class="term" data-term="parameterized-query">שאילתה עם פרמטרים</span>, כמו בשקף "mitigation":
+<pre><code>query = "SELECT title FROM books WHERE author = :param1"
+db.execute(query, {'param1': author})</code></pre>
+          מבנה השאילתה נקבע לפני שהקלט מגיע, והערך נשלח בנפרד ונכנס רק למקום השמור. גרש, תנאי או סימן הערה יהיו פשוט תווים בתוך שם מחבר מוזר, שלא יתאים לאף שורה. ההגנה היא לא לנקות את הקלט, אלא לא לתת לו להיות קוד.</div>
+        <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 2, 5–10</p>
+      </div>
+    </div>
+
+    <p><strong>ב. (7 נקודות)</strong> בדף תוצאות החיפוש של אותו אתר יש השורה הבאה. <span dir="ltr">request.q</span> היא מילת החיפוש מהכתובת (<span dir="ltr">URL</span>):</p>
+<pre><code>print "&lt;p&gt;No results for: " + request.q + "&lt;/p&gt;"</code></pre>
+    <ol>
+      <li>איזו התקפה מתאפשרת כאן, ומאיזה מבין שלושת הסוגים? נמקו.</li>
+      <li>אם אותה שורה הייתה מדפיסה תגובה של גולש שנשמרה במסד הנתונים, איזה סוג זה היה, ולמה הוא מסוכן יותר?</li>
+      <li>מה התיקון לפי השקפים: איזה טיפול, ומתי בדיוק עושים אותו? הוסיפו בדיקה אחת שעושים כשהקלט מגיע.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="50-xss-types.html">הזרקת סקריפטים בין אתרים (XSS)</a> ו-<a href="51-xss-defenses-csp.html">הגנות מפני XSS ו-CSP</a>.</p>
+        <div class="reveal-step"><strong>1:</strong> <span class="term" data-term="xss">הזרקת סקריפטים בין אתרים (<span dir="ltr">XSS</span>)</span> מסוג
+          <span class="term" data-term="reflected-xss">משתקף (<span dir="ltr">Reflected</span>)</span>. הקלט נמצא בבקשה עצמה, בכתובת, והשרת "משקף" אותו חזרה לדף בלי קידוד ובלי אימות, בדיוק כמו אתר החיפוש בהדגמה שבשקף. אם מילת החיפוש היא תגית סקריפט, הדפדפן מריץ אותה כחלק מהדף של האתר. כדי לפגוע, התוקף צריך שהקורבן יפתח כתובת שהוא הכין, למשל קישור מקוצר בהודעת פישינג.</div>
+        <div class="reveal-step"><strong>2:</strong> זה היה <span class="term" data-term="stored-xss">XSS מאוחסן (<span dir="ltr">Stored</span>)</span>: הקוד נשמר במסד הנתונים, וכל מי שנכנס לדף מקבל אותו ומריץ אותו. התוקף מזריק פעם אחת, ואף אחד לא צריך ללחוץ על קישור חשוד.</div>
+        <div class="reveal-step"><strong>3, התיקון:</strong> <span class="term" data-term="output-encoding">קידוד בפלט</span> לפי ההקשר. כאן ההקשר הוא תוכן <span dir="ltr">HTML</span>, ולכן ממירים את התווים המיוחדים לישויות <span dir="ltr">HTML</span>: <span dir="ltr">&amp;lt;</span> במקום <span dir="ltr">&lt;</span> ו-<span dir="ltr">&amp;gt;</span> במקום <span dir="ltr">&gt;</span>. עושים את זה ממש לפני שכותבים את הערך לדף, כי ההקשר שאליו כותבים קובע איזה קידוד צריך.
+          בנוסף, <span class="term" data-term="input-validation">אימות קלט</span> ברגע שהוא מגיע: למשל לוודא שמילת החיפוש מכילה רק את קבוצת התווים הצפויה. קלט לא תקין חוסמים, לא מנסים "לתקן".</div>
+        <aside class="callout callout-exam">
+          <p>XSS ושלושת הסוגים שלה נשאלו במבחן התרגול 2024, מועד ב׳ (שאלה 4), יחד עם דרכי ההתגוננות.</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 54–56, 58, 63–64</p>
+      </div>
+    </div>
+
+    <p><strong>ג. (6 נקודות)</strong> האתר מוסיף לעוגיית המושב את הדגל <span class="term" data-term="httponly">HttpOnly</span>.</p>
+    <ol>
+      <li>מבין שלוש ההשלכות של <span dir="ltr">XSS</span> שבשקף, מה הדגל עוצר ומה לא?</li>
+      <li>מפתח טוען שעכשיו האתר מוגן גם מפני <span class="term" data-term="csrf">זיוף בקשות בין אתרים (<span dir="ltr">CSRF</span>)</span>. הוא צודק? מה ההגנה שהשקפים מציעים, ולמה התוקף לא יכול פשוט לקרוא אותה?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="48-cookies.html">עוגיות HTTP</a>, <a href="51-xss-defenses-csp.html">הגנות מפני XSS</a> ו-<a href="52-csrf.html">זיוף בקשות בין אתרים (CSRF)</a>.</p>
+        <div class="reveal-step"><strong>1:</strong> עוגייה עם <span dir="ltr">HttpOnly</span> נשלחת רק בבקשות <span dir="ltr">HTTP</span>, ואין אליה גישה מ-<span dir="ltr">JavaScript</span>. לכן סקריפט שהוזרק לא יכול לקרוא את <span dir="ltr">document.cookie</span>: גניבת העוגייה נעצרת.
+          אבל שתי ההשלכות האחרות, רישום הקשות ופישינג (טופס מזויף שנוסף ל-<span dir="ltr">DOM</span>), לא צריכות לקרוא את העוגייה, ולכן הן עדיין אפשריות.</div>
+        <div class="reveal-step"><strong>2:</strong> הוא לא צודק. ב-<span dir="ltr">CSRF</span> התוקף לא קורא את העוגייה בכלל: הוא גורם לדפדפן של הקורבן לשלוח בקשה לאתר, והדפדפן מצרף את העוגייה בעצמו. <span dir="ltr">HttpOnly</span> לא משנה את זה.
+          ההגנה בשקפים היא <span class="term" data-term="csrf-token">אסימון CSRF</span>: ערך אקראי, ייחודי ולא צפוי, שנשלח עם כל טופס (למשל כשדה נסתר) והשרת בודק אותו בכל בקשה רגישה. הדפדפן לא מצרף אותו לבד.
+          התוקף לא יכול לקרוא אותו מהדף של האתר בגלל <span class="term" data-term="same-origin-policy">מדיניות אותו מקור (<span dir="ltr">SOP</span>)</span>: הדף שלו יכול לגרום לדפדפן לשלוח בקשה, אבל לא לקרוא את התשובה.</div>
+        <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 35, 40–41, 52, 60, 73, 76</p>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 2–10, 35, 40–41, 52–64, 73–76</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חלק א׳, שאלה 4: קוד מאובטח (20 נקודות)</h2>
+    <p>נתונה הפונקציה הבאה, שמקבלת שם מהמשתמש ומדפיסה אותו. הקוד קומפל ל-x86 של 32 ביט, כמו הדוגמאות בשקפים:</p>
+<pre><code>void greet(char *input) {
+    char name[16];
+    strcpy(name, input);
+    printf(name);
+}</code></pre>
+
+    <p><strong>א. (5 נקודות)</strong> מצאו שני פגמים בקוד. תנו שם לכל אחד והסבירו במשפט למה הוא מסוכן.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="60-variable-overflow.html">גלישת חוצץ וגלישת משתנה</a> ו-<a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>.</p>
+        <div class="reveal-step"><strong>פגם 1, <span class="term" data-term="buffer-overflow">גלישת חוצץ</span>:</strong> <span class="term" data-term="strcpy">strcpy</span> מעתיקה עד שמחרוזת המקור נגמרת (התו <span dir="ltr">'\0'</span>), ואין לה שום מידע על גודל היעד. קלט ארוך מ-16 תווים ממשיך להיכתב מעבר לסוף <span dir="ltr">name</span>, על מה שיושב אחריו במחסנית.</div>
+        <div class="reveal-step"><strong>פגם 2, <span class="term" data-term="format-string">פגיעות מחרוזת פורמט</span>:</strong> <span dir="ltr">printf(name)</span> משתמשת בקלט של המשתמש עצמו כמחרוזת הפורמט. השקפים מסמנים את השורה הזו כבאג (בקוד של <span dir="ltr">readPIN</span>), ואומרים שאפשר להשתמש ב"באג של <span dir="ltr">printf</span>" כדי להדליף מידע מהזיכרון.</div>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 5–6, 27, 51</p>
+      </div>
+    </div>
+
+    <p><strong>ב. (6 נקודות)</strong> ציירו את <span class="term" data-term="stack-frame">מסגרת המחסנית</span> של <span dir="ltr">greet</span>, מהכתובת הנמוכה לגבוהה (בלי הגנות). מה דורס קלט ארוך מאוד, ובאיזה סדר? ומה קורה ברגע שהפונקציה חוזרת?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="61-stack-frames-x86.html">המחסנית וקריאה לפונקציה ב-x86</a> ו-<a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>.</p>
+        <div class="reveal-step"><strong>המסגרת:</strong>
+          <table>
+            <thead><tr><th>מיקום</th><th>מה יושב שם</th><th>מי שם אותו</th></tr></thead>
+            <tbody>
+              <tr><td>הכי גבוה</td><td>הארגומנט <span dir="ltr">input</span> (ב-<span dir="ltr">[EBP+8]</span>)</td><td>הפונקציה הקוראת, לפני <span dir="ltr">CALL</span></td></tr>
+              <tr><td></td><td><span class="term" data-term="return-address">כתובת החזרה</span></td><td>הפקודה <span dir="ltr">CALL</span>, שדוחפת את כתובת הפקודה שאחריה</td></tr>
+              <tr><td></td><td><span dir="ltr">EBP</span> הקודם (מצביע הבסיס השמור)</td><td><span dir="ltr">greet</span> עצמה, בתחילתה</td></tr>
+              <tr><td>הכי נמוך</td><td>החוצץ <span dir="ltr">name[16]</span></td><td><span dir="ltr">greet</span>, שמקצה את המשתנים המקומיים (<span dir="ltr">sub esp</span>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>הגלישה:</strong> המחסנית גדלה לכיוון כתובות נמוכות, אבל ההעתקה לחוצץ כותבת כלפי מעלה. לכן קלט ארוך ממלא את <span dir="ltr">name</span>, ממשיך ל-<span dir="ltr">EBP</span> השמור, ואחריו לכתובת החזרה. (כמה בתים בדיוק מפרידים בין החוצץ לכתובת החזרה תלוי בקומפילציה.)</div>
+        <div class="reveal-step"><strong>ברגע החזרה:</strong> המעבד קופץ לכתובת שנכתבה במקום כתובת החזרה. אם זה זבל, כנראה אין שם כלום בזיכרון: תקלת דף, ומערכת ההפעלה הורגת את התוכנית בשגיאת סגמנטציה. זה ה"מצב המוזר" שבשקף. ואם התוקף בחר את הכתובת, הוא קובע לאן התוכנית תקפוץ.</div>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 18–28</p>
+      </div>
+    </div>
+
+    <p><strong>ג. (4 נקודות)</strong> כתבו את שורת ההעתקה המתוקנת לפי השקפים, והסבירו מה צריך להשתנות בשורת ההדפסה.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרקים <a href="63-why-defense-is-hard.html">למה הגנה קשה</a> ו-<a href="65-aslr-dep-sandbox.html">ASLR, DEP וארגז חול</a>.</p>
+        <div class="reveal-step"><strong>ההעתקה:</strong> לפי רשימת ההגנות שבשקף, בסקירת קוד מאובטח מחליפים את <span dir="ltr">strcpy</span> ב-<span dir="ltr">strncpy</span>, שמקבלת מספר מרבי של תווים להעתקה, לפי גודל החוצץ:
+<pre><code>strncpy(name, input, sizeof(name) - 1);</code></pre>
+          זה אותו רעיון כמו בקוד המתוקן שבשקף, שהחליף את <span dir="ltr">gets</span> ב-<span dir="ltr">fgets</span> עם גודל החוצץ: הפונקציה יודעת איפה היעד נגמר ולא כותבת מעבר לו.</div>
+        <div class="reveal-step"><strong>ההדפסה:</strong> השקפים מסמנים את <span dir="ltr">printf(buffer)</span> כבאג, כי הקלט של המשתמש משמש בה כמחרוזת הפורמט. התיקון: הקלט צריך לעבור ל-<span dir="ltr">printf</span> כנתון בלבד, ומחרוזת הפורמט צריכה להיות קבועה, של המתכנת.</div>
+        <details class="ext-box">
+          <summary>הרחבה — לא מהשקפים</summary>
+          <p>הכתיבה המקובלת של שתי השורות. <span dir="ltr">strncpy</span> לא מוסיפה תו סיום כשהמקור ארוך מהגבול, ולכן שמים אותו בעצמנו:</p>
+<pre><code>strncpy(name, input, sizeof(name) - 1);
+name[sizeof(name) - 1] = '\0';
+printf("%s", name);</code></pre>
+        </details>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 27, 37–38, 61</p>
+      </div>
+    </div>
+
+    <p><strong>ד. (5 נקודות)</strong> התוכנית (בגרסה הפגיעה) קומפלה ב-<span dir="ltr">gcc</span> עם הגדרות ברירת המחדל. האם החוצץ <span dir="ltr">name</span> מוגן ב<span class="term" data-term="stack-canary">קנרית מחסנית</span> לפי השקף? איפה הקנרית יושבת ומתי בודקים אותה?
+      ולמה השורה <span dir="ltr">printf(name)</span> מחלישה את ההגנה הזו?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="64-stack-canary-safe-stack.html">קנרית מחסנית ומחסנית בטוחה</a>.</p>
+        <div class="reveal-step"><strong>האם מוגן:</strong> לפי השקף, קנריות הן ברירת המחדל ב-<span dir="ltr">gcc</span>, אבל רק לחוצצים גדולים מ-8 בתים. <span dir="ltr">name</span> הוא 16 בתים, ולכן הוא מוגן. (את כל החוצצים מגינים עם הדגל <span dir="ltr">-fstack-protector-all</span>.)</div>
+        <div class="reveal-step"><strong>איפה ומתי:</strong> הקנרית היא ערך ידוע (אקראי) בין החוצץ לכתובת החזרה. בציור שבשקף, מלמטה למעלה: החוצץ, הקנרית, <span dir="ltr">BP</span> השמור, <span dir="ltr">IP</span> השמור. גלישה חייבת לדרוס את הקנרית קודם. רגע לפני שהפונקציה חוזרת משווים אותה לערך השמור; אם היא השתנתה, התוכנית נעצרת (בהדגמה: <span dir="ltr">stack smashing detected</span> ו-<span dir="ltr">abort</span>) ולא קופצת לכתובת הדרוסה.</div>
+        <div class="reveal-step"><strong>למה printf מחליש אותה:</strong> הקנרית בטוחה רק כל עוד הערך שלה סודי. לפי השקף, תוקף יכול להדליף את הקנרית בתרגיל אחר, למשל בבאג של <span dir="ltr">printf</span>. אם הוא יודע את הערך, הוא כותב בגלישה בדיוק אותו ערך במקום הקנרית, והבדיקה עוברת. כאן שני הבאגים נמצאים באותה פונקציה.</div>
+        <aside class="callout callout-exam">
+          <p>המושג Canaries נשאל בחלק המושגים במבחן התרגול 2024, מועד ב׳, ואמצעי המגננה נגד גלישה במחסנית נשאלו במבחן התרגול לדוגמה (שאלה 4).</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 45, 47, 49–51</p>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 5–6, 18–28, 37–38, 45–51, 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: מושגים (40 נקודות)</h2>
+    <p>
+      בחרו 4 מתוך 6 המושגים, והסבירו כל אחד בפרוטרוט: לאיזה נושא הוא שייך, מה הוא, ומה הקשר שלו לאבטחת מידע (10 נקודות לכל מושג).
+      ברמה הבינונית כל מושג בא גם עם השוואה קצרה, בסוגריים.
+    </p>
+
+    <p><strong>1. פונקציה חד-כיוונית עם דלת סתרים</strong> (ומה ההבדל בינה לבין פונקציה חד-כיוונית רגילה)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="20-rsa-encryption.html">הצפנת RSA</a>.</p>
+        <div class="reveal-step"><strong>נושא:</strong> הצפנה אסימטרית (קריפטוגרפיה 3).</div>
+        <div class="reveal-step"><strong>מה זה:</strong> <span class="term" data-term="one-way-function">פונקציה חד-כיוונית</span> קל לחשב (את <span dir="ltr">f(x)</span> מתוך <span dir="ltr">x</span>) וקשה להפוך. <span class="term" data-term="trapdoor-one-way-function">פונקציה חד-כיוונית עם דלת סתרים</span> היא פונקציה חד-כיוונית שאפשר בכל זאת להפוך בקלות בעזרת פיסת מידע נוספת, מידע הסתרים. בציור שבשקף: קל לנעול, קשה לפתוח, אלא אם יש לך את המפתח.</div>
+        <div class="reveal-step"><strong>הקשר לאבטחה, וההבדל:</strong> פונקציה שאף אחד לא יכול להפוך לא עוזרת להצפנה, כי גם מקבלת ההודעה צריכה לפענח. דלת הסתרים פותרת את זה: כל אחד מצפין עם <span class="term" data-term="public-key">המפתח הציבורי</span>, ורק מי שמחזיקה את מידע הסתרים, <span class="term" data-term="private-key">המפתח הפרטי</span>, מפענחת. ב-<span dir="ltr">RSA</span> מידע הסתרים הוא <span dir="ltr">d</span>, ומי שמפרק את <span dir="ltr">n</span> ל-<span dir="ltr">p · q</span> יכול לחשב אותו.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 23–26, 28</p>
+      </div>
+    </div>
+
+    <p><strong>2. מדיניות אבטחת תוכן (CSP)</strong> (ומה ההבדל בינה לבין קידוד בפלט)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="51-xss-defenses-csp.html">הגנות מפני XSS ומדיניות אבטחת תוכן (CSP)</a>.</p>
+        <div class="reveal-step"><strong>נושא:</strong> אבטחת אפליקציות ווב, הגנה מפני <span dir="ltr">XSS</span>.</div>
+        <div class="reveal-step"><strong>מה זה:</strong> <span class="term" data-term="csp">מדיניות אבטחת תוכן (<span dir="ltr">Content Security Policy</span>)</span> היא כותרת <span dir="ltr">HTTP</span> שהאתר שולח, והדפדפן אוכף אותה: הוא טוען ומריץ רק תוכן ממקורות שהמדיניות מתירה, למשל <span dir="ltr">default-src 'self'</span>. לפי השקף, עם <span dir="ltr">default-src</span> או <span dir="ltr">script-src</span> הדפדפן לא מריץ סקריפטים מוטמעים ולא <span dir="ltr">eval()</span>.</div>
+        <div class="reveal-step"><strong>ההבדל מקידוד בפלט:</strong> קידוד בפלט, בשרת, מונע את ההזרקה עצמה: הקלט לא מתפרש כקוד. <span dir="ltr">CSP</span> עובדת בדפדפן ומצמצמת את הנזק גם אם ההזרקה הצליחה: הסקריפט שהוזרק לדף הוא סקריפט מוטמע, והדפדפן מסרב להריץ אותו. בשקף שתיהן ברשימת שלוש ההגנות, יחד עם עוגיות <span dir="ltr">HttpOnly</span>.</div>
+        <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 60, 63, 65–67</p>
+      </div>
+    </div>
+
+    <p><strong>3. ASLR</strong> (ומה משותף לו ולקנרית המחסנית)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="65-aslr-dep-sandbox.html">ASLR, DEP וארגז חול</a>.</p>
+        <div class="reveal-step"><strong>נושא:</strong> קוד מאובטח, הגנות מפני ניצול גלישת חוצץ.</div>
+        <div class="reveal-step"><strong>מה זה:</strong> <span class="term" data-term="aslr">ערבול מבנה מרחב הכתובות (<span dir="ltr">ASLR</span>)</span> מזיז באקראי, בכל הרצה, את המיקום של חלקי התוכנית בזיכרון: הקוד, הנתונים, הערימה, הספריות המשותפות והמחסנית. התוקף כבר לא יודע לאן לקפוץ, וניחוש שגוי פשוט מקריס את התוכנית. לפי השקף זה זול מאוד ולכן נפוץ, וחזק במיוחד ב-64 ביט, שבו מרחב הכתובות ענק.</div>
+        <div class="reveal-step"><strong>המשותף לקנרית:</strong> שתי ההגנות תלויות בסוד: ערך הקנרית, או המיקומים בזיכרון. ASLR נשען לפי השקף על שתי הנחות: אין דליפה של כתובות, וטווח הערבול גדול מספיק (אחרת ניסוי וטעייה שובר אותו). באג שמדליף מידע מהזיכרון שובר את שתיהן. ושתיהן לא מתקנות את הבאג עצמו: הן מונעות את הניצול.</div>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 50–51, 56–59</p>
+      </div>
+    </div>
+
+    <p><strong>4. קובץ setuid</strong> (ולמה קובץ setuid root מסוכן במיוחד)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="69-setuid-and-chroot.html">החלפת זהות וכלא chroot</a>.</p>
+        <div class="reveal-step"><strong>נושא:</strong> אבטחת מערכת ההפעלה, הפרדת הרשאות ביוניקס.</div>
+        <div class="reveal-step"><strong>מה זה:</strong> <span class="term" data-term="setuid-binary">קובץ setuid</span> הוא קובץ הרצה שמסומן בסיבית מיוחדת בהרשאות. כשמריצים אותו, ה-<span dir="ltr">UID</span> של התהליך נקבע לזה של בעלי הקובץ, לא של מי שהריץ אותו. הדוגמה בשקף: <span dir="ltr">su</span> ו-<span dir="ltr">sudo</span>, שהם בדרך כלל setuid root. כך משתמש רגיל מקבל תהליך שרץ כ-root, והתוכנית חייבת לבדוק בעצמה למי מותר מה.</div>
+        <div class="reveal-step"><strong>למה מסוכן:</strong> מי שמפעיל את התוכנית הוא התוקף, והתהליך יורש ממנו משתני סביבה ומתארי קבצים שבשליטתו. גם הספריות שהתוכנית משתמשת בהן לא תמיד "פרנואידיות" מספיק. לכן כל באג בתוכנית כזו הוא דרך ל<span class="term" data-term="privilege-escalation">הסלמת הרשאות</span>. הדוגמה ההיסטורית בשקף: העברת <span dir="ltr">$LD_PRELOAD</span>.</div>
+        <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 20–22</p>
+      </div>
+    </div>
+
+    <p><strong>5. וירוס פולימורפי</strong> (ואיך האנטי-וירוס ענה עליו)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="77-polymorphic-metamorphic.html">וירוסים פולימורפיים ומטמורפיים</a>.</p>
+        <div class="reveal-step"><strong>נושא:</strong> נוזקות ואנטי-וירוס, דרכי הסתתרות.</div>
+        <div class="reveal-step"><strong>מה זה:</strong> <span class="term" data-term="polymorphic-virus">וירוס פולימורפי</span> משנה את המבנה שלו מעותק לעותק, והפעולה נשארת אותה פעולה. דרך אחת לפי השקף: לשמור את הווירוס מוצפן, עם מפתח אחר לכל עותק. מפתחות שונים נותנים תוצאות שונות לגמרי, ולכן לא נשאר דמיון שאפשר לבנות ממנו <span class="term" data-term="static-signature">חתימה סטטית</span>.</div>
+        <div class="reveal-step"><strong>התשובה של האנטי-וירוס:</strong> וירוס מוצפן חייב <span class="term" data-term="packer">packer</span> גלוי שמפענח אותו. אפשר לחתום עליו, אבל הוא קטן ועושה פעולה סטנדרטית, ולכן זה גורר הרבה התראות שווא. התשובה החזקה יותר בשקף: לחתום על התהליך בזיכרון, אחרי שה-packer כבר פענח אותו. כדי לרוץ, קוד חייב להיות קוד, ושם הצורה האמיתית שלו גלויה.</div>
+        <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 34–38</p>
+      </div>
+    </div>
+
+    <p><strong>6. רשות אישורים (CA)</strong> (ומה קורה כשתוקף משנה את המפתח שבתעודה)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">פתרון שלנו, לא מהשקפים</button>
+      <div class="reveal-body" hidden>
+        <p>נלמד בפרק <a href="40-https-certificates.html">HTTPS ותעודות דיגיטליות</a>.</p>
+        <div class="reveal-step"><strong>נושא:</strong> אבטחת רשת, <span dir="ltr">HTTPS</span> ו-<span dir="ltr">TLS</span>; ההגנה מפני האדם שבאמצע.</div>
+        <div class="reveal-step"><strong>מה זה:</strong> רשות אישורים חותמת על תעודות. תעודה היא צירוף של שם השרת ומפתח ציבורי (בשקף גם שם ה-<span dir="ltr">DNS</span>), חתום בידי רשות אישורים מהימנה. האמון מתחיל ב<span class="term" data-term="root-ca">רשויות שורש</span> שהדפדפן כבר סומך עליהן, וממשיך ב<span class="term" data-term="chain-of-trust">שרשרת אמון</span>: כל תעודה חתומה בידי הקודמת, עד תעודת האתר. מספיק שחוליה אחת לא מתאמתת, והתעודה נדחית.</div>
+        <div class="reveal-step"><strong>כשתוקף משנה את המפתח:</strong> החתימה של הרשות כבר לא מתאימה לתוכן התעודה, והדפדפן מגלה זאת. בלי המפתח הפרטי של הרשות התוקף לא יכול לחתום מחדש. לכן מי ששולט ברשימת רשויות השורש במחשב שולט באמון, כמו במקרה Superfish שבשקפים.</div>
+        <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 5–7, 9; <span dir="ltr">intro.pdf</span>, עמ׳ 20</p>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 23–28; <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 60–67; <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 50–59; <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 20–22; <span dir="ltr">malware.pdf</span>, עמ׳ 34–38; <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 5–9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. חלק ג׳: בדקו את עצמכם</h2>
+    <p>שמונה שאלות אמריקאיות, ברמה בינונית: לחשב, להשוות ולהחיל כלל על מקרה חדש. ענו על כולן, הגישו, וקראו את ההסבר מתחת לכל שאלה.</p>
+    <div class="exam">
+      <ol class="exam-q-list">
+        <li class="exam-q">
+          <h3 class="exam-q-title">1. לקובץ <span dir="ltr">report.txt</span> ההרשאות <span dir="ltr">750</span>. הבעלים הוא <span dir="ltr">dana</span> והקבוצה היא <span dir="ltr">staff</span>. המשתמש <span dir="ltr">yossi</span> חבר בקבוצה <span dir="ltr">staff</span> ורוצה לשנות את הקובץ. מה יקרה?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="7 שייך לבעלים בלבד. yossi אינו הבעלים, ולכן נבדקת הספרה של הקבוצה.">הוא יכול לכתוב, כי 7 נותן קריאה, כתיבה והרצה</button></li>
+            <li><button data-correct="true" data-feedback="נכון. הספרות לפי הסדר: בעלים 7 (rwx), קבוצה 5 (r-x, כלומר 4+1), אחרים 0. לקבוצה יש קריאה והרצה, בלי כתיבה.">הוא לא יכול לכתוב; הוא יכול רק לקרוא ולהריץ</button></li>
+            <li><button data-feedback="0 היא הספרה של כל השאר (others). yossi חבר בקבוצה, ולכן הספרה שלו היא 5.">אין לו שום גישה, כי הספרה האחרונה היא 0</button></li>
+            <li><button data-feedback="root אכן עוקף את רוב הבדיקות, אבל השאלה היא מה מותר ל-yossi, והספרה של הקבוצה כבר עונה עליה: קריאה והרצה.">רק root יכול לקרוא את הקובץ</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">2. דף נטען מהכתובת <span dir="ltr">http://shop.example.com/cart</span>. איזו מהכתובות הבאות היא מאותו <span class="term" data-term="origin">מקור (<span dir="ltr">origin</span>)</span>, כך שסקריפט בדף יוכל לקרוא אותה?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="הפרוטוקול שונה (https מול http), ולכן זה מקור אחר.">https://shop.example.com/cart</button></li>
+            <li><button data-feedback="הפורט שונה (8080 מול 80 של http), ולכן זה מקור אחר.">http://shop.example.com:8080/cart</button></li>
+            <li><button data-feedback="שם השרת שונה: example.com אינו shop.example.com. נדרשת התאמה מדויקת.">http://example.com/cart</button></li>
+            <li><button data-correct="true" data-feedback="נכון. המקור הוא פרוטוקול + שרת + פורט, ושלושתם זהים. הנתיב והפרמטרים לא נחשבים.">http://shop.example.com/account/orders?id=7</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">3. ב<span class="term" data-term="firewall-policy">מדיניות חומת אש</span>, כלל 1 הוא <span dir="ltr">any / any / any → deny</span>, וכלל 2 הוא <span dir="ltr">any / our-web-site / TCP 80 → allow</span>. הכללים נקראים מלמעלה למטה. מה יקרה לחבילה מבחוץ אל האתר בפורט 80?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="כלל 2 מתאים לחבילה, אבל לא מגיעים אליו: כלל 1 מתאים לכל חבילה ונבדק קודם.">תעבור, כי כלל 2 מתיר אותה במפורש</button></li>
+            <li><button data-correct="true" data-feedback="נכון. any/any/any מתאים לכל חבילה, ולכן הוא תופס הכול לפני כלל 2. כלל הניקוי צריך לעמוד בסוף הטבלה, מתחת לכללים הספציפיים.">תיזרק בכלל 1, וכלל 2 אף פעם לא יופעל</button></li>
+            <li><button data-feedback="בשאלה נאמר שהכללים נקראים מלמעלה למטה, כלומר הכלל הראשון שמתאים קובע. לכן הסדר חשוב, ולא מידת הפירוט של הכלל.">תעבור, כי הכלל הספציפי יותר תמיד מנצח</button></li>
+            <li><button data-feedback="כלל 1 מתאים לחבילה (any בכל עמודה), ולכן היא לא מגיעה לסוף הטבלה בלי החלטה.">תיזרק רק אם אין אחרי כלל 2 כלל ניקוי</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">4. אליס גולשת דרך <span class="term" data-term="tor">Tor</span> לאתר שעובד ב-<span dir="ltr">HTTP</span> רגיל, בלי <span dir="ltr">HTTPS</span>. מי יכול לקרוא את תוכן הבקשה שלה?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="רק הקישורים בתוך Tor מוצפנים. הקישור מהצומת האחרון ליעד עובר בגלוי.">אף אחד, כי Tor מצפין את כל הדרך</button></li>
+            <li><button data-feedback="הצומת הראשון מכיר את אליס, אבל אצלו התוכן עדיין עטוף בשכבות שהוא לא יכול לפתוח.">הצומת הראשון, כי הוא מכיר את אליס</button></li>
+            <li><button data-correct="true" data-feedback="נכון. אחרי שהצומת האחרון מקלף את השכבה האחרונה, הבקשה ממשיכה ליעד בגלוי. Tor מסתיר מי שולח, לא את התוכן בקישור האחרון.">הצומת האחרון, וכל מי שמאזין לקישור ממנו לאתר</button></li>
+            <li><button data-feedback="כל צומת מחזיק מפתח אחד בלבד ומקלף שכבה אחת. רק בסוף המסלול התוכן גלוי.">כל שלושת הצמתים</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">5. כדי לחסוך מקום, מפתח קוצץ את הגיבוב של כל קובץ ל-64 ביט, ומסביר: &quot;כדי למצוא שני קבצים עם אותו תג, תוקף יצטרך בערך 2<sup>64</sup> ניסיונות, וזה מספיק&quot;. מה הטעות בטיעון?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="2 בחזקת 64 הוא מספר התגים האפשריים, וזה המחיר של מציאת קובץ שמתאים לתג אחד מסוים. אבל התוקף מחפש כל זוג שמתנגש, ואז מספר הזוגות גדל מהר הרבה יותר ממספר הקבצים.">אין טעות: יש 2 בחזקת 64 תגים, אז צריך בערך כל כך הרבה ניסיונות</button></li>
+            <li><button data-correct="true" data-feedback="נכון. התוקף לא מחפש התאמה לתג קבוע אלא כל זוג שמתנגש, ולכן מספיק בערך השורש של מספר התגים: 2 בחזקת 32. זו כבר כמות שמחשב רגיל מגיע אליה.">התוקף מחפש כל זוג שמתנגש, ולכן מספיקים בערך 2<sup>32</sup> קבצים, הרבה פחות</button></li>
+            <li><button data-feedback="החשבון עדיין בחזקות של 2: חצי מהעבודה היה 2 בחזקת 63, וזה כמעט אותו דבר. השינוי האמיתי הוא חצי מהמעריך, כי מחפשים זוג כלשהו.">הטעות קטנה: צריך רק חצי, כלומר בערך 2<sup>63</sup></button></li>
+            <li><button data-feedback="אורך הקובץ לא משנה את מספר התגים האפשריים. מה שקובע הוא אורך הפלט, 64 ביט, והעובדה שמחפשים זוג כלשהו.">הטעות היא שהמחיר תלוי באורך הקבצים, לא באורך התג</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">6. ב-<span dir="ltr">RSA</span> עם <span dir="ltr">p = 5</span> ו-<span dir="ltr">q = 11</span> מתקבל <span dir="ltr">φ(n) = 40</span>. איזה מהמספרים הבאים יכול לשמש מעריך ציבורי <span dir="ltr">e</span>?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="4 מחלק את 40, ולכן הוא לא זר ל-φ(n).">4</button></li>
+            <li><button data-feedback="5 מחלק את 40 (40 = 5 · 8), ולכן אין לו הופכי מודולו 40.">5</button></li>
+            <li><button data-feedback="10 מחלק את 40, ולכן הוא לא זר ל-φ(n).">10</button></li>
+            <li><button data-correct="true" data-feedback="נכון. 3 לא מחלק את 40 ואין להם מחלק משותף, ולכן הוא זר ל-φ(n), כפי שהשקף דורש. (d יהיה 27, כי 3 · 27 = 81 = 2 · 40 + 1.)">3</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">7. תוקף מחובר לאותה רשת מקומית כמו הקורבן, דרך מתג. הוא רוצה לא רק לקרוא אלא גם לשנות את החבילות שעוברות בין הקורבן לנתב. מה ישיג לו את זה?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="מצב מתירני רק מאפשר לכרטיס לקבל מסגרות שלא נשלחו אליו. הוא לא שולח ולא משנה כלום: זה כלי של מאזין. וגם מאחורי מתג, המסגרות של הקורבן בכלל לא מגיעות אליו.">להעביר את כרטיס הרשת שלו ל<span class="term" data-term="promiscuous-mode">מצב מתירני</span></button></li>
+            <li><button data-feedback="הצפת MAC מכריחה את המתג להתנהג כמו רכזת, כך שהתוקף רואה את התעבורה. אבל החבילות עדיין עוברות ישר בין הקורבן לנתב, ולא דרכו, אז הוא יכול רק להאזין, לא לשנות.">הצפת MAC, כך שהמתג ישלח את כל התעבורה לכל הפורטים</button></li>
+            <li><button data-correct="true" data-feedback="נכון. ARP מאמין לכל מי שעונה. מי שעונה בשם הנתב מקבל את התעבורה של הקורבן, ויכול לשנות אותה לפני שהוא מעביר אותה הלאה: הוא הופך לאדם שבאמצע."><span class="term" data-term="arp-poisoning">הרעלת ARP</span>, כך שהקורבן ישלח אליו את מה שמיועד לנתב</button></li>
+          </ul>
+        </li>
+        <li class="exam-q">
+          <h3 class="exam-q-title">8. חברת אנטי-וירוס רוצה לתפוס וירוסים שנשמרים מוצפנים, עם מפתח אחר לכל עותק. היא מחליטה לסמן כל קובץ שמתחיל בקטע קוד קטן שמפענח את שאר הקובץ. מה יקרה?</h3>
+          <ul class="quiz-opts exam-opts">
+            <li><button data-feedback="הכלל אכן יתפוס את ה-packer, אבל פענוח הוא פעולה רגילה שגם תוכנות תמימות עושות. הכלל לא מבחין ביניהן.">הבעיה נפתרה: כל וירוס מוצפן נתפס, בלי תופעות לוואי</button></li>
+            <li><button data-correct="true" data-feedback="נכון. ה-packer הוא החלק הגלוי היחיד, ולכן אפשר לזהות אותו. אבל הוא קטן ועושה פעולת פענוח סטנדרטית, אז גם תוכנות רגילות יסומנו: הרבה התראות שווא. לכן עדיף לבדוק את הקוד בזיכרון, אחרי שפוענח.">הווירוסים ייתפסו, אבל גם הרבה תוכנות תמימות שמפענחות משהו, כלומר הרבה <span class="term" data-term="false-positive">התראות שווא</span></button></li>
+            <li><button data-feedback="ה-packer לא יכול להיות מוצפן: הוא זה שמפענח את השאר, ולכן הוא חייב להיות קוד גלוי שאפשר להריץ.">שום וירוס לא ייתפס, כי גם קטע הפענוח מוצפן</button></li>
+            <li><button data-feedback="הגוף המוצפן נראה שונה לגמרי בכל עותק, כי המפתח שונה. אין בו צורה קבועה לחתום עליה, וזו בדיוק המטרה של ההצפנה.">עדיף לחתום על הגוף המוצפן, כי הוא זהה בכל העותקים</button></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 11–12; <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 18; <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7–9, 37, 39; <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 9, 13; <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 26; <span dir="ltr">n1-network.pdf</span>, עמ׳ 13–20; <span dir="ltr">malware.pdf</span>, עמ׳ 35–38</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

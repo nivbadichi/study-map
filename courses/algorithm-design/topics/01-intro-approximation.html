@@ -214,74 +214,74 @@
     <h2>7. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">לפי ההגדרה בשקפים, מתי בעיה שייכת למחלקה <span dir="ltr">P</span>?</p>
+      <p class="quiz-q">בעיה חדשה <span dir="ltr">Q</span>: אם מישהו נותן פתרון מוצע למופע, אפשר לבדוק בזמן פולינומי אם הוא נכון. אבל אף אחד לא מכיר אלגוריתם פולינומי שמוצא פתרון. מה אפשר לקבוע בוודאות לפי ההגדרות?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. קיים אלגוריתם שפותר אותה בזמן O(n^k), כש-k קבוע.">כשקיים אלגוריתם שפותר אותה בזמן פולינומי</button></li>
-        <li><button data-feedback="זו ההגדרה של NP: שם מספיק לוודא פתרון. ב-P צריך לפתור.">כשקיים אלגוריתם שמוודא כל פתרון בזמן פולינומי</button></li>
-        <li><button data-feedback="לא. כל בעיה ב-NP ניתנת לרדוקציה ל-SAT; זו התכונה של SAT כבעיה NP-קשה, לא הגדרה של P.">כשהיא ניתנת לרדוקציה ל-SAT</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בדיקה מהירה של פתרון נתון היא בדיוק ההגדרה של NP. העובדה שלא מכירים אלגוריתם שפותר מהר לא מוכיחה שאין כזה, ולכן השאלה אם Q ב-P נשארת פתוחה, כמו אצל SAT.">ש-<span dir="ltr">Q</span> ב-<span dir="ltr">NP</span>, ולא ידוע אם היא ב-<span dir="ltr">P</span></button></li>
+        <li><button data-feedback="לא. P ו-NP לא מוציאות זו את זו: מסלולים קצרים ביותר נמצאת בשתיהן. וזה שאף אחד לא מכיר אלגוריתם מהיר לא מוכיח שאין כזה.">ש-<span dir="ltr">Q</span> ב-<span dir="ltr">NP</span>, ולכן היא לא ב-<span dir="ltr">P</span></button></li>
+        <li><button data-feedback="זו בדיוק הקפיצה שההגדרות לא מרשות. לוודא פתרון נתון זה לא למצוא אותו; ב-P צריך אלגוריתם שפותר, וכאן אין לנו כזה.">ש-<span dir="ltr">Q</span> ב-<span dir="ltr">P</span>, כי אם אפשר לבדוק פתרון מהר אפשר גם למצוא אותו מהר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה ההבדל המרכזי בין ההגדרה של <span dir="ltr">NP</span> להגדרה של <span dir="ltr">P</span>?</p>
+      <p class="quiz-q">סטודנט רוצה להראות שבעיה חדשה <span dir="ltr">B</span> קשה לפחות כמו <span dir="ltr">SAT</span>. הוא בונה רדוקציה פולינומית <strong>מ-<span dir="ltr">B</span> אל <span dir="ltr">SAT</span></strong>. האם הוא הראה את מה שרצה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. בשתי ההגדרות הזמן הוא פולינומי. ההבדל הוא במה שהאלגוריתם עושה.">ב-NP זמן הריצה מעריכי</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ב-P האלגוריתם פותר; ב-NP הוא מוודא (verifies) כל פתרון למופע בזמן פולינומי.">ב-NP צריך רק לוודא פתרון נתון, לא למצוא אותו</button></li>
-        <li><button data-feedback="לא. השקף אומר ש-Shortest-Paths נמצאת גם ב-P וגם ב-NP.">בעיה ב-P לעולם לא נמצאת ב-NP</button></li>
+        <li><button data-feedback="לא. לרדוקציה יש כיוון: רדוקציה מ-A ל-B מראה ש-A 'קלה' יותר מ-B, לא שהן קשות באותה מידה.">כן, רדוקציה בכל כיוון מראה שהבעיות קשות באותה מידה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי התרשים, רדוקציה מ-B ל-SAT הופכת אלגוריתם מהיר ל-SAT לאלגוריתם מהיר ל-B, כלומר B 'קלה' יותר. כדי לומר ש-B קשה צריך שאלגוריתם מהיר ל-B ייתן אלגוריתם מהיר ל-SAT, כלומר רדוקציה בכיוון ההפוך.">לא. הוא הראה ש-<span dir="ltr">B</span> לא קשה יותר מ-<span dir="ltr">SAT</span>; לשם מה שרצה צריך רדוקציה מ-<span dir="ltr">SAT</span> אל <span dir="ltr">B</span></button></li>
+        <li><button data-feedback="זה נכון לכל בעיה ב-NP, ולכן זה דווקא לא אומר כלום על הקושי של B. זו התכונה שהופכת את SAT לקשה, לא את B.">כן, כי כל בעיה ב-<span dir="ltr">NP</span> ניתנת לרדוקציה ל-<span dir="ltr">SAT</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו מהטענות הבאות על <span dir="ltr">SAT</span> השקפים משאירים כשאלה פתוחה?</p>
+      <p class="quiz-q">נתונה המרה <span dir="ltr">f</span> שהופכת כל מופע של <span dir="ltr">A</span> למופע של <span dir="ltr">B</span> עם אותה תשובה, אבל ההמרה עצמה לוקחת זמן מעריכי. ל-<span dir="ltr">B</span> יש אלגוריתם פולינומי. מה נובע לגבי <span dir="ltr">A</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="השקף קובע זאת: SAT is in NP.">ש-SAT ב-NP</button></li>
-        <li><button data-feedback="השקף קובע זאת: SAT is NP-hard.">ש-SAT היא NP-קשה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בענן כתוב SAT in P? עם סימן שאלה.">ש-SAT ב-P</button></li>
+        <li><button data-feedback="שמירת התשובה היא רק אחד משני התנאים. הרכבה של המרה מעריכית ואלגוריתם פולינומי לוקחת זמן מעריכי.">יש ל-<span dir="ltr">A</span> אלגוריתם פולינומי, כי התשובות נשמרות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האלגוריתם המורכב בתרשים מריץ קודם את ההמרה. אם היא מעריכית, גם הכול מעריכי, ואין מסקנה על A.">לא נובע ש-<span dir="ltr">A</span> פולינומית: התנאי שההמרה פולינומית לא מתקיים</button></li>
+        <li><button data-feedback="גם זה לא נובע. ההמרה לא עומדת בהגדרה של רדוקציה פולינומית, ולכן אין ממנה מסקנה בשום כיוון.">ש-<span dir="ltr">A</span> קשה יותר מ-<span dir="ltr">B</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בנוסחה מהשקף, <span dir="ltr">φ = ((x1 ⟹ x2) ∨ ¬((¬x1 ⟺ x3) ∨ x4)) ∧ ¬x2</span>, מציבים <span dir="ltr">x2 = 1</span> (ושאר המשתנים כרצונכם). מה יוצא?</p>
+      <p class="quiz-q">המרה פולינומית <span dir="ltr">f</span> מ-<span dir="ltr">A</span> ל-<span dir="ltr">B</span> הופכת כל מופע 'כן' של <span dir="ltr">A</span> למופע 'כן' של <span dir="ltr">B</span>, אבל גם כמה מופעי 'לא' של <span dir="ltr">A</span> הופכים למופעי 'כן'. מה ישתבש אם נשתמש בה כמו בתרשים?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. הנוסחה היא AND עם ¬x2, ו-¬1 = 0, אז כל הנוסחה 0 בלי קשר לשאר המשתנים.">0, תמיד</button></li>
-        <li><button data-feedback="לא. החלק האחרון הוא ∧ ¬x2, ו-¬1 = 0. AND עם 0 נותן 0.">1, תמיד</button></li>
-        <li><button data-feedback="לא. החלק האחרון, ∧ ¬x2, כבר קובע את התוצאה, אז שאר המשתנים לא משנים.">תלוי בערכים של x1, x3, x4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התנאי השני דורש 'אם ורק אם'. כאן מופע 'לא' של A יכול להפוך ל-β שהתשובה עליו 'כן', והאלגוריתם של B יענה 'כן', כלומר תשובה שגויה ל-α.">על חלק ממופעי 'לא' של <span dir="ltr">A</span> האלגוריתם המורכב יענה 'כן'</button></li>
+        <li><button data-feedback="זה חצי מהתנאי. אלגוריתם הכרעה צריך לענות נכון גם על מופעי 'לא', וכאן חלקם יקבלו 'כן'.">שום דבר, כי כל מופעי 'כן' נשמרים</button></li>
+        <li><button data-feedback="ההמרה פולינומית, אז זמן הריצה בסדר. הבעיה היא בנכונות: התשובה ל-β כבר לא תמיד שווה לתשובה ל-α.">רק זמן הריצה יגדל</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ידוע שיש רדוקציה פולינומית מבעיה <span dir="ltr">A</span> לבעיה <span dir="ltr">B</span>, ומישהו מצא אלגוריתם פולינומי שמכריע את <span dir="ltr">B</span>. מה נובע מהתרשים בשקף?</p>
+      <p class="quiz-q">האם הנוסחה <span dir="ltr">ψ = (x1 ⟹ x2) ∧ (x2 ⟹ x3) ∧ x1 ∧ ¬x3</span> ספיקה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. מריצים את הרדוקציה ואז את האלגוריתם של B. שני שלבים פולינומיים נותנים אלגוריתם פולינומי ל-A.">יש גם אלגוריתם פולינומי שמכריע את A</button></li>
-        <li><button data-feedback="הכיוון הפוך. הרדוקציה מ-A ל-B מראה ש-A קלה לפחות כמו B, לא להפך.">A קשה יותר מ-B</button></li>
-        <li><button data-feedback="לא. התרשים מראה בדיוק איך להשתמש באלגוריתם של B כדי להכריע את A.">לא נובע שום דבר על A</button></li>
+        <li><button data-feedback="הציבו: x1 ⟹ x2 הופך ל-1 ⟹ 0, וזה 0. AND עם 0 נותן 0, אז ההשמה הזאת לא מספקת.">כן, למשל <span dir="ltr">x1 = 1, x2 = 0, x3 = 0</span></button></li>
+        <li><button data-feedback="החלק x1 דורש x1 = 1. עם x1 = 0 הנוסחה יוצאת 0.">כן, למשל כשכל המשתנים 0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל החלקים מחוברים ב-AND, אז כולם צריכים לצאת 1. x1 = 1 מכריח x2 = 1 (אחרת 1 ⟹ 0 = 0), וזה מכריח x3 = 1, אבל ¬x3 דורש x3 = 0. אין השמה מספקת.">לא: <span dir="ltr">x1</span> חייב להיות 1, ואז גם <span dir="ltr">x2</span> ו-<span dir="ltr">x3</span>, בסתירה ל-<span dir="ltr">¬x3</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בבעיית מינימיזציה <span dir="ltr">C<sup>*</sup> = 4</span>, והאלגוריתם החזיר <span dir="ltr">C = 6</span>. מה היחס <span dir="ltr">max(C/C<sup>*</sup>, C<sup>*</sup>/C)</span> במופע הזה?</p>
+      <p class="quiz-q">לבעיית <strong>מקסימיזציה</strong> יש אלגוריתם עם יחס קירוב <span dir="ltr">ρ = 2</span>. במופע מסוים הערך האופטימלי <span dir="ltr">C<sup>*</sup> = 90</span>. מה הערך הנמוך ביותר שהאלגוריתם עלול להחזיר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה C*/C, השבר הקטן מ-1. לוקחים את המקסימום.">2/3</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 6/4 = 1.5 ו-4/6 ≈ 0.67, והמקסימום הוא 1.5.">1.5</button></li>
-        <li><button data-feedback="2 הוא ההפרש 6 פחות 4, לא היחס.">2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במקסימיזציה C ≤ C*, והשבר הגדול הוא C*/C. הדרישה C*/C ≤ 2 נותנת C ≥ 90/2 = 45.">45</button></li>
+        <li><button data-feedback="180 = 2·90 מתאים לבעיית מינימיזציה (שם C ≤ 2C*). במקסימיזציה האלגוריתם לא יכול לעבור את האופטימום; היחס חוסם כמה נמוך הוא יורד.">180</button></li>
+        <li><button data-feedback="יחס 2 לא אומר 'קרוב ב-2 יחידות'. היחס הוא מנה: C*/C ≤ 2, כלומר C ≥ 45.">88</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בבעיית מקסימיזציה הפתרון האופטימלי שווה 100, והאלגוריתם החזיר פתרון ששווה 50. מה היחס במופע הזה?</p>
+      <p class="quiz-q">הריצו אלגוריתם לבעיית מינימיזציה על שלושה מופעים, ויצאו היחסים <span dir="ltr">1.2</span>, <span dir="ltr">1.5</span> ו-<span dir="ltr">1.1</span>. האם אפשר לומר שזה <span dir="ltr">1.4</span>-אלגוריתם קירוב?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה C/C*. בבעיית מקסימיזציה C ≤ C*, ולכן השבר הגדול הוא C*/C.">0.5</button></li>
-        <li><button data-correct="true" data-feedback="נכון. C*/C = 100/50 = 2, וזה השבר הגדול מבין השניים.">2</button></li>
-        <li><button data-feedback="50 הוא ההפרש, לא היחס.">50</button></li>
+        <li><button data-feedback="יחס קירוב הוא לא ממוצע. ההגדרה דורשת max(C/C*, C*/C) ≤ ρ(n) לכל קלט.">כן, כי הממוצע הוא בערך 1.27</button></li>
+        <li><button data-feedback="ההבטחה היא לכל קלט, לא לרובם. מספיק מופע אחד עם 1.5 כדי שההבטחה 1.4 תישבר.">כן, כי ברוב המופעים היחס מתחת ל-1.4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. יחס קירוב הוא הבטחה לכל קלט בגודל n. מופע עם יחס 1.5 מראה שהאלגוריתם אינו 1.4-קירוב. (וגם שלושה מופעים טובים לא היו מוכיחים שהוא כן; לשם כך צריך הוכחה.)">לא. היחס צריך להתקיים לכל קלט, ובמופע אחד הוא כבר 1.5</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חבר טוען שמצא אלגוריתם קירוב עם יחס קירוב <span dir="ltr">ρ(n) = 0.8</span>. מה הבעיה בטענה?</p>
+      <p class="quiz-q">בבעיית <strong>מינימיזציה</strong> סטודנט מחשב <span dir="ltr">C/C<sup>*</sup></span> במופע מסוים ומקבל <span dir="ltr">0.8</span>. מה זה אומר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. ההגדרה עם max מתאימה לשני סוגי הבעיות.">יחס קירוב מוגדר רק לבעיות מקסימיזציה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. היחס הוא max של שבר ושל ההופכי שלו, ולכן לפחות 1. בשקף: We have: ρ(n) ≥ 1.">יחס קירוב תמיד לפחות 1</button></li>
-        <li><button data-feedback="לא. יחס קירוב יכול להיות מספר לא שלם, למשל 1.5. הבעיה היא שהוא קטן מ-1.">יחס קירוב חייב להיות מספר שלם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במינימיזציה 0 &lt; C* ≤ C, ולכן C/C* תמיד לפחות 1. אם יצא 0.8, הפתרון של האלגוריתם זול מה'אופטימום', כלומר המספר הזה לא היה האופטימום.">שיש טעות: הערך שנחשב ל-<span dir="ltr">C<sup>*</sup></span> אינו האופטימום, כי האלגוריתם מצא פתרון זול ממנו</button></li>
+        <li><button data-feedback="יחס קירוב תמיד לפחות 1. אלגוריתם לא יכול להיות טוב מהאופטימום, כי האופטימום הוא הפתרון הזול ביותר.">שהאלגוריתם טוב במיוחד, עם יחס 0.8</button></li>
+        <li><button data-feedback="במינימיזציה השבר הגדול הוא C/C*, והוא חייב לצאת לפחות 1. כאן יצא C קטן מ-C*, וזה בלתי אפשרי אם C* באמת האופטימום. ההופכי רק מסתיר את הטעות.">שצריך לקחת את ההופכי, ולכן היחס במופע הוא 1.25 והכול תקין</button></li>
       </ul>
     </div>
   </section>

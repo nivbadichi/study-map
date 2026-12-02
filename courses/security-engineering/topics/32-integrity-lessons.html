@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>לקחים: Encrypt-then-MAC, דליפת אורך ו-WEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="32-integrity-lessons">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שלושה לקחים בסוף הדרך</h2>
+    <p>
+      שני הפרקים הקודמים הראו איך <span class="term" data-term="tls">TLS</span> שילב הצפנה ו-<span class="term" data-term="mac">MAC</span>, ואיך <span class="term" data-term="padding-oracle">padding oracle</span> שבר את השילוב הזה.
+      המצגת נסגרת בשלושה לקחים קצרים:
+    </p>
+    <ol>
+      <li><strong>הסדר חשוב.</strong> אם מצפינים קודם ומוסיפים MAC אחר כך, הבעיה של הפרק הקודם נעלמת.</li>
+      <li><strong>הצפנה לא מסתירה אורך.</strong> גם הודעה מוצפנת לגמרי מגלה כמה היא ארוכה, ולפעמים זה מספיק.</li>
+      <li><strong>CRC הוא לא MAC.</strong> <span class="term" data-term="wep">WEP</span> השתמש בבדיקה ליניארית במקום MAC, ותוקף יכול לשנות הודעה בלי שאיש ישים לב.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>שלמות היא לא רק "יש MAC". חשוב באיזה סדר בודקים אותו, מה דולף מסביב להצפנה, ואם הבדיקה בכלל עומדת בפני תוקף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 62–65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. קודם הצפנה, אחר כך MAC (Encrypt-then-MAC)</h2>
+    <p>הלקח בשקף, בשתי שורות:</p>
+    <ol>
+      <li><span class="term" data-term="encrypt-then-mac">Encrypt-then-MAC</span> היה מונע את הבעיה לגמרי: ה-MAC נבדק <strong>ראשון</strong>, והטקסט המוצפן נזרק אם הוא לא תקין.</li>
+      <li><span dir="ltr">MAC-then-CBC</span> מספק <span class="term" data-term="authenticated-encryption">הצפנה מאומתת</span>, אבל ה-padding oracle הורס אותה.</li>
+    </ol>
+    <p>נשווה בין שתי הדרכים, לפי מה שראינו בשקפים:</p>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">MAC-then-CBC</span> (רשומת <span dir="ltr">TLS 1.2</span>)</th><th><span dir="ltr">Encrypt-then-MAC</span></th></tr></thead>
+      <tbody>
+        <tr><td>בצד השולח</td><td>קודם תג על הנתונים, אחר כך ריפוד והצפנת <span class="term" data-term="cbc">CBC</span></td><td>קודם הצפנה, אחר כך MAC</td></tr>
+        <tr><td>בצד המקבל</td><td>מפענחים, בודקים ריפוד, ורק אז בודקים תג</td><td>בודקים MAC ראשון; אם הוא לא תקין, זורקים את הטקסט המוצפן</td></tr>
+        <tr><td>padding oracle</td><td>אפשרי: בדיקת הריפוד קורית לפני בדיקת התג</td><td>נמנע לגמרי</td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה זה עובד? בהתקפה מהפרק הקודם התוקף שולח טקסט מוצפן ששינה בעצמו. ב-Encrypt-then-MAC השינוי הזה נתפס כבר בבדיקת ה-MAC, עוד לפני הפענוח.
+      השרת אף פעם לא מגיע לבדוק את הריפוד של טקסט מזויף, ולכן אין לו מה לספר לתוקף על הריפוד.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-Encrypt-then-MAC בודקים את ה-MAC לפני שמפענחים. טקסט מוצפן ששונה נזרק מיד, ושום מידע על הטקסט הגלוי לא דולף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 52–53, 62</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דליפת האורך</h2>
+    <p>
+      זוכרים את שלב 4 בהצפנת רשומת TLS? מצמידים כותרת <span dir="ltr">type || ver || len</span> <strong>אחרי</strong> ההצפנה, כלומר בגלוי.
+      לפי השקף, כותרת TLS מדליפה את אורך הרשומות. וגם בלי הכותרת, אפשר להסיק אורכים מצפייה בתעבורת הרשת.
+    </p>
+    <p>בהרבה אפליקציות ווב, האורך לבדו חושף מידע רגיש. הדוגמאות בשקף:</p>
+    <table>
+      <thead><tr><th>סוג אתר</th><th>מה האורך מגלה</th></tr></thead>
+      <tbody>
+        <tr><td>אתרים להכנת דוחות מס</td><td>את סוג הדוח שמוגש, ומכאן מידע על ההכנסה של המשתמש</td></tr>
+        <tr><td>אתרי בריאות</td><td>באיזה עמוד המשתמש צופה</td></tr>
+        <tr><td><span dir="ltr">Google maps</span></td><td>את המיקום שמבקשים</td></tr>
+      </tbody>
+    </table>
+    <p>המסקנה בשקף קצרה: אין פתרון קל (<span dir="ltr">No easy solution</span>).</p>
+    <aside class="callout callout-key">
+      <p>הצפנה מסתירה את התוכן, לא את האורך. כותרת TLS מגלה את אורך הרשומה, ובאתרים רבים האורך לבדו מספיק כדי לנחש מה המשתמש עושה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 52, 63</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. WEP: איך לא לעשות את זה</h2>
+    <p>
+      הכותרת של השקף אומרת הכל: <span dir="ltr">802.11b WEP: how not to do it</span>. המחשב הנייד ונקודת הגישה האלחוטית חולקים מפתח <span dir="ltr">k</span>.
+      כך WEP שולח הודעה <span dir="ltr">m</span>:
+    </p>
+<pre><code>ciphertext = ( m || CRC(m) ) ⊕ PRG( IV || k )
+send:  IV , ciphertext</code></pre>
+    <ul>
+      <li>מוסיפים להודעה בדיקת <span class="term" data-term="crc">CRC</span> שלה, <span dir="ltr">CRC(m)</span>.</li>
+      <li>מצפינים את שניהם ב-<span class="term" data-term="xor">XOR</span> עם הפלט של <span class="term" data-term="prg">PRG</span> שמקבל את ה-<span class="term" data-term="iv">IV</span> משורשר למפתח. זה <span class="term" data-term="stream-cipher">צופן זרם</span>.</li>
+      <li>ה-IV נשלח בגלוי, לפני הטקסט המוצפן.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/32-integrity-lessons/wep-frame.png" alt="מחשב נייד ונתב עם אותו מפתח k. מעל החץ: m ולידו CRC(m), מתחתם PRG(IV || k), ומתחת IV ולידו הטקסט המוצפן. למטה: בעיות שכבר נידונו, two time pad ו-related PRG seeds" loading="lazy">
+      <figcaption>מבנה מסגרת WEP · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 64</figcaption>
+    </figure>
+    <p>
+      השקף מזכיר שתי בעיות שכבר נידונו: <span class="term" data-term="two-time-pad">שימוש חוזר ב-pad</span> (<span dir="ltr">two time pad</span>) וזרעים קשורים ל-PRG (<span dir="ltr">related PRG seeds</span>).
+      הן שייכות לסודיות. השקף הבא מוסיף בעיה שלישית, הפעם בשלמות.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        תזכורת מהמצגת הראשונה (פרק "התקפות על צופני זרם"): ה-IV ב-WEP הוא באורך 24 ביט, ולכן הוא חוזר אחרי <span dir="ltr">2<sup>24</sup> ≈ 16M</span> מסגרות. בחלק מהכרטיסים ה-IV מתאפס ל-0 אחרי כיבוי והדלקה.
+        ובנוסף, המפתחות של מסגרות עוקבות קשורים זה לזה: <span dir="ltr">(1 || k)</span>, <span dir="ltr">(2 || k)</span>, וכן הלאה.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 64; <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 38–39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. CRC ליניארי: התקפה אקטיבית על WEP</h2>
+    <p>העובדה שבשקף: CRC הוא ליניארי. לכל <span dir="ltr">m</span> ולכל <span dir="ltr">p</span>:</p>
+<pre><code>CRC( m ⊕ p ) = CRC(m) ⊕ F(p)</code></pre>
+    <p>
+      כלומר, אם יודעים איזה שינוי <span dir="ltr">p</span> עושים בהודעה, יודעים בדיוק איך ה-CRC ישתנה: ב-<span dir="ltr">F(p)</span>. בלי לדעת את ההודעה ובלי לדעת את המפתח.
+    </p>
+    <p>הדוגמה בשקף: בתוך ההודעה המוצפנת יש שדה של פורט יעד, <span dir="ltr">dest-port = 80</span>. התוקף רוצה להפוך אותו ל-25.</p>
+    <ol>
+      <li>הוא בונה מחרוזת <span dir="ltr">p</span> שכולה אפסים, חוץ מ-<span dir="ltr">XX = 25 ⊕ 80</span> במקום של פורט היעד.</li>
+      <li>הוא עושה XOR לטקסט המוצפן עם <span dir="ltr">p</span>, ולחלק של ה-CRC עם <span dir="ltr">F(XX)</span>.</li>
+      <li>בפענוח, ה-XOR עובר ישר דרך צופן הזרם: פורט היעד יוצא <span dir="ltr">80 ⊕ 25 ⊕ 80 = 25</span>, וה-CRC יוצא <span dir="ltr">CRC(m) ⊕ F(p) = CRC(m ⊕ p)</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/32-integrity-lessons/crc-linear-attack.png" alt="WEP ciphertext: IV ואחריו dest-port = 80, data ו-CRC. התוקף עושה XOR עם 000…XX…000 ועם F(XX). התוצאה: IV, dest-port = 25, data ו-CRC'. בצד XX = 25⊕80, ולמטה: בפענוח ה-CRC תקין אבל הטקסט המוצפן השתנה" loading="lazy">
+      <figcaption>שינוי פורט היעד מ-80 ל-25 עם CRC תקין · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 65</figcaption>
+    </figure>
+    <p>
+      השורה התחתונה בשקף: בפענוח ה-CRC תקין, אבל ההודעה שונתה. המקבל בודק את ה-CRC, הכל נראה בסדר, והוא מקבל הודעה שהתוקף שינה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף כתוב "<span dir="ltr">CRC is valid, but ciphertext is changed</span>", אבל מה שחשוב הוא שה<strong>הודעה המפוענחת</strong> השתנתה: פורט היעד הוא עכשיו 25.
+        גם הפונקציה <span dir="ltr">F</span> לא מוגדרת בשקף מעבר לשורת הליניאריות.
+      </p>
+    </aside>
+    <p>
+      זה בדיוק מה שהמרצה אמר כשהגדיר MAC (פרק "קוד אימות הודעה (MAC): הגדרה"): CRC מגלה שגיאות אקראיות, לא שגיאות זדוניות. כדי לקבל שלמות מול תוקף צריך מפתח סודי, כלומר MAC.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה פורט 80 ופורט 25 (לא נדרש למבחן)</summary>
+      <p>השקף לא אומר זאת, אבל באופן מקובל פורט 80 משמש ל-HTTP (גלישה) ופורט 25 ל-SMTP (שליחת דואר). כלומר השינוי מעביר את החבילה לשירות אחר לגמרי ביעד.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>CRC ליניארי: <span dir="ltr">CRC(m ⊕ p) = CRC(m) ⊕ F(p)</span>. יחד עם צופן זרם, התוקף יכול להפוך ביטים בהודעה ולתקן את ה-CRC בהתאם, בלי לדעת את המפתח.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        ברשימת שאלות התרגול: "רשום טעויות ובאגים בגרסאות השונות של פרוטוקול WEP בפרוטרוט" (שאלה 2), ו-WEP מופיע גם ברשימת המושגים.
+        תשובה טובה מחברת את שני הבלוקים האחרונים: בעיות הסודיות (IV קצר שחוזר, מפתחות קשורים) ובעיית השלמות (CRC ליניארי).
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 26, 65; <span dir="ltr">question-list.docx</span>, שאלה 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מתרגיל הבית של המצגת</h2>
+    <p>השקף האחרון במצגת הוא תרגיל הבית של היחידה "שלמות ואימות". הנה המשימות, ואיפה באתר נמצא החומר שעוזר. הפתרון שלכם.</p>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong></p>
+      <ul>
+        <li>
+          הסבירו מהי פונקציית גיבוב בטוחה. באילו מדדים והתקפות היא אמורה לעמוד, ובאיזה זמן ריצה? (שקף 5)
+          <span dir="ltr">(Explain what are secure hash function? Which kind of measures and attack are they suppose to be resistant to and in what running time? (slide 5))</span>
+          מה שעוזר: הפרקים "פונקציות גיבוב: שימושים ותכונות" ו"עמידות להתנגשויות ופרדוקס יום ההולדת".
+        </li>
+        <li>
+          הסבירו את סוגי השימושים השונים בפונקציות גיבוב. (שקף 2)
+          <span dir="ltr">(Explain the different kind of application used for hash function? (slide 2))</span>
+          מה שעוזר: הפרק "פונקציות גיבוב: שימושים ותכונות".
+        </li>
+        <li>
+          הסבירו את 3 הדרכים העיקריות לאימות, ועל מה כל אחת מהן מבוססת.
+          <span dir="ltr">(Explain the 3 principal ways for authentication and what are they based on?)</span>
+          מה שעוזר: הפרק "קוד אימות הודעה (MAC): הגדרה".
+        </li>
+        <li>
+          מהן הדרכים השונות לחשב MAC? מה היתרונות של כל אחת?
+          <span dir="ltr">(What are the different ways of MACing? What are the advantages of each step?)</span>
+          מה שעוזר: הפרקים "בניות MAC מצופן בלוקים (ECBC, NMAC, PMAC)" ו"HMAC: קוד אימות מפונקציית גיבוב".
+        </li>
+        <li>
+          הסבירו את המושגים הבאים:
+          <span dir="ltr">(Explain the following concepts: CMAC, PMAC, NMAC, Generic attack, Digital signuture, SHA1, Merkle-Damgard construction, HMAC, Padding oracle)</span>
+          מה שעוזר: PMAC ו-NMAC בפרק "בניות MAC מצופן בלוקים"; התקפה גנרית (<span dir="ltr">Generic attack</span>) בפרק "עמידות להתנגשויות ופרדוקס יום ההולדת"; חתימה דיגיטלית בפרק "שיטות חתימה: RSA, DSA, ECDSA";
+          SHA1 ובניית Merkle-Damgård בפרק "בניית Merkle-Damgård ו-SHA"; HMAC בפרק שלו; Padding oracle ב<a href="31-padding-oracle.html">פרק "התקפת Padding Oracle"</a>.
+          המושג CMAC רק מוזכר בשקפים (עמ׳ 32) ולא מוסבר בהם.
+        </li>
+        <li>
+          הסבירו את הטעויות בנושא שלמות שנעשו בפרוטוקול TLS.
+          <span dir="ltr">(Explain the mistakes regarding integrity made in TLS protocol)</span>
+          מה שעוזר: <a href="30-tls-record-protocol.html">הפרק "הצפנה מאומתת ברשומת TLS"</a>, <a href="31-padding-oracle.html">הפרק "התקפת Padding Oracle"</a>, ובלוקים 2 ו-3 בפרק הזה.
+        </li>
+      </ul>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 67</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן מציע פרוטוקול חדש: מצפינים ב-CBC ומחשבים MAC על הטקסט המוצפן. אבל בצד המקבל הקוד קודם מפענח ובודק ריפוד, ורק אחר כך בודק את ה-MAC. האם יכול להיות כאן padding oracle?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מה שמגן ב-Encrypt-then-MAC הוא שה-MAC נבדק ראשון אצל המקבל, וטקסט ששונה נזרק לפני הפענוח. כאן טקסט מזויף מגיע לבדיקת הריפוד, ותוצאתה יכולה לדלוף.">לא, כי ה-MAC מחושב על הטקסט המוצפן, וזה מה שמגן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסדר שחשוב הוא סדר הבדיקות בצד המקבל. כאן טקסט מוצפן ששונה מגיע לבדיקת הריפוד לפני שה-MAC זורק אותו, בדיוק כמו ב-MAC-then-CBC. אם התוקף מבחין בין שתי השגיאות, יש לו אורקל.">כן: הריפוד נבדק לפני ה-MAC, וטקסט ששונה מגיע לבדיקת הריפוד</button></li>
+        <li><button data-feedback="ההצפנה מסתירה את הריפוד ממי שמאזין, אבל השרת מפענח ובודק אותו. האורקל הוא התגובה של השרת, לא מה שרואים על הקו.">לא, כי ההצפנה ב-CBC מסתירה את הריפוד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר בריאות עבר ל-Encrypt-then-MAC, ואין לו שום padding oracle. הדף "התוצאה שלילית" קצר, והדף "התוצאה חיובית" ארוך בהרבה. מה מאזין ברשת יכול ללמוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Encrypt-then-MAC פותר בעיה של שלמות. הוא לא מסתיר את אורך הרשומה, שעובר בכותרת בגלוי.">כלום, כי ההצפנה וה-MAC תקינים</button></li>
+        <li><button data-feedback="ה-MAC לא מגלה את התוכן. מה שדולף הוא רק האורך, וכאן האורך מספיק.">את התוכן המדויק של הדף, דרך ה-MAC</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצפנה מסתירה את התוכן, לא את האורך. כותרת TLS מגלה את אורך הרשומה, ושני הדפים שונים באורכם, אז האורך לבדו מגלה את התוצאה.">איזו תוצאה קיבל המטופל, לפי אורך התשובה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כדי לסתום את דליפת האורך, מפתח מציע להצפין גם את שדה <span dir="ltr">len</span> שבכותרת. האם הדליפה נעלמת?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הכותרת היא רק דרך אחת לדעת את האורך. לפי השקף, גם בלי הכותרת אפשר להסיק אורכים מצפייה בתעבורה: כמה נתונים עברו על הקו רואים גם בלי לקרוא אף שדה. לכן אין פתרון קל.">לא, כי אפשר להסיק את האורך מכמות הנתונים שעוברת ברשת</button></li>
+        <li><button data-feedback="האורך לא כתוב בגלוי, אבל הוא עדיין נראה: מי שצופה בתעבורה רואה כמה בתים עברו.">כן, כי עכשיו האורך לא כתוב בשום מקום בגלוי</button></li>
+        <li><button data-feedback="MAC מגן מפני שינוי, לא מפני מי שמודד. גודל התעבורה עדיין גלוי למי שמסתכל.">כן, אבל רק אם מוסיפים גם MAC על הכותרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהודעת WEP יש שדה שהתוקף לא יודע מה כתוב בו, והוא רוצה רק להפוך את הביט הנמוך שלו. האם הוא יכול גם לתקן את ה-CRC כך שהמקבל לא ישים לב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו בדיוק הנקודה של הליניאריות: CRC(m ⊕ p) = CRC(m) ⊕ F(p). השינוי ב-CRC תלוי רק ב-p, לא ב-m.">לא, כי כדי לחשב את ה-CRC החדש צריך לדעת את ההודעה</button></li>
+        <li><button data-feedback="ההתקפה לא צריכה את המפתח: בצופן זרם, XOR על הטקסט המוצפן עובר ישר לטקסט הגלוי.">רק אם הוא יודע את המפתח <span dir="ltr">k</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. את השינוי p הוא בוחר בעצמו, ולכן הוא יודע גם את F(p). ה-XOR עובר ישר דרך צופן הזרם, והמקבל מקבל הודעה עם ביט הפוך ו-CRC תקין.">כן: XOR עם <span dir="ltr">p</span> שיש בו 1 במקום הביט, ועם <span dir="ltr">F(p)</span> בחלק של ה-CRC, בלי לדעת את <span dir="ltr">m</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשדה מסוים בהודעת WEP מוצפנת כתוב 6, והתוקף רוצה שיהיה כתוב שם 3. במה הוא עושה XOR במקום השדה בטקסט המוצפן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="XOR עם 3 לבד נותן 6 ⊕ 3 = 5, לא 3. קודם צריך לבטל את הערך הקיים, 6.">ב-3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 6 ⊕ 5 = 3. כמו XX = 25 ⊕ 80 בשקף: מבטלים את הערך הקיים ומכניסים את החדש, ומתקנים את ה-CRC ב-F של אותו שינוי.">ב-<span dir="ltr">6 ⊕ 3 = 5</span>, ובחלק של ה-CRC ב-<span dir="ltr">F</span> של אותו שינוי</button></li>
+        <li><button data-feedback="ה-CRC המוצפן לא משתנה מעצמו. בלי XOR עם F(p) המקבל יחשב CRC על ההודעה החדשה ויראה שהוא לא מתאים.">ב-<span dir="ltr">6 ⊕ 3 = 5</span>, וה-CRC יתעדכן לבד</button></li>
+        <li><button data-feedback="ההצפנה כאן היא XOR, לא חיבור, ולכן גם השינוי נעשה ב-XOR ולא בחיסור.">ב-<span dir="ltr">3 − 6</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שב-WEP היו מחליפים את ה-CRC ב-MAC עם מפתח סודי שרק המחשב ונקודת הגישה יודעים, ומשאירים את צופן הזרם. האם התוקף עדיין יכול להפוך את פורט היעד מ-80 ל-25 בלי שיגלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-XOR אכן עובר דרך צופן הזרם, אבל כדי שהתג יתאים להודעה החדשה צריך לחשב אותו מחדש. ל-MAC עם מפתח אין נוסחה כמו F(p) שמאפשרת לתקן אותו בלי המפתח.">כן, כי ה-MAC מוצפן יחד עם ההודעה, ו-XOR עובר דרך ההצפנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. CRC מגלה שגיאות אקראיות; MAC עם מפתח סודי עומד מול תוקף. בלי המפתח אין לו דרך לייצר תג תקין להודעה ששונתה, והמקבל יזרוק אותה.">לא, כי בלי המפתח הסודי הוא לא יכול לחשב תג נכון להודעה ששונתה</button></li>
+        <li><button data-feedback="IV שחוזר הוא בעיה של סודיות (two time pad). הוא לא מה שמאפשר לשנות הודעה ולהשאיר תג תקין.">כן, כי ה-IV עדיין חוזר אחרי 2<sup>24</sup> מסגרות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שב-WEP ה-IV היה ארוך מאוד ואף פעם לא חוזר, אבל השלמות עדיין נבדקת ב-CRC. האם ההתקפה על פורט היעד עדיין עובדת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שבעיית ה-two time pad נעלמת, אבל היא בעיה של סודיות. ההתקפה על פורט היעד לא צריכה לקרוא שום דבר.">לא, כי בלי IV שחוזר אין two time pad</button></li>
+        <li><button data-feedback="ה-IV ממילא נשלח בגלוי, וההתקפה בכלל לא משתמשת בו: היא עושה XOR על הטקסט המוצפן ועל ה-CRC.">רק אם התוקף יודע את ה-IV</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בעיות ה-IV והזרעים הקשורים הן בעיות סודיות. ההתקפה האקטיבית היא בעיה של שלמות, והיא נשארת כל עוד יש CRC במקום MAC.">כן, כי היא נשענת רק על כך ש-XOR עובר דרך צופן הזרם ושה-CRC ליניארי</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הזרקת סקריפטים בין אתרים (XSS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="50-xss-types">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הקוד של התוקף רץ בתוך האתר שלך</h2>
+    <p>
+      <a href="47-same-origin-policy.html">בפרק על מדיניות אותו מקור</a> ראינו ש<span class="term" data-term="same-origin-policy">מדיניות אותו מקור</span> (<span dir="ltr">Same Origin Policy, SOP</span>) שומרת שסקריפט מאתר אחד לא יקרא נתונים של אתר אחר.
+      אז איך תוקף בכל זאת מגיע לנתונים של אתר הבנק שלך? הוא לא מנסה לעבור את החומה. הוא מכניס את הסקריפט שלו <strong>לתוך</strong> הדף של האתר עצמו.
+    </p>
+    <p>
+      זה בדיוק <span class="term" data-term="xss">הזרקת סקריפטים בין אתרים</span> (<span dir="ltr">Cross-Site Scripting, XSS</span>).
+      לפי השקף, זו מתקפת הזרקת קוד (<span dir="ltr">code injection</span>) שמטרתה להריץ <span dir="ltr">JavaScript</span> זדוני בדפדפן של משתמש <em>אחר</em>.
+      והיא עוקפת את ה-<span dir="ltr">SOP</span> כי הדפדפן סומך על קוד שמגיע מאותו מקור: מבחינתו, הסקריפט הוא חלק מהאתר.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/50-xss-types/xss-idea.png" alt="שקף Cross-Site Scripting (XSS): הרעיון, מתקפת הזרקת קוד שמריצה JavaScript זדוני בדפדפן של משתמש אחר ועוקפת את SOP; ההשלכות: גניבת עוגייה דרך document.cookie, רישום הקשות דרך addEventListener, ופישינג על ידי שינוי ה-DOM והוספת טופס כניסה מזויף" loading="lazy">
+      <figcaption>מה זה XSS ומה התוקף מרוויח ממנה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 52</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ב-XSS התוקף לא שובר את מדיניות אותו מקור. הוא גורם לאתר עצמו להגיש את הסקריפט שלו, וכך הסקריפט מקבל את כל ההרשאות של האתר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 51–52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה התוקף יכול לעשות עם זה</h2>
+    <p>ברגע שהקוד שלו רץ בתוך הדף, השקף מונה שלוש השלכות (<span dir="ltr">Consequences</span>):</p>
+    <table>
+      <thead><tr><th>השלכה</th><th>איך זה קורה (לפי השקף)</th></tr></thead>
+      <tbody>
+        <tr><td>גניבת <span class="term" data-term="cookie">עוגייה</span> (<span dir="ltr">Cookie Theft</span>)</td><td>הסקריפט ניגש לעוגייה של הקורבן, למשל דרך <span dir="ltr">document.cookie</span>.</td></tr>
+        <tr><td>רישום הקשות (<span dir="ltr">Keylogging</span>)</td><td>הסקריפט רושם מאזין לאירועי מקלדת עם <span dir="ltr">addEventListener</span>, ושולח כל הקשה (סיסמאות, מספרי כרטיס אשראי) לשרת של התוקף.</td></tr>
+        <tr><td><span class="term" data-term="phishing">פישינג</span> (<span dir="ltr">Phishing</span>)</td><td>הסקריפט משנה את ה-<span class="term" data-term="dom">DOM</span> של הדף, למשל מוסיף טופס כניסה מזויף.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה גניבת עוגייה כל כך חמורה? כי לרוב העוגייה מחזיקה את מזהה ה<span class="term" data-term="session">מושב</span>, ומי שמחזיק בו נכנס לחשבון בלי סיסמה.
+      ולמה הפישינג כאן מסוכן במיוחד? כי הטופס המזויף מופיע בתוך הדף האמיתי של האתר, בכתובת האמיתית שלו, ולא באתר מתחזה.
+    </p>
+    <aside class="callout callout-key">
+      <p>שלוש ההשלכות של XSS: גניבת עוגייה, רישום הקשות ופישינג. כולן אפשריות כי הסקריפט רץ כחלק מהדף של האתר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מהלך התקיפה בארבעה צעדים</h2>
+    <p>
+      שקף ה-<span dir="ltr">Workflow</span> מראה את הדרך מהתוקף אל הקורבן. יש בו שלושה שחקנים: התוקף (דפדפן ושרת), האתר (מסד נתונים וקוד פגיע) והקורבן.
+      נקודת התורפה היא הקוד של האתר, שמדפיס את הפוסט האחרון מהמסד ישר לתוך ה-<span dir="ltr">HTML</span>, כמו שהוא:
+    </p>
+<pre><code>print "&lt;html&gt;"
+print "&lt;h1&gt;Most recent post&lt;/h1&gt;"
+print database.latestCommit
+print "&lt;/html&gt;"</code></pre>
+    <ol>
+      <li><strong>צעד 1:</strong> התוקף שולח פוסט (בקשת <span dir="ltr">POST</span> אל <span dir="ltr">example.com/submit-post</span>) שבתוכו תגית <span dir="ltr">&lt;script&gt;</span>. האתר שומר את הפוסט במסד הנתונים.</li>
+      <li><strong>צעד 2:</strong> הקורבן נכנס לדף הפוסט האחרון (בקשת <span dir="ltr">GET</span> אל <span dir="ltr">example.com/recent-post</span>).</li>
+      <li><strong>צעד 3:</strong> האתר עונה <span dir="ltr">200 OK</span> עם דף שבתוכו, בין הכותרת לסוף הדף, הסקריפט של התוקף. הדפדפן של הקורבן לא יודע שזה לא קוד של האתר, ומריץ אותו.</li>
+      <li><strong>צעד 4:</strong> הסקריפט מעביר את הדפדפן לשרת של התוקף, ובכתובת מצרף את העוגייה. בשקף רואים את התוצאה: בקשה אל <span dir="ltr">evil.com</span> עם <span dir="ltr">cookie=secretSessionID</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/50-xss-types/xss-workflow.png" alt="תרשים XSS Workflow: צעד 1 התוקף שולח POST עם תגית script אל example.com/submit-post והאתר שומר אותה במסד; הקוד הפגיע מדפיס את database.latestCommit; צעד 2 הקורבן שולח GET אל example.com/recent-post; צעד 3 האתר עונה 200 OK והדף בדפדפן הקורבן כולל את הסקריפט; צעד 4 הדפדפן שולח GET אל evil.com עם cookie=secretSessionID לשרת התוקף" loading="lazy">
+      <figcaption>ארבעת הצעדים של XSS. את שורות הסקריפט עצמן כיסינו בתמונה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 53</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הבאג הוא שורה אחת: האתר מכניס לדף נתון שהגיע ממשתמש (<span dir="ltr">print database.latestCommit</span>) בלי לטפל בו. מכאן והלאה הדפדפן עושה את כל השאר בעצמו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 53</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שלושת הסוגים</h2>
+    <p>
+      השקף מחלק את ה-XSS לשלוש קטגוריות. ההבדל ביניהן הוא <strong>איפה הקוד הזדוני יושב</strong> ו<strong>איך הוא מגיע</strong> לדפדפן של הקורבן:
+    </p>
+    <table>
+      <thead><tr><th>הסוג</th><th>איפה הקוד הזדוני</th><th>מי נפגע ואיך</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="stored-xss">XSS מאוחסן</span> (<span dir="ltr">Stored, "Persistent"</span>)</td>
+          <td>התוקף מצליח לשמור אותו במסד הנתונים של האתר: שדה תגובה, פוסט בבלוג או בפורום.</td>
+          <td>כל קורבן שנכנס לדף מקבל את הקוד, והוא רץ אצלו.</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="reflected-xss">XSS משתקף</span> (<span dir="ltr">Reflected, "Non-Persistent"</span>)</td>
+          <td>בתוך הבקשה עצמה, בכתובת (<span dir="ltr">request URI</span>). השרת "משקף" אותו חזרה בתשובת ה-<span dir="ltr">HTTP</span>.</td>
+          <td>מי שלוחץ על קישור מוכן. לרוב משמש בהודעות פישינג ובהנדסה חברתית.</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="dom-based-xss">XSS מבוסס DOM</span> (<span dir="ltr">DOM-based</span>)</td>
+          <td>ההזרקה קורית בצד הלקוח, בתוך ה-<span dir="ltr">DOM</span>. השרת לא מעורב בכלל.</td>
+          <td>סקריפט של הדף עצמו כותב נתון שהמשתמש סיפק אל ה-<span dir="ltr">DOM</span>.</td>
+        </tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/50-xss-types/xss-types.png" alt="שקף XSS Types: שלוש קטגוריות. Stored (Persistent) XSS: התוקף שומר מטען זדוני במסד הנתונים, למשל שדה תגובה, בלוג או פוסט בפורום, וכל קורבן שקורא לדף מקבל ומריץ אותו. Reflected (Non-Persistent) XSS: המטען הוא חלק מכתובת הבקשה ומשתקף בתשובת HTTP, משמש בהודעות פישינג. DOM-based XSS: הזרקה ל-DOM בצד הלקוח, השרת לא מעורב, למשל סקריפט שכותב נתון של המשתמש ל-DOM" loading="lazy">
+      <figcaption>שלוש הקטגוריות של XSS · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 54</figcaption>
+    </figure>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="50-xss-paths"></div>
+      <figcaption>בחרו סוג ולחצו "הצעד הבא" כדי לעקוב אחרי הסקריפט של התוקף (הקופסה האדומה). שימו לב איפה הוא יושב בכל סוג: במסד הנתונים, בכתובת, או רק בדפדפן · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 53–54</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול 2024, מועד ב׳ (שאלה 4): "הסבר מהי התקפת ה-<span dir="ltr">cross site scripting (XSS)</span>, מה ההבדל בין 3 הסוגים, הדגם את דרך הפעולה. מהן הדרכים השונות להתגוננות מפניה?" שאלה דומה, בלי שלושת הסוגים, יש גם ברשימת שאלות התרגול (שאלה 6), ו-XSS מופיע שם גם ברשימת המושגים. את חלק ההגנות לומדים בפרק הבא.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מאוחסן: הקוד במסד הנתונים ופוגע בכל מבקר. משתקף: הקוד בכתובת והשרת מחזיר אותו. מבוסס DOM: הקוד נכתב לדף בידי סקריפט בצד הלקוח, בלי השרת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. XSS מאוחסן: השרת שומר ומחזיר</h2>
+    <p>
+      בהדגמה בשקף (אתר דמו בשם <span dir="ltr">BlathrBox</span>, "פטפטו עם החברים") השרת שומר כל פוסט ומציג אותו שוב לכל מי שנכנס.
+      בצעד 1 התוקף מפרסם "סטטוס" שאינו טקסט אלא תגית תמונה שבורה, שהמאפיין שלה לטיפול בשגיאה מריץ קוד.
+      בצעד 2, כשהדף נטען, התמונה נכשלת והקוד רץ: נפתחת הודעה שמציגה את העוגייה של מי שצופה בדף, <span dir="ltr">SessionID=123412341234</span>.
+      בהדגמה הקוד רק מציג את העוגייה, אבל באותו מקום הוא יכול גם לשלוח אותה החוצה, כמו בצעד 4 של התרשים הקודם.
+    </p>
+    <p>
+      שקף נוסף מגדיר: XSS מאוחסן (נקרא גם <span dir="ltr">persistent</span> או <span dir="ltr">second-order XSS</span>) נוצר כשאפליקציה מקבלת נתון ממקור לא אמין,
+      ומכניסה אותו מאוחר יותר לתשובות ה-<span dir="ltr">HTTP</span> שלה בצורה לא בטוחה. מאיפה מגיע הנתון?
+    </p>
+    <ul>
+      <li>מבקשות <span dir="ltr">HTTP</span>: תגובות לפוסט בבלוג, כינויים בחדר צ'אט, פרטי קשר בהזמנה של לקוח.</li>
+      <li>ממקורות לא אמינים אחרים: אפליקציית דואר שמציגה הודעות שהגיעו ב-<span dir="ltr">SMTP</span>, אפליקציית שיווק שמציגה פוסטים מרשתות חברתיות, אפליקציית ניטור רשת שמציגה נתוני חבילות מהתעבורה.</li>
+    </ul>
+    <p>הדוגמה הפשוטה בשקף היא לוח הודעות. הודעה רגילה נשמרת ומוצגת כך:</p>
+<pre><code>&lt;p&gt;Hello, this is my message!&lt;/p&gt;</code></pre>
+    <p>האפליקציה לא מעבדת את ההודעה בשום צורה, ולכן תוקף יכול לשלוח "הודעה" שהיא תגית סקריפט, והיא תוצג לכל המשתמשים האחרים כקוד (בשקף התוכן מוחלף בהערה):</p>
+<pre><code>&lt;p&gt;&lt;script&gt;/* Bad stuff here... */&lt;/script&gt;&lt;/p&gt;</code></pre>
+    <aside class="callout callout-note">
+      <p>שימו לב לרשימת המקורות: הנתון המסוכן לא חייב להגיע מטופס באתר. גם מייל שהגיע מבחוץ או חבילה שנקלטה ברשת הם קלט של תוקף, אם האתר מציג אותם בדף.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>XSS מאוחסן הוא הסוג המסוכן להפצה: התוקף מזריק פעם אחת, והקוד רץ אצל כל מי שצופה בדף, בלי שאף אחד לחץ על קישור חשוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 55, 58</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. XSS משתקף: השרת מחזיר את מה ששלחת</h2>
+    <p>
+      בהדגמה בשקף יש אתר חיפוש (<span dir="ltr">bobazillion</span>). כשמחפשים מילה שאין לה תוצאות, השרת עונה "לא נמצאו תוצאות עבור..." ומדפיס בדף את מילת החיפוש.
+      הכותרת של השקף אומרת את הבעיה: השרת מחזיר את קלט המשתמש <strong>בלי קידוד ובלי אימות</strong> (<span dir="ltr">without escaping or validation</span>).
+      אם "מילת החיפוש" היא תגית סקריפט, היא נכנסת לדף כקוד ורצה. בהדגמה היא רק פותחת חלון עם המילה <span dir="ltr">RKN</span>.
+    </p>
+    <p>
+      כאן הקוד לא נשמר בשום מקום. הוא נמצא <strong>בכתובת</strong>, כפרמטר החיפוש. לכן התוקף צריך שהקורבן יפתח כתובת שהוא הכין.
+      השקף שואל: זה נראה לא מזיק, כי מי ילחץ על קישור כזה, שהסקריפט רואים בו בעין? ומשיב בשאלה: ומה אם הקישור מוסתר מאחורי מקצר כתובות (<span dir="ltr">URL shortener</span>)?
+    </p>
+    <aside class="callout callout-note">
+      <p>זה הקשר לפישינג משקף הסוגים: התוקף שולח במייל קישור קצר ותמים למראה, לאתר האמיתי. הקורבן לוחץ, השרת האמיתי מחזיר את הקוד, והוא רץ בתוך האתר האמיתי.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-XSS משתקף כל קורבן צריך לפתוח כתובת שהתוקף הכין. הקוד עובר דרך השרת ("משתקף" ממנו), אבל לא נשמר בו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 54, 56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. XSS מבוסס DOM: הדף מזיק לעצמו</h2>
+    <p>
+      בסוג השלישי השרת מחזיר דף תקין לגמרי. הבעיה היא ב-<span dir="ltr">JavaScript</span> של הדף: הוא לוקח נתון ממקור לא אמין וכותב אותו חזרה ל-<span dir="ltr">DOM</span> בצורה לא בטוחה.
+      הדוגמה בשקף: סקריפט קורא את הערך משדה חיפוש וכותב אותו לתוך אלמנט בדף:
+    </p>
+<pre><code>var search = document.getElementById('search').value;
+var results = document.getElementById('results');
+results.innerHTML = 'You searched for: ' + search;</code></pre>
+    <p>
+      <span dir="ltr">innerHTML</span> מפרש את המחרוזת כ-<span dir="ltr">HTML</span>, לא כטקסט. אם התוקף שולט בערך של שדה החיפוש, הוא יכול להכניס לשם תגית שמריצה קוד משלו.
+      ולפי השקף, במקרה הטיפוסי השדה מתמלא מחלק מבקשת ה-<span dir="ltr">HTTP</span>, למשל פרמטר בכתובת. כך התוקף מעביר את המתקפה בכתובת זדונית, <strong>באותה דרך כמו XSS משתקף</strong>.
+    </p>
+    <p>
+      ההדגמה השנייה (גלריית תמונות בשם <span dir="ltr">GEECS</span>) בנויה כך: הפונקציה <span dir="ltr">chooseTab</span> מקבלת את מה שכתוב בכתובת אחרי הסימן <span dir="ltr">#</span>, מדביקה אותו לתוך מחרוזת של תגית תמונה, וכותבת את התוצאה ל-<span dir="ltr">innerHTML</span>:
+    </p>
+<pre><code>function chooseTab(name) {
+  ...
+  html += "&lt;img src='/static/demos/GEECS" + name + ".jpg' /&gt;";
+  document.getElementById('tabContent').innerHTML = html;
+  ...
+}
+chooseTab(self.location.hash.substr(1));</code></pre>
+    <p>
+      בהדגמה התוקף שם אחרי ה-<span dir="ltr">#</span> טקסט שסוגר את תגית התמונה של הדף ופותח תגית חדשה משלו, שמריצה קוד. ה-<span dir="ltr">DOM</span> שנוצר מכיל שתי תגיות במקום אחת, והשנייה של התוקף.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">window.location is set to innerHtml</span>", אבל הכיוון הפוך: חלק מהכתובת (<span dir="ltr">location.hash</span>) נכתב <strong>לתוך</strong> <span dir="ltr">innerHTML</span>. בנוסף, בשורה <span dir="ltr">"Image " + parseInt(name) + &lt;br&gt;"</span> שבשקף חסר מירכאה לפני <span dir="ltr">&lt;br&gt;</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-XSS מבוסס DOM הבאג נמצא בקוד צד הלקוח: נתון מהמשתמש (שדה, או חלק מהכתובת) נכתב ל-<span dir="ltr">innerHTML</span>. השרת לא רואה ולא משנה כלום.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 57, 59</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציית דואר בדפדפן מציגה בתיבת הדואר את שורת הנושא של כל מייל שהגיע, כמו שהיא, בלי לטפל בה. תוקף שולח מייל ששורת הנושא שלו היא סקריפט. מה זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. האפליקציה קיבלה נתון ממקור לא אמין (מייל שהגיע ב-SMTP), שמרה אותו, ומכניסה אותו מאוחר יותר לדף בצורה לא בטוחה. זה XSS מאוחסן, והוא ירוץ אצל כל מי שיפתח את התיבה."><span class="term" data-term="stored-xss">XSS מאוחסן</span></button></li>
+        <li><button data-feedback="לא. ב-XSS משתקף הקוד נמצא בכתובת שהקורבן פותח, והשרת מחזיר אותו באותה תשובה. כאן הקוד נשמר אצל האפליקציה ומוצג בכל פעם.">XSS משתקף, כי הקוד הגיע מבחוץ</button></li>
+        <li><button data-feedback="לא. ב-XSS מבוסס DOM השרת לא מעורב. כאן האפליקציה שומרת את המייל ומגישה אותו בדף.">XSS מבוסס DOM</button></li>
+        <li><button data-feedback="לא. הנתון המסוכן לא חייב להגיע מטופס באתר. גם מייל שהגיע מבחוץ הוא קלט של תוקף, אם האתר מציג אותו בדף.">זה לא XSS, כי הקוד לא הוקלד בטופס של האתר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">דף לוקח את מה שכתוב בכתובת אחרי הסימן <span dir="ltr">#</span>, וכותב אותו לדף עם <span dir="ltr">innerHTML</span>. צוות השרת מוסיף סינון לכל הבקשות שמגיעות לשרת. למה זה לא עוזר כאן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה נכון ש-XSS משתקף מגיע בכתובת, אבל כאן השרת לא מחזיר את הקוד. הסקריפט של הדף כותב אותו בעצמו, בצד הלקוח.">כי זה XSS משתקף, והסינון צריך להיות בתשובה ולא בבקשה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה XSS מבוסס DOM: ההזרקה קורית בצד הלקוח, כשסקריפט של הדף כותב נתון מהכתובת ל-innerHTML. השרת לא מעורב, ולכן סינון בשרת לא רואה את הבעיה. התיקון צריך להיות בקוד של הדף.">כי ההזרקה קורית בדפדפן, בסקריפט של הדף עצמו, והשרת לא מעורב בה</button></li>
+        <li><button data-feedback="לא. הקוד לא נשמר בשום מקום; הוא נמצא בכתובת שהקורבן פותח.">כי זה XSS מאוחסן, והקוד כבר שמור במסד הנתונים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באתר החיפוש מההדגמה, השרת מדפיס את מילת החיפוש בדף ״לא נמצאו תוצאות עבור...״. איפה צריך לתקן כדי לסגור את ה-XSS המשתקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הבעיה שבשקף היא שהשרת מחזיר את קלט המשתמש בלי קידוד ובלי אימות. התיקון הוא שם: בקוד שמכניס את הקלט לדף, כך שהוא יוצג כטקסט ולא ירוץ כקוד.">בקוד השרת שמדפיס את מילת החיפוש, כך שהיא תקודד ותאומת לפני שהיא נכנסת לדף</button></li>
+        <li><button data-feedback="לא. מקצר הכתובות רק מסתיר את הקישור. גם בלי מקצר, הקורבן יכול לקבל את הכתובת הארוכה ולפתוח אותה.">לחסום מקצרי כתובות</button></li>
+        <li><button data-feedback="לא. ב-XSS משתקף הקוד לא נשמר במסד; הוא עובר רק בבקשה ובתשובה.">לנקות את מסד הנתונים מתגובות חשודות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מצא באתר שני באגים: <span dir="ltr">XSS</span> מאוחסן בשדה התגובות, ו-<span dir="ltr">XSS</span> משתקף בחיפוש. הוא רוצה להגיע לכמה שיותר משתמשים בלי לשלוח לאף אחד קישור. במה יבחר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ב-XSS מאוחסן התוקף מזריק פעם אחת, והקוד רץ אצל כל מי שצופה בדף, בלי שאף אחד לחץ על קישור.">במאוחסן, כי הקוד רץ אצל כל מי שנכנס לדף התגובות</button></li>
+        <li><button data-feedback="לא. ב-XSS משתקף כל קורבן צריך לפתוח כתובת שהתוקף הכין, כלומר צריך לשלוח לו קישור.">במשתקף, כי הוא עובר דרך השרת</button></li>
+        <li><button data-feedback="לא. ההבדל בין הסוגים הוא בדיוק איך הקוד מגיע לקורבן: מאוחסן מגיע לכל מבקר, משתקף רק למי שפותח קישור.">אין הבדל, שניהם מגיעים לאותם משתמשים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סקריפט שהוזרק לדף של <span dir="ltr">bank.com</span> מנסה לקרוא מה-<span dir="ltr">DOM</span> את יתרת החשבון שמוצגת בדף. האם <span dir="ltr">SOP</span> תחסום אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. SOP חוסמת גישה בין מקורות שונים. הסקריפט הזה רץ בתוך הדף של הבנק, ולכן הוא מאותו מקור.">כן, כי הסקריפט נכתב בידי התוקף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הדפדפן סומך על קוד שמגיע מאותו מקור, ומבחינתו הסקריפט הוא חלק מהאתר. זו הסיבה ש-XSS עוקפת את SOP: התוקף לא עובר את החומה, הוא בפנים.">לא, כי הסקריפט רץ עם המקור של <span dir="ltr">bank.com</span></button></li>
+        <li><button data-feedback="לא. HTTPS מגן על הדרך. הסקריפט רץ בתוך הדף אחרי שהוא כבר הגיע, ו-HTTPS לא מבחין בינו לבין קוד אמיתי של האתר.">כן, אם האתר ב-HTTPS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת ה-<span dir="ltr">DOM</span> מהשקף, מתכנת משנה את הקוד כך שמחרוזת החיפוש תיכתב לדף <strong>כטקסט</strong> ולא כ-<span dir="ltr">HTML</span>. מה יקרה לקלט שמכיל תגית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כשכותבים כטקסט, הדפדפן לא מפרש את המחרוזת. התגית לא הופכת לאלמנט.">התגית תהפוך לאלמנט בדף, כמו קודם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה ב-innerHTML היא שהוא מפרש את המחרוזת כ-HTML. כשכותבים אותה כטקסט, התגית מוצגת כתווים על המסך, ולא נוצר ממנה אלמנט שמריץ קוד.">התגית תוצג כתווים על המסך, ולא תריץ קוד</button></li>
+        <li><button data-feedback="לא. כתיבה כטקסט לא מוחקת את הקלט; היא פשוט מציגה אותו כמו שהוא.">הקלט יימחק מהדף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה טופס כניסה מזויף שתוקף מוסיף לדף בעזרת <span dir="ltr">XSS</span> מסוכן יותר מ<span class="term" data-term="phishing">פישינג</span> באתר מתחזה עם שם דומה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הטופס מופיע בתוך הדף האמיתי של האתר, בכתובת האמיתית שלו. משתמש שבודק את הכתובת לא ימצא שום דבר חשוד.">כי הוא מופיע בתוך הדף האמיתי, בכתובת האמיתית, ובדיקת הכתובת לא תחשוף אותו</button></li>
+        <li><button data-feedback="לא. הסקריפט רץ בדפדפן כמו כל סקריפט של האתר; ההצפנה לא קשורה. היתרון שלו הוא המקום שבו הוא מופיע.">כי הוא עוקף את הצפנת ה-HTTPS</button></li>
+        <li><button data-feedback="לא. ההבדל הוא שהמשתמש רואה את הכתובת האמיתית של האתר, ולכן אין לו סיבה לחשוד. באתר מתחזה הכתובת עצמה יכולה לחשוף את ההונאה.">הוא לא מסוכן יותר, שניהם אותו דבר</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/50-xss-paths.js" defer></script>
+</body>
+</html>

@@ -172,68 +172,69 @@
     <h2>7. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">למה אי אפשר פשוט לחפש פתרון שלם שמקיים את תנאי המשלימות המדויקים, כשמדובר ברלקסציה של בעיה קשה?</p>
+      <p class="quiz-q">אלגוריתם בסכמה מסיים עם פתרונות אפשריים <span dir="ltr">x</span> ו-<span dir="ltr">y</span> שמקיימים את התנאים המרוככים עם <span dir="ltr">α = 1</span>, <span dir="ltr">β = 3</span>, וערך הדואלי שלו הוא <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub> = 5</span>. מה אפשר להסיק?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. לפי השקפים יש דרך שיטתית לבנות את הדואלי של כל תוכנית ליניארית. הבעיה היא בשלמות הפתרון.">כי לרלקסציה כזו אין תוכנית דואלית</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, לרלקסציה של בעיה קשה בדרך כלל אין פתרון אופטימלי שלם, ולכן מרככים את התנאים.">כי בדרך כלל אין לה פתרון אופטימלי שלם</button></li>
-        <li><button data-feedback="לא. גם התנאים המרוככים מדברים על x ו-y אפשריים. הבעיה היא שהאופטימום של הרלקסציה בדרך כלל לא שלם.">כי לרלקסציה אין פתרון אפשרי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי הלמה העלות ≤ αβ · 5 = 15. ו-y אפשרי, אז לפי הדואליות החלשה 5 ≤ OPT. יחד: העלות ≤ 3 · OPT.">העלות לכל היותר 15, וגם <span dir="ltr">OPT ≥ 5</span>, ולכן העלות לכל היותר <span dir="ltr">3 · OPT</span></button></li>
+        <li><button data-feedback="לא. הלמה כופלת את הפרמטרים: αβ = 3, לא α + β = 4. החסם הוא 3 · 5 = 15.">העלות לכל היותר <span dir="ltr">(α + β) · 5 = 20</span></button></li>
+        <li><button data-feedback="הפוך. ערך של פתרון דואלי אפשרי הוא חסם תחתון על האופטימום, לא עליון: 5 ≤ OPT.">העלות לכל היותר 15, ו-<span dir="ltr">OPT ≤ 5</span></button></li>
+        <li><button data-feedback="לא. 15 הוא חסם עליון על העלות של האלגוריתם, לא ערך האופטימום. על OPT יודעים רק ש-OPT ≥ 5.">האופטימום הוא בדיוק 15</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מהו התנאי הפרימלי המרוכך עבור משתנה <span dir="ltr">x<sub>j</sub></span>?</p>
+      <p class="quiz-q">בסוף ריצה <span dir="ltr">x<sub>j</sub> = 1</span>, <span dir="ltr">c<sub>j</sub> = 6</span>, והאילוץ הדואלי של <span dir="ltr">j</span> מלא עד <span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> = 4</span>. עבור אילו מהערכים <span dir="ltr">α = 1, 1.2, 2</span> התנאי הפרימלי המרוכך מתקיים עבור <span dir="ltr">j</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי שקף 38: או x_j = 0 או c_j/α ≤ Σ a_ij y_i ≤ c_j.">או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">c<sub>j</sub>/α ≤ Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span></button></li>
-        <li><button data-feedback="זה התנאי הדואלי המרוכך, עבור y_i, עם הפרמטר β.">או <span dir="ltr">y<sub>i</sub> = 0</span> או <span dir="ltr">b<sub>i</sub> ≤ Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> ≤ β·b<sub>i</sub></span></button></li>
-        <li><button data-feedback="זה התנאי הפרימלי המדויק מהפרק על דואליות, כלומר המקרה α = 1.">או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> = c<sub>j</sub></span>, תמיד</button></li>
+        <li><button data-feedback="רק חצי מהתנאי נבדק. 4 ≤ 6 הוא הצד הימני (אילוץ דואלי), אבל צריך גם c_j/α ≤ 4: עם α = 1 זה 6 ≤ 4 ועם α = 1.2 זה 5 ≤ 4, ושניהם לא נכונים.">לכל שלושת הערכים, כי <span dir="ltr">4 ≤ 6</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. x_j ≠ 0, אז צריך c_j/α ≤ 4 ≤ 6. עם α = 2: 3 ≤ 4 ≤ 6. עם α = 1.2: 5 ≤ 4, לא. עם α = 1: 6 ≤ 4, לא. כלומר האילוץ צריך להיות מלא לפחות עד 1/α מ-c_j.">רק עבור <span dir="ltr">α = 2</span></button></li>
+        <li><button data-feedback="זו קריאה של התנאי המדויק (α = 1), שבו x_j ≠ 0 מחייב שוויון. בתנאי המרוכך מספיק להגיע ל-c_j/α, ועם α = 2 מספיק 3.">לאף אחד, כי <span dir="ltr">x<sub>j</sub> ≠ 0</span> מחייב שהאילוץ הדואלי יהיה בשוויון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">אלגוריתם מקיים את התנאים המרוככים עם <span dir="ltr">α = 2</span> ו-<span dir="ltr">β = 3</span>, ומסיים עם פתרונות אפשריים. מה יחס הקירוב שהלמה מבטיחה?</p>
+      <p class="quiz-q">אלגוריתם שומר על התנאים המרוככים, אבל בסוף הפתרון <span dir="ltr">y</span> שלו מפר אילוץ דואלי אחד: <span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> &gt; c<sub>j</sub></span>. מה נשבר בהבטחה <span dir="ltr">αβ</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. הלמה כופלת את הפרמטרים, לא מחברת אותם.">5</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Σ c_j x_j ≤ α·β·Σ b_i y_i, ולכן היחס הוא 2·3 = 6.">6</button></li>
-        <li><button data-feedback="לא. שני הפרמטרים נכנסים ליחס, לא רק הגדול מביניהם.">3</button></li>
+        <li><button data-feedback="לא. הלמה מניחה גם ש-x ו-y אפשריים. בלי זה השרשרת לא מגיעה ל-OPT, כי ערך של פתרון דואלי לא אפשרי אינו חסם תחתון.">שום דבר; הלמה צריכה רק את התנאים המרוככים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הלמה דורשת x ו-y אפשריים. ובעיקר: רק ערך של פתרון דואלי אפשרי הוא חסם תחתון על OPT (דואליות חלשה). עם y לא אפשרי, Σ b_i y_i עלול להיות גדול מ-OPT, ואז העלות ≤ αβ · Σ b_i y_i לא אומרת כלום על היחס ל-OPT.">הערך <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub></span> כבר לא בהכרח חסם תחתון על <span dir="ltr">OPT</span>, ולכן אין יחס קירוב</button></li>
+        <li><button data-feedback="לא. האפשריות של הפרימלי תלויה באילוצים הפרימליים (כל b_i מכוסה), לא בדואליים. הבעיה כאן היא בצד הדואלי: הוא כבר לא חסם תחתון.">הפתרון הפרימלי כבר לא מכסה את כל האילוצים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה קורה כש-<span dir="ltr">α = 1</span> וגם <span dir="ltr">β = 1</span>?</p>
+      <p class="quiz-q">בהוכחה בתשלום מקומי, נניח שנותנים לכל <span dir="ltr">y<sub>i</sub></span> רק <span dir="ltr">α·b<sub>i</sub>y<sub>i</sub></span> כסף (בלי <span dir="ltr">β</span>), כשהתנאים הדואליים מתקיימים רק עם <span dir="ltr">β = 2</span>. איזה צעד בהוכחה נופל?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. עם α = β = 1 הלמה נותנת Σ c x ≤ Σ b y, ויחד עם הדואליות החלשה זה שוויון.">היחס גדל לאינסוף</button></li>
-        <li><button data-correct="true" data-feedback="נכון. אלה בדיוק תנאי המשלימות המדויקים, והלמה נותנת יחס 1: לפי משפט תנאי המשלימות שני הפתרונות אופטימליים.">התנאים המרוככים הם בדיוק התנאים המדויקים, והפתרונות אופטימליים</button></li>
-        <li><button data-feedback="לא. הלמה לא דורשת ש-α או β יהיו גדולים מ-1; השקף מגדיר α ≥ 1 ו-β ≥ 1.">הלמה לא חלה, כי צריך <span dir="ltr">α, β &gt; 1</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. y_i משלם α·y_i · Σ_j a_ij x_j, והתנאי הדואלי מבטיח רק Σ_j a_ij x_j ≤ β·b_i = 2b_i. אז ייתכן שהוא צריך לשלם עד 2α·b_i·y_i, פי שניים ממה שיש לו. בגלל זה הכסף כולל את β.">הצעד שבו אף <span dir="ltr">y<sub>i</sub></span> לא משלם יותר ממה שיש לו</button></li>
+        <li><button data-feedback="לא. מה ש-x_j אוסף תלוי רק בתנאי הפרימלי (עם α), ולא בכמה כסף יש ל-y_i. הבעיה היא שהמשלמים לא יכולים לעמוד בתשלום.">הצעד שבו כל <span dir="ltr">x<sub>j</sub></span> אוסף לפחות <span dir="ltr">c<sub>j</sub>x<sub>j</sub></span></button></li>
+        <li><button data-feedback="לא. החלפת סדר הסכימה היא זהות אלגברית ולא תלויה בכמות הכסף. מה שנופל הוא הבטחה שהמשלמים עומדים בתשלום.">החלפת סדר הסכימה באמצע השרשרת</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהוכחה בתשלום מקומי, כמה כסף יש למשתנה הדואלי <span dir="ltr">y<sub>i</sub></span>?</p>
+      <p class="quiz-q">אלגוריתם מבטיח: כל <span dir="ltr">x<sub>j</sub></span> חיובי שייך לאילוץ דואלי שמתקיים בשוויון בדיוק, וכל <span dir="ltr">y<sub>i</sub></span> חיובי שייך לאילוץ פרימלי שמכוסה לכל היותר עד <span dir="ltr">4·b<sub>i</sub></span>. מה הפרמטרים ומה היחס?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה הסכום ש-y_i משלם למשתנה x_j אחד, לא כל הכסף שלו.">
-          <span dir="ltr">α·y<sub>i</sub>·a<sub>ij</sub>·x<sub>j</sub></span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. כך כל הדואלי יחד שווה αβ·Σ b_i y_i, הצד הימני של הלמה.">
-          <span dir="ltr">αβ·b<sub>i</sub>y<sub>i</sub></span></button></li>
-        <li><button data-feedback="זה הסכום ש-x_j צריך לאסוף כדי לכסות את העלות שלו.">
-          <span dir="ltr">c<sub>j</sub>x<sub>j</sub></span></button></li>
+        <li><button data-feedback="הצדדים התחלפו. α שייך לתנאים הפרימליים, אלה שמדברים על x_j ≠ 0 ועל האילוץ הדואלי שלו; הם מתקיימים בדיוק, אז α = 1. הריכוך פי 4 הוא בתנאים הדואליים, β = 4.">
+          <span dir="ltr">α = 4</span>, <span dir="ltr">β = 1</span>, יחס 4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התנאי על x_j ≠ 0 הוא הפרימלי, והוא מדויק: α = 1. התנאי על y_i ≠ 0 הוא הדואלי, עם ריכוך פי 4: β = 4. היחס αβ = 4.">
+          <span dir="ltr">α = 1</span>, <span dir="ltr">β = 4</span>, יחס 4</button></li>
+        <li><button data-feedback="לא. מספיק שצד אחד מרוכך כדי שהיחס יגדל: β = 4 נכנס למכפלה αβ = 4. יחס 1 רק כששני הצדדים מדויקים.">
+          <span dir="ltr">α = 1</span>, <span dir="ltr">β = 1</span>, יחס 1, כי צד אחד מדויק</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזה מצב מתחיל אלגוריתם בסכמת הפרימל-דואל, לפי השקף?</p>
+      <p class="quiz-q">לבעיה חדשה ידוע שלרלקסציה שלה יש תמיד פתרון אופטימלי שלם. מה הסכמה יכולה לתת לה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הפוך. x = 0 לא מכסה שום אילוץ פרימלי, ולכן הוא לא אפשרי; y = 0 אפשרי לדואלי.">פרימלי אפשרי ודואלי לא אפשרי</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בדרך כלל x = 0 (לא אפשרי לפרימלי) ו-y = 0 (אפשרי לדואלי).">פרימלי לא אפשרי ודואלי אפשרי, בדרך כלל <span dir="ltr">x = 0</span> ו-<span dir="ltr">y = 0</span></button></li>
-        <li><button data-feedback="לא. הסכמה לא פותרת את ה-LP; היא בונה את שני הפתרונות בהדרגה.">פתרון אופטימלי של הרלקסציה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כאן יש פתרונות שלמים שמקיימים את תנאי המשלימות המדויקים, אז אפשר לשאוף ל-α = β = 1, והלמה נותנת יחס 1: פתרון אופטימלי. כך הסכמה נתנה אלגוריתמים מדויקים לשידוך, לזרימה ולמסלולים קצרים.">אלגוריתם מדויק: אפשר לקיים את התנאים בדיוק, עם <span dir="ltr">α = β = 1</span></button></li>
+        <li><button data-feedback="לא. הריכוך נדרש רק כשאין פתרון אופטימלי שלם. כשיש, אפשר לקיים את התנאים המדויקים ולקבל יחס 1.">רק קירוב, כי הסכמה תמיד מרככת צד אחד</button></li>
+        <li><button data-feedback="לא. הלמה מוגדרת עם α ≥ 1 ו-β ≥ 1, כך ש-α = β = 1 מותר, והוא בדיוק המקרה של התנאים המדויקים.">כלום: הלמה דורשת <span dir="ltr">α, β &gt; 1</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לאילו בעיות, לפי השקף, הסכמה נתנה את האלגוריתמים <strong>המדויקים</strong> היעילים ביותר, ולמה זה אפשרי שם?</p>
+      <p class="quiz-q">סטודנט טוען: &quot;הלמה חוסמת את העלות ב-<span dir="ltr">αβ · Σ b<sub>i</sub>y<sub>i</sub></span>, אבל <span dir="ltr">y</span> שהאלגוריתם בנה לא אופטימלי לדואלי, אז אין לזה קשר ל-<span dir="ltr">OPT</span>.&quot; מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי שקף 36: שידוך, זרימה ברשת ומסלולים קצרים, ולרלקסציות שלהן יש פתרונות שלמים.">שידוך, זרימה ברשת ומסלולים קצרים; לרלקסציות שלהן יש פתרונות שלמים</button></li>
-        <li><button data-feedback="לא. כיסוי קבוצות הוא בעיה קשה; עליה הסכמה נותנת קירוב, לא פתרון מדויק.">כיסוי קבוצות וכיסוי צמתים; הן קלות</button></li>
-        <li><button data-feedback="לא. השקף מדבר על שידוך, זרימה ומסלולים קצרים, והסיבה היא שלמות הפתרונות של הרלקסציות.">הסוכן הנוסע; כי יש לו אי-שוויון המשולש</button></li>
+        <li><button data-feedback="לא. הסכמה לא פותרת את ה-LP בכלל; היא בונה y בהדרגה. האופטימליות של y לא נדרשת, רק האפשריות שלו.">הוא צודק; צריך לפתור את הדואלי עד האופטימום כדי לקבל יחס</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הלמה חלה על ה-y הספציפי שנבנה. וכל פתרון דואלי אפשרי, לא רק האופטימלי, נותן Σ b_i y_i ≤ OPT. לכן העלות ≤ αβ · Σ b_i y_i ≤ αβ · OPT.">הוא טועה: כל <span dir="ltr">y</span> אפשרי, גם לא אופטימלי, נותן <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub> ≤ OPT</span>, וזה מספיק</button></li>
+        <li><button data-feedback="לא. ערך דואלי אפשרי הוא חסם תחתון, כלומר לכל היותר OPT, לא לפחות. זה מה שמאפשר לשרשר: העלות ≤ αβ · Σ b_i y_i ≤ αβ · OPT.">הוא טועה, כי כל <span dir="ltr">y</span> אפשרי נותן <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub> ≥ OPT</span></button></li>
       </ul>
     </div>
   </section>

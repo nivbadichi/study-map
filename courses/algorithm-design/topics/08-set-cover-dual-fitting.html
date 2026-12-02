@@ -273,66 +273,65 @@ subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">ב-<span dir="ltr">Greedy-Set-Cover-v2</span>, איזו קבוצה נבחרת בכל צעד?</p>
+      <p class="quiz-q">קבוצות עם עלויות: <span dir="ltr">S1 = {a,b,c}</span> בעלות 6, <span dir="ltr">S2 = {c,d}</span> בעלות 3, <span dir="ltr">S3 = {a}</span> בעלות 1, <span dir="ltr">S4 = {b,d}</span> בעלות 4. מריצים את <span dir="ltr">Greedy-Set-Cover-v2</span>. מה <span dir="ltr">price(b)</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. קבוצה זולה שמכסה איבר חדש אחד עלולה להיות פחות משתלמת מקבוצה יקרה שמכסה הרבה איברים חדשים.">הקבוצה הזולה ביותר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בוחרים את S שממזערת α = c(S) / (מספר האיברים החדשים), כלומר את המחיר הנמוך ביותר לאיבר חדש.">הקבוצה עם העלות הנמוכה ביותר לכל איבר חדש</button></li>
-        <li><button data-feedback="זו הגרסה בלי עלויות. עם עלויות בוחרים לפי העלות לאיבר חדש, α.">הקבוצה הגדולה ביותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צעד 1: α של S1, S2, S3, S4 הם 2, 1.5, 1, 2, ונבחרת S3 (price(a) = 1). צעד 2: S1 = 6/2 = 3, S2 = 3/2 = 1.5, S4 = 4/2 = 2, ונבחרת S2 (price(c) = price(d) = 1.5). צעד 3: רק b חסר; S1 = 6/1, S4 = 4/1, ונבחרת S4. b הוא האיבר החדש היחיד שלה, אז price(b) = 4.">4</button></li>
+        <li><button data-feedback="2 הוא α של S4 בצעד הראשון, כשהיו לה שני איברים חדשים. המחיר נקבע ברגע ש-b מכוסה; אז d כבר מכוסה, ו-b לבדו נושא את כל העלות 4.">2</button></li>
+        <li><button data-feedback="בצעד האחרון גם S1 וגם S4 מכסות את b. החמדן בוחר את ה-α הנמוך: 4/1 = 4 של S4, לא 6/1 של S1.">6</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באמצע ריצה, לקבוצה <span dir="ltr">A</span> עלות 6 ו-3 איברים חדשים, ולקבוצה <span dir="ltr">B</span> עלות 4 ו-1 איבר חדש. מה בוחר החמדן, ומה ה-<span dir="ltr">price</span> של האיברים החדשים?</p>
+      <p class="quiz-q">בריצה כזו התקבלו המחירים <span dir="ltr">price(a) = 1</span>, <span dir="ltr">price(b) = 4</span>, <span dir="ltr">price(c) = 1.5</span>, <span dir="ltr">price(d) = 1.5</span>, והקבוצה <span dir="ltr">S1 = {a,b,c}</span> עולה 6. האם המחירים עצמם, בלי כיווץ, הם פתרון חוקי לדואל?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="B זולה יותר, אבל α שלה הוא 4/1 = 4, יותר מ-α של A.">את <span dir="ltr">B</span>, במחיר 4</button></li>
-        <li><button data-correct="true" data-feedback="נכון. α(A) = 6/3 = 2 ו-α(B) = 4/1 = 4. בוחרים את A, וכל אחד משלושת האיברים החדשים מקבל price = 2.">את <span dir="ltr">A</span>, במחיר 2 לכל אחד מהשלושה</button></li>
-        <li><button data-feedback="המחיר לאיבר הוא העלות חלקי מספר האיברים החדשים: 6/3 = 2, לא 6.">את <span dir="ltr">A</span>, במחיר 6 לכל אחד מהשלושה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האילוץ הדואלי של S1 דורש שסכום ה-y של האיברים שלה יהיה לכל היותר 6, והמחירים נותנים 6.5. זו בדיוק הסיבה לכיווץ: אחרי חלוקה ב-H(n), כאן H(4) = 25/12, הסכום בערך 3.1 ואף קבוצה לא נארזת יותר מדי.">לא: ב-<span dir="ltr">S1</span> נארזים <span dir="ltr">1 + 4 + 1.5 = 6.5 &gt; 6</span>, ורק אחרי חלוקה ב-<span dir="ltr">H(4) ≈ 2.08</span> זה נכנס</button></li>
+        <li><button data-feedback="השוויון הזה נכון (1 + 4 + 1.5 + 1.5 = 8 = עלות החמדן), אבל חוקיות בדואל נבדקת קבוצה אחר קבוצה. ב-S1 הסכום 6.5 עובר את העלות 6.">כן, כי סכום כל המחירים שווה לעלות הכיסוי</button></li>
+        <li><button data-feedback="התנאי הוא על סכום המחירים של כל האיברים בקבוצה, לא על כל מחיר לחוד. ב-S1 הסכום 6.5 עובר את 6.">כן, כי כל מחיר קטן מעלות הקבוצה שמכילה אותו</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה עושה הרלקסציה לתוכנית השלמים של כיסוי קבוצות?</p>
+      <p class="quiz-q">למופע מסוים פתרתם את תוכנית הכיסוי וקיבלתם <span dir="ltr">OPT<sub>f</sub> = 5</span>. חבר טוען שהחמדן מצא כיסוי בעלות 4. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. x_S ∈ {0,1} מוחלף ב-0 ≤ x_S ≤ 1, והחסם העליון מוסר כי הוא מיותר. נשאר x_S ≥ 0.">מתירה ל-<span dir="ltr">x<sub>S</sub></span> כל ערך אי-שלילי במקום רק 0 או 1</button></li>
-        <li><button data-feedback="לא. אילוצי הכיסוי (כל איבר מכוסה לפחות 1) נשארים בדיוק כמו שהם.">מוחקת את האילוצים שכל איבר מכוסה</button></li>
-        <li><button data-feedback="לא. המטרה נשארת מינימום של Σ c(S) x_S. המקסימום הוא בדואל.">הופכת את המטרה למקסימום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כיסוי שלם הוא גם פתרון חוקי של הרלקסציה, ולכן עולה לפחות OPT_f. החמדן מחזיר כיסוי אמיתי, אז עלותו לפחות 5.">זה בלתי אפשרי: כל כיסוי אמיתי עולה לפחות <span dir="ltr">OPT ≥ OPT<sub>f</sub> = 5</span></button></li>
+        <li><button data-feedback="הרלקסציה מתירה יותר פתרונות, ולכן המינימום שלה לא גבוה מעלות של אף כיסוי שלם. אף אלגוריתם לא מחזיר כיסוי זול מ-OPT_f.">זה אפשרי, כי החמדן לפעמים טוב מהרלקסציה</button></li>
+        <li><button data-feedback="תמיד OPT_f ≤ OPT, אז OPT ≥ 5. כיסוי בעלות 4 היה סותר את זה.">זה אפשרי, אם <span dir="ltr">OPT = 4</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמת המשולש (<span dir="ltr">S<sub>1</sub> = {e,h}</span>, <span dir="ltr">S<sub>2</sub> = {h,g}</span>, <span dir="ltr">S<sub>3</sub> = {e,g}</span>, עלות 1 לכל קבוצה), מה העלות של הכיסוי השברי מהשקף?</p>
+      <p class="quiz-q">ארבעה איברים <span dir="ltr">a, b, c, d</span> וארבע קבוצות בעלות 1: <span dir="ltr">{a,b}, {b,c}, {c,d}, {d,a}</span>. האם כאן, כמו במשולש, הכיסוי השברי זול מהכיסוי השלם הטוב ביותר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="2 היא עלות הכיסוי השלם הטוב ביותר.">2</button></li>
-        <li><button data-correct="true" data-feedback="נכון. שלוש קבוצות, כל אחת בחצי: 3 · 1/2 = 3/2, וכל איבר מכוסה 1/2 + 1/2 = 1.">3/2</button></li>
-        <li><button data-feedback="3 זו עלות לקיחת שלוש הקבוצות במלואן.">3</button></li>
-        <li><button data-feedback="1 לא מספיק: כל קבוצה מכסה רק שני איברים מתוך שלושה.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ארבע קבוצות בחצי עולות 2, ו-{a,b}, {c,d} הוא כיסוי שלם בעלות 2. בדואל, y = 1/2 לכל איבר נותן לכל קבוצה 1/2 + 1/2 = 1 ≤ 1, וערכו 2, ולכן אי אפשר לרדת מתחת ל-2. הרלקסציה לא תמיד זולה יותר.">לא: גם הטוב ביותר בשברים עולה 2, כי <span dir="ltr">y = 1/2</span> לכל איבר הוא פתרון דואלי חוקי בערך 2</button></li>
+        <li><button data-feedback="כאן יש ארבע קבוצות בחצי, כלומר 4·1/2 = 2, לא 3/2. והפתרון הדואלי y = 1/2 לכל איבר מראה שאי אפשר לרדת מתחת ל-2.">כן, הכיסוי השברי עולה 3/2, כמו במשולש</button></li>
+        <li><button data-feedback="הרלקסציה אף פעם לא יקרה יותר, אבל היא יכולה להיות שווה. כאן הכיסוי השלם {a,b}, {c,d} עולה 2, ופתרון דואלי בערך 2 מראה ש-OPT_f = 2.">כן, כי הרלקסציה תמיד זולה מהבעיה בשלמים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בתוכנית האריזה, מה המשמעות של "קבוצה נארזת יותר מדי" (<span dir="ltr">overpacked</span>)?</p>
+      <p class="quiz-q">בלמה, צעד 4 טוען <span dir="ltr">c<sub>x<sub>i</sub></sub> ≤ c(S) / (k − i + 1)</span> לכל קבוצה <span dir="ltr">S</span>, גם לקבוצה שהחמדן אף פעם לא בחר. למה זה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה מצב בפרימל (כיסוי כפול), לא בדואל.">האיברים שלה מכוסים יותר מפעם אחת</button></li>
-        <li><button data-correct="true" data-feedback="נכון. האילוץ הדואלי של S הוא Σ_{x∈S} y_x ≤ c(S). נארזת יותר מדי = האילוץ הזה מופר.">סכום ה-<span dir="ltr">y<sub>x</sub></span> של האיברים שלה עובר את <span dir="ltr">c(S)</span></button></li>
-        <li><button data-feedback="לא. גודל הקבוצה לא משתנה; האילוץ הוא על סכום החומר שבאיברים שלה.">יש בה יותר מ-<span dir="ltr">n</span> איברים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החמדן לא צריך לבחור את S. מספיק ש-S הייתה אחת האפשרויות באותה איטרציה: הקבוצה שנבחרה משתלמת לפחות כמוה, והמחיר ש-x_i קיבל הוא ה-α שלה.">כי כש-<span dir="ltr">x<sub>i</sub></span> כוסה, <span dir="ltr">S</span> הציעה α של לכל היותר <span dir="ltr">c(S)/(k − i + 1)</span>, והחמדן בחר קבוצה עם α קטן או שווה</button></li>
+        <li><button data-feedback="הלמה חייבת לחול על כל קבוצה, כי לכל קבוצה יש אילוץ בדואל. והטענה אכן נכונה לכולן: החמדן בחר α שלא גדול ממה ש-S הציעה.">זה נכון רק לקבוצות שהחמדן בחר</button></li>
+        <li><button data-feedback="המחירים דווקא נוטים לעלות: ככל שנשארים פחות איברים, כל קבוצה מכסה פחות איברים חדשים. הנימוק הוא בחירת ה-α הנמוך ביותר בכל איטרציה.">כי המחירים רק יורדים במהלך הריצה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה מחלקים את <span dir="ltr">c<sub>x</sub></span> ב-<span dir="ltr">H(n)</span> כדי לקבל את <span dir="ltr">y<sub>x</sub></span>?</p>
+      <p class="quiz-q">סטודנט מציע לכווץ את המחירים בכל קבוצה לפי הגודל שלה: לחלק ב-<span dir="ltr">H(|S|)</span> במקום ב-<span dir="ltr">H(n)</span>. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. סכום ה-c_x הוא בדיוק עלות החמדן; החלוקה לא נועדה לשנות את עלות הכיסוי.">כדי להקטין את עלות הכיסוי שהחמדן בוחר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. c_x כשלעצמו בדרך כלל לא חוקי בדואל. הלמה מראה שאחרי הכיווץ פי H(n) אף קבוצה לא נארזת יותר מדי, ואז Σ y_x הוא חסם תחתון.">כי <span dir="ltr">c<sub>x</sub></span> עלול לארוז קבוצות יותר מדי, ואחרי הכיווץ הוא פתרון דואלי חוקי</button></li>
-        <li><button data-feedback="לא. y הוא פתרון של הדואל, ולא קובע אילו קבוצות נבחרות. הבחירה נעשית לפי α.">כדי לבחור איזו קבוצה להוסיף בצעד הבא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. y_x הוא מספר אחד לכל איבר, והוא מופיע באילוץ של כל קבוצה שמכילה אותו. אי אפשר לכווץ אותו בפקטור אחר לכל קבוצה. H(n) עובד לכולן יחד, כי H(k) ≤ H(n) לכל קבוצה.">לכל איבר יש משתנה דואלי אחד, והוא שייך לכמה קבוצות; צריך מקדם אחד שעובד לכל הקבוצות יחד</button></li>
+        <li><button data-feedback="החלוקה צריכה להגדיר פתרון דואלי אחד. איבר שנמצא בשתי קבוצות בגדלים שונים היה מקבל שני ערכים שונים, וזה לא וקטור y.">אין בעיה, וכך מקבלים יחס טוב יותר בכל מופע</button></li>
+        <li><button data-feedback="|S| ≤ n, ולכן H(|S|) ≤ H(n). הבעיה אחרת: המשתנה הדואלי של איבר משותף לכל הקבוצות שמכילות אותו.">ש-<span dir="ltr">H(|S|)</span> יכול להיות גדול מ-<span dir="ltr">H(n)</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למופע מסוים <span dir="ltr">OPT = 12</span> ו-<span dir="ltr">OPT<sub>f</sub> = 8</span>. מה אפשר לומר על פער השלמות של הרלקסציה?</p>
+      <p class="quiz-q">במשולש מהשקף <span dir="ltr">OPT = 2</span> ו-<span dir="ltr">OPT<sub>f</sub> = 3/2</span>. מה המופע הזה מלמד על פער השלמות של הרלקסציה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. פער השלמות הוא sup על כל המופעים של OPT/OPT_f. המופע הזה נותן 12/8 = 1.5, אז הסופרימום לפחות 1.5.">הוא לפחות 1.5</button></li>
-        <li><button data-feedback="לא. הפער הוא הסופרימום על כל המופעים. מופע אחד רק נותן לו חסם תחתון.">הוא בדיוק 1.5</button></li>
-        <li><button data-feedback="הפער נמדד כ-OPT חלקי OPT_f, ותמיד OPT_f ≤ OPT, כך שהיחס לפחות 1.">הוא 2/3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פער השלמות הוא sup על כל המופעים של OPT/OPT_f. המשולש נותן 2/(3/2) = 4/3, ולכן הסופרימום לפחות 4/3. מופעים אחרים יכולים לתת יותר.">שהוא לפחות <span dir="ltr">4/3</span></button></li>
+        <li><button data-feedback="מופע אחד נותן רק חסם תחתון על הסופרימום. מהמשפט ידוע עליו רק חסם עליון, H(n).">שהוא בדיוק <span dir="ltr">4/3</span></button></li>
+        <li><button data-feedback="הפער הוא OPT חלקי OPT_f, ותמיד OPT_f ≤ OPT, אז היחס לפחות 1: 2/(3/2) = 4/3.">שהוא <span dir="ltr">3/4</span></button></li>
       </ul>
     </div>
   </section>

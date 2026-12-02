@@ -220,74 +220,74 @@
     <h2>7. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">לפי ההגדרה בשקף, מה זה סיור (<span dir="ltr">tour</span>) בבעיית הסוכן הנוסע?</p>
+      <p class="quiz-q">ההליכה המלאה <span dir="ltr">W</span> על העץ כבר עוברת בכל הערים וחוזרת להתחלה. למה האלגוריתם לא מחזיר אותה כסיור?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. סיור חייב לחזור לעיר שממנה התחיל.">מסלול שעובר בכל עיר פעם אחת ונגמר בעיר האחרונה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. מבקרים בכל עיר בדיוק פעם אחת וחוזרים לעיר ההתחלה.">מסלול שמבקר בכל עיר בדיוק פעם אחת וחוזר לעיר ההתחלה</button></li>
-        <li><button data-feedback="לא. זה עץ פורש מינימלי, שמשמש באלגוריתם, אבל הוא לא סיור.">קבוצת צלעות זולה ביותר שמחברת את כל הערים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ברשת, למשל, W = a, b, c, b, h, b, a, … עוברת ב-b שלוש פעמים. לכן מדלגים על ערים שכבר ביקרנו בהן ומקבלים את τ, ובזכות אי-שוויון המשולש הדילוג לא מייקר.">כי היא חוזרת לאותן ערים כמה פעמים, וסיור מבקר בכל עיר בדיוק פעם אחת</button></li>
+        <li><button data-feedback="היא דווקא חוזרת: הליכה מלאה מתחילה ונגמרת בשורש. הבעיה היא ביקורים חוזרים באותן ערים.">כי היא לא חוזרת לעיר שממנה התחילה</button></li>
+        <li><button data-feedback="c(W) = 2c(T) ו-c(T) ≤ c(τ*), אז W עולה לכל היותר פי 2 מהאופטימום, לא תמיד בדיוק פי 2. וזו לא הסיבה: W פשוט אינו סיור חוקי.">כי היא תמיד יקרה בדיוק פי 2 מהסיור האופטימלי</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף על שלוש ערים <span dir="ltr">c(p, q) = 2</span>, <span dir="ltr">c(q, s) = 3</span>, <span dir="ltr">c(p, s) = 6</span>. האם העלויות מקיימות את אי-שוויון המשולש?</p>
+      <p class="quiz-q">ארבע ערים עם העלויות <span dir="ltr">c(p,q) = 2, c(q,r) = 2, c(p,r) = 3, c(r,s) = 1, c(q,s) = 2, c(p,s) = 5</span>. האם הן מקיימות את אי-שוויון המשולש?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="בדקו את c(p, s): הנסיעה הישירה עולה 6, והעקיפה דרך q רק 2 + 3 = 5.">כן, כל העלויות חיוביות</button></li>
-        <li><button data-correct="true" data-feedback="נכון. c(p, s) = 6 > c(p, q) + c(q, s) = 5, אז הדרך הישירה יקרה מהעקיפה.">לא, כי <span dir="ltr">6 &gt; 2 + 3</span></button></li>
-        <li><button data-feedback="אין דרישה כזו. התנאי הוא c(u, w) ≤ c(u, v) + c(v, w) לכל שלושה צמתים.">לא, כי העלויות לא שוות</button></li>
+        <li><button data-feedback="אי-שוויון המשולש נדרש לכל שלושה צמתים. משולש אחד תקין לא מספיק; משולש אחד שמפר את התנאי כבר מכשיל את כל הגרף.">כן, כי במשולש <span dir="ltr">p, q, r</span> מתקיים <span dir="ltr">3 ≤ 2 + 2</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הנסיעה הישירה מ-p ל-s יקרה מהעקיפה דרך r (3 + 1 = 4), וגם מהעקיפה דרך q (2 + 2 = 4). משולש אחד כזה מספיק.">לא, כי <span dir="ltr">c(p,s) = 5 &gt; c(p,r) + c(r,s) = 4</span></button></li>
+        <li><button data-feedback="להיות הצלע היקרה ביותר זה לא הפרה. ההפרה היא כשנסיעה ישירה יקרה מעקיפה דרך עיר שלישית, וכאן זה אכן קורה: 5 > 3 + 1.">לא, כי <span dir="ltr">c(p,s) = 5</span> היא העלות הגבוהה ביותר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה פירוש "<span dir="ltr">TIE</span>" בשקפים של הפרק?</p>
+      <p class="quiz-q">בעץ <span dir="ltr">T</span> לשורש <span dir="ltr">r</span> שני ילדים: <span dir="ltr">s</span> (ראשון) ו-<span dir="ltr">t</span>. ל-<span dir="ltr">s</span> ילד אחד, <span dir="ltr">q</span>, ול-<span dir="ltr">t</span> שני ילדים, <span dir="ltr">u</span> ואחריו <span dir="ltr">v</span>. איזה סיור יחזיר <span dir="ltr">Approx-TSP-Tour</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. השקפים לא מסבירים את הקיצור, והכוונה ל-Triangle Inequality, אי-שוויון המשולש.">אי-שוויון המשולש</button></li>
-        <li><button data-feedback="לא. זה לא קשור לשוויון עלויות; הקיצור מופיע ב-TSP with TIE, הסוכן הנוסע עם אי-שוויון המשולש.">מצב שבו לשני סיורים אותה עלות</button></li>
-        <li><button data-feedback="לא. העץ הפורש המינימלי נקרא בשקפים MST.">עץ פורש מינימלי</button></li>
+        <li><button data-feedback="זה סדר לפי רמות. ב-preorder מסיימים את כל תת-העץ של s (כולל q) לפני שעוברים ל-t."><span dir="ltr">r, s, t, q, u, v</span> וחזרה ל-<span dir="ltr">r</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. preorder: השורש, אחר כך כל תת-העץ של s (s, q), ואז כל תת-העץ של t (t, u, v). הסיור עובר לפי הסדר וחוזר ל-r."><span dir="ltr">r, s, q, t, u, v</span> וחזרה ל-<span dir="ltr">r</span></button></li>
+        <li><button data-feedback="כאן כל צומת בא אחרי הילדים שלו. ב-preorder כל צומת בא לפני הילדים שלו, ולכן מתחילים בשורש."><span dir="ltr">q, s, u, v, t, r</span> וחזרה ל-<span dir="ltr">q</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">עץ עם שורש <span dir="ltr">r</span>, ולו שני ילדים: <span dir="ltr">s</span> (משמאל) ו-<span dir="ltr">t</span>. ל-<span dir="ltr">s</span> יש ילד אחד, <span dir="ltr">q</span>. איזה סיור יחזיר <span dir="ltr">Approx-TSP-Tour</span> אם זה העץ <span dir="ltr">T</span>?</p>
+      <p class="quiz-q">בגרף שמקיים את אי-שוויון המשולש, העץ הפורש המינימלי עולה <span dir="ltr">c(T) = 10</span>. חבר מדווח ש-<span dir="ltr">Approx-TSP-Tour</span> החזיר סיור בעלות 23. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה סדר לפי רמות. ב-preorder יורדים קודם עד הסוף בענף של s.">r, s, t, q וחזרה ל-r</button></li>
-        <li><button data-correct="true" data-feedback="נכון. preorder: קודם השורש, אחר כך כל תת-העץ של s (s ואז q), ואז t. הסיור עובר לפי הסדר וחוזר ל-r.">r, s, q, t וחזרה ל-r</button></li>
-        <li><button data-feedback="זה מתחיל בעלה. preorder מתחיל תמיד בשורש.">q, s, t, r וחזרה ל-q</button></li>
+        <li><button data-feedback="נכון ש-2·12 = 24 ≥ 23, אבל ההוכחה נותנת חסם חזק יותר על הסיור של האלגוריתם עצמו: c(τ) ≤ c(W) = 2c(T) = 20.">אפשרי: המשפט מרשה עד <span dir="ltr">2c(τ<sup>*</sup>)</span>, ו-<span dir="ltr">c(τ<sup>*</sup>)</span> יכול להיות 12</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההליכה המלאה עולה בדיוק 2c(T) = 20, והסיור לא יקר ממנה בזכות אי-שוויון המשולש. 23 > 20, אז יש טעות בחישוב, או שאי-שוויון המשולש בעצם לא מתקיים.">לא אפשרי: <span dir="ltr">c(τ) ≤ c(W) = 2c(T) = 20</span></button></li>
+        <li><button data-feedback="אין בהוכחה חסם של 2.5. השרשרת היא c(τ) ≤ c(W) = 2c(T), ולכן הסיור לכל היותר 20.">אפשרי, כי 23 קטן מ-<span dir="ltr">2.5 · c(T)</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף עם אי-שוויון המשולש, העץ הפורש המינימלי <span dir="ltr">T</span> עולה <span dir="ltr">c(T) = 10</span>. מה <span dir="ltr">c(W)</span>, עלות ההליכה המלאה על העץ?</p>
+      <p class="quiz-q">בגרף שלא מקיים את אי-שוויון המשולש, הסיור קופץ ישירות מ-<span dir="ltr">h</span> ל-<span dir="ltr">d</span>, וצלע זו עולה פי 20 מהעקיפה <span dir="ltr">h → b → a → d</span> שבהליכה המלאה. מה קורה להבטחה של המשפט?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ההליכה המלאה עוברת על כל צלע פעמיים, לא פעם אחת.">10</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף c(W) = 2c(T) = 20.">20</button></li>
-        <li><button data-feedback="אין בשקף קשר כזה. כל צלע נספרת פעמיים, אז c(W) = 2c(T).">100</button></li>
+        <li><button data-feedback="c(T) ≤ c(τ*) אכן נשאר נכון, אבל השרשרת צריכה גם c(τ) ≤ c(W), והקפיצה הישירה כאן יקרה מהעקיפה.">היא נשמרת, כי העץ הפורש המינימלי עדיין זול מהסיור האופטימלי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשמדלגים על ערים שכבר ביקרנו בהן, אי-שוויון המשולש הוא מה שמבטיח שהקיצור לא מייקר. בלעדיו הסיור יכול לעלות הרבה יותר מ-2c(T).">היא עלולה להישבר: הצעד <span dir="ltr">c(τ) ≤ c(W)</span> נשען על כך שקפיצה ישירה לא יקרה מעקיפה</button></li>
+        <li><button data-feedback="האלגוריתם רץ על כל גרף שלם; בניית עץ פורש מינימלי לא תלויה באי-שוויון המשולש. מה שנשבר הוא רק ההבטחה על העלות.">האלגוריתם לא יכול לרוץ, כי בניית העץ דורשת את אי-שוויון המשולש</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באותו גרף, <span dir="ltr">c(T) = 10</span>. מה אפשר להסיק על <span dir="ltr">c(τ<sup>*</sup>)</span>, עלות הסיור האופטימלי?</p>
+      <p class="quiz-q">סטודנט כותב בהוכחה: '<span dir="ltr">c(τ<sup>*</sup>) ≤ c(T)</span>, כי הסיור האופטימלי הוא הזול ביותר'. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף c(T) ≤ c(τ*), ולכן הסיור האופטימלי עולה לפחות 10.">לפחות 10</button></li>
-        <li><button data-feedback="הכיוון הפוך. השקף אומר c(T) ≤ c(τ*), כלומר העץ הוא חסם תחתון.">לכל היותר 10</button></li>
-        <li><button data-feedback="20 הוא c(W), והוא חסם עליון לסיור של האלגוריתם, לא ערך מדויק של האופטימום.">בדיוק 20</button></li>
+        <li><button data-feedback="τ* הוא הזול ביותר מבין הסיורים. עץ אינו סיור, ולכן ההשוואה הזאת לא נובעת מהאופטימליות של τ*.">הוא צודק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מ-τ* בלי צלע אחת מקבלים עץ פורש שעולה לכל היותר c(τ*). T מינימלי בין כל העצים הפורשים, ולכן c(T) ≤ c(τ*). זה החסם התחתון שההוכחה צריכה.">הכיוון הפוך: <span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>, כי מחיקת צלע מ-<span dir="ltr">τ<sup>*</sup></span> נותנת עץ פורש</button></li>
+        <li><button data-feedback="אין כאן שוויון: לסיור יש צלע אחת יותר מאשר לעץ פורש על אותן ערים, ולכן הם בדרך כלל לא עולים אותו דבר.">שניהם שווים, כי שניהם עוברים בכל הערים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזה צעד של ההוכחה משתמשים באי-שוויון המשולש?</p>
+      <p class="quiz-q">שני סטודנטים מריצים את <span dir="ltr">Approx-TSP-Tour</span> על אותו גרף (עם אי-שוויון המשולש), אבל בוחרים שורש <span dir="ltr">r</span> שונה בשורה 1. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הצעד הזה נכון גם בלי אי-שוויון המשולש: מוחקים צלע מהסיור האופטימלי ומקבלים עץ פורש.">ב-<span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span></button></li>
-        <li><button data-feedback="זו ספירה: כל צלע של העץ נעברת פעמיים. אי-שוויון המשולש לא נדרש כאן.">ב-<span dir="ltr">c(W) = 2c(T)</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. הסיור מדלג על צמתים שכבר ביקרנו בהם, ונסיעה ישירה לא יקרה מהעקיפה רק בזכות אי-שוויון המשולש. השקף לא אומר זאת במפורש.">ב-<span dir="ltr">c(τ) ≤ c(W)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. סדר ה-preorder תלוי בשורש, ולכן הסיור יכול להשתנות. אבל ההוכחה לא משתמשת בבחירת השורש: לכל שורש c(τ) ≤ 2c(T) ≤ 2c(τ*).">הסיורים עשויים להיות שונים, אבל שניהם לכל היותר פי 2 מהאופטימום</button></li>
+        <li><button data-feedback="גם עם אותו עץ, preorder שמתחיל משורש אחר נותן רשימה בסדר אחר, ולכן סיור אחר.">הסיורים יהיו זהים, כי הסיור תלוי רק בעץ</button></li>
+        <li><button data-feedback="כל אחד מהם מקבל עץ פורש מינימלי, וכל עץ כזה זול לפחות כמו τ* בלי צלע. ההוכחה עובדת לכל שורש.">רק אחד מהם מקבל את ההבטחה, כי לכל שורש מתקבל עץ בעלות אחרת</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה זמן הריצה של <span dir="ltr">Approx-TSP-Tour</span> לפי השקפים?</p>
+      <p class="quiz-q">לעץ שורש <span dir="ltr">r</span> עם הילדים <span dir="ltr">s</span> ואחריו <span dir="ltr">t</span>, ול-<span dir="ltr">s</span> ילד <span dir="ltr">q</span>. ההליכה המלאה היא <span dir="ltr">r, s, q, s, r, t, r</span>, והסיור הוא <span dir="ltr">r, s, q, t, r</span>. איזה קטע של ההליכה הסיור מחליף בנסיעה ישירה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Θ(E) הוא זמן הריצה של האלגוריתם לכיסוי צמתים מהפרק הקודם.">ליניארי במספר הצלעות, <span dir="ltr">Θ(E)</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. בענן שבשקף: Approximating TSP with TIE is easy: Θ(V²).">ריבועי במספר הצמתים, <span dir="ltr">Θ(V<sup>2</sup>)</span></button></li>
-        <li><button data-feedback="לא. האלגוריתם המקרב פולינומי; רק מציאת הסיור האופטימלי קשה.">מעריכי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי q ההליכה חוזרת דרך s ו-r, ששניהם כבר בוקרו, ומגיעה ל-t. הסיור מדלג עליהם ונוסע ישר q → t. לפי אי-שוויון המשולש c(q,t) ≤ c(q,s) + c(s,r) + c(r,t), ולכן הקיצור לא מייקר.">את <span dir="ltr">q → s → r → t</span> בנסיעה <span dir="ltr">q → t</span></button></li>
+        <li><button data-feedback="בסיור אין צלע s → t: אחרי s הסיור הולך ל-q. הקטע שמתקצר מתחיל ב-q, העיר האחרונה בענף של s.">את <span dir="ltr">s → r → t</span> בנסיעה <span dir="ltr">s → t</span></button></li>
+        <li><button data-feedback="בהליכה 6 צעדים ובסיור 4. הצלע q → t לא נמצאת בעץ בכלל: היא הקיצור שמחליף את החזרה דרך s ו-r.">אף קטע: הסיור וההליכה עוברים באותן צלעות</button></li>
       </ul>
     </div>
   </section>

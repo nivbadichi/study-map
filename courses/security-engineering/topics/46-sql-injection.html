@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הזרקת SQL (SQL Injection)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="46-sql-injection">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: כשקלט של משתמש הופך לקוד</h2>
+    <p>
+      כמעט כל אתר שומר את המידע שלו במסד נתונים: משתמשים, סיסמאות, הזמנות. כדי לשלוף מידע, השרת כותב שאילתה בשפת
+      <span dir="ltr">SQL</span>, ולעיתים קרובות הוא מדביק לתוכה את מה שהמשתמש הקליד בטופס: שם משתמש, סיסמה, תאריך.
+    </p>
+    <p>
+      הבעיה מתחילה כשהשרת מדביק את הקלט <strong>כמו שהוא</strong>. מסד הנתונים מקבל מחרוזת אחת ארוכה, ואין לו דרך לדעת איזה חלק כתב
+      המתכנת ואיזה חלק הקליד המשתמש. משתמש זדוני יכול להקליד תווים שסוגרים את המחרוזת ומוסיפים פקודות משלו. זו
+      <span class="term" data-term="sql-injection">הזרקת SQL</span> (<span dir="ltr">SQL Injection</span>): הקלט מפסיק להיות נתון והופך לחלק מהקוד.
+    </p>
+    <p>
+      המצגת פותחת את פרק ״קוד מאובטח״ (<span dir="ltr">Secure Coding</span>) בנושא הזה, ומראה שלוש תוצאות של אותה חולשה:
+      כניסה בלי סיסמה, חשיפת מידע, ומחיקת טבלה. בסוף היא מראה את ההגנה: שאילתה עם פרמטרים.
+    </p>
+    <aside class="callout callout-key">
+      <p>הזרקה קורית כשנתונים ופקודות עוברים באותו ערוץ. מי ששולט בנתונים יכול לשנות את הפקודה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. נקודת המוצא: טבלה ושאילתה שבנויה מקלט</h2>
+    <p>
+      הדוגמה במצגת מתחילה מטבלת משתמשים פשוטה, עם שתי עמודות טקסט:
+    </p>
+<pre><code>CREATE TABLE users
+(
+  username TEXT,
+  password TEXT
+)</code></pre>
+    <p>
+      כשמשתמש נרשם, השרת מכניס שורה חדשה, ומציב את מה שהמשתמש הקליד במקום <span dir="ltr">$USERNAME</span> ו-<span dir="ltr">$PASSWORD</span>:
+    </p>
+<pre><code>INSERT INTO users (username, password)
+VALUES ('$USERNAME', '$PASSWORD')</code></pre>
+    <p>
+      וכשמשתמש מתחבר, השרת בודק אם יש שורה שמתאימה גם לשם וגם לסיסמה. אם יש, הכניסה מאושרת. בשקף יש בטבלה שורה אחת:
+      המשתמש <span dir="ltr">Dan</span> עם הסיסמה <span dir="ltr">1234</span>.
+    </p>
+<pre><code>SELECT * FROM users
+WHERE username = '$USERNAME'
+AND password = '$PASSWORD'</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/46-sql-injection/login-query.png" alt="שאילתת SELECT שבודקת שם משתמש וסיסמה, לצד טבלת USERS עם השורה Dan ו-1234" loading="lazy">
+      <figcaption>שאילתת הכניסה: הקלט של המשתמש מודבק בין הגרשיים · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <p>
+      שימו לב לגרשיים הבודדים סביב <span dir="ltr">'$USERNAME'</span>. הם מסמנים למסד הנתונים איפה מתחילה ואיפה נגמרת מחרוזת.
+      המתכנת הניח שהמשתמש יקליד שם רגיל. אבל מה אם הקלט עצמו מכיל גרש?
+    </p>
+    <aside class="callout callout-key">
+      <p>זה הדפוס הפגיע: שאילתה שנבנית בהדבקת מחרוזות. כל מה שהמשתמש מקליד נכנס לתוך טקסט הפקודה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 3–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תוצאה ראשונה: כניסה בלי סיסמה</h2>
+    <p>
+      בשקף ״<span dir="ltr">privilege escalation</span>״ התוקף מקליד בשדה שם המשתמש קלט שבנוי משלושה חלקים:
+    </p>
+    <ol>
+      <li><strong>גרש</strong> שסוגר מוקדם את המחרוזת של שם המשתמש (השם עצמו ריק).</li>
+      <li><strong>תנאי ״או״ שתמיד מתקיים</strong>, למשל השוואה של מספר לעצמו. עכשיו התנאי כולו נכון לכל שורה בטבלה.</li>
+      <li><strong>סימן הערה</strong> שגורם למסד הנתונים להתעלם מכל מה שבא אחריו, כלומר גם מבדיקת הסיסמה.</li>
+    </ol>
+    <p>
+      התוצאה: השאילתה מחזירה את השורות של הטבלה (בדוגמה, את <span dir="ltr">Dan</span>), והשרת חושב שההתחברות הצליחה.
+      התוקף נכנס לחשבון של משתמש אחר בלי לדעת את הסיסמה שלו.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף ההשוואה והסימון של ההערה כתובים בתחביר שאינו תחביר <span dir="ltr">SQL</span> תקין, כך שהשאילתה כפי שהיא מצוירת
+        לא תרוץ כמו שהיא. הרעיון נשאר נכון. גם הכותרת ״<span dir="ltr">privilege escalation</span>״ (הסלמת הרשאות) קצת מטעה:
+        מה שקורה כאן הוא בעיקר עקיפה של ההזדהות, שבזכותה התוקף מקבל את ההרשאות של משתמש אחר.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הקלט ״יצא״ מהמחרוזת ושינה את הלוגיקה של <span dir="ltr">WHERE</span>: במקום ״שם וגם סיסמה נכונים״ התנאי הפך ל״תמיד נכון״.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תוצאה שנייה: חשיפת מידע (Data exposure)</h2>
+    <p>
+      הדוגמה הבאה היא אתר להזמנת אירועים, <span dir="ltr">www.events-booking.JK.com</span>. המשתמש בוחר תאריך מתפריט, והשרת
+      מציג את שמות האירועים באותו תאריך:
+    </p>
+<pre><code>SELECT event_name
+FROM events
+WHERE date = '$DATE'</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/46-sql-injection/events-query.png" alt="שאילתה ששולפת event_name מטבלת events לפי תאריך, לצד אתר EVENTSBOOKING שמציג סמלי אירועים" loading="lazy">
+      <figcaption>אתר האירועים והשאילתה שמאחוריו · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <p>
+      בשקף ״<span dir="ltr">Data exposure</span>״ התוקף שולח במקום תאריך קלט שסוגר את המחרוזת ומצמיד שאילתה שנייה בעזרת
+      <span dir="ltr">UNION SELECT</span>. השאילתה השנייה שולפת מטבלת <span dir="ltr">users</span> את שם המשתמש והסיסמה, מחברת
+      אותם עם נקודתיים (<span dir="ltr">CONCAT</span>), ומשנה את שם העמודה ל-<span dir="ltr">event_name</span> כדי שהתוצאה תיראה כמו
+      רשימת אירועים. בסוף שוב בא סימן הערה שמבטל את שארית השאילתה המקורית.
+    </p>
+    <p>
+      האתר לא יודע שמשהו השתנה: הוא מקבל עמודה בשם <span dir="ltr">event_name</span> ומציג אותה. אלא שעכשיו כל ״אירוע״ ברשימה הוא
+      זוג של שם משתמש וסיסמה.
+    </p>
+    <aside class="callout callout-key">
+      <p>הזרקה לא חייבת להישאר בטבלה שהשאילתה המקורית קראה. דרך <span dir="ltr">UNION</span> התוקף מגיע לטבלה אחרת לגמרי, והאתר עצמו מציג לו את התוצאה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 7–8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. תוצאה שלישית: מניעת שירות (Denial of Service)</h2>
+    <p>
+      באותו אתר, בשקף ״<span dir="ltr">Denial of Service attack</span>״, התוקף סוגר את המחרוזת, מסיים את הפקודה בנקודה-פסיק,
+      ומוסיף פקודה חדשה לגמרי: <span dir="ltr">DROP TABLE events</span>, מחיקת טבלת האירועים. בציור האתר נשאר ריק, בלי אף אירוע.
+    </p>
+    <p>
+      זו <span class="term" data-term="dos">מניעת שירות</span>: התוקף לא גנב כלום, אבל אף משתמש אחר כבר לא יכול להשתמש באתר.
+    </p>
+    <table>
+      <thead><tr><th>השקף</th><th>מה התוקף מוסיף לקלט</th><th>מה נפגע</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">privilege escalation</span> (עמ׳ 6)</td><td>תנאי שתמיד נכון, והערה שמבטלת את בדיקת הסיסמה</td><td>ההזדהות: כניסה בלי סיסמה</td></tr>
+        <tr><td><span dir="ltr">Data exposure</span> (עמ׳ 8)</td><td>שאילתה שנייה עם <span dir="ltr">UNION SELECT</span> מטבלת המשתמשים</td><td>הסודיות: שמות וסיסמאות מוצגים באתר</td></tr>
+        <tr><td><span dir="ltr">Denial of Service attack</span> (עמ׳ 9)</td><td>פקודה נוספת אחרי נקודה-פסיק: <span dir="ltr">DROP TABLE</span></td><td>הזמינות: הטבלה נמחקת, האתר ריק</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>אותה חולשה אחת יכולה לפגוע בכל אחת ממטרות האבטחה: סודיות, שלמות וזמינות. הכול תלוי במה שהתוקף מוסיף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 6–9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. ההגנה: שאילתה עם פרמטרים</h2>
+    <p>
+      השקף ״<span dir="ltr">mitigation</span>״ מציג את התיקון. במקום להדביק את הקלט לתוך הטקסט, השאילתה נכתבת מראש עם
+      ״מקומות שמורים״ בשם <span dir="ltr">:param1</span> ו-<span dir="ltr">:param2</span>, והערכים נשלחים בנפרד:
+    </p>
+<pre><code>SELECT * FROM users
+WHERE username = :param1 AND password = :param2
+
+{'param1': 'Dan', 'param2': '1234'}</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/46-sql-injection/parameterized-query.png" alt="שאילתה עם המקומות השמורים param1 ו-param2, ומתחתיה מילון עם הערכים Dan ו-1234" loading="lazy">
+      <figcaption>שאילתה עם פרמטרים: המבנה קבוע, הערכים באים בנפרד · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <p>
+      למה זה עוזר? כי מבנה השאילתה נקבע לפני שהקלט מגיע. הערכים לא הופכים לחלק מטקסט הפקודה; הם נכנסים רק למקומות
+      השמורים, ונחשבים תמיד לנתון. אם התוקף מקליד גרש, תנאי או סימן הערה, כל אלה יהיו פשוט תווים בתוך שם משתמש מוזר,
+      שלא יתאים לאף שורה.
+    </p>
+    <p>
+      זו בדיוק הפרדה בין ערוץ הפקודות לערוץ הנתונים, ההפך מהבעיה שראינו בבלוק הראשון. שאילתה כזו נקראת
+      <span class="term" data-term="parameterized-query">שאילתה עם פרמטרים</span> (<span dir="ltr">Parameterized query</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>ההגנה איננה ״לנקות״ את הקלט אלא לא לתת לו להיות קוד: מבנה השאילתה קבוע, והקלט נשלח רק כערך.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בקבצי המבחנים של הקורס (מועד א ומועד ב 2024, מבחן התרגול לדוגמה ורשימת שאלות התרגול) אין שאלה על הזרקת SQL. הנושא עדיין חלק מהחומר של המפגש.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        המצגת מראה הגנה אחת בלבד. בעולם יש עוד שכבות מוכרות, כמו לתת למשתמש של האתר במסד הנתונים רק את ההרשאות
+        המינימליות שהוא צריך (כך שגם הזרקה מוצלחת לא תוכל למחוק טבלאות), ובדיקה שהקלט בפורמט הצפוי (תאריך הוא תאריך).
+        הן משלימות את השאילתה עם הפרמטרים, לא מחליפות אותה.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר בונה את השאילתה <span dir="ltr">SELECT * FROM orders WHERE order_id = $ID</span>, בלי גרשיים סביב <span dir="ltr">$ID</span>, כי מספר הזמנה הוא מספר. המתכנת אומר: ״אין גרשיים, אז אין מחרוזת שהתוקף יכול לסגור, ולכן אין הזרקה.״ האם הוא צודק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הגרש הוא רק הדרך לצאת ממחרוזת. כאן הקלט לא בתוך מחרוזת מלכתחילה; הוא כבר נכנס ישר לטקסט הפקודה.">כן, בלי גרשיים אי אפשר לצאת מהמחרוזת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה היסודית היא שהקלט מודבק לטקסט הפקודה, כך שנתונים ופקודות עוברים באותו ערוץ. בלי גרשיים התוקף אפילו לא צריך לסגור מחרוזת: מה שהוא מקליד כבר נקרא כחלק מהשאילתה.">לא, הקלט עדיין מודבק לתוך טקסט הפקודה, ובלי גרשיים הוא אפילו לא צריך לצאת ממחרוזת</button></li>
+        <li><button data-feedback="לא. מסד הנתונים לא יודע שהמתכנת התכוון למספר. הוא מקבל מחרוזת אחת ארוכה, ומה שהמשתמש הקליד הוא חלק ממנה.">כן, כי מסד הנתונים יקבל רק מספרים בשדה הזה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">דרך טופס ״שינוי כינוי״ פגיע, תוקף מזריק פקודה שמשנה את הסיסמה של כל המשתמשים לאותו ערך. שום דבר לא נמחק ושום דבר לא מוצג לו. איזו מטרת אבטחה נפגעה בעיקר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. התוקף לא ראה שום מידע; הוא שינה מידע. סודיות נפגעת כשמידע נחשף, כמו ב-UNION SELECT.">סודיות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הנתונים שונו בלי רשות, וזו פגיעה בשלמות. המצגת מראה סודיות (חשיפה) וזמינות (מחיקה), אבל אותה חולשה פוגעת בכל אחת ממטרות האבטחה, תלוי במה שהתוקף מוסיף.">שלמות</button></li>
+        <li><button data-feedback="לא. שום טבלה לא נמחקה והאתר עובד. זמינות נפגעת כשהשירות לא זמין, כמו ב-DROP TABLE.">זמינות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת ״מתקן״ את הזרקת ה-SQL באתר: הוא מוחק מכל קלט את המילה <span dir="ltr">DROP</span>. מה הבעיה בתיקון?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כניסה בלי סיסמה (תנאי שתמיד נכון והערה) וחשיפת מידע (UNION SELECT) לא משתמשות ב-DROP בכלל. הקלט עדיין הופך לחלק מהקוד. ההגנה במצגת היא לא לנקות את הקלט אלא לא לתת לו להיות קוד: שאילתה עם פרמטרים.">ההתקפות האחרות שראינו, כניסה בלי סיסמה וחשיפת מידע, לא צריכות את המילה הזו בכלל</button></li>
+        <li><button data-feedback="אין כאן בעיה בגודל האותיות; הבעיה גדולה יותר. גם אם יחסום כל צורה של DROP, הקלט עדיין יכול לשנות את מבנה השאילתה בדרכים אחרות.">הבעיה היחידה היא שתוקף יכתוב את המילה באותיות קטנות</button></li>
+        <li><button data-feedback="לא. התיקון חוסם רק את מחיקת הטבלה. הוא לא נוגע בכניסה בלי סיסמה ובחשיפת מידע.">אין בעיה, DROP היא הפקודה המסוכנת היחידה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת כותב את שאילתת הכניסה כך: שם המשתמש נשלח כפרמטר <span dir="ltr">:param1</span>, אבל את הסיסמה הוא עדיין מדביק לטקסט: <span dir="ltr">'... WHERE username = :param1 AND password = ' + pwd</span>. האם השאילתה מוגנת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההגנה עובדת רק על ערכים שנשלחים בנפרד. הסיסמה כאן מודבקת לטקסט הפקודה, אז היא עדיין יכולה לשנות את מבנה השאילתה.">כן, כי היא משתמשת בפרמטרים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שאילתה עם פרמטרים מגינה כי מבנה השאילתה קבוע והקלט נשלח רק כערך. כל קלט שעדיין מודבק לטקסט, כאן הסיסמה, הוא ערוץ שבו נתונים הופכים לקוד.">לא, דרך שדה הסיסמה, שעדיין מודבק לתוך טקסט הפקודה</button></li>
+        <li><button data-feedback="לא. שם המשתמש נשלח כפרמטר, ולכן הוא תמיד נתון. הפתח הוא דווקא בשדה שמודבק.">לא, אבל רק דרך שדה שם המשתמש</button></li>
+        <li><button data-feedback="לא. מה שמסד הנתונים שומר לא משנה את הבעיה. הבעיה היא שהקלט נכנס לטקסט הפקודה לפני שהיא רצה.">כן, כל עוד הסיסמאות במסד שמורות מוצפנות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באתר האירועים השאילתה המקורית קוראת רק מטבלת <span dir="ltr">events</span>. איך בכל זאת הופיעו בדף שמות משתמשים וסיסמאות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההערה רק גורמת למסד הנתונים להתעלם משארית השאילתה. היא לא נותנת גישה לטבלאות.">סימן ההערה פתח גישה לכל הטבלאות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. UNION מצמיד לתוצאה של השאילתה המקורית תוצאה של שאילתה שנייה, מטבלה אחרת לגמרי. האתר מציג את מה שחוזר בעמודה event_name, בלי לדעת שזה כבר לא אירועים.">התוקף הצמיד שאילתה שנייה עם <span dir="ltr">UNION</span>, והאתר מציג כל מה שחוזר בעמודה <span dir="ltr">event_name</span></button></li>
+        <li><button data-feedback="לא. DROP TABLE מוחק טבלה, והתוצאה היא אתר ריק, לא חשיפה של סיסמאות."><span dir="ltr">DROP TABLE</span> חשף את תוכן הטבלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">משתמשת אמיתית נרשמת עם שם המשפחה <span dir="ltr">O'Brien</span>, שיש בו גרש. מה יקרה באתר שמדביק את הקלט לשאילתה, ומה באתר שמשתמש בשאילתה עם פרמטרים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. בשאילתה שנבנית בהדבקה, הגרש שבשם סוגר את המחרוזת מוקדם מדי, ושארית השם נקראת כחלק מהפקודה.">בשניהם השם יישמר בלי בעיה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהדבקה הגרש סוגר את המחרוזת באמצע השם, והשאילתה נשברת או משנה משמעות. עם פרמטרים השם נשלח כערך בלבד, וגרש הוא סתם תו בתוך שם. הבאג פוגע גם במשתמשים תמימים, לא רק בתוקפים.">בהדבקה השאילתה תישבר, כי הגרש סוגר את המחרוזת; עם פרמטרים השם יישמר כרגיל</button></li>
+        <li><button data-feedback="לא. בשאילתה עם פרמטרים גרש הוא תו רגיל בתוך הערך, ולא חלק מהפקודה.">בשניהם השאילתה תישבר</button></li>
+        <li><button data-feedback="לא, זה הפוך. דווקא בהדבקה הגרש מתפרש כסוף המחרוזת; עם פרמטרים אין מחרוזת לסגור.">עם פרמטרים היא תישבר, ובהדבקה השם יישמר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהתקפת המחיקה התוקף שם נקודה-פסיק לפני <span dir="ltr">DROP TABLE</span>, ובהתקפת חשיפת המידע הוא לא צריך נקודה-פסיק לפני <span dir="ltr">UNION SELECT</span>. למה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. UNION SELECT מצמיד שאילתה שנייה לאותה שאילתה, כך שהתוצאות שלהן מתאחדות. DROP TABLE היא פקודה חדשה לגמרי, ולכן קודם מסיימים את הפקודה המקורית בנקודה-פסיק.">כי <span dir="ltr">UNION</span> ממשיך את אותה שאילתה, ו-<span dir="ltr">DROP</span> הוא פקודה חדשה שצריך להפריד מהקודמת</button></li>
+        <li><button data-feedback="לא. סימן ההערה הוא מה שמבטל את שארית השאילתה. נקודה-פסיק מסיימת פקודה.">כי נקודה-פסיק היא סימן הערה, ו-UNION לא צריך הערה</button></li>
+        <li><button data-feedback="לא. לא אורך המילה קובע, אלא אם הפקודה ממשיכה את השאילתה הקיימת או מתחילה פקודה חדשה.">כי DROP TABLE ארוכה יותר ו-SQL צריך הפרדה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

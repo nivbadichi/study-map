@@ -171,67 +171,65 @@
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה הסדר הנכון של שלבי האתחול?</p>
+      <p class="quiz-q">סטודנט שואל: "למה צריך שרשרת? שהמעבד פשוט יתחיל להריץ את ה-<span dir="ltr">kernel</span> ישר כשמדליקים." מה התשובה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="GRUB2 הוא קוד מהדיסק-און-קי. מישהו צריך לטעון אותו, ורק UEFI קיימת ברגע ההדלקה."><span dir="ltr">GRUB2</span> ← <span dir="ltr">UEFI</span> ← <span dir="ltr">kernel + initramfs</span> ← מתקין</button></li>
-        <li><button data-correct="true" data-feedback="נכון. UEFI ו-POST, אחר כך GRUB2 שטוען את ה-kernel ואת initramfs, ובסוף המתקין החי."><span dir="ltr">UEFI</span> ו-<span dir="ltr">POST</span> ← <span dir="ltr">GRUB2</span> ← <span dir="ltr">kernel + initramfs</span> ← מתקין</button></li>
-        <li><button data-feedback="את ה-kernel ואת initramfs טוען GRUB2, ולא UEFI ישירות. בלי GRUB2 אין מי שיביא אותם ל-RAM."><span dir="ltr">UEFI</span> ← <span dir="ltr">kernel + initramfs</span> ← <span dir="ltr">GRUB2</span> ← מתקין</button></li>
+        <li><button data-feedback="ה-kernel לא נמצא על לוח האם. הוא קובץ (vmlinuz) על הדיסק-און-קי, ובשבב יש רק את קושחת UEFI.">כי ה-<span dir="ltr">kernel</span> שמור בשבב ה-<span dir="ltr">SPI Flash</span>, ולוקח זמן לפרוס אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהדלקה ה-RAM ריק כי הוא נדיף, וה-kernel הוא רק קובץ על הדיסק-און-קי. הקוד היחיד שקיים הוא UEFI, ולכן כל שלב טוען את הבא לתוך ה-RAM וקופץ אליו.">כי בהדלקה ה-<span dir="ltr">RAM</span> ריק, ה-<span dir="ltr">kernel</span> הוא קובץ על הדיסק-און-קי, ומישהו שכבר רץ צריך לטעון אותו לזיכרון</button></li>
+        <li><button data-feedback="המעבר ל-Long Mode קורה כשקופצים לנקודת הכניסה של ה-kernel, אבל זו לא הסיבה לשרשרת. הסיבה היא שבהדלקה אין kernel בזיכרון בכלל.">כי צריך קודם לעבור ל-<span dir="ltr">64-bit Long Mode</span>, ורק <span dir="ltr">GRUB</span> יודע לעשות את זה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה מנהל האתחול (grubx64.efi) נמצא במחיצה בפורמט FAT32?</p>
+      <p class="quiz-q">הפצה ניסיונית שמה את <span dir="ltr">grubx64.efi</span> במחיצת <span dir="ltr">ext4</span> במקום במחיצת <span dir="ltr">FAT32</span>. איפה האתחול ייתקע?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. בשבב של UEFI יש קורא של GPT ושל FAT32, ולכן UEFI יכולה לחבר את מחיצת ה-ESP ולטעון ממנה את grubx64.efi.">כי קושחת UEFI יודעת לקרוא GPT ו-FAT32, וממנה היא טוענת אותו</button></li>
-        <li><button data-feedback="אין בשקפים טענה כזו. הסיבה היא מה ש-UEFI מסוגלת לקרוא.">כי FAT32 היא מערכת הקבצים המהירה ביותר</button></li>
-        <li><button data-feedback="ה-kernel לא קורא את grubx64.efi; GRUB רץ לפני ה-kernel ובכלל טוען אותו.">כי ה-kernel יודע לקרוא רק FAT32</button></li>
+        <li><button data-correct="true" data-feedback="נכון. UEFI יודעת לקרוא בעצמה רק GPT ו-FAT32. היא תמצא את טבלת המחיצות, אבל לא תוכל לקרוא את המחיצה, ולכן לא תטען את GRUB.">כבר במעבר מ-<span dir="ltr">UEFI</span> ל-<span dir="ltr">GRUB</span>: הקושחה לא יודעת לקרוא <span dir="ltr">ext4</span>, ולא תטען את מנהל האתחול</button></li>
+        <li><button data-feedback="GRUB אף פעם לא ירוץ: כדי שירוץ, UEFI צריכה לטעון אותו ל-RAM, והיא לא קוראת ext4.">רק כש-<span dir="ltr">GRUB</span> ינסה לטעון את <span dir="ltr">vmlinuz</span></button></li>
+        <li><button data-feedback="ה-kernel הוא שלב מאוחר יותר. השרשרת נעצרת לפני כן, כי UEFI לא יכולה לקרוא את המחיצה שבה GRUB יושב.">רק כשה-<span dir="ltr">kernel</span> ינסה לחבר את מערכת הקבצים הראשית</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה GRUB טוען לתוך ה-RAM בשלב 3?</p>
+      <p class="quiz-q">מהנדס מציע לוותר על <span dir="ltr">initramfs</span>: "נשים את כל קובצי ה-<span dir="ltr">.ko</span> בתיקייה על ה-<span dir="ltr">SSD</span>, וה-<span dir="ltr">kernel</span> יקרא אותם משם." מה הפגם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="vmlinuz לבד לא מספיק: חסרים בו מנהלי התקנים של אחסון ושל אפיק.">רק את ה-kernel הדחוס, vmlinuz</button></li>
-        <li><button data-feedback="המתקין מופעל רק בשלב 4, אחרי שה-kernel רץ ועבר למערכת החיה.">את המתקין ואת glibc</button></li>
-        <li><button data-correct="true" data-feedback="נכון. GRUB טוען את vmlinuz ואת initramfs.img, מעביר פרמטרים בשורת הפקודה וקופץ לנקודת הכניסה של ה-kernel.">את vmlinuz ואת initramfs.img, ומעביר ל-kernel פרמטרים בשורת הפקודה</button></li>
-        <li><button data-feedback="את nvme.ko טוען /init בשלב 4 בעזרת finit_module(), מתוך initramfs.">את nvme.ko ישירות מה-SSD</button></li>
+        <li><button data-feedback="גודל הקבצים לא הבעיה. גם קובץ קטן אי אפשר לקרוא מהתקן שה-kernel עדיין לא יודע לדבר איתו.">הקבצים גדולים מדי, ולכן הקריאה תהיה איטית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו בעיית הביצה והתרנגולת: מנהל ההתקן של ה-NVMe הוא בעצמו קובץ .ko. כדי לקרוא אותו מה-SSD צריך כבר את מנהל ההתקן. initramfs פותר את זה כי GRUB טוען אותו ל-RAM מראש.">כדי לקרוא קבצים מה-<span dir="ltr">SSD</span> צריך את מנהל ההתקן שלו, ומנהל ההתקן הזה הוא בעצמו אחד מאותם קבצים</button></li>
+        <li><button data-feedback="קובצי .ko הם מודולים של ה-kernel, והוא כן טוען אותם. הבעיה היא לא אם מותר, אלא שאי אפשר לקרוא אותם מהתקן שעוד אין לו מנהל התקן.">ה-<span dir="ltr">kernel</span> לא מורשה לקרוא קבצים ממערכת קבצים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: נניח שמתחזקי ההפצה שכחו לארוז את nvme.ko בתוך initramfs, והוא לא מקומפל לתוך vmlinuz. מה הבעיה?</p>
+      <p class="quiz-q">למה ה-<span dir="ltr">kernel</span> לא צריך שום מנהל התקן של אחסון כדי לקרוא את <span dir="ltr">initramfs</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="UEFI ו-GRUB עובדים בלי nvme.ko: הם קוראים את הדיסק-און-קי דרך מה שהקושחה מכירה.">UEFI לא תוכל לטעון את GRUB</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בלי מנהל ההתקן ה-kernel לא מגלה את /dev/nvme0n1, ואת המודול אי אפשר לקרוא מהדיסק בלי מנהל ההתקן. זו בדיוק בעיית הביצה והתרנגולת ש-initramfs פותר.">ה-kernel לא יראה את ה-SSD, כי את מנהל ההתקן אי אפשר לקרוא מדיסק שאין לו עדיין מנהל התקן</button></li>
-        <li><button data-feedback="סדר העלייה של ה-kernel לא תלוי ב-nvme.ko; הוא ירוץ, אבל לא יראה את ה-SSD.">ה-kernel לא יוכל לעבור ל-64-bit Long Mode</button></li>
+        <li><button data-feedback="initramfs לא נמצא על ה-SSD; ה-SSD עדיין ריק לגמרי בשלב הזה. הוא הגיע מהדיסק-און-קי, ו-GRUB כבר טען אותו.">כי <span dir="ltr">initramfs</span> שמור על ה-<span dir="ltr">SSD</span> במקום מיוחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. GRUB טען את initramfs ל-RAM יחד עם vmlinuz לפני שקפץ ל-kernel. מה שכבר בזיכרון לא צריך מנהל התקן כדי להיקרא.">כי <span dir="ltr">GRUB</span> כבר טען אותו ל-<span dir="ltr">RAM</span> לפני שה-<span dir="ltr">kernel</span> התחיל לרוץ</button></li>
+        <li><button data-feedback="UEFI יודעת לקרוא GPT ו-FAT32, אבל אחרי שהעבירה את השליטה ל-GRUB היא לא זו שמשרתת את ה-kernel. initramfs פשוט כבר יושב ב-RAM.">כי קושחת <span dir="ltr">UEFI</span> קוראת אותו בשביל ה-<span dir="ltr">kernel</span> בכל פעם שהוא צריך</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מהו PID 1 בתהליך האתחול מהדיסק-און-קי?</p>
+      <p class="quiz-q">במערכת החיה, יצחק עורך קובץ הגדרות שהגיע עם ה-<span dir="ltr">ISO</span> (כלומר נמצא ב-<span dir="ltr">SquashFS</span>), שומר, ואז מאתחל שוב מהדיסק-און-קי. מה הוא יראה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="GRUB רץ לפני ה-kernel, ולכן הוא בכלל לא תהליך במובן של ה-kernel.">GRUB2</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ה-kernel פורס את initramfs כמערכת הקבצים הראשית ומריץ את /init בתור PID 1.">התוכנית ‎/init מתוך initramfs</button></li>
-        <li><button data-feedback="המתקין מופעל בסוף שלב 4, אחרי ש-/init טען מנהלי התקנים ועבר למערכת החיה.">המתקין</button></li>
-        <li><button data-feedback="UEFI היא קושחה שרצה לפני הכול; היא לא תהליך של Linux.">קושחת UEFI</button></li>
+        <li><button data-feedback="SquashFS לקריאה בלבד, ולכן השינוי לא נכתב אליו. הוא נשמר בשכבת OverlayFS שב-RAM.">את הקובץ הערוך, כי השינוי נשמר ב-<span dir="ltr">SquashFS</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. SquashFS לקריאה בלבד, והשינוי נכתב לשכבת OverlayFS שמונחת מעליו ב-RAM. ה-RAM נדיף, ולכן באתחול הבא חוזרים לקובץ כמו שהוא ב-ISO.">את הקובץ המקורי: השינוי נכתב לשכבת <span dir="ltr">OverlayFS</span> ב-<span dir="ltr">RAM</span>, ונמחק בכיבוי</button></li>
+        <li><button data-feedback="בשלב הזה לא נוגעים ב-SSD בכלל; הוא מזוהה אבל ריק. השינוי נשמר רק ב-RAM.">את הקובץ הערוך, כי השינוי נשמר על ה-<span dir="ltr">SSD</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: המתקין כבר רץ על המסך, ויצחק עוד לא לחץ על "התקן". מה המצב של ה-SSD?</p>
+      <p class="quiz-q">‏<span dir="ltr">/init</span> (<span dir="ltr">PID 1</span>) קורא ל-<span dir="ltr">finit_module()</span> כדי לטעון את <span dir="ltr">nvme.ko</span>. באיזה מצב רץ <span dir="ltr">/init</span>, ובאיזה מצב ירוץ הקוד של מנהל ההתקן אחרי הטעינה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="SquashFS שייכת ל-ISO החי, ולא נכתבת ל-SSD. המערכת החיה רצה ב-RAM.">על ה-SSD כבר יש עותק של SquashFS</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, בשלב הזה לא נוגעים ב-SSD; המערכת החיה רצה כולה ב-RAM דרך SquashFS ו-OverlayFS. ה-kernel כבר מזהה אותו כ-/dev/nvme0n1, אבל הוא עדיין ריק.">ה-kernel מזהה אותו (‎/dev/nvme0n1), אבל לא כתבו עליו כלום; המערכת החיה כולה ב-RAM</button></li>
-        <li><button data-feedback="טבלת המחיצות נכתבת על ידי המתקין, בפרק הבא. עד אז ה-SSD לא השתנה.">כבר יש עליו טבלת GPT ושלוש מחיצות</button></li>
+        <li><button data-feedback="להיות התהליך הראשון לא נותן הרשאות גרעין. /init כבר שייך למרחב המשתמש המוקדם.">שניהם במצב גרעין, כי <span dir="ltr">/init</span> הוא התהליך הראשון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. /init הוא תהליך במרחב משתמש מוקדם, ולכן רץ במצב משתמש. nvme.ko הוא מודול של ה-kernel (מנהל התקן), ובשכבה הזו של ההפצה הקוד רץ במצב גרעין.">‏<span dir="ltr">/init</span> במצב משתמש; מנהל ההתקן, כמודול של ה-<span dir="ltr">kernel</span>, במצב גרעין</button></li>
+        <li><button data-feedback="מודולי .ko שייכים לשכבת ה-kernel, שהיא השכבה היחידה שרצה במצב גרעין. אחרי הטעינה הם חלק מה-kernel.">שניהם במצב משתמש, כי <span dir="ltr">nvme.ko</span> הוא קובץ ב-<span dir="ltr">initramfs</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזה מצב מעבד רץ המתקין?</p>
+      <p class="quiz-q">ברגע ש-<span dir="ltr">GRUB</span> מציג את תפריט האתחול, מה כבר נמצא ב-<span dir="ltr">RAM</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ב-Ring 0 רץ ה-kernel. המתקין הוא תוכנית רגילה.">Ring 0, מצב גרעין, כי הוא כותב לדיסק</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף המתקין מופעל ב-Ring 3. כשהוא צריך לכתוב לדיסק, הוא מבקש זאת מה-kernel.">Ring 3, מצב משתמש</button></li>
-        <li><button data-feedback="UEFI סיימה את תפקידה כשהעבירה את השליטה ל-GRUB.">בתוך קושחת UEFI</button></li>
+        <li><button data-feedback="את vmlinuz ואת initramfs GRUB טוען רק אחרי התפריט, בשלב 3. ברגע התפריט GRUB עצמו הוא שרץ.">ה-<span dir="ltr">kernel</span> ו-<span dir="ltr">initramfs</span>, שכבר מחכים לבחירה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. UEFI אתחלה את ה-RAM, טענה אליו את grubx64.efi וקפצה אליו. את vmlinuz ואת initramfs GRUB טוען רק אחר כך, ו-/init והמתקין מגיעים עוד מאוחר יותר.">‏<span dir="ltr">grubx64.efi</span>, ש-<span dir="ltr">UEFI</span> טענה וקפצה אליו; ה-<span dir="ltr">kernel</span> עוד לא נטען</button></li>
+        <li><button data-feedback="/init רץ רק אחרי שה-kernel פרס את initramfs, כלומר בשלב 4. בזמן התפריט ה-kernel עוד לא נטען.">‏<span dir="ltr">/init</span>, שמריץ את התפריט</button></li>
       </ul>
     </div>
 

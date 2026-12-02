@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שירותים נסתרים ב-Tor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="55-tor-hidden-services">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: גם השרת רוצה להסתתר</h2>
+    <p>
+      <a href="54-tor-onion-routing.html">בפרק הקודם</a> <span class="term" data-term="tor">Tor</span> הסתיר את הלקוח: אף צומת לא ידע גם מי אליס וגם לאן היא פונה.
+      אבל השרת, בוב, לא היה מוסתר בכלל. הקישור האחרון יוצא אליו בגלוי, לכתובת <span dir="ltr">IP</span> הרגילה שלו, וכל אחד יודע איפה הוא נמצא.
+    </p>
+    <p>
+      מה אם גם בוב רוצה שלא יידעו איפה השרת שלו? בשביל זה יש <span class="term" data-term="hidden-service">שירותים נסתרים</span> (<span dir="ltr">Tor Hidden Services</span>).
+      לשירות כזה אין כתובת <span dir="ltr">IP</span> ידועה, אלא שם שנגמר ב-<span dir="ltr">.onion</span>; בשקפים הוא נקרא <span dir="ltr">XYZ.onion</span>.
+      כותרת השקף הראשון קוראת להם גם בשם המוכר יותר: "<span dir="ltr">TOR hidden services A.K.A. DARKWEB</span>", כלומר אלה האתרים של <span class="term" data-term="dark-web">הרשת האפלה</span> (<span dir="ltr">Dark web</span>).
+    </p>
+    <p>
+      הבעיה שצריך לפתור: אליס ובוב רוצים לדבר, ואף אחד מהם לא מוכן לחשוף את הכתובת שלו, אפילו לא לשני.
+      הפתרון: כל אחד בונה מסלול Tor משלו אל צומת באמצע, והם נפגשים שם.
+    </p>
+    <aside class="callout callout-key">
+      <p>בשירות נסתר שני הצדדים מוסתרים: אליס לא יודעת איפה בוב, ובוב לא יודע מי אליס. הם נפגשים בצומת באמצע, וכל אחד מגיע אליו דרך מסלול Tor משלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7, 10–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. השחקנים: המקרא של השקפים</h2>
+    <p>כל שקפי הסדרה "<span dir="ltr">Tor Hidden Services</span>" נושאים את אותו מקרא. כדאי להכיר אותו לפני שעוברים על השלבים:</p>
+    <table>
+      <thead><tr><th>בשקף</th><th>מה זה</th><th>בפשטות</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Tor cloud</span></td><td>ענן Tor</td><td>רשת הצמתים של Tor</td></tr>
+        <tr><td><span dir="ltr">Tor circuit</span></td><td><span class="term" data-term="tor-circuit">מעגל Tor</span></td><td>מסלול מוצפן דרך צמתי Tor, כמו המסלול של שלושת הצמתים בפרק הקודם</td></tr>
+        <tr><td><span dir="ltr">IP1-3</span></td><td><span class="term" data-term="introduction-point">נקודות היכרות</span> (<span dir="ltr">Introduction points</span>)</td><td>צמתים שבוב בוחר כדי שאפשר יהיה לפנות אליו</td></tr>
+        <tr><td><span dir="ltr">PK</span></td><td><span class="term" data-term="public-key">מפתח ציבורי</span> (<span dir="ltr">Public key</span>)</td><td>המפתח הציבורי של בוב; מה שמוצפן בו רק בוב יכול לקרוא</td></tr>
+        <tr><td><span dir="ltr">cookie</span></td><td><span class="term" data-term="one-time-secret">סוד חד-פעמי</span> (<span dir="ltr">One-time secret</span>)</td><td>מספר סודי שאליס בוחרת לחיבור אחד</td></tr>
+        <tr><td><span dir="ltr">RP</span></td><td><span class="term" data-term="rendezvous-point">נקודת מפגש</span> (<span dir="ltr">Rendezvous point</span>)</td><td>הצומת שבו אליס ובוב נפגשים</td></tr>
+        <tr><td><span dir="ltr">DB</span></td><td><span class="term" data-term="hidden-service-directory">מסד הנתונים</span> (בשקף הגדול: <span dir="ltr">Directory</span>)</td><td>המקום שבו שירותים נסתרים מפרסמים איך לפנות אליהם</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בפרק הזה <span dir="ltr">IP1</span>, <span dir="ltr">IP2</span>, <span dir="ltr">IP3</span> הם <strong>נקודות היכרות</strong> (<span dir="ltr">Introduction Points</span>), לא כתובות <span dir="ltr">IP</span>. בשקף החבילה המקוננת של הפרק הקודם <span dir="ltr">IP 1</span> עד <span dir="ltr">IP 4</span> היו כתובות. אותו קיצור, משמעות אחרת.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>ה-<span dir="ltr">cookie</span> כאן הוא לא עוגיית <span dir="ltr">HTTP</span> מפרקי הווב. בשקפים של Tor זו פשוט המילה לסוד חד-פעמי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 11–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. בוב מתכונן: שלבים 1 ו-2</h2>
+    <p><strong>שלב 1:</strong> "<span dir="ltr">Bob picks some introduction points and builds circuits to them.</span>"</p>
+    <p>
+      בוב בוחר כמה צמתים ברשת להיות נקודות ההיכרות שלו (בשקף שלושה: <span dir="ltr">IP1</span>, <span dir="ltr">IP2</span>, <span dir="ltr">IP3</span>), ובונה אל כל אחד מהם <strong>מעגל Tor</strong>.
+      בגלל שהחיבור עובר במעגל, נקודת ההיכרות לא רואה את הכתובת של בוב, בדיוק כמו שהשרת בפרק הקודם לא ראה את אליס.
+    </p>
+    <p><strong>שלב 2:</strong> "<span dir="ltr">Bob advertises his hidden service -- XYZ.onion -- at the database.</span>"</p>
+    <p>
+      בוב מפרסם במסד הנתונים (<span dir="ltr">DB</span>) את השירות <span dir="ltr">XYZ.onion</span>. בבועה שליד בוב רואים מה בדיוק הוא מפרסם:
+      את רשימת נקודות ההיכרות (<span dir="ltr">IP1-3</span>) ואת המפתח הציבורי שלו (<span dir="ltr">PK</span>). הכתובת שלו עצמו לא מתפרסמת.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/55-tor-hidden-services/step2-advertise.png" alt="Tor Hidden Services: 2. בוב מחובר במעגלים לנקודות ההיכרות IP1, IP2, IP3 בענן Tor, וחץ ירוק ממנו אל DB; בבועה ליד בוב IP1-3 ו-PK; אליס עומדת בצד בלי חיבור" loading="lazy">
+      <figcaption>שלב 2: בוב מפרסם ב-<span dir="ltr">DB</span> את נקודות ההיכרות ואת המפתח הציבורי · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>מה שמתפרסם על השירות הנסתר: שם (<span dir="ltr">XYZ.onion</span>), נקודות היכרות ומפתח ציבורי. לא כתובת. מי שרוצה לפנות לבוב פונה לנקודת היכרות, והיא מגיעה לבוב דרך מעגל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 11–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. אליס פונה: שלבים 3 ו-4</h2>
+    <p><strong>שלב 3:</strong> "<span dir="ltr">Alice hears that XYZ.onion exists, and she requests more info from the database. She also sets up a rendezvous point, though she could have done this before.</span>"</p>
+    <p>
+      אליס שמעה על <span dir="ltr">XYZ.onion</span>, ומבקשת מה-<span dir="ltr">DB</span> פרטים נוספים. מה שהיא מקבלת מופיע בבועת המחשבה שלה: <span dir="ltr">IP1-3</span> ו-<span dir="ltr">PK</span>.
+      במקביל היא בוחרת צומת להיות <strong>נקודת המפגש</strong> (<span dir="ltr">RP</span>) ובונה אליו מעגל. השקף מעיר שאת זה היא יכלה לעשות גם קודם, כי נקודת המפגש לא תלויה בבוב.
+    </p>
+    <p><strong>שלב 4:</strong> "<span dir="ltr">Alice writes a message to Bob (encrypted to PK) listing the rendezvous point and a one-time secret, and asks an introduction point to deliver it to Bob.</span>"</p>
+    <p>אליס כותבת לבוב הודעה קצרה:</p>
+    <ul>
+      <li>מה יש בה: <strong>איפה נקודת המפגש</strong> (<span dir="ltr">RP</span>) ו<strong>סוד חד-פעמי</strong> (<span dir="ltr">cookie</span>).</li>
+      <li>איך היא מוצפנת: ב-<span dir="ltr">PK</span>, המפתח הציבורי של בוב שקיבלה מה-<span dir="ltr">DB</span>.</li>
+      <li>איך היא נשלחת: אליס מבקשת מנקודת היכרות (בשקף <span dir="ltr">IP1</span>) להעביר אותה לבוב, וזו מעבירה אותה במעגל שבוב בנה בשלב 1.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/55-tor-hidden-services/step4-introduce.png" alt="Tor Hidden Services: 4. בבועה ליד אליס PK, cookie ו-RP; חץ ירוק מאליס ל-IP1 וממנו חץ ירוק לבוב; אליס מחוברת גם ל-RP" loading="lazy">
+      <figcaption>שלב 4: הודעה מוצפנת ב-<span dir="ltr">PK</span>, עם נקודת המפגש והסוד, עוברת דרך <span dir="ltr">IP1</span> · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <p>
+      למה להצפין ב-<span dir="ltr">PK</span>? כי ההודעה עוברת דרך נקודת ההיכרות. אילו הייתה גלויה, נקודת ההיכרות הייתה יודעת איפה המפגש ומה הסוד.
+      כך רק בוב, שמחזיק את המפתח הפרטי, יכול לקרוא אותה.
+    </p>
+    <aside class="callout callout-key">
+      <p>נקודת ההיכרות רק מעבירה. ההודעה דרכה מוצפנת במפתח הציבורי של בוב ונושאת שני דברים: איפה נפגשים ואיזה סוד יוכיח שזה המפגש הנכון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 13–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. המפגש: שקף הסיכום והשלב החסר</h2>
+    <p>
+      אחרי שלב 4 באה במצגת תמונת סיכום של כל התהליך, הפעם עם אותיות <span dir="ltr">A</span> עד <span dir="ltr">F</span> במקום מספרים. הלקוח נקרא בה <span dir="ltr">Tor Client</span> והשירות <span dir="ltr">HS</span>:
+    </p>
+    <table>
+      <thead><tr><th>אות</th><th>מה החץ מראה</th><th>השלב בסדרה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">A</span></td><td>המעגלים מ-<span dir="ltr">HS</span> אל <span dir="ltr">IP1</span>, <span dir="ltr">IP2</span>, <span dir="ltr">IP3</span></td><td>שלב 1</td></tr>
+        <tr><td><span dir="ltr">B</span></td><td>מ-<span dir="ltr">HS</span> אל <span dir="ltr">DB</span>, עם הבועה <span dir="ltr">IP1-3</span> ו-<span dir="ltr">PK</span></td><td>שלב 2</td></tr>
+        <tr><td><span dir="ltr">C</span></td><td>מהלקוח אל <span dir="ltr">DB</span></td><td>שלב 3, הבקשה למידע</td></tr>
+        <tr><td><span dir="ltr">E</span></td><td>מהלקוח אל <span dir="ltr">RP</span></td><td>שלב 3, הקמת נקודת המפגש</td></tr>
+        <tr><td><span dir="ltr">D</span></td><td>מהלקוח אל <span dir="ltr">IP1</span>, עם הבועה <span dir="ltr">PK</span>, <span dir="ltr">cookie</span>, <span dir="ltr">RP</span></td><td>שלב 4</td></tr>
+        <tr><td><span dir="ltr">F</span></td><td>מ-<span dir="ltr">HS</span> אל <span dir="ltr">RP</span>, ולידו בועה עם <span dir="ltr">cookie</span></td><td>שלב 5 (אין לו שקף משלו)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/55-tor-hidden-services/summary-a-f.png" alt="Tor Hidden Services, סיכום: חצים A מ-HS לנקודות ההיכרות, B מ-HS ל-DB, C מ-Tor Client ל-DB, D מהלקוח ל-IP1 עם PK, cookie ו-RP, E מהלקוח ל-RP, ו-F מ-HS ל-RP עם בועת cookie" loading="lazy">
+      <figcaption>כל התהליך בתמונה אחת, באותיות <span dir="ltr">A</span>–<span dir="ltr">F</span> · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <p>
+      <strong>שלב 5, מתוך האות <span dir="ltr">F</span>:</strong> בוב פותח את ההודעה של אליס במפתח הפרטי שלו, לומד ממנה איפה נקודת המפגש ומה הסוד,
+      ובונה מעגל Tor משלו אל נקודת המפגש. שם הוא מציג את הסוד החד-פעמי. כך נקודת המפגש יודעת שהמעגל של בוב שייך לבקשה של אליס, ומחברת ביניהם.
+    </p>
+    <p><strong>שלב 6:</strong> "<span dir="ltr">Bob and Alice proceed to use their Tor circuits like normal.</span>" מעכשיו אליס ובוב מדברים, וכל אחד מגיע לנקודת המפגש במעגל שלו.</p>
+    <p>מה יודע כל משתתף בסוף התהליך:</p>
+    <table>
+      <thead><tr><th>מי</th><th>יודע את הכתובת של אליס?</th><th>יודע את הכתובת של בוב?</th></tr></thead>
+      <tbody>
+        <tr><td>אליס</td><td>כן, זו היא</td><td>לא, היא מכירה רק את <span dir="ltr">XYZ.onion</span></td></tr>
+        <tr><td>בוב</td><td>לא, הוא מכיר רק את ההודעה שלה</td><td>כן, זה הוא</td></tr>
+        <tr><td>נקודת היכרות</td><td>לא, אליס פנתה אליה במעגל</td><td>לא, בוב מחובר אליה במעגל</td></tr>
+        <tr><td>נקודת המפגש</td><td>לא, אליס הגיעה במעגל</td><td>לא, בוב הגיע במעגל</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקפים 11–14 ו-16 הצעדים ממוספרים 1, 2, 3, 4 ו-6, ואין שקף לשלב 5. בשקף הסיכום הצעדים מסומנים באותיות <span dir="ltr">A</span>–<span dir="ltr">F</span>. התיאור של שלב 5 למעלה נלקח מהחץ <span dir="ltr">F</span> בשקף הסיכום.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שני המעגלים נפגשים ב-<span dir="ltr">RP</span>. הסוד החד-פעמי הוא מה שמחבר את המעגל של בוב לבקשה של אליס, והמפתח הציבורי מבטיח שרק בוב קרא את הסוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 14–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. אותו תהליך ב-11 מספרים</h2>
+    <p>
+      המצגת פותחת את החלק על שירותים נסתרים בתרשים אחר של אותו תהליך, וחוזרת עליו בסופו (עמ׳ 10 ועמ׳ 17 הם אותה תמונה).
+      כאן הכול מצויר בתוך ענן אחד: המחשב של הלקוח משמאל, השירות הנסתר (<span dir="ltr">HIDDEN SERVICE</span>) מימין,
+      ובאמצע רשת Tor עם <span dir="ltr">Directory</span>, <span dir="ltr">IP1</span>, <span dir="ltr">IP2</span>, <span dir="ltr">IP3</span> ו-<span dir="ltr">RP</span>.
+      למטה, מחוץ לרשת Tor, יש גם שרת רגיל (<span dir="ltr">WEB SERVER</span>). המקרא מבחין בין צומת Tor רגיל (<span dir="ltr">REGULAR TOR RELAY</span>, בצל קטן) לבין צומת עם תפקיד (<span dir="ltr">TOR RELAY</span>, בצל גדול).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/55-tor-hidden-services/eleven-steps.png" alt="TOR hidden services A.K.A. DARKWEB: ענן אינטרנט ובתוכו רשת Tor עם Directory, IP1, IP2, IP3 ו-RP; מחשב לקוח משמאל, HIDDEN SERVICE מימין ו-WEB SERVER למטה; חצים ממוספרים 1 עד 11 ביניהם" loading="lazy">
+      <figcaption>השירות הנסתר ב-11 צעדים ממוספרים · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 10 (וגם עמ׳ 17)</figcaption>
+    </figure>
+    <p>
+      השקף לא מסביר את המספרים. הטבלה הבאה אומרת מה כל חץ מחבר לפי הציור, ובעמודה האחרונה ההתאמה שלנו לשלבים 1–6 שלמעלה.
+      העמודה האחרונה היא קריאה של הציור, לא טקסט מהשקף.
+    </p>
+    <table>
+      <thead><tr><th>מספר</th><th>מה החץ מחבר בציור</th><th>נראה שמתאים ל...</th></tr></thead>
+      <tbody>
+        <tr><td>1 (שלושה חצים)</td><td>השירות הנסתר ו-<span dir="ltr">IP1</span>, <span dir="ltr">IP2</span>, <span dir="ltr">IP3</span>, דרך צמתים רגילים</td><td>שלב 1: מעגלים לנקודות ההיכרות</td></tr>
+        <tr><td>2</td><td>השירות הנסתר ו-<span dir="ltr">Directory</span>, דרך צמתים</td><td>שלב 2: פרסום ב-<span dir="ltr">DB</span></td></tr>
+        <tr><td>3</td><td>השירות הנסתר ו-<span dir="ltr">WEB SERVER</span>, מחוץ לרשת Tor</td><td>לא מוסבר בשקף</td></tr>
+        <tr><td>4</td><td>הלקוח ו-<span dir="ltr">WEB SERVER</span>, מחוץ לרשת Tor</td><td>לא מוסבר בשקף; אולי כך אליס "שומעת ש-<span dir="ltr">XYZ.onion</span> קיים" (שלב 3)</td></tr>
+        <tr><td>5</td><td><span dir="ltr">Directory</span> והלקוח, דרך צמתים</td><td>שלב 3: אליס מקבלת את <span dir="ltr">IP1-3</span> ו-<span dir="ltr">PK</span></td></tr>
+        <tr><td>6 ו-10</td><td>הלקוח ו-<span dir="ltr">RP</span>, דרך צמתים (שני המספרים על אותו קו)</td><td>שלב 3: אליס מקימה נקודת מפגש; ההבדל בין 6 ל-10 לא מוסבר</td></tr>
+        <tr><td>7</td><td>הלקוח ו-<span dir="ltr">IP1</span>, דרך צמתים</td><td>שלב 4: ההודעה לנקודת ההיכרות</td></tr>
+        <tr><td>8</td><td><span dir="ltr">IP1</span> והשירות הנסתר</td><td>שלב 4: נקודת ההיכרות מעבירה לבוב</td></tr>
+        <tr><td>9</td><td>השירות הנסתר ו-<span dir="ltr">RP</span>, דרך צמתים</td><td>שלב 5 (<span dir="ltr">F</span>): בוב מגיע לנקודת המפגש</td></tr>
+        <tr><td>11 (שני חצים)</td><td>הלקוח ו-<span dir="ltr">RP</span>, וגם השירות הנסתר ו-<span dir="ltr">RP</span></td><td>שלב 6: התקשורת עצמה דרך נקודת המפגש</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד א 2024, שאלה 2ג: "הסבר את השלבים השונים ביצירת שירות אנונימי ברשת" (בשאלה מותר לכתוב "מייצרים קשר tor לפי המתואר בסעיף הקודם" במקום הנדרש, כלומר כל "מעגל Tor" כאן הוא המסלול מ<a href="54-tor-onion-routing.html">הפרק הקודם</a>). הפתרון בקובץ המבחן אומר שהבנייה מורכבת מ-11 שלבים, מצרף את התרשים הזה, ומפנה ל"הסבר מפורט בהרצאה". כדאי לדעת לספר את התהליך בשלבים 1–6 ולהצביע עליו בתרשים.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שני התרשימים מתארים את אותו תהליך: בוב מתחבר לנקודות היכרות ומפרסם; אליס לומדת מה-<span dir="ltr">Directory</span>, מקימה נקודת מפגש ושולחת דרך נקודת היכרות; בוב מגיע לנקודת המפגש, ומשם מדברים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 10, 17; מועד א 2024, שאלה 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בוב רוצה לחסוך זמן, ומתחבר לנקודות ההיכרות שלו <strong>ישירות</strong>, בלי לבנות אליהן מעגלי Tor. מה משתנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אליס עדיין פונה לנקודת ההיכרות במעגל משלה, ולכן היא נשארת מוסתרת. מי שנחשף כאן הוא בוב.">אליס נחשפת בפני נקודת ההיכרות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשלב 1 בוב בונה מעגל לכל נקודת היכרות בדיוק כדי שהיא לא תראה את הכתובת שלו. בחיבור ישיר, כל נקודת היכרות רואה את כתובת ה-IP האמיתית של השרת, והשירות כבר לא נסתר.">כל נקודת היכרות רואה את כתובת ה-<span dir="ltr">IP</span> האמיתית של בוב</button></li>
+        <li><button data-feedback="ההודעה של אליס מוצפנת במפתח הציבורי של בוב, ולכן נקודת ההיכרות לא קוראת אותה, לא משנה איך בוב מחובר. מה שנחשף הוא הכתובת של בוב.">נקודת ההיכרות תוכל לקרוא את ההודעה של אליס</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">אליס רוצה להתכונן מראש, עוד לפני שבחרה לאיזה שירות נסתר לפנות. איזה צעד היא יכולה לעשות כבר עכשיו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההודעה לבוב מוצפנת במפתח הציבורי שלו, ואת המפתח היא מקבלת מה-DB רק אחרי שהיא יודעת לאיזה שירות לפנות.">לכתוב את ההודעה המוצפנת לבוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. נקודת המפגש לא תלויה בבוב: אליס בוחרת אותה ובונה אליה מעגל, והשקף מעיר שאפשר לעשות זאת גם לפני שהיא פונה ל-DB.">לבחור נקודת מפגש ולבנות אליה מעגל</button></li>
+        <li><button data-feedback="רשימת נקודות ההיכרות שייכת לשירות מסוים, והיא מגיעה מה-DB תחת השם שלו. בלי לדעת את השירות אין לאיזו נקודת היכרות לפנות.">לפנות לאחת מנקודות ההיכרות של השירות</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">נניח שאליס הייתה שולחת לבוב רק את מיקום נקודת המפגש, בלי הסוד החד-פעמי. מה הייתה הבעיה בנקודת המפגש?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הסוד הוא מה שמחבר את המעגל של בוב לבקשה של אליס. בלעדיו נקודת המפגש לא יכולה לדעת שהמעגל שהגיע אליה שייך לבקשה הזו, וכל מי שיודע איפה המפגש יכול להציג את עצמו כבוב.">היא לא הייתה יכולה לדעת איזה מעגל שמגיע אליה שייך לבקשה של אליס</button></li>
+        <li><button data-feedback="בוב פותח את ההודעה במפתח הפרטי שלו, והסוד לא קשור לזה. הסוד משמש בנקודת המפגש, לחיבור בין שני המעגלים.">בוב לא היה יכול לפענח את ההודעה</button></li>
+        <li><button data-feedback="הסוד לא מסתיר את הכתובת של אליס; את זה עושה המעגל שלה. בלי הסוד הבעיה היא בזיהוי המעגל של בוב בנקודת המפגש.">נקודת המפגש הייתה רואה את הכתובת של אליס</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">אליס מתחברת לנקודת המפגש <strong>ישירות</strong>, בלי מעגל, ובוב מגיע אליה במעגל כרגיל. מי נחשף ובפני מי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בוב הגיע במעגל משלו, ולכן נקודת המפגש לא לומדת את הכתובת שלו. מה שהשתנה הוא הצד של אליס.">שניהם נחשפים בפני נקודת המפגש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההסתרה של כל צד באה מהמעגל שלו. אליס ויתרה על המעגל, ולכן נקודת המפגש רואה את הכתובת שלה. בוב עדיין מוסתר, וגם בוב עצמו לא לומד את כתובת אליס, כי בינו לבין נקודת המפגש יש מעגל.">הכתובת של אליס נחשפת בפני נקודת המפגש; בוב נשאר מוסתר</button></li>
+        <li><button data-feedback="בוב מדבר עם נקודת המפגש דרך המעגל שלו, ומה שהוא רואה הוא את נקודת המפגש, לא את החיבור של אליס אליה.">הכתובת של אליס נחשפת בפני בוב</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">נקודת ההיכרות <span dir="ltr">IP1</span> היא זדונית. היא מעבירה הלאה את ההודעה של אליס, אבל רוצה גם להקדים את בוב ולהתחזות אליו בנקודת המפגש. למה היא לא מצליחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נקודת ההיכרות לא צריכה את הכתובת של בוב כדי להגיע לנקודת המפגש. מה שחסר לה הוא המידע שבתוך ההודעה.">כי היא לא יודעת את הכתובת של בוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההודעה מוצפנת במפתח הציבורי של בוב, ורק המפתח הפרטי שלו פותח אותה. נקודת ההיכרות לא יודעת איפה המפגש ולא את הסוד החד-פעמי, ולכן אין לה מה להציג.">כי ההודעה מוצפנת במפתח הציבורי של בוב, והיא לא יודעת איפה המפגש ומה הסוד</button></li>
+        <li><button data-feedback="נקודת המפגש לא מכירה את בוב מראש; היא מזהה את המעגל הנכון לפי הסוד החד-פעמי. ההגנה היא שנקודת ההיכרות לא יודעת את הסוד.">כי נקודת המפגש מזהה את בוב לפי הכתובת שלו</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">תוקף משתלט על מסד הנתונים (<span dir="ltr">DB</span>) של השירותים הנסתרים, ורואה את מה שבוב פרסם ואת הבקשות שמגיעות אליו. מה הוא <strong>לא</strong> לומד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="את זה הוא כן לומד: זה בדיוק מה שבוב פרסם בשלב 2, ומה שכל לקוח מקבל כשהוא מבקש פרטים.">את רשימת נקודות ההיכרות של <span dir="ltr">XYZ.onion</span></button></li>
+        <li><button data-feedback="את זה הוא כן לומד: המפתח הציבורי מתפרסם ב-DB, והוא מיועד להיות ידוע לכל מי שרוצה לפנות לבוב.">את המפתח הציבורי של בוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בוב מפרסם שם, נקודות היכרות ומפתח ציבורי, אבל לא את הכתובת שלו, והוא מתחבר דרך מעגל. גם אליס פונה ל-DB דרך צמתים. לכן ה-DB לא מחזיק את הכתובות האמיתיות.">את הכתובת האמיתית של בוב או של אליס</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בפרק הקודם בוב, השרת, לא היה מוסתר. מה ההבדל העיקרי שמסתיר אותו בשירות נסתר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההצפנה במפתח הציבורי שומרת על תוכן ההודעה של אליס, לא על המיקום של בוב. מה שמסתיר את המיקום הוא שאף אחד לא מתחבר אל הכתובת שלו.">כל התעבורה אל בוב מוצפנת במפתח הציבורי שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בפרק הקודם הצומת האחרון שלח לבוב ישירות, לכתובת ה-IP שלו. כאן אף אחד לא שולח לכתובת של בוב: הוא עצמו בונה מעגלים, לנקודות ההיכרות ולנקודת המפגש, ופוגש את אליס באמצע.">אף אחד לא מתחבר אל הכתובת של בוב; הוא עצמו בונה מעגלים אל נקודות ההיכרות ואל נקודת המפגש</button></li>
+        <li><button data-feedback="השם XYZ.onion לא מוסבר בשקפים כצורה מוצפנת של כתובת. מה שמסתיר את בוב הוא שהוא מגיע לכל צומת עם תפקיד דרך מעגל משלו.">השם <span dir="ltr">XYZ.onion</span> הוא הכתובת של בוב בצורה מוצפנת</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

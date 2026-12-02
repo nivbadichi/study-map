@@ -87,6 +87,10 @@
       שימו לב לשני סוגי החוצצים. החוצץ של <span dir="ltr">FILE*</span> יושב במרחב המשתמש, בתוך התוכנית. מטמון הדפים (<span dir="ltr">Page Cache</span>), שראינו
       <a href="10-open-file-tables.html">בפרק על שלוש הטבלאות</a>, יושב בתוך ה-<span dir="ltr">kernel</span>. ב-<span dir="ltr">int fd</span> יש רק את השני; ב-<span dir="ltr">FILE*</span> יש את שניהם, אחד אחרי השני.
     </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="11-stdio-buffer"></div>
+      <figcaption>כתבו תווים, שורות ו-<span dir="ltr">1KB</span>, ונסו את <span dir="ltr">fflush()</span> ו-<span dir="ltr">fclose()</span>. החליפו בין <span dir="ltr">FILE*</span> ל-<span dir="ltr">int fd</span> ובין קובץ למסוף, ושימו לב מתי המונה של המעברים ל-<span dir="ltr">Ring 0</span> זז · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
     <aside class="callout callout-key">
       <p>נתונים שנכתבו דרך <span dir="ltr">FILE*</span> נמצאים קודם רק בחוצץ של התוכנית. הם מגיעים ל-<span dir="ltr">kernel</span> רק כשהחוצץ מלא, ב-<span dir="ltr">fflush()</span>, ב-<span dir="ltr">fclose()</span>, או ב-<span dir="ltr">\n</span> כשהפלט הוא מסוף.</p>
     </aside>
@@ -245,76 +249,74 @@ Entry #71: f_count = 2</code></pre>
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה המזהה שמקבלת תוכנית שעובדת עם זרם של <span dir="ltr">glibc</span>, לפי השקף?</p>
+      <p class="quiz-q">תוכנית כותבת דרך <span dir="ltr">FILE*</span> לקובץ רגיל (לא מסוף), עם חוצץ של <span dir="ltr">4KB</span> (4096 בתים): קודם 3000 בתים, אחר כך עוד 2000, ואז <span dir="ltr">fclose()</span>. לפי כללי הריקון שבשקף, כמה פעמים החוצץ יתרוקן ל-<span dir="ltr">kernel</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. int fd הוא המזהה של קריאות המערכת בלי חוצץ. הזרם עוטף fd כזה, אבל התוכנית מקבלת מצביע.">מספר שלם, <span dir="ltr">int fd</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. Identifier: Pointer to FILE struct (wraps an int fd). בתוך ה-FILE יש fd.">מצביע למבנה <span dir="ltr">FILE</span>, שעוטף <span dir="ltr">int fd</span></button></li>
-        <li><button data-feedback="לא. struct file היא רשומה בטבלת הקבצים הפתוחים בתוך ה-kernel. התוכנית לא מחזיקה מצביע אליה.">מצביע ל-<span dir="ltr">struct file</span> שבטבלת הקבצים הפתוחים</button></li>
+        <li><button data-feedback="5000 בתים לא נכנסים בחוצץ של 4096. באמצע הכתיבה השנייה החוצץ מתמלא, וזה אחד מרגעי הריקון, עוד לפני fclose().">פעם אחת, ב-<span dir="ltr">fclose()</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. 3000 בתים נכנסים בחוצץ בלי ריקון. בכתיבה השנייה החוצץ מתמלא (4096), ולכן הוא מתרוקן פעם אחת. מה שנשאר מתרוקן ב-fclose(). שני מעברים ל-Ring 0, במקום מעבר לכל פעולה קטנה.">פעמיים: כשהחוצץ מתמלא, ושוב ב-<span dir="ltr">fclose()</span></button></li>
+        <li><button data-feedback="עם FILE*, כתיבה לא הופכת מיד לקריאת מערכת: היא נכנסת לחוצץ, והוא מתרוקן רק ברגעים שבשקף.">שלוש פעמים: אחת לכל כתיבה ועוד אחת ב-<span dir="ltr">fclose()</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איפה נמצא החוצץ של <span dir="ltr">FILE*</span>?</p>
+      <p class="quiz-q">תוכנית מדפיסה דרך <span dir="ltr">FILE*</span> את השורה <span dir="ltr">"ready\n"</span> ואז נתקעת בלולאה אינסופית, בלי <span dir="ltr">fflush</span> ובלי <span dir="ltr">fclose</span>. פעם אחת הפלט הולך למסוף, ופעם אחת הוא מופנה לקובץ רגיל. איפה יופיע <span dir="ltr">ready</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. מטמון הדפים הוא של ה-kernel, וגם int fd משתמש בו. החוצץ של FILE* הוא שכבה נוספת לפניו.">במטמון הדפים של ה-<span dir="ltr">kernel</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. זו ספרייה במרחב המשתמש (User-Space Library): החוצץ של 4KB/8KB נמצא בזיכרון של התוכנית, וה-kernel לא רואה אותו עד שהוא מתרוקן.">בזיכרון של התוכנית, במרחב המשתמש</button></li>
-        <li><button data-feedback="לא. ה-SSD הוא היעד הסופי, לא חוצץ. החוצץ נועד לחסוך מעברים ל-Ring 0, והוא בזיכרון (RAM).">על ה-SSD, ליד הקובץ</button></li>
+        <li><button data-feedback="הריקון ב-\n קורה רק כשהפלט הוא מסוף. לקובץ רגיל, השורה נשארת בחוצץ של התוכנית עד שהוא מתמלא או עד fflush/fclose.">בשני המקרים, כי השורה מסתיימת ב-<span dir="ltr">\n</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. במסוף, \n הוא אחד מרגעי הריקון, ולכן השורה עוברת ל-kernel מיד. בקובץ רגיל, 6 בתים לא ממלאים את החוצץ, ואין fflush או fclose, אז הם נשארים בזיכרון של התוכנית וה-kernel לא רואה אותם.">רק במסוף; בקובץ הרגיל השורה תקועה בחוצץ שבזיכרון של התוכנית</button></li>
+        <li><button data-feedback="דווקא במסוף \n מרוקן את החוצץ. בקובץ הרגיל אין ריקון עד שהחוצץ מתמלא או עד fflush/fclose.">רק בקובץ, כי למסוף אין מטמון דפים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מהבאים <em>לא</em> מופיע בשקף כרגע שבו החוצץ של <span dir="ltr">FILE*</span> מתרוקן?</p>
+      <p class="quiz-q">תהליך שולח לתהליך אחר הודעות קצרות דרך צינור (<span dir="ltr">pipe</span>), והשני צריך לקבל כל הודעה ברגע שהיא נשלחת. למה השקף ממליץ כאן על <span dir="ltr">int fd</span> ולא על <span dir="ltr">FILE*</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה מופיע: Buffer full.">החוצץ מלא</button></li>
-        <li><button data-feedback="זה מופיע: fflush() ו-fclose() שתיהן ברשימה."><span dir="ltr">fclose()</span></button></li>
-        <li><button data-feedback="זה מופיע: \n on TTY, כשהפלט הוא מסוף."><span dir="ltr">\n</span> כשהפלט הוא מסוף</button></li>
-        <li><button data-correct="true" data-feedback="נכון. lseek לא ברשימה. הרשימה בשקף: Buffer full, fflush(), fclose(), או \n on TTY.">כל קריאה ל-<span dir="ltr">lseek()</span></button></li>
+        <li><button data-feedback="FILE* עובד גם עם צינור, כי הוא עוטף fd. הבעיה היא החוצץ: ההודעות נשארות בו ולא נשלחות מיד.">כי אי אפשר לעטוף צינור ב-<span dir="ltr">FILE*</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. עם FILE*, הודעה קצרה נכנסת לחוצץ במרחב המשתמש וה-kernel לא רואה אותה עד שהחוצץ מתמלא או מתרוקן מסיבה אחרת. בלי חוצץ, כל write מגיע ל-kernel מיד ובדיוק בגודל שנשלח.">כי עם <span dir="ltr">FILE*</span> הודעה קצרה עלולה לחכות בחוצץ של התוכנית, ואז היא לא מגיעה בזמן ל-<span dir="ltr">kernel</span>, וגם לא לצד השני</button></li>
+        <li><button data-feedback="דווקא FILE* חוסך מעברים. כאן מוותרים על החיסכון הזה כדי שכל הודעה תגיע מיד.">כי <span dir="ltr">int fd</span> חוסך מעברים ל-<span dir="ltr">Ring 0</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איציק מדפיס 5 שורות קצרות למסוף (<span dir="ltr">stdout</span> על <span dir="ltr">/dev/pts/0</span>) דרך <span dir="ltr">FILE*</span>, כל אחת מסתיימת ב-<span dir="ltr">\n</span>. כמה פעמים לפחות יתרוקן החוצץ?</p>
+      <p class="quiz-q">האב פתח קובץ ריק (<span dir="ltr">fd 3</span>, <span dir="ltr">f_pos = 0</span>) וקרא ל-<span dir="ltr">fork()</span>. הבן מריץ <span dir="ltr">write(3, "AAAAA", 5)</span>, ואחריו האב מריץ <span dir="ltr">write(3, "BBBBB", 5)</span>. מה יהיה בקובץ?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. החוצץ אמנם לא מתמלא, אבל הפלט הוא מסוף, ושם כל \n מרוקן את החוצץ.">פעם אחת, רק כשהתוכנית נגמרת</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Flush Trigger: \n on TTY. כל אחת מ-5 השורות מסתיימת ב-\n, והפלט הוא מסוף, אז כל שורה מרוקנת את החוצץ.">5 פעמים, פעם בכל <span dir="ltr">\n</span></button></li>
-        <li><button data-feedback="לא. FILE* אוסף תווים בחוצץ; הוא לא נכנס ל-kernel על כל תו.">פעם לכל תו</button></li>
+        <li><button data-feedback="האב לא כותב מ-0: f_pos שמור ברשומה #71 המשותפת, והכתיבה של הבן כבר קידמה אותו ל-5.">‏<span dir="ltr">BBBBB</span>: האב דרס את מה שהבן כתב, כי ל-<span dir="ltr">fd 3</span> שלו <span dir="ltr">f_pos = 0</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. fork שכפל את טבלת ה-FD אבל לא את הרשומה, ולכן לשניהם f_pos אחד. write של הבן כתב בבתים 0 עד 4 וקידם את f_pos ל-5, ו-write של האב ממשיך משם.">‏<span dir="ltr">AAAAABBBBB</span>: ה-<span dir="ltr">f_pos</span> משותף, אז האב ממשיך מהמקום שבו הבן הפסיק</button></li>
+        <li><button data-feedback="fork לא משכפל את הקובץ ולא את הרשומה בטבלת הקבצים הפתוחים. שני ה-fd 3 מובילים לאותה רשומה ולאותו קובץ.">שני קבצים נפרדים, כי <span dir="ltr">fork()</span> משכפל את הקובץ הפתוח</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה ה-<span dir="ltr">kernel</span> משכפל כשהתהליך 2410 קורא ל-<span dir="ltr">fork()</span>, לפי השקף?</p>
+      <p class="quiz-q">שני מצבים: (א) האב פותח את <span dir="ltr">log.txt</span> ואז קורא ל-<span dir="ltr">fork()</span>; (ב) האב קורא ל-<span dir="ltr">fork()</span>, ואחר כך כל אחד מהם פותח את <span dir="ltr">log.txt</span> בעצמו. באיזה מצב קריאה של הבן מזיזה את המיקום גם לאב?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. השקף אומר במפורש NOT Open File: הרשומה #71 לא משוכפלת, היא משותפת.">את רשומה <span dir="ltr">#71</span> בטבלת הקבצים הפתוחים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Kernel Clones FD Table, NOT Open File. לבן יש טבלה משלו, אבל fd 3 שלו מצביע על אותה רשומה #71.">את טבלת המתארים (FD Table), ולא את הקובץ הפתוח</button></li>
-        <li><button data-feedback="לא. הקובץ על הדיסק לא משוכפל בכלל; גם הרשומה בטבלת הקבצים הפתוחים לא.">את הקובץ <span dir="ltr">log.txt</span> על הדיסק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-(א) הבן ירש fd שמצביע על אותה רשומה, ו-f_pos שמור ברשומה. ב-(ב) כל open יוצרת רשומה חדשה עם f_pos משלה, ושתי הרשומות רק מצביעות על אותו inode.">רק ב-(א): שם שניהם מצביעים על אותה רשומה; ב-(ב) כל <span dir="ltr">open</span> יצרה רשומה משלה</button></li>
+        <li><button data-feedback="אב ובן לא חולקים מיקום רק כי הם קרובים. מה שקובע הוא אם הם מצביעים על אותה רשומה בטבלת הקבצים הפתוחים, וב-(ב) יש שתי רשומות.">בשני המצבים, כי אלה אב ובן</button></li>
+        <li><button data-feedback="ב-(ב) יש אמנם אותו inode, אבל f_pos לא שמור ב-inode. הוא שמור ברשומה של כל open, ולכן דווקא שם אין שיתוף.">רק ב-(ב), כי שניהם פתחו את אותו <span dir="ltr">inode</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">אחרי ה-<span dir="ltr">fork()</span> בשקף, האב סוגר את <span dir="ltr">fd 3</span>. מה המצב?</p>
+      <p class="quiz-q">אחרי <span dir="ltr">fork()</span> (שני ה-<span dir="ltr">fd 3</span> מצביעים על <span dir="ltr">#71</span>), הבן סוגר את <span dir="ltr">fd 3</span> ופותח קובץ אחר. איזה <span dir="ltr">fd</span> מקבל הבן, ומה קרה ל-<span dir="ltr">fd 3</span> של האב?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. f_count יורד רק מ-2 ל-1, לא ל-0, ולכן הרשומה לא משתחררת.">רשומה <span dir="ltr">#71</span> משתחררת, ו-<span dir="ltr">fd 3</span> של הבן כבר לא עובד</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Closing fd 3 in parent leaves child's fd 3 open (f_count = 1).">ה-<span dir="ltr">fd 3</span> של הבן נשאר פתוח, ו-<span dir="ltr">f_count = 1</span></button></li>
-        <li><button data-feedback="לא. close מורידה את f_count באחד בלבד, ומנקה רק את המקום בטבלה של התהליך שקרא לה.">גם ה-<span dir="ltr">fd 3</span> של הבן נסגר, ו-<span dir="ltr">f_count = 0</span></button></li>
+        <li><button data-feedback="ל-fd 3 של האב לא קרה כלום: close של הבן מוריד את f_count מ-2 ל-1, והרשומה נשארת. ולבן יש מקום 3 פנוי בטבלה שלו.">הבן מקבל 4, ו-<span dir="ltr">fd 3</span> של האב נסגר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל תהליך טבלת FD פרטית. close של הבן פינה את המקום 3 בטבלה שלו והוריד את f_count של #71 ל-1. ה-open שלו מקבל את הפנוי הנמוך ביותר בטבלה שלו, 3, ו-fd 3 של האב עדיין מצביע על #71.">הבן מקבל 3 (עכשיו לקובץ האחר), ו-<span dir="ltr">fd 3</span> של האב עדיין מצביע על <span dir="ltr">#71</span></button></li>
+        <li><button data-feedback="טבלאות ה-FD של האב והבן נפרדות: fork משכפל את הטבלה. המקום 3 שתפוס אצל האב לא תופס מקום אצל הבן.">הבן מקבל 4, כי 3 עדיין תפוס אצל האב</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">אחרי <span dir="ltr">fork()</span>, כש-<span dir="ltr">f_pos = 0</span>, הבן קורא <span dir="ltr">read(3, buf, 20)</span>. מאיפה תתחיל הקריאה הבאה של האב מ-<span dir="ltr">fd 3</span>?</p>
+      <p class="quiz-q">תוכנית כותבת דרך <span dir="ltr">FILE*</span> 50 שורות של 20 תווים (כולל <span dir="ltr">\n</span>), עם חוצץ של <span dir="ltr">4KB</span>, ואז <span dir="ltr">fclose()</span>. כמה פעמים החוצץ יתרוקן כשהפלט הוא מסוף, וכמה כשהוא קובץ רגיל?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. לאב אין f_pos משלו: f_pos נמצא ברשומה #71, שמשותפת לשניהם.">מבית 0, כי לאב יש <span dir="ltr">f_pos</span> משלו</button></li>
-        <li><button data-correct="true" data-feedback="נכון. האב והבן חולקים את אותו f_pos. הקריאה של הבן קידמה אותו מ-0 ל-20, אז האב ממשיך מבית 20.">מבית 20, כי <span dir="ltr">f_pos</span> משותף</button></li>
-        <li><button data-feedback="לא. read מקדמת את f_pos במספר הבתים שנקראו, לא קופצת לסוף הקובץ.">מסוף הקובץ</button></li>
+        <li><button data-feedback="ה-\n מרוקן רק כשהפלט הוא מסוף. בקובץ רגיל, 1000 בתים נכנסים בחוצץ, והריקון היחיד הוא ב-fclose().">50 בשני המקרים, פעם לכל <span dir="ltr">\n</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. במסוף כל \n מרוקן את החוצץ: 50 פעמים. בקובץ רגיל 50 × 20 = 1000 בתים לא ממלאים 4096, ואין ריקון עד fclose(): פעם אחת.">מסוף: 50; קובץ רגיל: 1</button></li>
+        <li><button data-feedback="אותה מסקנה לשני המקרים מתעלמת מכלל \n on TTY: במסוף כל סוף שורה מרוקן את החוצץ.">1 בשני המקרים, כי 1000 בתים לא ממלאים את החוצץ</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה מהבאים מתאים יותר לעבודה ישירה עם <span dir="ltr">int fd</span>, לפי השקף?</p>
+      <p class="quiz-q">התוכנית קוראת ל-<span dir="ltr">fflush(fp)</span> והקריאה חוזרת. איפה הנתונים שהיו בחוצץ נמצאים עכשיו בוודאות?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. Use Case: Device I/O, pipes, sockets, atomic O_APPEND. שם רוצים שכל כתיבה תגיע ל-kernel מיד ובדיוק בגודל שלה.">כתיבה לצינור (<span dir="ltr">pipe</span>) או לשקע (<span dir="ltr">socket</span>)</button></li>
-        <li><button data-feedback="לא. כאן FILE* עדיף: החוצץ אוסף את הכתיבות הקטנות וחוסך מעברים יקרים ל-Ring 0.">אלפי כתיבות של תו אחד לקובץ רגיל</button></li>
-        <li><button data-feedback="לא. השקף לא מונה הדפסה למסוף בין המקרים של int fd. ל-FILE* יש אפילו כלל ריקון מיוחד למסוף: 
- on TTY.">הדפסה של שורות טקסט למסוף</button></li>
+        <li><button data-feedback="fflush מעבירה את הנתונים ל-kernel דרך ה-fd שבתוך ה-FILE. write כותבת למטמון הדפים, ואת הדפים המלוכלכים ה-kernel כותב ל-EXT4 בנפרד.">על ה-SSD, כי <span dir="ltr">fflush</span> כותבת לדיסק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. fflush מרוקנת את החוצץ שבמרחב המשתמש: התוכן עובר ל-kernel דרך ה-fd שבתוך ה-FILE. בצד ה-kernel, write כותבת למטמון הדפים, וממנו דפים מלוכלכים נכתבים ל-EXT4.">בתוך ה-<span dir="ltr">kernel</span>, במטמון הדפים: הם עברו דרך ה-<span dir="ltr">fd</span> שבתוך ה-<span dir="ltr">FILE</span></button></li>
+        <li><button data-feedback="אחרי fflush החוצץ של התוכנית התרוקן: זה בדיוק מה שהיא עושה. הנתונים כבר עברו ל-kernel.">עדיין בחוצץ של התוכנית, עד <span dir="ltr">fclose()</span></button></li>
       </ul>
     </div>
   </section>
@@ -323,5 +325,6 @@ Entry #71: f_count = 2</code></pre>
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/11-stdio-buffer.js" defer></script>
 </body>
 </html>

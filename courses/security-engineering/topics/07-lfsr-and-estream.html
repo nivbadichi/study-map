@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LFSR ו-Salsa20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="07-lfsr-and-estream">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מחוללים בחומרה, ומה בא אחריהם</h2>
+    <p>
+      ב<a href="06-prg-stream-ciphers.html">פרק הקודם</a> ראינו ש<span class="term" data-term="stream-cipher">צופן זרם</span> הוא XOR עם הפלט של <span class="term" data-term="prg">מחולל פסאודו-אקראי</span>, ושהכול תלוי באיכות המחולל.
+      RC4 היה הדוגמה בתוכנה. בפרק הזה שתי משפחות נוספות:
+    </p>
+    <ul>
+      <li><strong>מחוללים בחומרה</strong> שבנויים מאוגרי הזזה עם משוב לינארי. הם זולים ופשוטים, ושימשו ב-DVD, בסלולר GSM וב-Bluetooth. לפי השקף, כולם שבורים.</li>
+      <li><strong>צופני הזרם המודרניים</strong> של פרויקט <span class="term" data-term="estream">eStream</span>, שמוסיפים למפתח ערך חד-פעמי (<span dir="ltr">nonce</span>), ו-Salsa20 כדוגמה.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>מחוללים מבוססי LFSR מהירים בחומרה, אבל כל אלה שבשקף נשברו. צופני הזרם המודרניים מקבלים מפתח ו-nonce, ואסור שהזוג יחזור על עצמו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29, 33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. אוגר הזזה עם משוב לינארי (LFSR)</h2>
+    <p>
+      <span class="term" data-term="lfsr">אוגר הזזה עם משוב לינארי</span> (<span dir="ltr">Linear feedback shift register, LFSR</span>) הוא שורה של תאים, ביט בכל תא. לפי הציור בשקף:
+    </p>
+    <ul>
+      <li>בכל צעד האוגר זז מקום אחד, והביט שבקצה יוצא כפלט.</li>
+      <li>כמה תאים נבחרים מחוברים ל-XOR, והתוצאה נכנסת חזרה לתחילת האוגר (זה ה״משוב״).</li>
+      <li>הזרע הוא הערך ההתחלתי של התאים (<span dir="ltr">seed = init. value</span>).</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lfsr-and-estream/lfsr.png" alt="שקף LFSR: ציור של אוגר עם תאים, כמה תאים מחוברים ל-XOR שחוזר לתחילת האוגר, הפלט יוצא מהקצה, והערה שהזרע הוא הערך ההתחלתי; מתחת רשימת המערכות: CSS עם 2 אוגרים, GSM עם 3, Bluetooth עם 4, וכולן שבורות" loading="lazy">
+      <figcaption>LFSR והמערכות שהשתמשו בו · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29</figcaption>
+    </figure>
+    <p>המערכות שבשקף, שכולן מסומנות ״שבורות״ (<span dir="ltr">all broken</span>):</p>
+    <table>
+      <thead><tr><th>מערכת</th><th>הצופן</th><th>מספר אוגרי LFSR</th></tr></thead>
+      <tbody>
+        <tr><td>הצפנת DVD</td><td><span class="term" data-term="css-dvd">CSS</span></td><td>2</td></tr>
+        <tr><td>הצפנת סלולר GSM</td><td><span class="term" data-term="a5-1">A5/1</span>, <span dir="ltr">A5/2</span></td><td>3</td></tr>
+        <tr><td>Bluetooth</td><td><span dir="ltr">E0</span></td><td>4</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף RC4 כתוב בשורה האחרונה של הרשימה הזאת. אבל כפי שראינו בעמ׳ 27, RC4 בנוי על מערך של 256 בתים שמחליפים בו תאים, ולא על LFSR. הוא שייך לרשימה רק במובן ש״גם הוא שבור״.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>LFSR נשאל כמושג במבחן התרגול מועד ב 2024 ובמבחן התרגול לדוגמה, ומופיע גם ברשימת המושגים של שאלות התרגול. בשאלה 1 של מבחן התרגול מועד ב 2024 מצופה להזכיר את A5/1 ו-A5/2 של הסלולר, שמבוססים על LFSR ועל מנגנון שעון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דוגמה בחומרה: CSS של DVD</h2>
+    <p>CSS מסומן בשקף ״שבור מאוד״ (<span dir="ltr">badly broken</span>). המבנה שלו:</p>
+    <ul>
+      <li>הזרע: 5 בתים, כלומר 40 ביטים.</li>
+      <li>הביט 1 ואחריו שני הבתים הראשונים של הזרע (<span dir="ltr">1 || first 2 bytes</span>) נכנסים ל-LFSR של 17 ביטים.</li>
+      <li>הביט 1 ואחריו שלושת הבתים האחרונים (<span dir="ltr">1 || last 3 bytes</span>) נכנסים ל-LFSR של 25 ביטים.</li>
+      <li>מכל אוגר לוקחים 8 ביטים, מחברים אותם מודולו 256 יחד עם נשא (<span dir="ltr">carry</span>) מהבלוק הקודם, ומקבלים בית אחד של פלט בכל פעם.</li>
+    </ul>
+    <p>
+      שימו לב לחשבון: 1 ועוד 16 ביטים הם 17, ו-1 ועוד 24 ביטים הם 25. הסימן <span dir="ltr">||</span> פירושו שרשור, הצמדה של מחרוזת אחרי מחרוזת.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lfsr-and-estream/css.png" alt="שקף CSS בכתב יד: זרע של 5 בתים, הביט 1 עם שני הבתים הראשונים נכנס ל-LFSR של 17 ביטים, הביט 1 עם שלושת האחרונים ל-LFSR של 25 ביטים, 8 ביטים מכל אחד מחוברים מודולו 256 עם נשא מהבלוק הקודם, ובאדום: קל לשבור בזמן של בערך 2 בחזקת 17" loading="lazy">
+      <figcaption>מבנה CSS: שני אוגרים וחיבור מודולו 256 · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 30</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>לפי השקף אפשר לשבור את CSS בזמן של כ-<span dir="ltr">2<sup>17</sup></span>, הרבה פחות מ-<span dir="ltr">2<sup>40</sup></span> ניסיונות שהיה צריך כדי לנסות את כל הזרעים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא מסביר מאיפה בא <span dir="ltr">2<sup>17</sup></span>. הרעיון המוכר: מנחשים רק את התוכן של האוגר הקצר (17 ביטים, כ-<span dir="ltr">2<sup>17</sup></span> אפשרויות). כשיודעים כמה בתים ראשונים של הפלט, אפשר מכל ניחוש לחשב מה האוגר הארוך היה צריך להוציא, ולבדוק אם זה מסתדר. גם הביט 1 שמוצמד לזרע לא מוסבר בשקף; בדרך כלל הוא נועד שהאוגר לא יתחיל מאפסים בלבד, כי אז הוא היה מוציא רק אפסים.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הסלולר: A5/1 ו-A5/2</h2>
+    <p>
+      שני השקפים של GSM הם ציורים בלבד, בלי טקסט. מה רואים בציור של A5/1:
+    </p>
+    <ul>
+      <li>שלושה אוגרים: תאים 0 עד 18, תאים 0 עד 21 ותאים 0 עד 22. כלומר אוגרים של 19, 22 ו-23 ביטים.</li>
+      <li>בכל אוגר כמה תאים צבועים בכחול (18, 17, 16, 13 בראשון; 21, 20 בשני; 22, 21, 20, 7 בשלישי). הם נכנסים ל-XOR, והתוצאה חוזרת לתא 0. זה המשוב של כל LFSR.</li>
+      <li>הביטים העליונים של שלושת האוגרים נכנסים ל-XOR אחד גדול, וזה הפלט.</li>
+      <li>בכל אוגר תא אחד צבוע בכתום: תא 8 בראשון ותא 10 בשני ובשלישי.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lfsr-and-estream/a5-1.png" alt="ציור A5/1: שלושה אוגרים, הראשון עם תאים 0 עד 18, השני 0 עד 21 והשלישי 0 עד 22; תאים כחולים שמחוברים ל-XOR וחוזרים לתא 0, תא כתום אחד בכל אוגר (8, 10, 10), והביטים העליונים של שלושתם נכנסים ל-XOR גדול שהוא הפלט" loading="lazy">
+      <figcaption>A5/1: שלושה אוגרי LFSR · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 31</figcaption>
+    </figure>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="07-lfsr-a5"></div>
+      <figcaption>האוגר הראשון של A5/1, עם התאים 13, 16, 17 ו-18 שבציור. צעדו, וראו מה יוצא לפלט ומה נכנס לתא 0. הזרע לדוגמה הוא שלנו; אפשר לכתוב אחר · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29, 31</figcaption>
+    </figure>
+    <p>
+      בציור של A5/2 יש שעון (<span dir="ltr">clock</span>) שמקדם אוגר <span dir="ltr">R<sub>1</sub></span>. הפלט של <span dir="ltr">R<sub>1</sub></span> עובר דרך שני שערי AND (באחד מהם הוא הפוך), ולכן הוא קובע בכל צעד אם יתקדם <span dir="ltr">R<sub>2</sub></span> או <span dir="ltr">R<sub>3</sub></span>. הפלט הוא XOR של <span dir="ltr">R<sub>2</sub></span> ו-<span dir="ltr">R<sub>3</sub></span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>הרעיון המשותף: לא כל האוגרים זזים בכל צעד. מנגנון שעון קובע מי מתקדם, כדי שיהיה קשה יותר לנחש את הפלט. לפי השקף זה לא הציל אותם: הם ברשימת ה״שבורים״.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>נראה שהציור שכותרתו A5/2 הוא מחולל כללי מסוג ״צעד לסירוגין״ (<span dir="ltr">alternating step generator</span>) ולא המבנה של A5/2 כפי שתוקנן, ושבשקף 29 ״3 אוגרים״ מתאים ל-A5/1. למבחן מספיק מה שהשקפים אומרים: A5/1 ו-A5/2 משמשים בהצפנת GSM, בנויים מ-LFSR עם מנגנון שעון, ושבורים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>התאים הכתומים ב-A5/1 הם, לפי התיאור המקובל, ״ביטי השעון״: בכל צעד מסתכלים על שלושתם, ומתקדמים רק האוגרים שהביט שלהם שווה לרוב (כלל הרוב, <span dir="ltr">majority</span>).</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29, 31–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. צופני זרם מודרניים: eStream ו-nonce</h2>
+    <p>בצופני הזרם המודרניים ה-PRG מקבל שני קלטים ולא אחד:</p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">PRG: {0,1}<sup>s</sup> × R → {0,1}<sup>n</sup></span>, כאשר <span dir="ltr">{0,1}<sup>s</sup></span> הוא הזרע (המפתח) ו-<span dir="ltr">R</span> הוא מרחב ה-nonce. ההצפנה: <span dir="ltr">E(k, m ; r) = m ⊕ PRG(k ; r)</span>.</p>
+    </aside>
+    <ul>
+      <li><span class="term" data-term="nonce">Nonce</span>: לפי השקף, ערך שלא חוזר על עצמו עבור מפתח נתון (<span dir="ltr">a non-repeating value for a given key</span>).</li>
+      <li>הכלל: הזוג <span dir="ltr">(k, r)</span> לא משמש יותר מפעם אחת.</li>
+    </ul>
+    <p>
+      למה זה טוב? אפשר להשתמש באותו מפתח <span dir="ltr">k</span> להודעות רבות, ובכל הודעה לתת nonce אחר. כל זוג <span dir="ltr">(k, r)</span> נותן רצף אחר, ולכן אף רצף לא משמש פעמיים.
+      מה קורה כשרצף כן משמש פעמיים, נראה ב<a href="08-stream-cipher-attacks.html">פרק הבא</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. Salsa20</h2>
+    <p>
+      <span class="term" data-term="salsa20">Salsa20</span> הוא אחד מצופני eStream, ולפי השקף מתאים גם לתוכנה וגם לחומרה (<span dir="ltr">SW+HW</span>). החתימה שלו:
+    </p>
+    <p><span dir="ltr">Salsa20: {0,1}<sup>128 or 256</sup> × {0,1}<sup>64</sup> → {0,1}<sup>n</sup></span> &nbsp; (<span dir="ltr">max n = 2<sup>73</sup> bits</span>)</p>
+    <ul>
+      <li>מפתח של 128 או 256 ביטים.</li>
+      <li>nonce של 64 ביטים (מסומן בכתב יד ״<span dir="ltr">nonce</span>״ על השקף).</li>
+      <li>פלט של עד <span dir="ltr">2<sup>73</sup></span> ביטים.</li>
+    </ul>
+    <p>הפלט נבנה מבלוקים, כל אחד עם מונה <span dir="ltr">i</span> אחר:</p>
+    <p><span dir="ltr">Salsa20(k ; r) := H(k, (r, 0)) || H(k, (r, 1)) || …</span></p>
+    <p>בתוך כל בלוק, לפי הציור:</p>
+    <ol>
+      <li>לוקחים את <span dir="ltr">k</span>, <span dir="ltr">r</span> ו-<span dir="ltr">i</span> (32 בתים) ומסדרים אותם במערך של 64 בתים יחד עם קבועים: <span dir="ltr">τ<sub>0</sub>, k, τ<sub>1</sub>, r, i, τ<sub>2</sub>, k, τ<sub>3</sub></span>.</li>
+      <li>מפעילים על המערך את הפונקציה <span dir="ltr">h</span> (בציור: 10 סבבים).</li>
+      <li>עושים XOR בין התוצאה לבין המערך שנכנס, ומקבלים 64 בתים של פלט.</li>
+    </ol>
+    <p>לפי השקף, <span dir="ltr">h</span> היא פונקציה הפיכה, שתוכננה להיות מהירה על מעבדי x86 (פקודות <span dir="ltr">SSE2</span>).</p>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lfsr-and-estream/salsa20.png" alt="שקף Salsa20: החתימה עם מפתח של 128 או 256 ביטים ו-nonce של 64 ביטים, הנוסחה של שרשור בלוקי H עם מונה, וציור: k, r, i של 32 בתים נפרשים ל-64 בתים עם הקבועים טאו, עוברים בפונקציה h של 10 סבבים, ועושים XOR עם הקלט ל-64 בתים של פלט" loading="lazy">
+      <figcaption>מבנה בלוק אחד של Salsa20 · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> למה דווקא <span dir="ltr">2<sup>73</sup></span> ביטים? רמז: כמה בלוקים אפשר לייצר, וכמה ביטים בכל בלוק?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> עם מפתח של 128 ביטים, <span dir="ltr">k</span> הוא 16 בתים ו-<span dir="ltr">r</span> הוא 8 בתים (64 ביטים). כדי שיחד יהיו 32 בתים, גם המונה <span dir="ltr">i</span> הוא 8 בתים, כלומר 64 ביטים. לכן יש <span dir="ltr">2<sup>64</sup></span> ערכי מונה, כלומר <span dir="ltr">2<sup>64</sup></span> בלוקים.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> כל בלוק הוא 64 בתים, שהם <span dir="ltr">512 = 2<sup>9</sup></span> ביטים.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">2<sup>64</sup> · 2<sup>9</sup> = 2<sup>73</sup></span> ביטים, בדיוק המקסימום שבשקף.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>כמה אי-התאמות קטנות בשקף: בנוסחה כתוב <span dir="ltr">H</span> גדולה ובציור <span dir="ltr">h</span> קטנה (<span dir="ltr">H</span> הוא כל הבלוק, כולל ה-XOR בסוף, ו-<span dir="ltr">h</span> הפונקציה הפנימית). הסימן ״<span dir="ltr">ll</span>״ בשקף הוא <span dir="ltr">||</span>, שרשור. ה-״32 bytes״ ליד <span dir="ltr">k, r, i</span> נכון למפתח של 128 ביטים; עם מפתח של 256 ביטים <span dir="ltr">k</span> לבדו הוא 32 בתים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. כמה מהר זה רץ</h2>
+    <p>השוואת המהירות בשקף, מדידה בספרייה <span dir="ltr">Crypto++ 5.6.0</span> (<span dir="ltr">Wei Dai</span>) על מעבד <span dir="ltr">AMD Opteron</span> של <span dir="ltr">2.2 GHz</span> עם Linux:</p>
+    <table>
+      <thead><tr><th>מחולל (PRG)</th><th>מהירות (MB/sec)</th><th>שייך ל-eStream?</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">RC4</span></td><td>126</td><td>לא</td></tr>
+        <tr><td><span dir="ltr">Salsa20/12</span></td><td>643</td><td>כן</td></tr>
+        <tr><td><span dir="ltr">Sosemanuk</span></td><td>727</td><td>כן</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>בטבלה הזאת שני צופני eStream מהירים מ-RC4 פי חמישה ויותר. כלומר המעבר מ-RC4, שהחולשות שלו ראינו בפרק הקודם, לא עולה במהירות.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בטבלה כתוב <span dir="ltr">Salsa20/12</span>, ובציור של Salsa20 כתוב ״10 סבבים״. השקפים לא מסבירים את המספרים האלה. נראה שהמספר אחרי הלוכסן הוא מספר הסבבים של הגרסה שנמדדה, גרסה מקוצרת של Salsa20.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 35</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">LFSR קטן עם 4 תאים <span dir="ltr">b1 b2 b3 b4</span>. בכל צעד: <span dir="ltr">b4</span> יוצא כפלט, המשוב הוא <span dir="ltr">b3 ⊕ b4</span>, כל התאים זזים מקום אחד לכיוון <span dir="ltr">b4</span>, והמשוב נכנס ל-<span dir="ltr">b1</span>. הזרע הוא <span dir="ltr">1011</span>. מה מצב האוגר אחרי שני צעדים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. צעד 1: יוצא 1, המשוב 1⊕1 = 0, המצב 0101. צעד 2: יוצא 1, המשוב 0⊕1 = 1, המצב 1010.">1010</button></li>
+        <li><button data-feedback="כאן נכנס 0 בכל צעד, כאילו אין משוב. אבל בצעד השני המשוב הוא 0⊕1 = 1, והוא נכנס ל-b1.">0010</button></li>
+        <li><button data-feedback="כאן חישבו OR במקום XOR. בצעד הראשון 1 ו-1 נותנים ב-XOR אפס, לא אחד.">1110</button></li>
+        <li><button data-feedback="זה המצב אחרי צעד אחד בלבד. בצעד השני יוצא עוד ביט, והמשוב 0⊕1 = 1 נכנס.">0101</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לזרע של CSS יש 40 ביטים, אבל לפי השקף שוברים אותו בזמן של כ-<span dir="ltr">2<sup>17</sup></span>. יצרן אחר מתגאה: "בצופן שלנו זרע של 60 ביט, אז הוא בטוח פי מיליון". מה חסר בטענה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. גודל הזרע קובע רק כמה עולה לנסות את כל הזרעים. אם יש התקפה חכמה יותר, היא זו שקובעת.">שום דבר: הביטחון נקבע לפי מספר הזרעים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. CSS מראה את זה: 2^40 זרעים, אבל התקפה שמנצלת את המבנה לוקחת רק 2^17. הביטחון הוא המחיר של ההתקפה הכי טובה, וגודל הזרע הוא רק גבול עליון. בדיוק כמו צופן ההחלפה עם 26!.">הביטחון נקבע לפי ההתקפה הכי זולה, לא לפי גודל הזרע</button></li>
+        <li><button data-feedback="לא. החשבון 2^60 לעומת 2^40 הוא באמת פי מיליון בערך. הבעיה היא לא החשבון, אלא ההנחה שהתוקף חייב לנסות את כל הזרעים.">החשבון שגוי: 2<sup>60</sup> הוא רק פי 20 מ-2<sup>40</sup></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציה מצפינה ב-Salsa20 עם מפתח קבוע אחד, וה-nonce הוא מונה הודעות שמתחיל מ-0. בכל פעם שהאפליקציה נסגרת ונפתחת, המונה חוזר ל-0. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ה-nonce לא צריך להיות סודי או אקראי. מה שחשוב הוא שלא יחזור עם אותו מפתח, וכאן הוא כן חוזר.">ה-nonce צפוי, ותוקף יכול לנחש אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי כל הפעלה מחדש, ההודעה הראשונה מוצפנת שוב עם (k, 0), ההודעה השנייה עם (k, 1), וכן הלאה. אותו זוג (k, r) נותן אותו רצף, כך שרצפים משמשים יותר מפעם אחת. זה בדיוק מה שהכלל אוסר.">אחרי כל הפעלה הזוגות (k, 0), (k, 1)… חוזרים, ולכן אותו רצף משמש שוב</button></li>
+        <li><button data-feedback="לא. מונה הוא דרך טובה לייצר nonce, כל עוד הוא לא מתאפס. הבעיה היא האיפוס, לא המונה.">אסור שה-nonce יהיה מונה; הוא חייב להיות אקראי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס שולחת לבוב את ה-nonce בגלוי, יחד עם הטקסט המוצפן. האם זה פוגע בביטחון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הסוד הוא המפתח k. ה-nonce הוא רק קלט שני שמבטיח שכל הודעה מקבלת רצף אחר.">כן, תוקף שיודע את ה-nonce יכול לחשב את הרצף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בוב חייב את r כדי לחשב PRG(k ; r) ולפענח, אז הוא צריך להגיע אליו. בלי k התוקף לא יכול לחשב את הרצף. הדרישה מ-nonce היא שלא יחזור עם אותו מפתח, לא שיהיה סודי.">לא, הסוד הוא המפתח; ה-nonce רק צריך לא לחזור עם אותו מפתח</button></li>
+        <li><button data-feedback="לא. אם יוסכם מראש על nonce קבוע, הוא יחזור בכל הודעה, וזה בדיוק מה שאסור. עדיף nonce חדש שנשלח בגלוי.">כן, ולכן עדיף שיסכימו מראש על nonce אחד קבוע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שני משתמשים שונים, כל אחד עם מפתח משלו, בחרו במקרה את אותו nonce. האם יש בעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הכלל הוא שהזוג (k, r) לא יחזור. עם מפתחות שונים, PRG(k₁ ; r) ו-PRG(k₂ ; r) הם רצפים שונים, אז אף רצף לא משמש פעמיים. nonce מוגדר &quot;עבור מפתח נתון&quot;.">לא, כי הזוג (k, r) שונה; המפתחות שונים ולכן גם הרצפים</button></li>
+        <li><button data-feedback="לא. ה-nonce צריך להיות ייחודי רק עבור אותו מפתח. אותו r עם מפתחות שונים נותן רצפים שונים.">כן, כי nonce חייב להיות ייחודי בכל העולם</button></li>
+        <li><button data-feedback="לא. כל אחד מהם מחשב את הרצף מהמפתח שלו. כדי שהרצף יהיה אותו רצף, צריך גם אותו מפתח וגם אותו nonce.">כן, כי שניהם יקבלו את אותו רצף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-Salsa20 כל בלוק של 64 בתים מחושב כ-<span dir="ltr">H(k, (r, i))</span> עם מונה <span dir="ltr">i</span> שעולה. מה היה קורה אילו כל הבלוקים של הודעה אחת היו <span dir="ltr">H(k, (r, 0))</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אותו קלט נותן אותו פלט, כך שה-h לא יכולה לייצר בלוקים שונים מקלט זהה.">שום דבר, כי h מערבבת היטב ונותנת בלוקים שונים בכל זאת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בלי המונה, אותם 64 בתים של רצף היו חוזרים על כל בלוק של ההודעה. זה שימוש חוזר ברצף בתוך הודעה אחת, בדיוק מה שה-nonce נועד למנוע בין הודעות.">אותם 64 בתים של רצף היו חוזרים על כל בלוק, כלומר שימוש חוזר ברצף</button></li>
+        <li><button data-feedback="לא. הפענוח היה עובד: המקבל היה מחשב את אותו בלוק חוזר. הבעיה היא בביטחון, לא בפענוח.">המקבל לא היה יכול לפענח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח גרסה של Salsa20 שבה המונה <span dir="ltr">i</span> הוא רק 32 ביטים, וכל בלוק עדיין 64 בתים. לפי אותה דרך חישוב כמו בפתרון שבדף, מה האורך המקסימלי של הפלט?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. 2^32 ערכי מונה, כלומר 2^32 בלוקים, וכל בלוק 64 בתים = 512 = 2^9 ביטים. 2^32 · 2^9 = 2^41 ביטים.">2<sup>41</sup> ביטים</button></li>
+        <li><button data-feedback="זה החשבון בבתים: 2^32 · 64 = 2^38 בתים. בביטים צריך להכפיל עוד ב-8.">2<sup>38</sup> ביטים</button></li>
+        <li><button data-feedback="זה רק מספר הבלוקים. כל בלוק נותן 512 ביטים, אז צריך להכפיל ב-2^9.">2<sup>32</sup> ביטים</button></li>
+        <li><button data-feedback="זה המקסימום כשהמונה 64 ביטים. כאן יש פחות ערכי מונה, ולכן פחות בלוקים.">2<sup>73</sup> ביטים</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/07-lfsr-a5.js" defer></script>
+</body>
+</html>

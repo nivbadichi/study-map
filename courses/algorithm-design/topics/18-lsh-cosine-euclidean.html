@@ -126,6 +126,10 @@
         לכן הסתברות ההפרדה היא <span dir="ltr">θ/π</span>, וההסתברות לאותו צד היא <span dir="ltr">1 − θ/π</span>.
       </p>
     </details>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="18-hyperplanes"></div>
+      <figcaption>סובבו את <span dir="ltr">v</span> או הגרילו על-מישורים, וראו שעל-מישור מפריד בין <span dir="ltr">x</span> ל-<span dir="ltr">y</span> רק כשהוא עובר בתוך הזווית שביניהן · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 20–22</figcaption>
+    </figure>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 22</p>
   </section>
 
@@ -238,74 +242,78 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">לפי ההגדרה בשקף, מה ערכה של <span dir="ltr">h<sub>v</sub>(x)</span> כש-<span dir="ltr">v·x = 0</span>?</p>
+      <p class="quiz-q">הנקודות הן <span dir="ltr">x = (1, 0)</span> ו-<span dir="ltr">y = (−1, 1)</span>. מה ההסתברות שעל-מישור אקראי ישים אותן באותו דלי?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. ההגדרה היא +1 אם v·x ≥ 0, ולכן גם 0 נותן +1.">+1</button></li>
-        <li><button data-feedback="−1 מתקבל רק כש-v·x &lt; 0 ('otherwise').">−1</button></li>
-        <li><button data-feedback="לפונקציה יש רק שני דליים: +1 ו-−1.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. x·y = −1, ‖x‖ = 1, ‖y‖ = √2, אז cos θ = −1/√2 ו-θ = 135° = 3π/4. ההסתברות לאותו צד: 1 − θ/π = 1 − 3/4 = 1/4.">
+          <span dir="ltr">1/4</span></button></li>
+        <li><button data-feedback="3/4 הוא θ/π, ההסתברות שהעל-מישור מפריד ביניהן. לאותו דלי ההסתברות היא המשלים, 1 − θ/π = 1/4.">
+          <span dir="ltr">3/4</span></button></li>
+        <li><button data-feedback="−0.71 הוא cos θ, דמיון קוסינוס בהגדרה הנפוצה. הסתברות לא יכולה להיות שלילית; היא 1 − θ/π = 1/4.">בערך <span dir="ltr">−0.71</span></button></li>
+        <li><button data-feedback="לא. הזווית 135° ולא 180°, אז יש על-מישורים שמשאירים את שתיהן באותו צד: כל אלה שלא עוברים בתוך הזווית שביניהן.">0, כי הן פונות לכיוונים כמעט הפוכים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נסו בעצמכם: הזווית בין <span dir="ltr">x</span> ל-<span dir="ltr">y</span> היא 45° (כלומר <span dir="ltr">π/4</span>). מה ההסתברות שעל-מישור אקראי ישים אותן באותו דלי?</p>
+      <p class="quiz-q">הנקודה <span dir="ltr">y = 3x</span>: אותו כיוון כמו <span dir="ltr">x</span>, אבל רחוקה ממנה מאוד. באיזו תדירות על-מישורים אקראיים ישימו אותן באותו דלי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="1/4 היא θ/π, ההסתברות שהעל-מישור מפריד ביניהן. זו בדיוק הטעות שבשקף 22.">1/4</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי הטענה: 1 − d/π = 1 − (π/4)/π = 1 − 1/4 = 3/4.">3/4</button></li>
-        <li><button data-feedback="cos 45° ≈ 0.71 הוא דמיון הקוסינוס בהגדרה הנפוצה, לא ההסתברות של על-מישור אקראי.">בערך 0.71</button></li>
+        <li><button data-correct="true" data-feedback="נכון. v·y = 3(v·x), אז לשתיהן תמיד אותו סימן. הזווית ביניהן 0, כלומר מרחק קוסינוס 0, וההסתברות 1 − 0/π = 1. מרחק קוסינוס מודד רק כיוון, לא אורך.">תמיד: מרחק הקוסינוס ביניהן 0, כי הוא מודד רק את הזווית</button></li>
+        <li><button data-feedback="לא. המרחק האוקלידי ביניהן גדול, אבל על-מישורים אקראיים מגיבים רק לזווית. כאן הזווית 0, ולכן הן תמיד באותו צד.">לעיתים רחוקות, כי הן רחוקות זו מזו</button></li>
+        <li><button data-feedback="לא. חצי היה מתאים לזווית של 90°. כאן הזווית 0, ו-v·y = 3(v·x) תמיד באותו סימן.">בערך בחצי מהמקרים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בשקף 22 כתוב שההסתברות ל"מקרה הראשון" (העל-מישור של <span dir="ltr">v</span>, שלא מפריד) היא <span dir="ltr">θ/π</span>. מה נכון?</p>
+      <p class="quiz-q">החתימות של שתי נקודות, מ-8 וקטורים אקראיים, מסכימות ב-6 מתוך 8 הרכיבים. מה הערכה סבירה לזווית ביניהן?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. אם זה היה נכון, ההסתברות לאותו דלי הייתה θ/π, בסתירה לטענה שבראש אותו שקף.">השקף צודק, והטענה <span dir="ltr">1 − d/π</span> שגויה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. האפשרות שהעל-מישור לא מפריד היא 1 − θ/π, וזה מתאים לטענה Pr[h(x) = h(y)] = 1 − d/π. θ/π שייכת ל-v′.">למקרה הראשון ההסתברות <span dir="ltr">1 − θ/π</span>; <span dir="ltr">θ/π</span> היא של המקרה השני, המפריד</button></li>
-        <li><button data-feedback="לא. שני המקרים משלימים זה את זה, ולכן ההסתברויות שלהם לא יכולות להיות שוות (חוץ מכש-θ = π/2).">לשני המקרים אותה הסתברות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל רכיב מסכים בהסתברות 1 − θ/π. שבר ההסכמה 6/8 = 0.75 מעריך אותה, אז θ/π ≈ 0.25 ו-θ ≈ π/4 = 45°. זה אותו רעיון כמו בחתימות Min-Hash.">בערך <span dir="ltr">45°</span></button></li>
+        <li><button data-feedback="135° יוצא אם קוראים את 0.75 כ-θ/π. אבל 0.75 הוא שבר ההסכמה, כלומר 1 − θ/π, ולכן θ/π ≈ 0.25.">בערך <span dir="ltr">135°</span></button></li>
+        <li><button data-feedback="41° יוצא מ-cos θ = 0.75. אבל שבר ההסכמה מעריך את 1 − θ/π, לא את cos θ.">בערך <span dir="ltr">41°</span>, כי <span dir="ltr">cos θ = 0.75</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הבעיה בשקפים 16–19 בנוסחה "<span dir="ltr">Cosine similarity is 1 − d(x, y)</span>"?</p>
+      <p class="quiz-q">מסמכים מיוצגים כווקטורים של ספירות מילים, ולכן כל הרכיבים אי-שליליים. מה ההסתברות <strong>הנמוכה ביותר</strong> שעל-מישור אקראי ישים שני מסמכים כאלה באותו דלי?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. d בטווח [0, π], ולכן 1 − d יכול לצאת שלילי. צריך 1 − d/π.">צריך לחלק ב-<span dir="ltr">π</span>: <span dir="ltr">1 − d(x, y)/π</span></button></li>
-        <li><button data-feedback="לא. ההגדרה cos θ היא הגדרה חלופית שהשקף עצמו מזכיר, לא תיקון ל-1 − d.">צריך להיות <span dir="ltr">cos d(x, y)</span></button></li>
-        <li><button data-feedback="לא. d הוא זווית בטווח [0, π], ולכן 1 − d יכול לצאת עד 1 − π, מספר שלילי.">אין בעיה, כי <span dir="ltr">d</span> תמיד בין 0 ל-1</button></li>
+        <li><button data-feedback="0 מתאים לזווית של 180°, וקטורים הפוכים. לווקטורים אי-שליליים הזווית לכל היותר 90°.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לווקטורים אי-שליליים הזווית בין 0° ל-90°. במקרה הגרוע θ = π/2, וההסתברות 1 − (π/2)/π = 1/2.">
+          <span dir="ltr">1/2</span></button></li>
+        <li><button data-feedback="לא. ההסתברות היא 1 − θ/π, והיא 1 רק כשהזווית 0. למסמכים בכיוונים שונים היא קטנה יותר, עד 1/2.">1, כי כולם באותו רביע</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה השקף מציע לבחור וקטורים אקראיים שהרכיבים שלהם רק <span dir="ltr">+1</span> ו-<span dir="ltr">−1</span>?</p>
+      <p class="quiz-q">בהטלה על ישרים מגדילים את גודל הדלי <span dir="ltr">a</span> פי 10. מה משתנה במשפחה (<span dir="ltr">a/2, 2a, 1/2, 1/3</span>)?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. השקף לא טוען שהחישוב נעשה מדויק יותר, אלא שהבחירה זולה יותר ועדיין לא מטה את המרחב.">כי הם נותנים הסתברות מדויקת יותר מ-<span dir="ltr">1 − d/π</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. וקטור אקראי כללי ב-N ממדים יקר לבחירה. לפי השקף, בהנחה שהנתונים אקראיים, וקטורים של ±1 מכסים את המרחב באופן שווה ולא מטים אותו.">כי בחירת וקטור אקראי כללי ב-<span dir="ltr">N</span> ממדים יקרה, ווקטורי <span dir="ltr">±1</span> מכסים את המרחב באופן שווה (בהנחה שהנתונים אקראיים)</button></li>
-        <li><button data-feedback="לא. החתימה היא של ±1 בגלל שלפונקציה שני דליים, בלי קשר לרכיבי v.">כי רק כך החתימה יוצאת וקטור של <span dir="ltr">±1</span></button></li>
+        <li><button data-feedback="לא. החסמים 1/2 ו-1/3 נשארים, כי הניתוח לא תלוי ב-a. מה שזז הוא סקלת המרחקים: a/2 ו-2a."><span dir="ltr">p<sub>1</sub></span> עולה ל-1 ו-<span dir="ltr">p<sub>2</sub></span> יורד ל-0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההבטחות עוברות לסקלה אחרת: &quot;קרוב&quot; הוא עכשיו עד 5a המקורי, ו&quot;רחוק&quot; מעל 20a המקורי, עם אותן הסתברויות 1/2 ו-1/3. a קובע באיזה סדר גודל של מרחקים המשפחה מבחינה.">ההסתברויות נשארות 1/2 ו-1/3, אבל &quot;קרוב&quot; ו&quot;רחוק&quot; עוברים למרחקים גדולים פי 10</button></li>
+        <li><button data-feedback="לא. a לא קובע את הישר, רק את רוחב הדליים עליו. הבעיה של הטלה לא מוצלחת תלויה בכיוון הישר, לא ב-a.">אין יותר הטלות לא מוצלחות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נסו בעצמכם: גודל הדלי <span dir="ltr">a</span>, ושתי נקודות במרחק <span dir="ltr">d = a/4</span>. לפי השקף, מה החסם התחתון על ההסתברות שהן באותו דלי?</p>
+      <p class="quiz-q">שתי נקודות רחוקות נפלו לאותו דלי על ישר אחד (הטלה לא מוצלחת). איך עוזרות הטלות על כמה ישרים בכיוונים שונים?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="½ הוא החסם לכל d ≤ a/2. כאן d קטן יותר, ולכן החסם 1 − d/a גבוה יותר.">½</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 1 − d/a = 1 − 1/4 = 3/4.">3/4</button></li>
-        <li><button data-feedback="1/4 הוא d/a. החסם הוא 1 − d/a.">1/4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. נקודות רחוקות נופלות יחד רק כשהישר כמעט מאונך לקטע ביניהן. לא סביר שזה יקרה בכל הישרים האקראיים, אז דרישה לאותו דלי בכמה ישרים (בניית AND) מורידה את ההסתברות של זוגות רחוקים.">אם דורשים אותו דלי בכמה ישרים (AND), לא סביר שכולם יהיו כמעט מאונכים לקטע ביניהן</button></li>
+        <li><button data-feedback="לא. ממוצע של מיקומים לא נותן מספר דלי; פונקציית הגיבוב היא מספר הדלי על כל ישר. כמה ישרים עוזרים בבניות AND/OR.">ממצעים את ההטלות ומקבלים מיקום מדויק</button></li>
+        <li><button data-feedback="הפוך. OR על כמה ישרים מעלה את הסיכוי להיפגש, גם לזוגות רחוקים. כדי לסנן זוגות רחוקים צריך AND: אותו דלי בכל הישרים.">מספיק שייפלו יחד באחד מהישרים (OR)</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">שתי נקודות קרובות נופלות לדליים שונים כי גבול בין דליים עובר בדיוק ביניהן. איך השקף קורא למקרה הזה?</p>
+      <p class="quiz-q">לנקודות קרובות (<span dir="ltr">d ≪ a</span>) השקף נותן <span dir="ltr">P(same bucket) ≥ 1 − d/a</span>. באיזה כיוון של הישר ההסתברות שווה בדיוק לחסם הזה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הטלה לא מוצלחת היא המקרה ההפוך: נקודות רחוקות שנופלות לאותו דלי.">הטלה לא מוצלחת (<span dir="ltr">Unlucky projection</span>)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 'Unlucky case 1': נקודות קרובות בדליים שונים, Unlucky quantization.">חלוקה לא מוצלחת (<span dir="ltr">Unlucky quantization</span>)</button></li>
-        <li><button data-feedback="במקרה המוצלח הנקודות הקרובות באותו דלי והרחוקה בדלי אחר.">המקרה המוצלח (<span dir="ltr">Lucky case</span>)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. P = 1 − w/a עם w = d·cos θ. w הכי גדול, d, כש-θ = 0, כלומר כשהישר מקביל לקטע. אז ההטלה לא מקצרת את המרחק, וההסתברות היא הנמוכה ביותר: 1 − d/a.">כשהישר מקביל לקטע שבין הנקודות</button></li>
+        <li><button data-feedback="הפוך. כשהישר מאונך לקטע, cos θ = 0, ההטלות נופלות באותה נקודה וההסתברות 1, הגבוהה ביותר.">כשהישר מאונך לקטע שבין הנקודות</button></li>
+        <li><button data-feedback="לא. ההסתברות תלויה בכיוון דרך w = d·cos θ. היא שווה לחסם רק כש-w = d, כלומר ישר מקביל לקטע.">בכל כיוון, כי ההסתברות לא תלויה בכיוון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה אומרת המשפחה (<span dir="ltr">a/2, 2a, 1/2, 1/3</span>)-רגישה על נקודות במרחק גדול מ-<span dir="ltr">2a</span>?</p>
+      <p class="quiz-q">שתי נקודות במרחק <span dir="ltr">10a</span>. איך ההסתברות האמיתית שהן באותו דלי משתווה ל-1/3 של המשפחה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="½ הוא p1, ההבטחה לנקודות קרובות (עד a/2), והיא חסם תחתון.">שהן באותו דלי בהסתברות לפחות ½</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, אז cos θ &lt; ½, כלומר θ &gt; 60°, וההסתברות לכך לכל היותר 30°/90° = 1/3.">שהן באותו דלי בהסתברות לכל היותר 1/3</button></li>
-        <li><button data-feedback="לא. גם נקודות רחוקות יכולות ליפול לאותו דלי, כשהזווית קרובה ל-90° (הטלה לא מוצלחת).">שהן אף פעם לא באותו דלי</button></li>
+        <li><button data-feedback="לא. 1/3 הוא רק חסם עליון לכל מרחק מעל 2a. ככל שהמרחק גדל, הזווית צריכה להיות קרובה יותר ל-90°, וההסתברות קטנה.">היא בדיוק 1/3, כמו לכל מרחק מעל <span dir="ltr">2a</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כדי ליפול יחד צריך d·cos θ ≤ a, כלומר cos θ ≤ 1/10. זה דורש זווית קרובה מאוד ל-90°, צר בהרבה מהטווח 60° עד 90° של d = 2a. ה-1/3 הוא חסם עליון ששומר על כולם.">קטנה מ-1/3: צריך <span dir="ltr">cos θ ≤ 1/10</span>, כלומר זווית קרובה מאוד ל-90°</button></li>
+        <li><button data-feedback="לא. נקודות רחוקות יותר נופלות יחד פחות, לא יותר: הן צריכות זווית קרובה יותר ל-90° כדי שההטלות יהיו במרחק פחות מ-a.">גדולה מ-1/3, כי יש יותר כיוונים אפשריים</button></li>
       </ul>
     </div>
   </section>
@@ -314,5 +322,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/18-hyperplanes.js" defer></script>
 </body>
 </html>

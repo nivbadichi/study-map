@@ -65,6 +65,13 @@ A lesson page holds only its `<section class="lesson-block">` blocks.
    A good module: an intuition block first, then one block per idea, worked examples from the
    exercises with the solution behind a `reveal`, a `callout-exam` where the lecturer stressed
    something, slide figures where a picture explains better, and 6–8 quiz questions at the end.
+   **The quiz tests understanding, never memory** (the owner, 2026-12-02: "השאלות ... הן שאלות של זיכרון,
+   לא שאלות של הבנת החומר"). Every question puts the idea to work on a case the page did not show:
+   predict what happens, explain why it works or fails, spot the flaw, pick the fit for a scenario,
+   compare two mechanisms, or compute with the page's method on new numbers. Never ask for a name, a
+   year, a number, a list or "what does slide N say". Wrong options are the mistakes a student who
+   half-understood would make, and each option's feedback explains the reasoning, not just the fact.
+   Everything needed to answer is still taught on the page (no outside facts).
 5. Fill `glossary.js` with every term the lessons mark as `<span class="term" data-term="slug">`.
 6. Add the course to `courses.js` under its semester (newest semester first), with `chapters:` set
    to the number of real (not "soon") chapters, so its card shows progress before it is first

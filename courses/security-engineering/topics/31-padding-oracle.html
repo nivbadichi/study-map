@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התקפת Padding Oracle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="31-padding-oracle">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שאלת כן או לא שחוזרת אלפי פעמים</h2>
+    <p>
+      בפרק הקודם ראינו שהשרת ב-<span class="term" data-term="tls">TLS</span> הישן עונה בשתי הודעות שגיאה שונות: אחת כשה<span class="term" data-term="padding">ריפוד</span> פגום, ואחת כשה-<span class="term" data-term="mac">MAC</span> פגום.
+      זה נשמע כמו פרט טכני קטן. בפרק הזה נראה למה הוא שובר את כל ההצפנה.
+    </p>
+    <p>
+      תחשבו על השרת כעל "אורקל" (<span dir="ltr">oracle</span>): מכונה שעונה על שאלה אחת. התוקף שולח לו טקסט מוצפן, והאורקל עונה רק "הריפוד תקין" או "הריפוד לא תקין".
+      תשובה אחת כזו נותנת מעט מאוד מידע. אבל אם התוקף בוחר בחוכמה מה לשלוח, ושואל שוב ושוב, הוא יכול לשחזר את הטקסט הגלוי בית אחרי בית, בלי לדעת את המפתח.
+    </p>
+    <aside class="callout callout-key">
+      <p><span class="term" data-term="padding-oracle">Padding oracle</span>: התוקף שולח טקסט מוצפן ולומד אם הבתים האחרונים של הטקסט הגלוי הם ריפוד תקין. מספיק ביט אחד כזה בכל שאלה כדי לפענח הודעה שלמה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 54, 56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שני סוגי שגיאה, ואורקל אחד</h2>
+    <p>
+      השקף חוזר לפענוח רשומת TLS עם <span class="term" data-term="cbc">CBC</span>, הפעם בגרסה שבה כל כישלון פשוט "עוצר" (<span dir="ltr">abort if invalid</span>):
+    </p>
+<pre><code>step 1:  CBC decrypt record using k_enc
+step 2:  check pad format:  abort if invalid
+step 3:  check tag on [ ++ctr_b→s || header || data ]
+         abort if invalid</code></pre>
+    <p>גם כאן יש שני סוגי שגיאה: <strong>שגיאת ריפוד</strong> (<span dir="ltr">padding error</span>) ו<strong>שגיאת MAC</strong> (<span dir="ltr">MAC error</span>).</p>
+    <p>
+      לפי השקף, אם התוקף יכול להבחין בין שתי השגיאות, יש לו padding oracle: הוא שולח טקסט מוצפן ולומד אם הבתים האחרונים של הטקסט הגלוי הם ריפוד תקין.
+      המרצה מציין שזו דוגמה יפה ל<span class="term" data-term="chosen-ciphertext-attack">התקפת טקסט מוצפן נבחר</span> (<span dir="ltr">chosen ciphertext attack</span>):
+      התוקף בוחר טקסטים מוצפנים, שולח אותם למי שמחזיק במפתח, ולומד מהתגובה.
+    </p>
+    <aside class="callout callout-key">
+      <p>הבעיה איננה שיש שתי בדיקות. הבעיה היא שהתוקף יכול לדעת <strong>איזו</strong> מהן נכשלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 55–56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. איך מבדילים בין השגיאות: הודעות שונות או זמן שונה</h2>
+    <p>השקף מראה שתי דרכים שבהן השרת מסגיר איזו בדיקה נכשלה:</p>
+    <ul>
+      <li><strong>הודעות שגיאה שונות.</strong> לפי השקף, ב-<span dir="ltr">TLS 1.0</span> הישן ה-padding oracle נבע מהתראות שונות: <span dir="ltr">decryption_failed</span> מול <span dir="ltr">bad_record_mac</span>, כמו שראינו בפרק הקודם.</li>
+      <li><strong>זמן תגובה שונה.</strong> גם כשההודעה זהה, אפשר למדוד כמה זמן לקח לשרת לענות. זו <span class="term" data-term="timing-attack">התקפת תזמון</span> (<span dir="ltr">timing</span>).</li>
+    </ul>
+    <p>
+      למה הזמן שונה? לפי סדר השלבים, כשהריפוד פגום השרת עוצר כבר בשלב 2. כשהריפוד תקין, הוא ממשיך לשלב 3 ומחשב גם את ה-MAC, וזה לוקח עוד זמן.
+      הגרף בשקף מדד את זה ב-<span dir="ltr">OpenSSL</span>:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/31-padding-oracle/timing-graph.png" alt="גרף של זמני תגובה באלפיות שנייה: הקו של decryption_failed מגיע לשיא סביב 21, מסומן בכתב יד bad pad, והקו של bad_mac_error מגיע לשיא סביב 23, מסומן good pad bad mac. בצד: Credit Brice Canvel, fixed in OpenSSL 0.9.7a. למטה: ב-TLS 1.0 הישן ה-padding oracle נבע מהודעות התראה שונות" loading="lazy">
+      <figcaption>זמני התגובה בשתי השגיאות ב-<span dir="ltr">OpenSSL</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 57</figcaption>
+    </figure>
+    <ul>
+      <li>ציר הזמן בגרף הוא באלפיות שנייה (<span dir="ltr">Time (in 1/1000s)</span>).</li>
+      <li>השיא של <span dir="ltr">decryption_failed</span>, מסומן בכתב יד "ריפוד פגום" (<span dir="ltr">bad pad</span>), נמצא סביב 21.</li>
+      <li>השיא של <span dir="ltr">bad_mac_error</span>, מסומן "ריפוד תקין, MAC פגום" (<span dir="ltr">good pad bad mac</span>), נמצא סביב 23.</li>
+      <li>הקרדיט בשקף: <span dir="ltr">Brice Canvel</span>. הבעיה תוקנה ב-<span dir="ltr">OpenSSL 0.9.7a</span>.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>
+        כותרת השקף היא "Padding oracle via timing", אבל השורה התחתונה שלו מדברת על הודעות התראה שונות. אין כאן סתירה: אלה שתי צורות של אותו אורקל.
+        בשתיהן התוקף לומד אם הריפוד היה תקין. ההמשך של הסיפור, התקפת Lucky 13, מופיע בפרק "אורקל ריפוד ו-Lucky 13 ב-TLS".
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אורקל ריפוד יכול לדלוף דרך הודעת השגיאה או דרך זמן התגובה. בשני המקרים התוקף לומד ביט אחד: הריפוד תקין או לא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 55, 57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תזכורת: ריפוד ב-TLS ופענוח CBC</h2>
+    <p>כדי להבין את ההתקפה צריך שני דברים שכבר ראינו בפרקים על צופני בלוקים.</p>
+    <p>
+      <strong>הריפוד ב-TLS.</strong> לפי השקף מהמצגת הקודמת: אם צריך <span dir="ltr">n</span> בתים של ריפוד (<span dir="ltr">n &gt; 0</span>), כל אחד מהם הוא הערך <span dir="ltr">n</span>.
+      ריפוד של בית אחד הוא <span dir="ltr">01</span>, ריפוד של שני בתים הוא <span dir="ltr">02 02</span>, וכן הלאה. אם לא צריך ריפוד, מוסיפים בלוק דמה (<span dir="ltr">dummy block</span>). בפענוח מסירים את הריפוד.
+    </p>
+    <p>
+      <strong>פענוח CBC.</strong> כל בלוק מוצפן עובר דרך <span dir="ltr">D(k,·)</span>, ואז עושים <span class="term" data-term="xor">XOR</span> עם הבלוק המוצפן <strong>הקודם</strong>.
+      לבלוק הראשון, ה"בלוק הקודם" הוא ה-<span class="term" data-term="iv">IV</span>:
+    </p>
+<pre><code>m[0] = D(k, c[0]) ⊕ IV
+m[1] = D(k, c[1]) ⊕ c[0]
+m[2] || pad = D(k, c[2]) ⊕ c[1]</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/31-padding-oracle/cbc-decryption.png" alt="פענוח CBC: IV ושלושה בלוקים מוצפנים c[0], c[1], c[2]; כל בלוק עובר D(k,·) ומבוצע XOR עם הבלוק הקודם (או עם IV), ויוצאים m[0], m[1] ו-m[2] עם ריפוד. מעל: לתוקף יש c = (c[0], c[1], c[2]) והוא רוצה את m[1]" loading="lazy">
+      <figcaption>התוקף מחזיק את <span dir="ltr">c</span> ורוצה את <span dir="ltr">m[1]</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 58</figcaption>
+    </figure>
+    <p>
+      המצב בשקף: לתוקף יש טקסט מוצפן <span dir="ltr">c = (c[0], c[1], c[2])</span>, והוא רוצה את <span dir="ltr">m[1]</span>.
+      המפתח <span dir="ltr">k</span> לא בידיו, אז הוא לא יכול לחשב את <span dir="ltr">D(k, c[1])</span> בעצמו.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-CBC, <span dir="ltr">m[1] = D(k, c[1]) ⊕ c[0]</span>. את <span dir="ltr">c[0]</span> התוקף שולט בו לגמרי, ולכן כל שינוי שהוא עושה ב-<span dir="ltr">c[0]</span> משנה את <span dir="ltr">m[1]</span> באותם ביטים בדיוק.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 58; <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הצעד המרכזי: לנחש בית אחד ולשאול את האורקל</h2>
+    <p>זה הלב של ההתקפה, כפי שהוא בשקפים.</p>
+    <p>
+      <strong>שלב 1:</strong> נסמן ב-<span dir="ltr">g</span> ניחוש לבית האחרון של <span dir="ltr">m[1]</span>.
+      התוקף לוקח את <span dir="ltr">c[0]</span> ועושה XOR לבית האחרון שלו עם <span dir="ltr">g ⊕ 0x01</span>. נקרא לבלוק ששונה <span dir="ltr">c′[0]</span>.
+    </p>
+    <p>
+      מה קורה לבית האחרון של <span dir="ltr">m[1]</span> בפענוח? כי <span dir="ltr">m[1] = D(k, c[1]) ⊕ c[0]</span>, השינוי עובר ישר לטקסט הגלוי. הבית האחרון הופך ל:
+    </p>
+<pre><code>last-byte ⊕ g ⊕ 0x01</code></pre>
+    <ul>
+      <li>אם הניחוש נכון, <span dir="ltr">last-byte = g</span>, אז <span dir="ltr">g ⊕ g</span> מתבטל ונשאר בדיוק <span dir="ltr">0x01</span>: ריפוד תקין של בית אחד.</li>
+      <li>אחרת, בדרך כלל יוצא ריפוד לא תקין.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/31-padding-oracle/guess-last-byte.png" alt="פענוח CBC של IV, c[0], c[1]. חץ מוסיף ⊕ g ⊕ 0x01 לבית האחרון של c[0], והבית האחרון של m[1] הופך ל-last-byte ⊕ g ⊕ 0x01. אם last-byte = g הריפוד תקין, אחרת לא" loading="lazy">
+      <figcaption>שלב 1: ניחוש <span dir="ltr">g</span> לבית האחרון של <span dir="ltr">m[1]</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 59</figcaption>
+    </figure>
+    <p>
+      <strong>השאלה לאורקל:</strong> התוקף שולח <span dir="ltr">(IV, c′[0], c[1])</span>. שימו לב שהוא משמיט את <span dir="ltr">c[2]</span>: כך <span dir="ltr">c[1]</span> הוא הבלוק האחרון, והבית האחרון של <span dir="ltr">m[1]</span> הוא המקום שבו השרת יחפש ריפוד.
+      מהתשובה התוקף לומד אם <span dir="ltr">last-byte = g</span>.
+    </p>
+    <p><strong>חוזרים:</strong> לפי השקף, מנסים <span dir="ltr">g = 0, 1, …, 255</span> עד שמגלים את הבית האחרון של <span dir="ltr">m[1]</span>. כלומר, לכל היותר 256 שאלות לבית אחד.</p>
+    <p><strong>ממשיכים:</strong> אחרי שהבית האחרון ידוע, משתמשים בריפוד <span dir="ltr">(02, 02)</span> כדי ללמוד את הבית שלפניו, וכך הלאה.</p>
+    <aside class="callout callout-note">
+      <p>
+        בשקף בעמ׳ 60 הסימון <span dir="ltr">c′[0]</span> לא מוגדר במילים. הכוונה, לפי השקף שלפניו, היא ל-<span dir="ltr">c[0]</span> שהבית האחרון שלו עבר XOR עם <span dir="ltr">g ⊕ 0x01</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>משנים את הבית האחרון של <span dir="ltr">c[0]</span> ב-<span dir="ltr">g ⊕ 0x01</span>. אם הריפוד יוצא תקין, הניחוש <span dir="ltr">g</span> נכון. עד 256 ניסיונות לבית, ואז ממשיכים לבית הבא עם ריפוד <span dir="ltr">02 02</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 59–60</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. גם החלפת מפתחות לא מצילה: IMAP מעל TLS</h2>
+    <p>
+      נראה שיש ל-TLS הגנה מובנית. לפי השקף, TLS מחליף מפתח (<span dir="ltr">renegotiates key</span>) כשמגיעה רשומה לא תקינה.
+      ובהתקפה כמעט כל ניחוש יוצר רשומה לא תקינה, אז אחרי כל שאלה המפתח מתחלף.
+    </p>
+    <p>
+      הדוגמה של המרצה היא <span dir="ltr">IMAP</span> מעל TLS, פרוטוקול לקריאת דואר. כל חמש דקות הלקוח שולח לשרת הודעת התחברות:
+    </p>
+<pre><code>LOGIN "username" "password"</code></pre>
+    <p>
+      לפי השקף, בדיוק אותה התקפה עובדת למרות המפתחות החדשים, ומשחזרת את הסיסמה תוך כמה שעות.
+      הסיבה: אותה הודעה, עם אותה סיסמה, נשלחת שוב ושוב. כל פעם שהיא נשלחת מחדש, התוקף מקבל הצפנה חדשה שלה ויכול לשאול עליה עוד שאלה.
+    </p>
+    <aside class="callout callout-key">
+      <p>החלפת מפתח אחרי כל שגיאה לא עוצרת את ההתקפה כשהסוד חוזר על עצמו. ב-IMAP מעל TLS הסיסמה נשלחת כל חמש דקות, והתוקף משחזר אותה תוך כמה שעות.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        ברשימת שאלות התרגול: "<span dir="ltr">Padding oracle example?</span>" (שאלה 8) ו-<span dir="ltr">Padding oracle</span> (שאלה 30), וגם ברשימת המושגים שבסופה.
+        במבחן התרגול מועד ב 2024 (שאלה 1, על צופני בלוקים) הפתרון שבקובץ מונה את ה-padding oracle בין החולשות. דוגמת IMAP מעל TLS היא דוגמה טובה לשאלה "<span dir="ltr">example?</span>".
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 61; <span dir="ltr">question-list.docx</span>, שאלות 8, 30; <span dir="ltr">exam-2024-b.docx</span>, שאלה 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת "תוקן": בשני סוגי הכישלון הוא מחזיר עכשיו בדיוק אותה הודעת שגיאה. אבל הוא עדיין עוצר מיד כשהריפוד פגום, לפני שהוא מחשב את ה-MAC. האם לתוקף עדיין יש padding oracle?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו הטעות שהתיקון הזה עושה. ההודעה היא רק דרך אחת שבה האורקל דולף. כל עוד השרת עושה פחות עבודה כשהריפוד פגום, זמן התגובה מסגיר איזו בדיקה נכשלה.">לא, כי כשההודעות זהות התוקף לא יכול לדעת איזו בדיקה נכשלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. איחוד ההודעות סוגר רק את ערוץ ההודעה. כשהריפוד פגום השרת עוצר בשלב 2, וכשהוא תקין הוא ממשיך לחישוב ה-MAC בשלב 3. ההבדל בזמן הוא אותו ביט בדיוק, כמו בגרף של OpenSSL.">כן: כשהריפוד פגום התשובה חוזרת מהר יותר, והתוקף יכול למדוד את הזמן</button></li>
+        <li><button data-feedback="התוקף יכול לשלוח כל טקסט מוצפן שירצה; ה-MAC רק גורם לשרת לדחות אותו. השאלה היא אם התוקף לומד משהו מהאופן שבו השרת דוחה, וכאן הוא לומד מהזמן.">לא, כי ה-MAC מונע מהתוקף לשנות את הטקסט המוצפן</button></li>
+        <li><button data-feedback="התקפת padding oracle לא צריכה את המפתח בכלל. כל מה שהיא צריכה הוא דרך לדעת אם הריפוד תקין, והזמן נותן אותה.">כן, אבל רק אם התוקף יודע את המפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט טוען: "האורקל עונה רק כן או לא, אז אי אפשר לשחזר ממנו בלוק של 16 בתים בזמן סביר." כמה שאלות לאורקל צריך לכל היותר כדי לשחזר בלוק כזה בשיטה של השקפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="16 הוא מספר הבתים, אבל כל בית דורש ניחושים: בכל שאלה התוקף בודק ניחוש אחד g לבית אחד.">16</button></li>
+        <li><button data-feedback="כל שאלה אכן מחזירה ביט, אבל לא ביט של הטקסט הגלוי. היא רק אומרת אם ניחוש אחד של בית שלם נכון, ולכן צריך עד 256 שאלות לכל בית.">128, שאלה אחת לכל ביט של הבלוק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל בית התוקף עובר על לכל היותר 256 ערכים של g, ואז עובר לבית הבא עם ריפוד 02 02 וכן הלאה. ביט אחד בשאלה מספיק, כי התוקף בוחר את השאלות כך שכל תשובה חיובית חושפת בית שלם.">16 · 256 = 4096</button></li>
+        <li><button data-feedback="זה מספר האפשרויות לנחש את כל הבלוק בבת אחת. ההתקפה מפרקת את הבלוק לבתים ומנחשת כל בית לבד, ולכן המספרים מתחברים ולא מוכפלים.">256<sup>16</sup> = 2<sup>128</sup></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">התוקף כבר גילה שהבית האחרון של <span dir="ltr">m[1]</span> הוא <span dir="ltr">0x05</span>. עכשיו הוא רוצה את הבית שלפניו, ולכן צריך שבפענוח הבית האחרון יֵצא <span dir="ltr">0x02</span>. במה הוא עושה XOR לבית האחרון של <span dir="ltr">c[0]</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כך הבית האחרון היה יוצא 0x01, וזה מתאים לשלב של בית אחד. כדי לבדוק ריפוד של שני בתים, הבית האחרון צריך לצאת 0x02.">ב-<span dir="ltr">0x05 ⊕ 0x01</span></button></li>
+        <li><button data-feedback="XOR עם 0x02 בלבד נותן 0x05 ⊕ 0x02 = 0x07, לא 0x02. צריך קודם לבטל את הערך הידוע, 0x05, ורק אז להכניס את הערך הרצוי.">ב-<span dir="ltr">0x02</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבית האחרון של m[1] הופך ל-0x05 ⊕ 0x05 ⊕ 0x02 = 0x02. במקביל הוא עושה XOR לבית שלפניו עם g ⊕ 0x02, וכשהאורקל עונה ריפוד תקין, הוא יודע שהניחוש g נכון.">ב-<span dir="ltr">0x05 ⊕ 0x02 = 0x07</span></button></li>
+        <li><button data-feedback="אם הבית האחרון יישאר 0x05, השרת יקרא אותו כריפוד של חמישה בתים, ותשובת האורקל לא תגיד כלום על הבית שמנחשים.">בשום דבר; משנים רק את הבית שלפניו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הפעם התוקף רוצה את הבית האחרון של <span dir="ltr">m[0]</span>, הבלוק הראשון. מה הוא משנה, ומה הוא שולח לאורקל?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. m[0] = D(k, c[0]) ⊕ IV, ולכן ה-IV ממלא כאן את התפקיד ש-c[0] מילא עבור m[1]. ה-IV נשלח יחד עם הטקסט המוצפן, אז התוקף שולט בו, ו-c[0] הוא הבלוק האחרון, שבסופו השרת יחפש ריפוד.">משנה את הבית האחרון של ה-<span dir="ltr">IV</span>, ושולח <span dir="ltr">(IV′, c[0])</span></button></li>
+        <li><button data-feedback="שינוי ב-c[0] עובר דרך D(k,·), ובלי המפתח התוקף לא יודע מה ייצא. שינוי צפוי, ביט מול ביט, מגיע רק מהבלוק שעושים איתו XOR אחרי הפענוח, וכאן זה ה-IV.">משנה את הבית האחרון של <span dir="ltr">c[0]</span> עצמו</button></li>
+        <li><button data-feedback="יש: ה-IV הוא הבלוק הקודם של הבלוק הראשון, והוא עובר ברשת כמו שאר הבלוקים.">אי אפשר, כי לבלוק הראשון אין בלוק קודם לשנות</button></li>
+        <li><button data-feedback="שינוי ב-c[1] רק מקלקל את m[1] ולא נוגע ב-m[0]. וכש-c[1] נשלח, הריפוד נבדק בסוף m[1] ולא בסוף m[0].">משנה את <span dir="ltr">c[1]</span>, ושולח <span dir="ltr">(IV, c[0], c′[1])</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף הקליט אתמול רשומת TLS מוצפנת. היום השרת כבוי לתמיד, ואף מחשב אחר לא מחזיק במפתח. האם הוא יכול לפענח את ההקלטה בהתקפת padding oracle?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="את הניחושים הוא יכול לבנות לבד, אבל את התשובה ריפוד תקין או לא יכול לתת רק מי שמפענח עם k. בלי מפתח אין לו איך לבדוק ניחוש.">כן, הוא מנסה את 256 הניחושים לכל בית במחשב שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו התקפת טקסט מוצפן נבחר: התוקף שולח טקסטים מוצפנים למי שמחזיק במפתח, ולומד מהתגובה. בלי אורקל חי שעונה, אין ממי ללמוד.">לא: כל שאלה צריכה תשובה ממי שמחזיק במפתח, ואין מי שיענה</button></li>
+        <li><button data-feedback="הגרף מראה שזמני התגובה שונים, אבל כל מדידה היא של תשובה לשאלה מסוימת. בלי שרת שעונה, אין מה למדוד.">כן, אם הוא מכיר את זמני התגובה מהגרף של OpenSSL</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שתי מערכות מחליפות מפתח אחרי כל רשומה לא תקינה, כמו TLS. במערכת א׳ הלקוח שולח סיסמה קבועה כל חמש דקות. במערכת ב׳ הלקוח שולח פעם אחת קוד חד-פעמי שלא חוזר לעולם. באיזו מהן ההתקפה צפויה להצליח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החלפת המפתח כן משנה: אחרי כל שאלה ההצפנה הישנה כבר לא שימושית. היא לא עוזרת רק כשהסוד נשלח שוב ושוב בהצפנות חדשות.">בשתיהן, כי החלפת מפתח לא משנה כלום</button></li>
+        <li><button data-feedback="האורך לא העניין. מה שקובע הוא כמה הצפנות של אותו סוד התוקף יכול לקבל, ובמערכת ב׳ יש רק אחת.">רק במערכת ב׳, כי קוד חד-פעמי קצר יותר מסיסמה</button></li>
+        <li><button data-feedback="זה נכון רק כשהסוד לא חוזר. ב-IMAP מעל TLS המפתח התחלף, ובכל זאת הסיסמה שוחזרה תוך כמה שעות, כי היא נשלחה שוב ושוב.">באף אחת, כי המפתח מתחלף אחרי כל ניחוש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי כל ניחוש המפתח מתחלף, אז התוקף צריך הצפנה חדשה של אותו סוד כדי לשאול עוד שאלה. במערכת א׳ הסיסמה חוזרת כל חמש דקות ונותנת לו עוד ועוד שאלות, כמו ב-IMAP. במערכת ב׳ יש לו שאלה אחת בלבד.">רק במערכת א׳</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה שינוי בשרת באמת סוגר את האורקל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="TLS כבר עושה את זה, ודוגמת IMAP מראה שההתקפה עובדת בכל זאת כשהסוד חוזר על עצמו.">להחליף מפתח אחרי כל רשומה לא תקינה</button></li>
+        <li><button data-feedback="זה סוגר רק את ערוץ ההודעה. אם השרת עדיין עוצר מוקדם כשהריפוד פגום, הזמן מסגיר את אותו ביט.">להחזיר הודעת שגיאה אחת בשני המקרים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה איננה שיש שתי בדיקות, אלא שהתוקף יודע איזו מהן נכשלה. רק כששתי הדרכים שבהן זה דולף, ההודעה והזמן, זהות בשני המקרים, התשובה לא מלמדת אותו דבר על הריפוד.">לדאוג שכשל בריפוד וכשל ב-MAC ייראו לתוקף זהים לגמרי, גם בהודעה וגם בזמן</button></li>
+        <li><button data-feedback="ההתקפה לא מנחשת את המפתח; היא מנחשת בתים של הטקסט הגלוי. מפתח ארוך יותר לא משנה את מספר השאלות.">להשתמש במפתח הצפנה ארוך יותר</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

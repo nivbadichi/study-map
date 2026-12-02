@@ -434,6 +434,7 @@ html[data-theme="dark"] .callout-key { background: color-mix(in srgb, var(--hl) 
 .quiz-q { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; line-height: 1.5; margin: 0 0 1rem; display: flex; gap: .6rem; align-items: baseline; }
 .quiz-q .q-badge { flex: none; font-family: var(--font-display); font-size: .75rem; font-weight: 700; color: #fff; background: var(--shell); border-radius: 7px; padding: .1rem .5rem; position: relative; top: -.1em; }
 .quiz-q .flex-text, .quiz-opts button .flex-text, .source-tag .flex-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.quiz-opts button { overflow-wrap: anywhere; } /* long addresses in exam answers wrap instead of pushing the page sideways */
 /* long code-like strings with no spaces (a /etc/passwd line, a long path) break instead of pushing the page sideways */
 .content p, .content li, .content td, .content figcaption { overflow-wrap: break-word; }
 .quiz-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; counter-reset: opt; }
@@ -555,7 +556,35 @@ html[data-theme="dark"] .callout-key { background: color-mix(in srgb, var(--hl) 
 }
 @media (hover: hover) and (pointer: fine) { .viz-btn:hover { border-color: var(--ink-soft); } }
 .viz-btn.primary { background: var(--shell); color: #fff; border-color: var(--shell); }
+html[data-theme="dark"] .viz-btn.primary { background: var(--hl); color: var(--hl-ink); border-color: var(--hl-deep); }
 .viz-btn:disabled { opacity: .5; cursor: default; }
+.viz-btn { min-height: 40px; }
+.viz-btn[aria-pressed="true"] { background: var(--hl-soft); border-color: var(--hl-deep); }
+.viz-btn:focus-visible, .viz-range:focus-visible, .viz input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* shared parts every course's viz scripts build from (colours only through tokens) */
+.viz-stage { width: 100%; overflow-x: auto; }
+.viz-stage svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.viz-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.viz-label { font-size: .85rem; color: var(--ink-soft); }
+.viz-range { width: 100%; max-width: 22rem; accent-color: var(--accent); }
+.viz input[type="text"], .viz input[type="number"] {
+  font-family: var(--font-mono); font-size: .9rem; color: var(--ink); background: var(--surface-2);
+  border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: .35rem .55rem; direction: ltr; max-width: 100%;
+}
+.viz-readout {
+  font-family: var(--font-mono); font-size: .88rem; color: var(--ink); background: var(--surface-2);
+  border-radius: var(--radius-sm); padding: .55rem .75rem; margin-top: .75rem; direction: ltr; text-align: left;
+  overflow-x: auto; white-space: pre;
+}
+.viz-note { margin-top: .7rem; font-size: .92rem; color: var(--ink); }
+.viz-table { border-collapse: collapse; font-family: var(--font-mono); font-size: .84rem; direction: ltr; margin: .5rem auto; }
+.viz-table th, .viz-table td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: center; transition: background-color .2s var(--ease-out); }
+.viz-table th { color: var(--ink-soft); font-weight: 600; }
+.viz-table thead th { color: var(--shell-ink); }
+.viz .is-hot { background: var(--hl-soft); }
+.viz .is-good { color: var(--ok); }
+.viz .is-bad { color: var(--err); }
+@media (prefers-reduced-motion: reduce) { .viz *, .viz *::before, .viz *::after { transition: none !important; animation: none !important; } }
 
 /* glossary words inside lessons: marked with the highlighter */
 .term {

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חתימות דיגיטליות וחתימת RSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="21-digital-signatures">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: חתימה שרק אחת יכולה ליצור, וכולם יכולים לבדוק</h2>
+    <p>
+      בפרק הקודם המפתח הציבורי שימש לנעילה: כל אחד מצפין, ורק אליס פותחת. ב<span class="term" data-term="digital-signature">חתימה דיגיטלית</span>
+      (<span dir="ltr">Digital Signature</span>) התפקידים מתהפכים, והמטרה היא אותנטיות (<span dir="ltr">Authenticity</span>):
+      רק אליס יכולה ליצור חתימה, וכל אחד יכול לבדוק שהחתימה באמת שלה.
+    </p>
+    <p>גם כאן השקף מחלק את השיטה לשלושה אלגוריתמים:</p>
+    <table>
+      <thead><tr><th>אלגוריתם</th><th>מי מבצע</th><th>מה קורה</th></tr></thead>
+      <tbody>
+        <tr><td>יצירת מפתחות (<span dir="ltr">Key Generation</span>)</td><td>אליס</td><td>מייצרת <span class="term" data-term="private-key">מפתח פרטי</span> ואת <span class="term" data-term="public-key">המפתח הציבורי</span> שמתאים לו, מפיצה את הציבורי ושומרת את הפרטי בבטחה.</td></tr>
+        <tr><td>חתימה (<span dir="ltr">Sign</span>)</td><td>אליס</td><td>בעזרת המפתח הפרטי מחשבת את החתימה <span dir="ltr">S<sub>priv</sub>(M) = S</span> על ההודעה <span dir="ltr">M</span>, ושולחת לנמענים את <span dir="ltr">M</span> ואת <span dir="ltr">S</span>.</td></tr>
+        <tr><td>אימות (<span dir="ltr">Verify</span>)</td><td>בוב, או כל אחד אחר</td><td>בעזרת המפתח הציבורי בודק את החתימה, והתשובה היא "תקפה" או "לא תקפה".</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף פונקציית האימות כתובה <span dir="ltr">V<sub>pub</sub>(M, T)</span>, אבל החתימה באותו שקף נקראת <span dir="ltr">S</span>, ובשקפים הבאים כתוב <span dir="ltr">V(M, S)</span>. האות <span dir="ltr">T</span> היא אותה חתימה <span dir="ltr">S</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בהצפנה: מצפינים בציבורי ומפענחים בפרטי. בחתימה: חותמים בפרטי ומאמתים בציבורי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 31–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה חתימה דיגיטלית מבטיחה</h2>
+    <p>
+      התרשים בשקף מראה את כל הדרך: אליס מכניסה את <span dir="ltr">M</span> לפונקציית החתימה עם המפתח הפרטי <span dir="ltr">K</span> ומקבלת <span dir="ltr">S</span>.
+      הזוג <span dir="ltr">(M, S)</span> עובר בערוץ. בצד השני, כל מי שמחזיק את המפתח הציבורי <span dir="ltr">P</span> מכניס את <span dir="ltr">M</span> ואת <span dir="ltr">S</span> לפונקציית האימות ומקבל סימן "תקין".
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/21-digital-signatures/sign-verify-flow.png" alt="תרשים חתימה ואימות: אליס חותמת על M במפתח הפרטי K ומקבלת S, שולחת את M ו-S, והנמענים מאמתים במפתח הציבורי P" loading="lazy">
+      <figcaption>חתימה במפתח הפרטי, אימות במפתח הציבורי · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 33</figcaption>
+    </figure>
+    <p>לפי השקף, חתימה דיגיטלית מבטיחה שלושה דברים:</p>
+    <table>
+      <thead><tr><th>תכונה</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="authentication">אימות השולח</span> (<span dir="ltr">Sender authentication</span>)</td><td>חתימה תקפה יכולה לצאת רק ממי שמחזיק את המפתח הפרטי, כלומר מאליס.</td></tr>
+        <tr><td><span class="term" data-term="integrity">שלמות ההודעה</span> (<span dir="ltr">Message integrity</span>)</td><td>החתימה מחושבת על ההודעה המסוימת. אם מישהו משנה את <span dir="ltr">M</span> בדרך, האימות נכשל.</td></tr>
+        <tr><td><span class="term" data-term="non-repudiation">אי-התכחשות</span> (<span dir="ltr">Non-repudiation</span>)</td><td>אליס לא יכולה לטעון אחר כך "לא אני חתמתי", כי רק לה יש את המפתח הפרטי.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      התכונה השלישית היא מה שאין בקריפטוגרפיה סימטרית: לפי שקף הפתיחה של המצגת, הצפנה סימטרית "לא תומכת בתכונות כמו אי-התכחשות".
+      כששני הצדדים מחזיקים אותו מפתח, כל אחד מהם יכול היה לייצר את ההוכחה, ולכן היא לא מוכיחה מי מהם יצר אותה.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה דיגיטלית נותנת אימות שולח, שלמות הודעה ואי-התכחשות. היא לא נותנת סודיות: ההודעה <span dir="ltr">M</span> עוברת גלויה לצד החתימה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 2, 33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דרישות הביטחון מחתימה</h2>
+    <p>השקף מנסח שלוש דרישות:</p>
+    <ol>
+      <li>חייב להיות <strong>קל לחשב</strong> את <span dir="ltr">S</span> בעזרת המפתח הפרטי.</li>
+      <li>חייב להיות <strong>קל לאמת</strong> את <span dir="ltr">S</span> בעזרת המפתח הציבורי.</li>
+      <li>חייב להיות <strong>קשה לחשב</strong> את <span dir="ltr">S</span> בלי המפתח הפרטי, כלומר קשה לבצע <span class="term" data-term="forgery">זיוף</span> (<span dir="ltr">forgery</span>), גם אם התוקף בוחר בעצמו את ההודעה וגם אם הוא מכיר חתימות קודמות.</li>
+    </ol>
+    <p>
+      את זה משיגים בעזרת בעיות שקשות מבחינת סיבוכיות, למשל
+      <span class="term" data-term="integer-factorization-problem">בעיית הפירוק לגורמים</span> (<span dir="ltr">IFP</span>) ו<span class="term" data-term="discrete-log">בעיית הלוגריתם הבדיד</span> (<span dir="ltr">DLP</span>),
+      שתי הבעיות שראינו בפרק על חשבון מודולרי.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה טובה עומדת בזיוף גם מול תוקף שבוחר את ההודעות שייחתמו ורואה חתימות קודמות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חתימת RSA</h2>
+    <p>
+      חתימת <span class="term" data-term="rsa">RSA</span> משתמשת באותה יצירת מפתחות בדיוק כמו הצפנת RSA:
+      שני ראשוניים גדולים ואקראיים <span dir="ltr">p, q</span>, מודולוס <span dir="ltr">n = p · q</span>, מעריך ציבורי <span dir="ltr">e</span> שזר ל-<span dir="ltr">φ(n)</span>,
+      ומעריך פרטי <span dir="ltr">d ≡ e<sup>−1</sup> (mod φ(n))</span>. המפתח הציבורי <span dir="ltr">(e, n)</span> והפרטי <span dir="ltr">(d, n)</span>.
+    </p>
+    <p>ההבדל הוא רק באיזה מעריך משתמשים בכל צד:</p>
+<pre><code>Sign:    S ≡ M^d  (mod n)
+Verify:  M ≟ S^e  (mod n)      S^e ≡ M^(d·e) ≡ M^(1 + k·φ(n)) ≡ M</code></pre>
+    <table>
+      <thead><tr><th></th><th>הצפנת RSA</th><th>חתימת RSA</th></tr></thead>
+      <tbody>
+        <tr><td>הפעולה עם המפתח הפרטי <span dir="ltr">d</span></td><td>פענוח: <span dir="ltr">M ≡ C<sup>d</sup></span></td><td>חתימה: <span dir="ltr">S ≡ M<sup>d</sup></span></td></tr>
+        <tr><td>הפעולה עם המפתח הציבורי <span dir="ltr">e</span></td><td>הצפנה: <span dir="ltr">C ≡ M<sup>e</sup></span></td><td>אימות: בודקים ש-<span dir="ltr">S<sup>e</sup> ≡ M</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      האימות עובד מאותה סיבה שהפענוח עובד: <span dir="ltr">d · e = 1 + k · φ(n)</span>, ולפי משפט אוילר <span dir="ltr">M<sup>1+kφ(n)</sup> ≡ M</span>.
+      המאמת מחשב <span dir="ltr">S<sup>e</sup></span> ובודק שיצא בדיוק ההודעה שקיבל.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/21-digital-signatures/rsa-signature.png" alt="שקף חתימת RSA: אותה יצירת מפתחות כמו בהצפנה, חתימה S ≡ M^d (mod n) ואימות M ≟ S^e (mod n)" loading="lazy">
+      <figcaption>חתימת RSA: חותמים ב-<span dir="ltr">d</span>, מאמתים ב-<span dir="ltr">e</span> · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>כמו בשקף ההצפנה, גם כאן המעבר <span dir="ltr">M<sup>d·e</sup> ≡ M<sup>1+kφ(n)</sup> ≡ M</span> לא מוסבר בשקף: הוא נובע מכך ש-<span dir="ltr">d</span> נבחר כהופכי של <span dir="ltr">e</span> מודולו <span dir="ltr">φ(n)</span>, וממשפט אוילר (שדורש ש-<span dir="ltr">M</span> ו-<span dir="ltr">n</span> יהיו זרים).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>חתימת RSA היא "הצפנה הפוכה": <span dir="ltr">S ≡ M<sup>d</sup></span> עם המפתח הפרטי, ואימות על ידי בדיקה ש-<span dir="ltr">S<sup>e</sup> ≡ M</span> עם המפתח הציבורי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 35</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הבעיה של חתימת RSA "של ספר"</h2>
+    <p>
+      השקף מסמן כאן אזהרה: ההודעה <span dir="ltr">M</span> ניתנת לשחזור מתוך החתימה, כי <span dir="ltr">M ≡ S<sup>e</sup></span>.
+      ומכאן, לפי השקף, תוקף יכול בקלות לייצר זוגות <span dir="ltr">(M, S)</span> תקפים.
+    </p>
+    <p>
+      השקף לא מפרט איך, אבל הכיוון נובע ישירות מהנוסחה: התוקף לא מתחיל מהודעה, אלא מחתימה.
+      הוא בוחר מספר כלשהו בתור <span dir="ltr">S</span>, מחשב בעזרת המפתח הציבורי <span dir="ltr">M = S<sup>e</sup> mod n</span>,
+      והזוג <span dir="ltr">(M, S)</span> עובר אימות, כי זה בדיוק מה שהמאמת בודק. הוא לא שולט באיזו הודעה <span dir="ltr">M</span> תצא,
+      אבל קיבל "חתימה של אליס" בלי המפתח הפרטי שלה, וזה מפר את דרישת הזיוף מהבלוק הקודם.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-RSA "של ספר" כל אחד יכול לבחור <span dir="ltr">S</span> ולחשב את ה-<span dir="ltr">M</span> שמתאים לו. לכן לא חותמים ישירות על ההודעה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הפתרון: חותמים על הגיבוב של ההודעה</h2>
+    <p>
+      הפתרון בשקף: לחתום על הגיבוב של ההודעה (<span dir="ltr">Sign the hash</span>), ולא על ההודעה עצמה. לשיטה הזו קוראים
+      <span class="term" data-term="signature-with-appendix">חתימה עם נספח</span> (<span dir="ltr">signature with appendix</span>):
+      ההודעה נשלחת כמו שהיא, והחתימה מצורפת אליה.
+    </p>
+    <p>
+      <span class="term" data-term="hash-function">פונקציית גיבוב</span> (<span dir="ltr">hash</span>) נלמדת לעומק רק במפגש הבא.
+      בינתיים מספיק לדעת שהיא מקבלת הודעה באורך כלשהו ומחזירה תמצית קצרה באורך קבוע.
+      עכשיו הטריק מהבלוק הקודם כבר לא עוזר לתוקף: מ-<span dir="ltr">S<sup>e</sup></span> הוא מקבל ערך גיבוב, ואין לו הודעה שהגיבוב שלה הוא בדיוק הערך הזה.
+    </p>
+    <p>התקן <span class="term" data-term="pkcs1">PKCS #1</span> מגדיר שתי שיטות חתימת RSA עם נספח (<span dir="ltr">RSASSA</span>):</p>
+    <ul>
+      <li>
+        <strong><span dir="ltr">RSASSA-PKCS1-v1_5</span></strong> (לפי השקף: מורשת, <span dir="ltr">legacy</span>): מחשבים <span dir="ltr">hash(M)</span>, ואז חותמים על בלוק מרופד:
+<pre><code>S = RSA-Sign( 00 01 | FF···F | 00 | hash(M) )</code></pre>
+      </li>
+      <li><strong><span dir="ltr">RSASSA-PSS</span></strong> (<span class="term" data-term="rsassa-pss">PSS</span>, <span dir="ltr">probabilistic signature scheme</span>): שיטת חתימה הסתברותית, שלפי השקף הביטחון שלה מוכח (<span dir="ltr">provably secure</span>). השקף לא מפרט את המבנה שלה.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/21-digital-signatures/sign-the-hash.png" alt="שקף ביטחון חתימת RSA: אזהרה שאפשר לשחזר את M מ-S, הפתרון לחתום על הגיבוב, ושתי שיטות החתימה של PKCS #1: v1_5 עם הבלוק 00 01 FF...F 00 hash(M), ו-PSS" loading="lazy">
+      <figcaption>חותמים על <span dir="ltr">hash(M)</span>: שתי שיטות RSASSA · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 36</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בשקף הריפוד כתוב <span dir="ltr">FF···F</span>. נראה שהכוונה לרצף של בתים שכולם <span dir="ltr">FF</span>, שממלא את הבלוק עד הגודל הנדרש; השקף לא מפרט את האורך.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המושג "<span dir="ltr">Digital Signature</span>" נשאל בחלק המושגים של מבחן התרגול לדוגמה, ומופיע גם בקובץ שאלות התרגול (שאלה 25). בתשובה המקוצרת שבקובץ מבחן התרגול לדוגמה מופיעים בדיוק הרכיבים של הפרק: אימות ושלמות של ההודעה, גיבוב של ההודעה, חתימה במפתח הפרטי ובדיקה במפתח הציבורי.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בפועל חותמים על <span dir="ltr">hash(M)</span> ולא על <span dir="ltr">M</span>. זה סוגר את הדרך לייצר זוגות <span dir="ltr">(M, S)</span> תקפים בלי המפתח הפרטי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. התמונה הגדולה: איך בונים ערוץ מאובטח</h2>
+    <p>שקף הסיכום של המצגת מחבר את כל הכלים. כדי להקים ערוץ תקשורת מאובטח צריך שלושה חלקים:</p>
+    <table>
+      <thead><tr><th>חלק</th><th>במה משתמשים</th></tr></thead>
+      <tbody>
+        <tr><td>אימות (<span dir="ltr">Authentication</span>)</td><td>קריפטוגרפיה אסימטרית, למשל חתימות</td></tr>
+        <tr><td>הסכמה על מפתח (<span dir="ltr">Key agreement</span>)</td><td>קריפטוגרפיה אסימטרית, למשל דיפי-הלמן</td></tr>
+        <tr><td>התקשורת עצמה (<span dir="ltr">Actual communication</span>)</td><td>קריפטוגרפיה סימטרית</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שלוש השיטות האסימטריות החשובות במצגת הן החלפת מפתחות <span class="term" data-term="diffie-hellman">דיפי-הלמן</span>, הצפנת RSA וחתימות RSA,
+      וגודלי המפתחות שלהן הם 3072 ביט ומעלה.
+    </p>
+    <aside class="callout callout-key">
+      <p>האסימטרי משמש לזהות ולמפתח, הסימטרי משמש לנתונים עצמם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס ובוב חולקים מפתח סימטרי, ואליס מצרפת לחוזה הוכחה שחושבה בעזרת המפתח הזה. מאוחר יותר אליס מכחישה שחתמה, ובוב מציג לשופט את החוזה ואת ההוכחה. מה השופט יכול להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כששני הצדדים מחזיקים אותו מפתח, ההוכחה מראה רק שמישהו מהשניים יצר אותה. בשביל אי-התכחשות צריך שרק לאליס יהיה מה שיוצר את ההוכחה, כלומר מפתח פרטי.">כלום על השאלה מי יצר אותה: גם בוב יכול היה ליצור אותה</button></li>
+        <li><button data-feedback="הבדיקה מראה שההוכחה נוצרה עם המפתח המשותף, אבל המפתח הזה נמצא גם אצל בוב. היא לא מבדילה בין אליס לבוב.">שאליס חתמה, כי ההוכחה עוברת בדיקה עם המפתח המשותף</button></li>
+        <li><button data-feedback="אורך המפתח קובע כמה קשה לתוקף מבחוץ לנחש אותו, אבל לא משנה את העובדה שגם בוב מחזיק אותו. הבעיה היא מי מחזיק את המפתח, לא כמה הוא חזק.">שאליס חתמה, בתנאי שהמפתח המשותף ארוך מספיק</button></li>
+        <li><button data-feedback="גם זה לא נובע. שני הצדדים יכלו ליצור את ההוכחה, ולכן אי אפשר להסיק ממנה דבר על אף אחד מהם.">שבוב זייף, כי מי שמציג את ההוכחה הוא מי שיצר אותה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס שולחת <span dir="ltr">(M, S)</span>, כש-<span dir="ltr">S</span> חתימת RSA תקפה על ההודעה. איב משנה בדרך מילה אחת ב-<span dir="ltr">M</span> ומשאירה את <span dir="ltr">S</span> כמו שהוא. מה יקרה כשבוב יאמת עם המפתח הציבורי של אליס?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החתימה לא מאשרת &quot;שאליס שלחה משהו&quot;, אלא את ההודעה המסוימת. המאמת בודק את S מול ה-M שקיבל, ו-M השתנה.">האימות יצליח, כי <span dir="ltr">S</span> באמת נוצר על ידי אליס</button></li>
+        <li><button data-feedback="המפתח הציבורי משמש לאימות בלבד. כדי לחתום צריך את המפתח הפרטי, ואותו יש רק לאליס.">איב תחשב חתימה חדשה להודעה ששונתה בעזרת המפתח הציבורי של אליס, והאימות יצליח</button></li>
+        <li><button data-feedback="חתימה לא מסתירה את ההודעה, ולכן אין כאן שאלה של קריאה. והאימות ייכשל, כי ההודעה שונתה.">האימות יצליח, אבל בוב לא יוכל לקרוא את ההודעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו שלמות ההודעה: החתימה קשורה להודעה המסוימת שעליה חתמו, ולכן כל שינוי ב-M מפיל את הבדיקה.">האימות ייכשל, כי החתימה מחושבת על ההודעה המקורית ולא מתאימה להודעה ששונתה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהלת שכר שולחת לבנק דרך האינטרנט קובץ משכורות חתום במפתח הפרטי שלה, ואומרת: "עכשיו אף אחד בדרך לא יכול לראות את המשכורות". מה נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מבלבל בין חתימה להצפנה. בחתימה המפתח הפרטי משמש ליצירת החתימה, לא להסתרת ההודעה; ההודעה עוברת לידה בגלוי.">היא צודקת, כי בלי המפתח הפרטי אי אפשר לקרוא את הקובץ</button></li>
+        <li><button data-feedback="חתימה על הגיבוב סוגרת את דרך הזיוף של RSA &quot;של ספר&quot;, אבל לא מסתירה כלום: הקובץ עדיין נשלח גלוי לצד החתימה.">היא צודקת רק אם החתימה היא על הגיבוב של הקובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. חתימה נותנת אימות שולח, שלמות ואי-התכחשות. ההודעה עצמה נשלחת כמו שהיא, וכל מי שמאזין לערוץ קורא אותה.">היא טועה: חתימה לא נותנת סודיות, והקובץ עובר גלוי לצד החתימה. כדי להסתיר אותו צריך גם הצפנה</button></li>
+        <li><button data-feedback="המפתח הציבורי מופץ לכולם, ובכל מקרה הוא משמש לבדיקת החתימה, לא לפתיחת הקובץ. הקובץ עצמו גלוי.">היא צודקת, כי מי שאין לו את המפתח הציבורי שלה לא יכול לקרוא את הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח מממש חתימת RSA כך: חותם עם <span dir="ltr">S ≡ M<sup>e</sup> (mod n)</span>, ומאמת בבדיקה ש-<span dir="ltr">S<sup>d</sup> ≡ M</span>. המתמטיקה עובדת, כי <span dir="ltr">d · e ≡ 1 (mod φ(n))</span>. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שהחישוב מתבטל באותה צורה, אבל השאלה היא מי מחזיק כל מעריך. e ציבורי, ולכן חתימה איתו לא מוכיחה כלום על החותם.">אין בעיה: <span dir="ltr">e</span> ו-<span dir="ltr">d</span> הופכיים, ולכן לא משנה באיזה מהם חותמים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התפקידים הפוכים: חתימה חייבת להיות משהו שרק בעל המפתח הפרטי יכול לחשב, ואימות משהו שכל אחד יכול לעשות. כאן זה הפוך בדיוק."><span dir="ltr">e</span> ציבורי, ולכן כל אחד יכול "לחתום" כך</button></li>
+        <li><button data-feedback="המהירות לא העניין. הבעיה היא שהחתימה מחושבת במפתח שכולם מכירים, ולכן כל אחד יכול לחתום.">הבעיה היא רק בביצועים</button></li>
+        <li><button data-feedback="גם כאן ההודעה נשלחת לצד החתימה. הבעיה היא לא בקריאת M אלא בכך שכל אחד יכול לייצר S.">ההודעה <span dir="ltr">M</span> תהיה מוצפנת, ולכן הנמען לא יוכל לקרוא אותה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">המפתח הציבורי של אליס הוא <span dir="ltr">(e, n) = (3, 55)</span>, והיא חותמת ב-RSA "של ספר". בוב מקבל שני זוגות: <span dir="ltr">(M, S) = (2, 18)</span> ו-<span dir="ltr">(M, S) = (7, 18)</span>. אילו מהם עוברים אימות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="האימות בודק ש-S³ ≡ M, ולכן אותה חתימה לא יכולה להתאים לשתי הודעות שונות. 18³ mod 55 הוא 2, לא 7.">שניהם, כי <span dir="ltr">S</span> זהה ונוצר על ידי אליס</button></li>
+        <li><button data-feedback="נראה שהחישוב של 18³ השתבש. 18³ = 5832, ו-5832 = 106 · 55 + 2, כלומר התוצאה 2 ולא 7.">רק <span dir="ltr">(7, 18)</span></button></li>
+        <li><button data-feedback="אימות נעשה כולו עם המפתח הציבורי (3, 55). זה כל העניין בחתימה: כל אחד יכול לבדוק.">אי אפשר לדעת בלי המפתח הפרטי של אליס</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המאמת מחשב S³ mod 55: ‏18³ = 5832 = 106 · 55 + 2, כלומר 2. זה שווה ל-M רק בזוג הראשון. לחתימה אחת מתאימה הודעה אחת.">רק <span dir="ltr">(2, 18)</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף רוצה "חתימה של אליס" על הודעה מסוימת שהוא בחר, למשל "העבירו 1000 ש״ח לאיב", והחתימה היא RSA "של ספר" (חותמים ישירות על <span dir="ltr">M</span>). האם הטריק של בחירת <span dir="ltr">S</span> וחישוב <span dir="ltr">M = S<sup>e</sup> mod n</span> נותן לו את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זה עדיין זיוף, ועדיין מפר את דרישת הביטחון, אבל התוקף לא שולט בתוכן ההודעה. בשביל הודעה מסוימת הוא היה צריך לחשב S ≡ M^d, וזה דורש את d.">לא: בטריק התוקף בוחר את <span dir="ltr">S</span>, וה-<span dir="ltr">M</span> שיוצא הוא מה שיוצא. הוא מקבל זוג תקף, אבל לא על ההודעה שהוא רוצה</button></li>
+        <li><button data-feedback="זה מבלבל בין הכיוונים. המאמת בודק ש-S^e ≡ M. אם S = M^e, אז S^e = M^(e·e), ובדרך כלל זה לא שווה ל-M.">כן: הוא מחשב <span dir="ltr">S = M<sup>e</sup> mod n</span> מההודעה שהוא רוצה, והזוג עובר</button></li>
+        <li><button data-feedback="אם היה אפשר לחשב את d מהמפתח הציבורי, כל RSA היה שבור. הטריק עובד דווקא בלי d, ובגלל זה הוא לא נותן שליטה ב-M.">כן, כי מהמפתח הציבורי אפשר לחשב את <span dir="ltr">d</span></button></li>
+        <li><button data-feedback="הטריק כן מייצר זוג תקף (M, S), רק לא על הודעה שהתוקף בחר. וזה מספיק כדי לומר ש-RSA &quot;של ספר&quot; לא עומד בדרישת הזיוף.">לא, והטריק בכלל לא מייצר זוג תקף, כך שחתימת RSA "של ספר" בטוחה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עכשיו אליס חותמת על הגיבוב: <span dir="ltr">S ≡ hash(M)<sup>d</sup></span>, והמאמת בודק ש-<span dir="ltr">S<sup>e</sup> ≡ hash(M)</span>. תוקף מנסה שוב לבחור <span dir="ltr">S</span> ולחשב <span dir="ltr">S<sup>e</sup> mod n</span>. למה הוא נתקע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההודעה נשלחת גלויה לצד החתימה, והגיבוב לא נועד להסתיר אותה. הבעיה של התוקף היא הכיוון ההפוך: למצוא הודעה שמתאימה לערך גיבוב נתון.">כי הגיבוב מסתיר את ההודעה, ולכן התוקף לא יודע מה ההודעה</button></li>
+        <li><button data-feedback="המפתחות לא השתנו: e ו-n עדיין ציבוריים, והתוקף יכול לחשב S^e. הוא נתקע בשלב שאחרי זה.">כי עם גיבוב המעריך הציבורי <span dir="ltr">e</span> כבר לא ידוע לו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כדי שהזוג יעבור, התוקף צריך הודעה שהגיבוב שלה שווה ל-S^e. החישוב נותן לו רק את ערך הגיבוב, לא הודעה שמתאימה לו.">מה שיוצא הוא ערך גיבוב, ואין לו הודעה שהגיבוב שלה הוא בדיוק הערך הזה</button></li>
+        <li><button data-feedback="לפי השקף, החתימה על הגיבוב היא הפתרון לבעיית הזיוף. מ-S^e התוקף מקבל ערך גיבוב בלי הודעה שמתאימה לו, ולכן אין לו זוג תקף.">הוא לא נתקע: הגיבוב רק מקצר את החישוב, והטריק עובד כמו קודם</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

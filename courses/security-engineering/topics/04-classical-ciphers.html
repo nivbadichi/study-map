@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>צפנים היסטוריים ושבירתם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="04-classical-ciphers">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: למה ללמוד צפנים שכבר נשברו</h2>
+    <p>
+      כותרת השקף אומרת הכול: "כמה דוגמאות היסטוריות (כולן שבורות לגמרי)" (<span dir="ltr">Few Historic Examples (all badly broken)</span>).
+      אז למה ללמוד אותן? כי הן מלמדות את הטעות הכי חשובה בהצפנה: <strong>טקסט מוצפן שמשאיר את המבנה של השפה גלוי, אפשר לשבור גם בלי המפתח.</strong>
+    </p>
+    <p>
+      בפרק הזה נראה שלושה צפנים: צופן החלפה (וצופן קיסר כמקרה פרטי שלו), צופן ויז׳נר ומכונות רוטור. לכל אחד נראה איך הוא מצפין, ואיפה הוא נשבר.
+      כל אלה הם צפנים סימטריים (<span class="term" data-term="symmetric-encryption">הצפנה סימטרית</span>, מהפרק הקודם): אותו מפתח מצפין ומפענח.
+    </p>
+    <aside class="callout callout-key">
+      <p>מרחב מפתחות גדול לא מספיק. אם הטקסט המוצפן שומר על הסטטיסטיקה של השפה, אפשר לשבור את הצופן מתוך הטקסט המוצפן בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. צופן החלפה</h2>
+    <p>
+      ב<span class="term" data-term="substitution-cipher">צופן החלפה</span> (<span dir="ltr">Substitution cipher</span>) המפתח הוא טבלה שמחליפה כל אות באות אחרת.
+      בשקף המפתח <span dir="ltr">k</span> מתחיל כך: <span dir="ltr">a → c</span>, <span dir="ltr">b → w</span>, <span dir="ltr">c → n</span>, …, <span dir="ltr">z → a</span>.
+    </p>
+    <p>מצפינים אות אחרי אות לפי הטבלה. הדוגמה בשקף:</p>
+<pre><code>c := E(k, "bcza") = "wnac"
+D(k, c) = "bcza"</code></pre>
+    <p>
+      בדקו: <span dir="ltr">b → w</span>, <span dir="ltr">c → n</span>, <span dir="ltr">z → a</span>, <span dir="ltr">a → c</span>. כדי לפענח הולכים בטבלה בכיוון ההפוך.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-classical-ciphers/substitution-key.png" alt="שקף צופן ההחלפה: המפתח k הוא טבלה a→c, b→w, c→n, ..., z→a, והדוגמה בכתב יד c := E(k,&quot;bcza&quot;) = &quot;wnac&quot;, D(k,c) = &quot;bcza&quot;" loading="lazy">
+      <figcaption>המפתח של צופן ההחלפה הוא טבלת החלפה של האותיות · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. צופן קיסר: הזזה קבועה</h2>
+    <p>
+      <span class="term" data-term="caesar-cipher">צופן קיסר</span> (<span dir="ltr">Caesar Cipher</span>) הוא צופן החלפה פשוט מאוד: מזיזים כל אות 3 מקומות קדימה באלפבית, ובסוף האלפבית חוזרים להתחלה.
+    </p>
+<pre><code>shift by 3:
+a → d,  b → e,  c → f,  …,  y → b,  z → c</code></pre>
+    <p>
+      בשקף כתוב ליד השם <strong>"ללא מפתח"</strong> (<span dir="ltr">no key</span>). הכוונה: ההזזה תמיד 3, ואין שום סוד. מי שיודע שזה צופן קיסר יודע גם איך לפענח.
+    </p>
+    <p><strong>נסו בעצמכם:</strong> פענחו בצופן קיסר את המילה <span dir="ltr">fdw</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> לפענוח מזיזים כל אות 3 מקומות <strong>אחורה</strong>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">f → c</span>, <span dir="ltr">d → a</span>, <span dir="ltr">w → t</span>. המילה היא <span dir="ltr">cat</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>צופן קיסר הוא צופן החלפה שבו הטבלה היא הזזה קבועה של 3. אין בו מפתח סודי, ולכן הוא לא באמת מגן על כלום.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. כמה מפתחות יש לצופן החלפה</h2>
+    <p>
+      השקף שואל: מה גודל <span class="term" data-term="key-space">מרחב המפתחות</span> (<span dir="ltr">key space</span>) של צופן החלפה עם 26 אותיות? האפשרויות בשקף:
+      <span dir="ltr">|𝒦| = 26</span>, <span dir="ltr">|𝒦| = 26!</span>, <span dir="ltr">|𝒦| = 2<sup>26</sup></span>, <span dir="ltr">|𝒦| = 26<sup>2</sup></span>.
+    </p>
+    <p>
+      התשובה המסומנת: <span dir="ltr">|𝒦| = 26!</span>. למה? מפתח הוא סידור של כל 26 האותיות: לאות <span dir="ltr">a</span> יש 26 אפשרויות, ל-<span dir="ltr">b</span> נשארו 25, ל-<span dir="ltr">c</span> נשארו 24, וכן הלאה.
+      בכתב היד בשקף: <span dir="ltr">26! ≈ 2<sup>88</sup></span>.
+    </p>
+    <p>
+      זה מספר עצום: אי אפשר לנסות את כל המפתחות אחד אחד. ובכל זאת, השקף הבא מראה שהצופן שבור. הלקח: מרחב מפתחות גדול הוא תנאי הכרחי, אבל לא מספיק.
+    </p>
+    <aside class="callout callout-key">
+      <p>לצופן החלפה יש <span dir="ltr">26! ≈ 2<sup>88</sup></span> מפתחות, ובכל זאת הוא נשבר בקלות. גודל מרחב המפתחות לבדו לא הופך צופן לבטוח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שבירה בניתוח תדירויות</h2>
+    <p>
+      צופן החלפה מחליף כל אות תמיד באותה אות. לכן האות הכי נפוצה בטקסט הגלוי הופכת לאות הכי נפוצה בטקסט המוצפן, רק בשם אחר.
+      השקף שואל מהי האות הנפוצה ביותר בטקסט אנגלי, והתשובה המסומנת היא <span dir="ltr">"E"</span>.
+    </p>
+    <p>ההתקפה בשקף, <span class="term" data-term="frequency-analysis">ניתוח תדירויות</span>, בשני שלבים:</p>
+    <ol>
+      <li><strong>תדירות של אותות בודדות באנגלית:</strong> <span dir="ltr">"e": 12.7%</span>, <span dir="ltr">"t": 9.1%</span>, <span dir="ltr">"a": 8.1%</span>. סופרים כמה פעמים כל אות מופיעה בטקסט המוצפן ומשווים.</li>
+      <li><strong>תדירות של זוגות אותיות</strong> (<span class="term" data-term="digram">דיגרמות</span>, <span dir="ltr">digrams</span>): הזוגות הנפוצים <span dir="ltr">"he"</span>, <span dir="ltr">"an"</span>, <span dir="ltr">"in"</span>, <span dir="ltr">"th"</span>. הם עוזרים לאמת ולהשלים את מה שהאותיות הבודדות לא הכריעו.</li>
+    </ol>
+    <p>
+      והמסקנה בשקף: <span dir="ltr">⇐ CT only attack!!</span>. זו <span class="term" data-term="ciphertext-only-attack">התקפה על טקסט מוצפן בלבד</span>: התוקף לא צריך שום דבר מלבד הטקסט המוצפן. לא את המפתח, ולא אף זוג של טקסט גלוי וטקסט מוצפן.
+    </p>
+    <aside class="callout callout-exam">
+      <p>"<span dir="ltr">Statistical attack</span>" (התקפה סטטיסטית) מופיע ברשימת המושגים לתרגול של הקורס, ו"הסבירו מהי התקפה סטטיסטית" הוא גם הסעיף הראשון בתרגיל הבית שבסוף המצגת (עמ׳ 45). ההתקפה שבבלוק הזה, ספירת אותיות וזוגות אותיות והשוואה לשפה, היא הבסיס להסבר.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>צופן החלפה שומר על התדירויות של השפה. סופרים אותיות (<span dir="ltr">e</span> הכי נפוצה) וזוגות אותיות, ומשחזרים את הטבלה מתוך הטקסט המוצפן בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 9–10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הדוגמה מהשקף ותרגיל הבית</h2>
+    <p>
+      בשקף "<span dir="ltr">An Example</span>" יש טקסט מוצפן ארוך בצופן החלפה, ולידו שלוש טבלאות ספירה. כך נראית תחילת ניתוח תדירויות אמיתי:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-classical-ciphers/frequency-example.png" alt="שקף An Example: חמש שורות של טקסט מוצפן באותיות גדולות, ומתחתיו שלוש טבלאות: אותיות (B 36 → E, N 34, U 33 → T, P 32 → A, C 26), דיגרמות (NC 11 → IN, PU 10 → AT, UB 10, UN 9) וטריגרמות (UKB 6 → THE, RVN 6, FZI 4), והכיתוב HW assignment - Decypher this message" loading="lazy">
+      <figcaption>טקסט מוצפן וטבלאות הספירה שלו · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>טבלה</th><th>מה נספר</th><th>הצעדים שהשקף עצמו מראה</th></tr></thead>
+      <tbody>
+        <tr><td>אותיות</td><td><span dir="ltr">B 36, N 34, U 33, P 32, C 26</span></td><td><span dir="ltr">B → E</span>, <span dir="ltr">U → T</span>, <span dir="ltr">P → A</span></td></tr>
+        <tr><td>דיגרמות</td><td><span dir="ltr">NC 11, PU 10, UB 10, UN 9</span></td><td><span dir="ltr">NC → IN</span>, <span dir="ltr">PU → AT</span></td></tr>
+        <tr><td>טריגרמות (שלשות אותיות)</td><td><span dir="ltr">UKB 6, RVN 6, FZI 4</span></td><td><span dir="ltr">UKB → THE</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב איך הטבלאות מאמתות זו את זו: האות הנפוצה <span dir="ltr">B</span> מנוחשת כ-<span dir="ltr">E</span>, והטריגרמה הנפוצה <span dir="ltr">UKB</span>, שמסתיימת ב-<span dir="ltr">B</span>, מנוחשת כ-<span dir="ltr">THE</span>. שני הניחושים מסכימים זה עם זה, וגם עם <span dir="ltr">U → T</span>.
+      כך עובד ניתוח תדירויות: לא ניחוש אחד, אלא הרבה רמזים קטנים שמחזקים זה את זה.
+    </p>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong></p>
+      <p>פענחו את ההודעה המוצפנת שבשקף הזה. <span dir="ltr">(HW assignment - Decypher this message)</span></p>
+      <p>בתרגיל הבית שבסוף המצגת (עמ׳ 45) הסעיף הראשון מבקש להסביר מהי התקפה סטטיסטית ולפענח בפירוט את ההודעה "שבשקף 9". הכוונה להודעה הזאת, מעמ׳ 11 ב-PDF: בעמ׳ 9 יש רק את השאלה על האות הנפוצה.</p>
+      <p>מה עוזר: בלוק 5 (תדירויות של אותיות ושל זוגות אותיות) וטבלאות הספירה שבשקף. את הפענוח עצמו לא נעשה כאן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 11, 45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. צופן ויז׳נר: כמה הזזות לסירוגין</h2>
+    <p>
+      <span class="term" data-term="vigenere-cipher">צופן ויז׳נר</span> (<span dir="ltr">Vigenère cipher</span>; בשקף <span dir="ltr">Vigener</span>) מנסה לתקן את החולשה של צופן ההחלפה: אותה אות בטקסט הגלוי לא תמיד הופכת לאותה אות בטקסט המוצפן.
+      המפתח הוא מילה, כאן <span dir="ltr">CRYPTO</span>. כותבים אותה שוב ושוב מתחת להודעה, ומחברים כל אות של ההודעה עם אות המפתח שמתחתיה, מודולו 26 (<span dir="ltr">+ mod 26</span>).
+    </p>
+<pre><code>k = C R Y P T O C R Y P T O C R Y P T
+m = W H A T A N I C E D A Y T O D A Y
+c = Z Z Z J U C L U D T U N W G C Q S</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/04-classical-ciphers/vigenere-example.png" alt="שקף Vigener cipher: המפתח CRYPTO חוזר מעל ההודעה WHATANICEDAYTODAY, חיבור מודולו 26, והטקסט המוצפן ZZZJUCLUDTUNWGCQS מחולק בקווים אדומים לקבוצות של 6, עם חצים מתחת לאותיות Z, L ו-W; בתחתית: suppose most common = H, first letter of key = H - E = C" loading="lazy">
+      <figcaption>הצפנה בויז׳נר עם המפתח <span dir="ltr">CRYPTO</span>, והרעיון לשבירה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>החשבון בשקף עובד רק אם ממספרים <span dir="ltr">A = 1, B = 2, …, Z = 26</span> (ו-26 שקול ל-0 מודולו 26). למשל <span dir="ltr">W(23) + C(3) = 26 → Z</span>, ו-<span dir="ltr">T(20) + P(16) = 36 ≡ 10 → J</span>. במספור הנפוץ <span dir="ltr">A = 0</span> כל אות בטקסט המוצפן הייתה יוצאת שונה (למשל <span dir="ltr">W + C → Y</span>). בבחינה, כתבו במפורש באיזה מספור אתם משתמשים.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף כתוב ליד השם "המאה ה-16, רומא" (<span dir="ltr">16'th century, Rome</span>). את המקום המדויק כדאי לקחת בזהירות; זה לא חלק מהחומר שצריך לזכור.</p>
+    </aside>
+    <h3>איך שוברים את ויז׳נר</h3>
+    <p>
+      הקווים האדומים בשקף חותכים את הטקסט המוצפן לקבוצות של 6, אורך המפתח. כל האותיות שבמקום הראשון בקבוצה (<span dir="ltr">Z</span>, <span dir="ltr">L</span>, <span dir="ltr">W</span>, המסומנות בחצים) הוצפנו עם אותה אות מפתח, <span dir="ltr">C</span>.
+      כלומר, כל "עמודה" כזאת היא בעצם צופן קיסר עם הזזה אחת. אז שוברים כל עמודה לחוד בניתוח תדירויות.
+    </p>
+    <p>
+      הדוגמה בתחתית השקף: נניח שבעמודה הראשונה האות הנפוצה ביותר היא <span dir="ltr">"H"</span>. סביר שהיא מצפינה את <span dir="ltr">"E"</span>, האות הנפוצה באנגלית. לכן האות הראשונה של המפתח היא <span dir="ltr">"H" − "E" = "C"</span>.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="04-vigenere"></div>
+      <figcaption>הצפינו אות אחרי אות, ואז בחרו אות מפתח: כל האותיות שהוצפנו איתה הן צופן קיסר אחד. אפשר גם לשנות את המפתח ואת ההודעה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ויז׳נר עם מפתח באורך <span dir="ltr">n</span> הוא בעצם <span dir="ltr">n</span> צפני קיסר לסירוגין. חותכים את הטקסט המוצפן לפי אורך המפתח, ובכל עמודה מוצאים את ההזזה בניתוח תדירויות: האות הנפוצה פחות <span dir="ltr">E</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. מכונות רוטור</h2>
+    <p>
+      <span class="term" data-term="rotor-machine">מכונות רוטור</span> (<span dir="ltr">Rotor Machines</span>) היו בשימוש לפי השקף בשנים 1870–1943. הן ממכנות את הרעיון של ויז׳נר: ההחלפה משתנה אחרי כל אות.
+    </p>
+    <h3>מכונת הברן (<span dir="ltr">Hebern</span>): רוטור אחד</h3>
+    <p>
+      רוטור (<span dir="ltr">key</span> בציור) הוא גליל עם חיווט פנימי שמחבר כל אות בכניסה לאות אחרת ביציאה. במצב ההתחלתי, <span dir="ltr">A</span> יוצאת <span dir="ltr">K</span>, <span dir="ltr">B</span> יוצאת <span dir="ltr">S</span>, <span dir="ltr">C</span> יוצאת <span dir="ltr">T</span>, וכן הלאה.
+      אחרי כל אות שמקלידים הרוטור מסתובב צעד אחד, ועמודת היציאה זזה: עכשיו <span dir="ltr">A</span> יוצאת <span dir="ltr">E</span>, ואחרי הצעד הבא <span dir="ltr">N</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-classical-ciphers/hebern-rotor.png" alt="תרשים מכונת הברן: עמודת האותיות A, B, C, ..., X, Y, Z מחוברת דרך גליל המסומן key לעמודה K, S, T, ..., R, N, E; לידה שתי עמודות נוספות שבהן הסדר זז בכל פעם במקום אחד: E, K, S, T, ..., R, N ואחר כך N, E, K, S, T, ..., R" loading="lazy">
+      <figcaption>רוטור יחיד: אחרי כל אות עמודת היציאה זזה במקום אחד · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <h3>אניגמה (<span dir="ltr">Enigma</span>): כמה רוטורים</h3>
+    <p>
+      ה<span class="term" data-term="enigma">אניגמה</span>, מכונת הרוטור המפורסמת ביותר, משתמשת לפי השקף ב-3 עד 5 רוטורים. בתרשים: האות <span dir="ltr">A</span> עוברת ברוטור הימני, האמצעי והשמאלי, מגיעה למחזיר (<span dir="ltr">Reflector</span>) וחוזרת דרך הרוטורים, ויוצאת <span dir="ltr">G</span>.
+      אחר כך הרוטור הימני מתקדם במקום אחד, ואותה אות <span dir="ltr">A</span> יוצאת עכשיו <span dir="ltr">C</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-classical-ciphers/enigma-rotors.png" alt="תרשים אניגמה: Reflector, Left Rotor, Middle Rotor, Right Rotor. בחלק העליון A נכנסת מימין ויוצאת G; בחלק התחתון, אחרי שהרוטור הימני התקדם במקום אחד (Right rotor advanced one position), A יוצאת C" loading="lazy">
+      <figcaption>אותה אות <span dir="ltr">A</span> מוצפנת ל-<span dir="ltr">G</span> ואחר כך ל-<span dir="ltr">C</span> · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <p>
+      מספר המפתחות לפי השקף: <span dir="ltr"># keys = 26<sup>4</sup> = 2<sup>18</sup></span>, ובפועל <span dir="ltr">2<sup>36</sup></span> בגלל לוח החיבורים (<span dir="ltr">plugboard</span>).
+      גם <span dir="ltr">2<sup>36</sup></span> קטן בהרבה מ-<span dir="ltr">2<sup>88</sup></span> של צופן ההחלפה.
+    </p>
+    <aside class="callout callout-warn">
+      <p><span dir="ltr">26<sup>4</sup> = 456,976</span>, שזה בערך <span dir="ltr">2<sup>18.8</sup></span>; השקף מעגל ל-<span dir="ltr">2<sup>18</sup></span>. וגם: השקף אומר "3 עד 5 רוטורים", אבל החישוב <span dir="ltr">26<sup>4</sup></span> סופר ארבעה מקומות של 26 אפשרויות כל אחד.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>במכונות רוטור ההחלפה משתנה אחרי כל אות, כי הרוטור מסתובב. באניגמה, לפי השקף, יש <span dir="ltr">26<sup>4</sup> ≈ 2<sup>18</sup></span> מפתחות, ובפועל <span dir="ltr">2<sup>36</sup></span> בזכות לוח החיבורים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 13–15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו בונה צופן החלפה על אלפבית של 1,000 סימנים (מילים נפוצות במקום אותיות), כך שמרחב המפתחות הוא <span dir="ltr">1000!</span>, גדול בהרבה מ-<span dir="ltr">26!</span>. כל סימן עדיין מוחלף תמיד באותו סימן. האם הוא בטוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מרחב מפתחות גדול הוא תנאי הכרחי אבל לא מספיק. התוקף לא צריך לנסות את כל המפתחות.">כן, אי אפשר לנסות 1000! מפתחות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל סימן מוחלף תמיד באותו סימן, ולכן המילה הנפוצה בטקסט הגלוי היא גם הנפוצה בטקסט המוצפן. אפשר לשבור בניתוח תדירויות, מתוך הטקסט המוצפן בלבד, בלי לגעת במרחב המפתחות.">לא, כי התדירויות של השפה עוברות לטקסט המוצפן כמו שהן</button></li>
+        <li><button data-feedback="לא. ניתוח תדירויות הוא התקפה על טקסט מוצפן בלבד. התוקף לא צריך אף זוג של טקסט גלוי ומוצפן.">בטוח, כל עוד התוקף לא משיג זוגות של טקסט גלוי ומוצפן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שבצופן קיסר ההזזה לא תמיד 3, אלא מספר סודי בין 0 ל-25 שרק אליס ובוב יודעים. מה הדרך הכי פשוטה לשבור אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. יש רק 26 מפתחות אפשריים. מנסים את כולם ובודקים איזה פענוח יוצא אנגלית. בצופן החלפה כללי (26! ≈ 2^88) זה לא אפשרי, ושם צריך ניתוח תדירויות.">לנסות את כל 26 ההזזות ולבדוק איזו נותנת טקסט קריא</button></li>
+        <li><button data-feedback="לא. בצופן קיסר המפתח הוא רק ההזזה, לא טבלה שלמה. יש 26 אפשרויות, לא 26!.">אי אפשר לנסות את כל המפתחות, כי יש 26! כאלה</button></li>
+        <li><button data-feedback="לא. ההזזה הסודית לא עוזרת: מרחב של 26 מפתחות נבדק כולו בשניות.">הוא בטוח עכשיו, כי יש בו מפתח סודי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בניתוח תדירויות, למה קל הרבה יותר לשבור טקסט מוצפן של 2,000 אותיות מאשר של 15 אותיות, באותו צופן החלפה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מרחב המפתחות זהה בשני המקרים (אותו צופן). ההבדל הוא בכמות הסטטיסטיקה שיש לתוקף.">כי בטקסט ארוך מרחב המפתחות קטן יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההתקפה סופרת אותיות וזוגות אותיות ומשווה לשפה. בטקסט ארוך הספירות קרובות לתדירויות של אנגלית; ב-15 אותיות הן כמעט מקריות, והאות הנפוצה לא בהכרח E.">כי בטקסט ארוך הספירות מתקרבות לתדירויות של השפה, ובקצר הן כמעט מקריות</button></li>
+        <li><button data-feedback="לא. ההתקפה עובדת על טקסט מוצפן בלבד בשני המקרים. אורך הטקסט משנה את איכות הספירה, לא את סוג ההתקפה.">כי בטקסט ארוך התוקף מקבל גם את הטקסט הגלוי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מצפינים את <span dir="ltr">CAT</span> בויז׳נר עם המפתח <span dir="ltr">BAD</span>, במספור של השקף (<span dir="ltr">A = 1, …, Z = 26</span>, חיבור מודולו 26). מה הטקסט המוצפן?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. C(3)+B(2)=5 → E; A(1)+A(1)=2 → B; T(20)+D(4)=24 → X.">EBX</button></li>
+        <li><button data-feedback="זה החישוב במספור A = 0: C(2)+B(1)=3 → D, וכן הלאה. במספור של השקף (A = 1) כל אות יוצאת אחת קדימה.">DAW</button></li>
+        <li><button data-feedback="לא. כאן חיסרו את אות המפתח במקום לחבר. חיסור הוא פענוח, לא הצפנה.">AZP</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה קורה לצופן ויז׳נר כשהמפתח הוא אות אחת בלבד, למשל <span dir="ltr">k = H</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אם יש רק אות מפתח אחת, אותה אות גלויה תמיד מוצפנת לאותה אות. בדיוק מה שויז׳נר ניסה למנוע.">הוא עדיין מצפין אותה אות לאותיות שונות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ויז׳נר עם מפתח באורך n הוא n צפני קיסר לסירוגין. עם n = 1 זה צופן קיסר אחד עם הזזה קבועה, ונשבר בקלות.">הוא הופך לצופן הזזה אחד, כמו קיסר</button></li>
+        <li><button data-feedback="לא. הצופן לא מפסיק לעבוד; הוא פשוט מאבד את היתרון שלו והופך לצופן הזזה.">הוא לא מוגדר, כי צריך לפחות שתי אותיות מפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף סופר אותיות בכל טקסט מוצפן בויז׳נר עם מפתח באורך 5, ומקבל התפלגות כמעט שטוחה, בלי אות שבולטת. מה הצעד הנכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההתפלגות השטוחה רק אומרת שספירה על כל הטקסט יחד מערבבת חמש הזזות שונות. כל עמודה לחוד עדיין שומרת על הסטטיסטיקה.">להסיק שהצופן לא נשבר בניתוח תדירויות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל אות חמישית הוצפנה עם אותה אות מפתח, כך שכל עמודה היא צופן קיסר. בכל עמודה האות הנפוצה מינוס E נותנת את אות המפתח.">לחתוך את הטקסט לחמש עמודות ולעשות ניתוח תדירויות בכל עמודה לחוד</button></li>
+        <li><button data-feedback="לא. 26^5 מפתחות זה הרבה עבודה מיותרת. החולשה של ויז׳נר היא שכל עמודה נשברת לבד, אז מספיק 5 פעמים ניתוח של צופן קיסר.">לנסות את כל 26<sup>5</sup> המפתחות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במכונת הברן, הרוטור נתקע ולא מסתובב יותר אחרי כל אות. למה המכונה הופכת?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בלי סיבוב, החיווט הוא טבלה קבועה: כל אות תמיד יוצאת אותה אות. זה צופן החלפה רגיל, ונשבר בניתוח תדירויות.">לצופן החלפה רגיל, שנשבר בניתוח תדירויות</button></li>
+        <li><button data-feedback="לא. ויז׳נר מחליף כמה הזזות לסירוגין. רוטור תקוע נותן החלפה אחת קבועה.">לצופן ויז׳נר</button></li>
+        <li><button data-feedback="לא. ההצפנה עדיין עובדת דרך החיווט; היא רק מפסיקה להשתנות בין אות לאות.">היא מפסיקה להצפין</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לאניגמה, לפי השקף, יש בערך <span dir="ltr">2<sup>36</sup></span> מפתחות, פחות בהרבה מ-<span dir="ltr">2<sup>88</sup></span> של צופן החלפה. ובכל זאת, ספירת אותיות פשוטה שוברת את צופן ההחלפה ולא את האניגמה. מה המסקנה הנכונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אילו מספר המפתחות היה המדד היחיד, צופן ההחלפה היה החזק מבין השניים, והוא נשבר בספירת אותיות.">מספר המפתחות הוא המדד היחיד, ולכן צופן ההחלפה חזק יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אלה שתי דרישות נפרדות: הטקסט המוצפן צריך להסתיר את הסטטיסטיקה של השפה (האניגמה עושה את זה טוב יותר, כי ההחלפה משתנה בכל אות), ומרחב המפתחות צריך להיות גדול מכדי לנסות את כולו (ובזה 2^36 קטן בהרבה).">צופן צריך גם להסתיר את הסטטיסטיקה וגם מרחב מפתחות גדול; כל אחד לבד לא מספיק</button></li>
+        <li><button data-feedback="לא. הרוטורים אכן מסתירים את התדירויות טוב יותר, אבל הדף לא אומר שזה הופך אותה לבטוחה. כל הצפנים בפרק נשברו, ו-2^36 מפתחות זה מרחב קטן.">האניגמה בטוחה, כי היא מסתירה את התדירויות</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/04-vigenere.js" defer></script>
+</body>
+</html>

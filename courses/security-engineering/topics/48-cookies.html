@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עוגיות HTTP (Cookies)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="48-cookies">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: פתק שהשרת משאיר אצלכם</h2>
+    <p>
+      שרת אינטרנט עונה לכל בקשה בנפרד, ולא זוכר מי אתם בין בקשה לבקשה. אז איך האתר יודע שאתם עדיין מחוברים, או מה יש לכם בעגלת
+      הקניות? הוא משאיר אצלכם פתק קטן, והדפדפן מחזיר לו את הפתק בכל בקשה. הפתק הזה הוא
+      <span class="term" data-term="cookie">עוגייה</span> (<span dir="ltr">Cookie</span>), שנקראת גם <span dir="ltr">HTTP cookie</span>,
+      <span dir="ltr">web cookie</span> או <span dir="ltr">browser cookie</span>.
+    </p>
+    <p>לפי המצגת:</p>
+    <ul>
+      <li>עוגייה היא אובייקט <strong>טקסט</strong> ששרת האינטרנט שולח לדפדפן, או לכונן הקשיח שלכם.</li>
+      <li>המטרה העיקרית שלה: <strong>לזהות משתמשים</strong> ולזכור <strong>מידע של מצב</strong> (למשל פריטים בעגלת קניות), או לשמור עבורכם את פרטי הכניסה לאתר.</li>
+    </ul>
+    <p>
+      בגלל שהעוגייה היא מה שמזהה אתכם מול האתר, מי שמשיג אותה יכול לפעמים להיות אתם. לכן היא אחת המטרות האהובות על תוקפים,
+      וזה מה שהפרק בודק: מה יש בה, אילו דגלים מגינים עליה, ואיך היא נגנבת.
+    </p>
+    <aside class="callout callout-key">
+      <p>עוגייה היא זיכרון שהשרת שומר אצל הלקוח. מי שמחזיק בה מזוהה על ידי האתר כבעל החשבון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 25–28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. איך עוגייה נשלחת ומי רואה אותה</h2>
+    <p>השקף ״<span dir="ltr">Sending &amp; Receiving Cookies</span>״ מראה שלושה צעדים:</p>
+    <ol>
+      <li>הדפדפן מבקש דף.</li>
+      <li>השרת שולח את הדף <strong>ואת העוגייה</strong>.</li>
+      <li>כשהדפדפן מבקש דף נוסף מאותו שרת, הוא שולח איתו את העוגייה.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/48-cookies/send-receive.png" alt="תרשים בין דפדפן לשרת: בקשה לדף, תשובה עם הדף Hello World ועם העוגייה, ובקשה נוספת שנושאת את העוגייה" loading="lazy">
+      <figcaption>העוגייה יוצאת מהשרת עם הדף, וחוזרת אליו עם הבקשה הבאה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 29</figcaption>
+    </figure>
+    <h3>מי יכול לראות את העוגיות?</h3>
+    <ul>
+      <li>רק השרת ששם את העוגייה אצלכם.</li>
+      <li>אתרים גדולים יכולים לקבוע מאפיין דומיין (<span dir="ltr">domain</span>) כדי ששרתים אחרים באותו תת-דומיין יקבלו אותה גם הם.</li>
+    </ul>
+    <h3>איך עוגייה נראית?</h3>
+    <ul>
+      <li>זוגות של <span dir="ltr">name=value</span> (שם=ערך).</li>
+      <li>הנתיב (<span dir="ltr">path</span>) שבו העוגייה תקפה.</li>
+      <li>הדומיין (<span dir="ltr">domain</span>) שבו העוגייה תקפה. הדוגמה בשקף: <span dir="ltr">google.com/search</span>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>הדפדפן מצרף עוגייה רק לבקשות לדומיין ולנתיב שהיא שייכת להם. זה הקשר לכלל העוגיות של <span dir="ltr">SOP</span> מהפרק הקודם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 29–31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. סוגי עוגיות</h2>
+    <p>המצגת מונה את הסוגים הבאים:</p>
+    <table>
+      <thead><tr><th>הסוג</th><th>איפה ולכמה זמן</th><th>מה עוד כתוב בשקף</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1. <span class="term" data-term="session-cookie">עוגיית מושב</span> (<span dir="ltr">Session Cookie</span>)</td>
+          <td>בזיכרון. תקפה למושב אחד, כלומר מפתיחת הדפדפן עד סגירתו</td>
+          <td>כשהדפדפן יוצא מהזיכרון, גם העוגיות נמחקות</td>
+        </tr>
+        <tr>
+          <td>2. <span class="term" data-term="persistent-cookie">עוגייה קבועה</span> (<span dir="ltr">Persistent Cookie</span>)</td>
+          <td>בכונן הקשיח. נשמרת ליותר ממושב אחד</td>
+          <td>נשארת גם אחרי שיוצאים מהדפדפן; בפעם הבאה שתיכנסו לאתר שהציב אותה, הוא ימצא אותה. ״הן בעצם מאוד מועילות״</td>
+        </tr>
+        <tr>
+          <td>3. <span class="term" data-term="secure-flag"><span dir="ltr">Secure Https</span></span></td>
+          <td>נשלחת רק בהעברת מידע דרך <span dir="ltr">https</span></td>
+          <td>להעברה מאובטחת, למשל פעולה בבנק. העוגייה תמיד מוצפנת בדרך מהלקוח לשרת, ולכן פחות חשופה לגניבה</td>
+        </tr>
+        <tr>
+          <td>4. <span class="term" data-term="httponly"><span dir="ltr">Http Only</span></span></td>
+          <td>שמישה רק דרך פרוטוקול <span dir="ltr">HTTP</span></td>
+          <td>חוסמת גישה מממשקים שאינם <span dir="ltr">HTTP</span>, כמו <span dir="ltr">JavaScript</span>. ״הרבה יותר בטוחות מעוגיות אחרות״</td>
+        </tr>
+        <tr>
+          <td>6. <span class="term" data-term="third-party-cookie">עוגיית צד שלישי</span> (<span dir="ltr">Third Party Cookie</span>)</td>
+          <td>מגיעה מאתר שאינו האתר שאתם מבקרים בו</td>
+          <td>עוקבת אחריכם וחושפת את הפרטיות שלכם. למשל, אתר שמשתמש בפרסום של צד שלישי: אתרי הפרסום יכולים להשתמש בעוגייה כדי לעקוב אחרי הרגלי הגלישה שלכם לצורכי שיווק</td>
+        </tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>
+        שלוש הערות על השקפים: המספור קופץ מ-4 ל-6 (אין סעיף 5). ״<span dir="ltr">Secure</span>״ ו-״<span dir="ltr">Http Only</span>״ הם בעצם
+        <strong>דגלים</strong> שאפשר להוסיף לכל עוגייה, לא סוגים נפרדים; השקף שאחריהם (עמ׳ 37) אכן מונה אותם כמאפיינים. ובשקף על
+        צד שלישי כתוב שהן נוצרות ״מצד ראשון״ (<span dir="ltr">first party</span>), אבל באותו שקף עצמו כתוב שהן מגיעות מאתר שאינו
+        האתר שאתם מבקרים בו. הנכון הוא האחרון: זה מה שהופך אותן ל״צד שלישי״.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        ״הרבה יותר בטוחות מעוגיות אחרות״ הוא ניסוח חזק מדי. <span dir="ltr">HttpOnly</span> מונע דבר אחד: קריאה של העוגייה מקוד
+        <span dir="ltr">JavaScript</span>. הדפדפן עדיין שולח אותה עם כל בקשה לאתר, כך שהתקפה שמנצלת את השליחה האוטומטית לא נעצרת בזכותו.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>עוגיית מושב נמחקת עם סגירת הדפדפן; עוגייה קבועה נשארת על הכונן. <span dir="ltr">Secure</span> שומר עליה בדרך, ו-<span dir="ltr">HttpOnly</span> שומר עליה מפני סקריפטים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 32–36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. המאפיינים, וכותרת Set-Cookie</h2>
+    <p>השקף ״<span dir="ltr">Other Attributes Of Cookies</span>״ מונה מה עוד יש בעוגייה:</p>
+    <ul>
+      <li>שם (<span dir="ltr">Name</span>), ערך (<span dir="ltr">Value</span>) ותוקף (<span dir="ltr">Expiry</span>).</li>
+      <li>נתיב (<span dir="ltr">Path</span>) ודומיין (<span dir="ltr">Domain</span>) שבהם העוגייה תקפה.</li>
+      <li>האם צריך חיבור מאובטח כדי להשתמש בה.</li>
+      <li>האם אפשר לגשת אליה בדרך אחרת מלבד <span dir="ltr">HTTP</span>, כלומר מ-<span dir="ltr">JavaScript</span>.</li>
+    </ul>
+    <p>
+      השרת קובע את כל אלה בכותרת התשובה <span class="term" data-term="set-cookie"><span dir="ltr">Set-Cookie</span></span>. שתי הדוגמאות בשקף ״<span dir="ltr">Domain and Path</span>״:
+    </p>
+<pre><code>Set-Cookie: LSID=DQAAAK…Eaem_vYg; Domain=docs.foo.com; Path=/accounts;
+            Expires=Wed, 13-Jan-2021 22:23:01 GMT; Secure;
+
+Set-Cookie: HSID=AYQEVn….DKrdst; Domain=.foo.com; Path=/;
+            Expires=Wed, 13-Jan-2021 22:23:01 GMT; HttpOnly</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/48-cookies/set-cookie.png" alt="שקף Cookie Attributes עם שתי שורות Set-Cookie: LSID עם Domain=docs.foo.com, Path=/accounts ו-Secure, ו-HSID עם Domain=.foo.com, Path=/ ו-HttpOnly" loading="lazy">
+      <figcaption>שתי עוגיות, שני סטים של מאפיינים · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 38</figcaption>
+    </figure>
+    <p>נקרא אותן:</p>
+    <ul>
+      <li><strong><span dir="ltr">LSID</span></strong> שייכת רק לשרת <span dir="ltr">docs.foo.com</span> ורק לנתיב <span dir="ltr">/accounts</span>, ובזכות <span dir="ltr">Secure</span> היא נשלחת רק בחיבור מאובטח.</li>
+      <li><strong><span dir="ltr">HSID</span></strong> שייכת ל-<span dir="ltr">.foo.com</span> כולו ולכל הנתיבים (<span dir="ltr">/</span>), ובזכות <span dir="ltr">HttpOnly</span> סקריפט בדף לא יכול לקרוא אותה.</li>
+    </ul>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="48-cookie-scope"></div>
+      <figcaption>שנו את הפרוטוקול, השרת והנתיב של הבקשה, וראו אילו משתי העוגיות מהשקף הדפדפן מצרף אליה. שימו לב ש-<span dir="ltr">HttpOnly</span> לא משנה אף פעם אם עוגייה נשלחת · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 38</figcaption>
+    </figure>
+    <p>השקף ״<span dir="ltr">Expires and Max age</span>״ מראה שתי דרכים לקבוע תוקף:</p>
+<pre><code>Set-Cookie: lu=Rg3vHJZnehYLjVg7qi3bZjzg; Expires=Tue, 15-Jan-2013 21:47:38 GMT;
+            Path=/; Domain=.foo.com;
+
+Set-Cookie: reg_fb_gate=AzATY; max-age=300; Path=/; Domain=.foo.com; HttpOnly</code></pre>
+    <p>
+      הראשונה נותנת תאריך ושעה מוחלטים שבהם העוגייה פגה. השנייה נותנת משך חיים כמספר (<span dir="ltr">300</span>) במקום תאריך.
+    </p>
+    <aside class="callout callout-key">
+      <p>כל מאפיין בכותרת <span dir="ltr">Set-Cookie</span> מצמצם את העוגייה: לאיזה שרת ונתיב היא נשלחת, עד מתי, רק בחיבור מאובטח (<span dir="ltr">Secure</span>), ובלי גישה מסקריפט (<span dir="ltr">HttpOnly</span>).</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא אומר באיזו יחידה נמדד <span dir="ltr">max-age</span>. לפי התקן של <span dir="ltr">HTTP</span> זה מספר שניות, כך ש-<span dir="ltr">max-age=300</span> הוא חמש דקות.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 37–39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איך גונבים עוגייה, ואיך מנצלים אותה בלי לגנוב</h2>
+    <p>השקף ״<span dir="ltr">Cookie stealing method..</span>״ מראה שתי דוגמאות קצרות:</p>
+    <ul>
+      <li>
+        <strong>דוגמת <span class="term" data-term="xss"><span dir="ltr">XSS</span></span>:</strong> קישור ״<span dir="ltr">Click here!</span>״ שבלחיצה עליו מריץ סקריפט.
+        הסקריפט לוקח את <span dir="ltr">document.cookie</span>, כלומר את העוגיות של האתר שבו הקישור נמצא, ושולח את המשתמש לכתובת בשרת של התוקף
+        כשהעוגיות מוצמדות לכתובת כפרמטר. כך העוגיות מגיעות לתוקף.
+      </li>
+      <li>
+        <strong>״3. <span class="term" data-term="csrf"><span dir="ltr">Cross-site request forgery</span></span>״:</strong> תגית תמונה שהכתובת שלה היא בעצם בקשת משיכת
+        כסף מאתר של בנק (<span dir="ltr">bank.example.com/withdraw</span>, עם חשבון, סכום ונמען). הדפדפן מנסה ״לטעון את התמונה״, ושולח לבנק בקשה, יחד
+        עם העוגיות של המשתמש בבנק.
+      </li>
+    </ul>
+    <p>והמסקנה בשקף: ״קישורים מתוחכמים כאלה יכולים להופיע בכל מקום!״</p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף <span dir="ltr">CSRF</span> מופיע תחת ״שיטת גניבת עוגיות״, ומסומן 3 (סעיפים 1 ו-2 לא מופיעים). אבל <span dir="ltr">CSRF</span> לא גונב את העוגייה:
+        התוקף אף פעם לא רואה אותה. הוא ״רוכב״ עליה, כי הדפדפן מצרף אותה לבד לבקשה שהתוקף בנה. שתי ההתקפות מקבלות פרקים משלהן בהמשך.
+      </p>
+    </aside>
+    <h3>״חריג ל-SOP״</h3>
+    <p>
+      השקף ״<span dir="ltr">SOP exception</span>״ מזכיר שני דברים ש-<span dir="ltr">SOP</span> לא עוצרת: קישור לאתר אחר (בדוגמה, קישור ״<span dir="ltr">Buy our products</span>״
+      לדף ב-<span dir="ltr">malicious.com</span>), ותמונה שהכתובת שלה ב-<span dir="ltr">malicious.com</span> ובתוכה העוגייה. ליד התמונה כתוב: אבל
+      <span dir="ltr">JS</span> לא יכול להסתכל על החלון הזה.
+    </p>
+    <p>
+      זה מתחבר לטבלה מהפרק הקודם: טעינת תמונה ממקור אחר <strong>מותרת</strong>, וקריאת התוכן שלה <strong>אסורה</strong>. התוקף לא צריך לקרוא שום
+      דבר: מספיק שהבקשה תגיע לשרת שלו, והמידע שבכתובת שלה כבר אצלו.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף כתוב שקישור ״שולח את כל העוגיות ל-<span dir="ltr">malicious</span>״. נראה שזה לא מדויק: מעבר בקישור שולח לשרת רק את העוגיות ששייכות
+        לדומיין שלו, כמו שראינו בבלוק 2. כדי שעוגייה של אתר אחר תגיע לתוקף, צריך שסקריפט בתוך האתר ההוא יכניס אותה לכתובת, כמו בדוגמת ה-<span dir="ltr">XSS</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        במבחן התרגול מועד ב 2024, שאלה 4 (<span dir="ltr">XSS</span>: הסוגים ודרכי ההגנה), הפתרון מונה בין ההגנות עוגייה מסוג <span dir="ltr">Http-only</span>. גם המושג
+        ״<span dir="ltr">HTTP only cookies</span>״ מופיע ברשימת שאלות התרגול. כדאי לדעת להסביר מה הדגל עושה ומה הוא לא עושה.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>יש שתי דרכים לנצל עוגייה: לגנוב אותה (<span dir="ltr">XSS</span> קורא את <span dir="ltr">document.cookie</span> ושולח החוצה; <span dir="ltr">HttpOnly</span> חוסם את הקריאה), או לתת לדפדפן לשלוח אותה בשבילכם (<span dir="ltr">CSRF</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 40–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בנק חושש משני דברים: (1) מאזין ברשת של בית קפה שיתפוס את עוגיית המושב אם היא תישלח בחיבור לא מוצפן; (2) סקריפט זדוני בדף שיקרא את העוגייה. איזה דגל עונה על איזה חשש?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Secure גורם לכך שהעוגייה נשלחת רק ב-https, כלומר תמיד מוצפנת בדרך. HttpOnly חוסם גישה אליה מ-JavaScript. כל דגל סוגר חשש אחר, ולכן בנק ישתמש בשניהם."><span class="term" data-term="secure-flag">Secure</span> עונה על (1), ו-<span class="term" data-term="httponly">HttpOnly</span> על (2)</button></li>
+        <li><button data-feedback="זה הפוך. HttpOnly לא קשור להצפנה בדרך; הוא חוסם סקריפטים. Secure הוא שקובע שהעוגייה תעבור רק ב-https."><span dir="ltr">HttpOnly</span> עונה על (1), ו-<span dir="ltr">Secure</span> על (2)</button></li>
+        <li><button data-feedback="לא. Secure שומר על העוגייה בדרך, אבל בתוך דף https סקריפט עדיין יכול לקרוא אותה. בשביל זה צריך HttpOnly."><span dir="ltr">Secure</span> לבדו עונה על שניהם</button></li>
+        <li><button data-feedback="לא. תוקף קובע כמה זמן העוגייה חיה, לא איך היא נשלחת ומי יכול לקרוא אותה.">תוקף קצר (<span dir="ltr">Expires</span>) עונה על שניהם</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במחשב ציבורי בספרייה, סטודנט נכנס לאתר, סוגר את הדפדפן והולך. סטודנטית אחרת פותחת את הדפדפן ונכנסת לאותו אתר. מתי היא עלולה למצוא את עצמה מחוברת לחשבון שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. עוגיית מושב יושבת בזיכרון ונמחקת כשהדפדפן נסגר, ולכן היא לא תחכה לבאה בתור.">כשהאתר משתמש בעוגיית מושב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עוגייה קבועה נשמרת בכונן ונשארת גם אחרי שיוצאים מהדפדפן. כשמישהו נכנס שוב לאתר, הדפדפן שולח אותה, והאתר מזהה את מי שמחזיק בה כבעל החשבון.">כשהאתר משתמש בעוגייה קבועה, עם תוקף של חודש</button></li>
+        <li><button data-feedback="לא. HttpOnly רק מונע מסקריפטים לקרוא את העוגייה. הוא לא משנה כמה זמן היא נשמרת.">רק כשהעוגייה מסומנת <span dir="ltr">HttpOnly</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אוניברסיטה קובעת עוגיית כניסה עם <span dir="ltr">Domain=.uni.ac.il</span>. סטודנט מנהל שרת משלו בכתובת <span dir="ltr">students.uni.ac.il</span>. האם העוגייה תגיע לשרת שלו כשמשתמשים מחוברים נכנסים אליו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מאפיין הדומיין מרחיב את העוגייה לכל השרתים תחת uni.ac.il. זה שימושי לאתר גדול, אבל אומר שכל שרת תחת הדומיין, גם של סטודנט, מקבל אותה.">כן, כי מאפיין הדומיין שולח את העוגייה לכל השרתים תחת הדומיין</button></li>
+        <li><button data-feedback="לא. ברירת המחדל היא רק השרת שקבע את העוגייה, אבל כאן נקבע מאפיין Domain שמרחיב אותה לכל תת-הדומיינים.">לא, רק השרת שקבע את העוגייה רואה אותה</button></li>
+        <li><button data-feedback="לא. כלל ה-SOP לדפים לא קובע לאן עוגייה נשלחת. לעוגיות יש כלל משלהן, לפי הדומיין והנתיב שלהן.">לא, כי SOP דורשת התאמה מדויקת של שם השרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עוגיית המושב של אתר מסומנת <span dir="ltr">HttpOnly</span>. דף של תוקף מכיל תמונה שהכתובת שלה היא בקשת העברה באתר הזה. האם הדגל עוצר את ההתקפה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כאן אף סקריפט לא קורא את העוגייה. הדפדפן מצרף אותה לבד לבקשה, ו-HttpOnly לא משנה את זה.">כן, כי התוקף לא יכול לקרוא את העוגייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה CSRF: התוקף לא צריך לראות את העוגייה, רק לגרום לדפדפן לשלוח בקשה שהוא בנה. הדפדפן עדיין מצרף את העוגייה לכל בקשה לאתר, ולכן HttpOnly לא עוצר את זה.">לא, כי הדפדפן עדיין מצרף את העוגייה לבקשה, והתוקף לא צריך לקרוא אותה</button></li>
+        <li><button data-feedback="לא. HttpOnly לא מונע מהדפדפן לשלוח את העוגייה בבקשות HTTP; הוא רק חוסם גישה מסקריפטים.">כן, כי HttpOnly מונע מהדפדפן לשלוח את העוגייה מדף של אתר אחר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תמונת פרסומת משרת פרסום מופיעה גם באתר חדשות וגם באתר קניות. איך שרת הפרסום יכול לדעת שאותו דפדפן ביקר בשניהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כל עוגייה נשלחת רק לשרת שהציב אותה (או לדומיין שלה). אתר החדשות לא שולח את העוגיות שלו לשרת הפרסום.">אתר החדשות שולח לו את העוגיות שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו עוגיית צד שלישי: הבקשה לתמונה הולכת לשרת הפרסום, והדפדפן מצרף אליה את העוגייה ששרת הפרסום עצמו הציב. היא מגיעה מכל אתר שמציג את הפרסומת, וכך הוא עוקב אחרי הגלישה.">הדפדפן שולח לשרת הפרסום את העוגייה שהוא עצמו הציב, מכל אתר שמציג את התמונה</button></li>
+        <li><button data-feedback="לא. SOP דווקא אוסרת גישה לעוגיות של מקור אחר. המעקב לא דורש לקרוא עוגיות של אתרים אחרים.">SOP מרשה לו לקרוא את העוגיות של שני האתרים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עוגיית המושב של אתר מסומנת <span dir="ltr">Secure</span> בלבד. בדף <span dir="ltr">https</span> של האתר יש באג שמאפשר להריץ סקריפט, והסקריפט לוקח את <span dir="ltr">document.cookie</span> ושם אותו בכתובת של בקשה לשרת התוקף, שעובד ב-<span dir="ltr">http</span> רגיל. האם הגניבה מצליחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. Secure קובע רק באילו חיבורים הדפדפן מצרף את העוגייה בעצמו. הוא לא מונע מסקריפט בדף https לקרוא אותה.">לא, כי Secure מבטיח שהעוגייה תמיד מוצפנת</button></li>
+        <li><button data-feedback="לא. כאן הדפדפן לא מצרף את העוגייה; הסקריפט שם את הערך שלה בתוך הכתובת. הכתובת יוצאת לשרת התוקף ככל כתובת אחרת, ו-Secure לא נוגע בה.">לא, כי עוגייה עם Secure לא נשלחת לשרת ב-http</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Secure שומר על העוגייה בדרך, לא מפני קוד בתוך הדף. הסקריפט קורא אותה ושולח את הערך בכתובת. מה שהיה עוצר את זה הוא HttpOnly, שחוסם גישה לעוגייה מ-JavaScript.">כן: Secure לא מונע מסקריפט בדף לקרוא אותה; רק <span dir="ltr">HttpOnly</span> היה עוצר את זה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">העוגייה <span dir="ltr">LSID</span> נקבעה עם <span dir="ltr">Domain=docs.foo.com; Path=/accounts; Secure</span>. המשתמש נכנס ל-<span dir="ltr">https://docs.foo.com/help</span>. האם <span dir="ltr">LSID</span> נשלחת עם הבקשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הדומיין מתאים והחיבור מאובטח, אבל זה לא מספיק: גם הנתיב צריך להתאים.">כן, הדומיין מתאים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Path=/accounts מצמצם את העוגייה לנתיב הזה. /help לא נמצא תחתיו, ולכן הדפדפן לא מצרף אותה, גם בחיבור מאובטח.">לא, כי הנתיב <span dir="ltr">/help</span> לא נמצא תחת <span dir="ltr">/accounts</span></button></li>
+        <li><button data-feedback="לא. Secure רק מוסיף תנאי (חיבור מאובטח). הוא לא מבטל את התנאי של הנתיב.">כן, כי החיבור ב-https ולכן Secure מתקיים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/48-cookie-scope.js" defer></script>
+</body>
+</html>

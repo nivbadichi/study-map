@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBC עם IV אקראי ומתקפת BEAST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="14-cbc-and-beast">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אותו מפתח, הרבה הודעות</h2>
+    <p>
+      ב<a href="13-ecb-and-det-ctr.html">פרק הקודם</a> כל מפתח הצפין הודעה אחת. במציאות זה בדרך כלל לא המצב.
+      ההרצאה נותנת שתי דוגמאות למפתח רב-פעמי (<span dir="ltr">many-time key</span>):
+    </p>
+    <ol>
+      <li><strong>מערכות קבצים</strong>: אותו מפתח AES מצפין קבצים רבים.</li>
+      <li><strong><span dir="ltr">IPsec</span></strong>: אותו מפתח AES מצפין חבילות רבות.</li>
+    </ol>
+    <p>
+      כאן מתעוררת בעיה: אם ההצפנה תלויה רק במפתח ובהודעה, אז אותה הודעה תוצפן תמיד לאותו טקסט מוצפן,
+      ומי שמאזין יזהה מתי נשלחה שוב אותה הודעה. מה שחסר הוא ערך נוסף שמשתנה בכל הודעה.
+    </p>
+    <aside class="callout callout-key">
+      <p>כשמפתח אחד מצפין הרבה הודעות, צריך להכניס להצפנה ערך שמשתנה מהודעה להודעה, כדי שאותה הודעה לא תיתן פעמיים את אותו טקסט מוצפן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הצפנה מבוססת nonce</h2>
+    <p>
+      הערך הזה נקרא <span class="term" data-term="nonce" dir="ltr">nonce</span>. אליס מצפינה עם המפתח, ההודעה וה-nonce,
+      ובוב מפענח עם המפתח, הטקסט המוצפן ואותו nonce:
+    </p>
+<pre><code>Alice:  E(k, m, n) = c
+Bob:    D(k, c, n) = m</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/14-cbc-and-beast/nonce-encryption.png" alt="שקף nonce-based Encryption: אליס מכניסה m ו-n לקופסה E עם המפתח k ושולחת E(k,m,n)=c דרך תחנת שידור; בוב מקבל c ו-n, מכניס לקופסה D עם k ומקבל D(k,c,n)=m. חץ מסומן nonce עובר מאליס לבוב. מתחת: nonce n: a value that changes from msg to msg, (k,n) pair never used more than once; method 1: nonce is a counter; method 2: encryptor chooses a random nonce" loading="lazy">
+      <figcaption>הצפנה מבוססת nonce · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 39</figcaption>
+    </figure>
+    <p>ההגדרה בשקף: nonce הוא ערך שמשתנה מהודעה להודעה, והזוג <span dir="ltr">(k, n)</span> <strong>אף פעם</strong> לא משמש יותר מפעם אחת. יש שתי דרכים לבחור אותו:</p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מה ה-nonce</th><th>מה השקף אומר עליה</th></tr></thead>
+      <tbody>
+        <tr><td>שיטה 1</td><td>מונה (<span dir="ltr">counter</span>), למשל מונה חבילות</td><td>משמשת כשהמצפין שומר מצב מהודעה להודעה. אם למפענח יש אותו מצב, לא צריך לשלוח את ה-nonce עם הטקסט המוצפן.</td></tr>
+        <tr><td>שיטה 2</td><td>nonce אקראי, <span dir="ltr">n ← N</span></td><td>המצפין בוחר אותו באקראי.</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>nonce: ערך שמשתנה בכל הודעה, כך שהזוג (מפתח, nonce) לא חוזר אף פעם. הוא יכול להיות מונה או מספר אקראי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. CBC עם IV אקראי: ההצפנה</h2>
+    <p>
+      הבנייה הראשונה למפתח רב-פעמי היא <span class="term" data-term="cbc">CBC</span> (<span dir="ltr">Cipher Block Chaining</span>), שרשור בלוקים.
+      היא משתמשת בצופן בלוקים <span dir="ltr">(E, D)</span> שהוא <span class="term" data-term="prp" dir="ltr">PRP</span>,
+      כלומר פונקציה הפיכה מבלוק לבלוק: <span dir="ltr">E : K × {0,1}ⁿ → {0,1}ⁿ</span>.
+    </p>
+    <p>
+      להצפנת הודעה <span dir="ltr">E_CBC(k, m)</span> בוחרים <span class="term" data-term="iv">וקטור אתחול</span> (<span dir="ltr">IV</span>) <strong>אקראי</strong>, ואז:
+    </p>
+    <ul>
+      <li>הבלוק הראשון עובר XOR עם ה-IV ורק אז מוצפן.</li>
+      <li>כל בלוק אחר עובר XOR עם הבלוק <strong>המוצפן</strong> הקודם ורק אז מוצפן. זה השרשור.</li>
+      <li>הטקסט המוצפן ששולחים הוא ה-IV ואחריו כל הבלוקים המוצפנים.</li>
+    </ul>
+<pre><code>c[0] = E(k, IV   ⊕ m[0])
+c[i] = E(k, c[i-1] ⊕ m[i])
+
+ciphertext = IV, c[0], c[1], c[2], c[3]</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/14-cbc-and-beast/cbc-encrypt.png" alt="שקף Construction 1: CBC with random IV. Let (E,D) be a PRP, E_CBC(k,m): choose random IV in X. בכתב יד: E מ-K כפול {0,1}^n אל {0,1}^n, ו-IV ב-{0,1}^n. ה-IV נכנס ל-XOR עם m[0], התוצאה ל-E(k,·) ונותנת c[0]; c[0] נכנס ל-XOR עם m[1], וכך הלאה עד c[3]. הטקסט המוצפן הוא IV, c[0], c[1], c[2], c[3]" loading="lazy">
+      <figcaption>הצפנה ב-CBC עם IV אקראי · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <p>
+      למה זה עובד? ה-IV האקראי שונה בכל הודעה, ולכן גם אותה הודעה בדיוק תיתן טקסט מוצפן אחר.
+      והשרשור גורם לכך ששני בלוקים גלויים זהים באותה הודעה עוברים XOR עם ערכים שונים לפני ההצפנה, אז הבעיה של ECB נעלמת.
+    </p>
+    <aside class="callout callout-note">
+      <p>בשקף כתוב "<span dir="ltr">IV ∈ X</span>" בלי להגדיר מה X. ההערה בכתב יד על השקף מבהירה: <span dir="ltr">IV ∈ {0,1}ⁿ</span>, כלומר ה-IV הוא בלוק שלם באורך n ביטים. גם המונח PRP לא מוגדר במצגת; מה שחשוב כאן הוא שהצופן הפיך, אחרת אי אפשר היה לפענח.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>CBC: כל בלוק עובר XOR עם הבלוק המוצפן הקודם לפני ההצפנה, והבלוק הראשון עובר XOR עם IV אקראי. ה-IV נשלח בגלוי בתחילת הטקסט המוצפן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 40</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. CBC: הפענוח</h2>
+    <p>
+      בפענוח הולכים הפוך: מפענחים כל בלוק עם <span dir="ltr">D(k,·)</span>, ואז מורידים את ה-XOR.
+      בשקף התשובה מוסתרת מאחורי מלבן כחול (שאלה לכיתה); זו התשובה:
+    </p>
+<pre><code>c[0] = E(k, IV ⊕ m[0])   ⇒   m[0] = D(k, c[0]) ⊕ IV
+                              m[i] = D(k, c[i]) ⊕ c[i-1]</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/14-cbc-and-beast/cbc-decrypt.png" alt="שקף Decryption circuit: In symbols: c[0] = E(k, IV⊕m[0]) ⇒ m[0] = ואחריו מלבן כחול שמסתיר את התשובה. בתרשים: IV, c[0] עד c[3]; כל c[i] נכנס ל-D(k,·), והתוצאה עוברת XOR עם הבלוק המוצפן הקודם (או עם IV עבור הראשון) ונותנת m[0] עד m[3]" loading="lazy">
+      <figcaption>מעגל הפענוח של CBC (התשובה מוסתרת בשקף) · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 41</figcaption>
+    </figure>
+    <p>
+      שימו לב לתרשים: כדי לפענח בלוק אחד צריך רק את הבלוק המוצפן שלו ואת הבלוק המוצפן שלפניו, ושניהם נמצאים בטקסט המוצפן.
+      לעומת זאת, בהצפנה כל בלוק מחכה לתוצאה של הבלוק הקודם.
+    </p>
+    <aside class="callout callout-key">
+      <p>פענוח CBC: <span dir="ltr">m[i] = D(k, c[i]) ⊕ c[i-1]</span>, ועבור הבלוק הראשון <span dir="ltr">m[0] = D(k, c[0]) ⊕ IV</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. אזהרה: IV שאפשר לנחש שובר את CBC</h2>
+    <p>
+      ה-IV ב-CBC חייב להיות אקראי. מה קורה אם התוקף יכול <strong>לנחש מראש</strong> את ה-IV של ההודעה הבאה?
+      השקף קובע: CBC כזה אינו <span class="term" data-term="cpa-security">בטוח מול מתקפת טקסט גלוי נבחר</span>
+      (<span dir="ltr">CPA-secure, chosen plain text</span>). במתקפה כזו התוקף יכול לבחור טקסטים גלויים ולקבל את ההצפנה שלהם.
+    </p>
+    <p>השקף מראה את זה כ"משחק" בין מאתגר (<span dir="ltr">Chal.</span>) שמחזיק את המפתח, לבין יריב (<span dir="ltr">Adv.</span>):</p>
+    <ol>
+      <li>היריב שולח בלוק של אפסים, <span dir="ltr">0</span>, ומקבל את ההצפנה שלו: <span dir="ltr">c₁ ← [IV₁, E(k, 0 ⊕ IV₁)]</span>. כלומר הבלוק המוצפן הוא פשוט <span dir="ltr">E(k, IV₁)</span>.</li>
+      <li>היריב מנחש מה יהיה ה-IV הבא, ומסמן אותו IV.</li>
+      <li>היריב שולח שתי הודעות: <span dir="ltr">m₀ = IV ⊕ IV₁</span>, והודעה אחרת <span dir="ltr">m₁ ≠ m₀</span>. המאתגר מצפין אחת מהן.</li>
+      <li>אם הוצפנה <span dir="ltr">m₀</span>: הצופן מקבל <span dir="ltr">IV ⊕ m₀ = IV ⊕ IV ⊕ IV₁ = IV₁</span>, והתוצאה היא <span dir="ltr">c ← [IV, E(k, IV₁)]</span>. אם הוצפנה <span dir="ltr">m₁</span>: <span dir="ltr">c ← [IV, E(k, m₁ ⊕ IV)]</span>.</li>
+      <li>היריב עונה "0" אם <span dir="ltr">c[1] = c₁[1]</span>, כלומר אם הבלוק המוצפן יצא זהה לזה שכבר ראה. כך הוא יודע בוודאות איזו הודעה הוצפנה.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/14-cbc-and-beast/predictable-iv-game.png" alt="שקף Warning: an attack on CBC with rand. IV. CBC where attacker can predict the IV is not CPA-secure. משחק בין Chal. (k←K) ל-Adv. (predict IV): היריב שולח 0, מקבל c1 ← [IV1, E(k, 0⊕IV1)]; שולח m0=IV⊕IV1 ו-m1≠m0; מקבל c ← [IV, E(k, ...)] כשהמשך מוסתר במלבן כחול, או c ← [IV, E(k, m1⊕IV)]; output 0 if c[1] = c1[1]. למטה: Bug in SSL/TLS 1.0: IV for record #i is last CT block of record #(i-1)" loading="lazy">
+      <figcaption>המשחק שמראה ש-IV צפוי שובר את CBC (חלק מהתשובה מוסתר בשקף) · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 43</figcaption>
+    </figure>
+    <p>
+      הרעיון במילים פשוטות: התוקף בוחר את ההודעה כך שה-IV החדש "מתבטל" ב-XOR, ונשאר בדיוק הקלט שכבר הוצפן קודם.
+      צופן דטרמיניסטי על אותו קלט נותן אותו פלט, וזה מה שמסגיר את התשובה.
+    </p>
+    <p>ובשורה התחתונה של השקף, הבאג מהעולם האמיתי:</p>
+<pre><code>Bug in SSL/TLS 1.0:  IV for record #i is last CT block of record #(i-1)</code></pre>
+    <p>כלומר ב-<span dir="ltr">SSL/TLS 1.0</span> ה-IV של כל רשומה הוא הבלוק המוצפן האחרון של הרשומה הקודמת, ומי שהאזין לרשומה הקודמת כבר יודע אותו.</p>
+    <aside class="callout callout-warn">
+      <p>
+        כותרת השקף היא "<span dir="ltr">an attack on CBC with rand. IV</span>", אבל המתקפה עובדת רק כשה-IV <strong>צפוי</strong>; עם IV אקראי באמת היא נכשלת.
+        ועוד הבדל בסימון: כאן <span dir="ltr">c[1]</span> הוא הבלוק הראשון אחרי ה-IV, ואילו בעמ׳ 40–41 אותו בלוק נקרא <span dir="ltr">c[0]</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-CBC לא מספיק שה-IV ישתנה; הוא חייב להיות בלתי צפוי. אם התוקף יודע מראש את ה-IV, הוא יכול לבחור טקסט גלוי שבודק ניחוש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מתקפת BEAST</h2>
+    <p>
+      לבאג של <span dir="ltr">SSL/TLS 1.0</span> יש שם: <span class="term" data-term="beast-attack">מתקפת BEAST</span>.
+      השם מופיע במצגת רק בתמונות (עמ׳ 42 היא תמונת כותרת עם המילים <span dir="ltr">BEAST Attack</span> על רקע תרשים של CBC).
+      שני השקפים שאחריה מסבירים את הרעיון בציור.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/14-cbc-and-beast/beast-diagram.png" alt="תרשים BEAST: למעלה שרשרת CBC של הקורבן (Victim), בכל שלב Plaintext עובר XOR עם הטקסט המוצפן הקודם ונכנס ל-Block cipher encryption עם Key ונותן Ciphertext. למטה התוקף (Attacker) עושה XOR בין Known IV (from previous message), Known previous ciphertext ו-Attempted guess, מצפין עם Key ומקבל Expected ciphertext. עיגול: If these are the same, the guessed value is correct, עם חצים מהטקסט המוצפן של הקורבן ומה-Expected ciphertext" loading="lazy">
+      <figcaption>BEAST: התוקף בודק ניחוש לפי השוואה של בלוקים מוצפנים · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 44</figcaption>
+    </figure>
+    <p>מה רואים בתרשים (עמ׳ 44):</p>
+    <ul>
+      <li>למעלה, הקורבן מצפין ב-CBC: כל טקסט גלוי עובר XOR עם הטקסט המוצפן הקודם ונכנס לצופן.</li>
+      <li>למטה, התוקף מחבר ב-XOR שלושה דברים: את ה-IV שהוא מכיר (מההודעה הקודמת), את הטקסט המוצפן הקודם שהוא מכיר, ואת הניחוש שלו (<span dir="ltr">Attempted guess</span>). התוצאה מוצפנת ונותנת "טקסט מוצפן צפוי".</li>
+      <li>אם הטקסט המוצפן הצפוי זהה לטקסט המוצפן של הקורבן, הניחוש נכון (<span dir="ltr">If these are the same, the guessed value is correct</span>).</li>
+    </ul>
+    <p>
+      השקף בעמ׳ 45 (שנראה כמו תמונה מתוך סרטון) מסמן את אותו רעיון בצבעים על שרשרת CBC:
+      בלוק טקסט גלוי ש"אנחנו רוצים לדעת" (כתום), שני בלוקים מוצפנים ש"אנחנו יודעים" (צהוב וסגול), ובלוק טקסט גלוי מאוחר יותר ש"אנחנו שולטים בו" (ירוק).
+      התוקף בונה את הבלוק הירוק כך:
+    </p>
+<pre><code>green = purple ⊕ yellow ⊕ orange</code></pre>
+    <p>
+      הסגול הוא הבלוק המוצפן שייכנס ב-XOR עם הבלוק הירוק (הוא משמש לו כ-IV, ולכן ידוע מראש), הצהוב הוא הבלוק המוצפן שקדם לבלוק הסודי,
+      והכתום הוא הניחוש לבלוק הסודי. אם הניחוש נכון, הסגול מתבטל, לצופן נכנס בדיוק מה שנכנס כשהוצפן הבלוק הסודי, ויוצא אותו בלוק מוצפן.
+      השאלה שבשקף, "<span dir="ltr">how to guess this part?</span>", היא בדיוק הקושי: התוקף צריך לנסות ניחושים עד שההשוואה מצליחה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        שם המתקפה כתוב רק בתמונות, והשקפים לא מפרטים איך היא בוצעה בפועל בדפדפן. מה שכן כתוב במפורש: הבאג הוא ב-<span dir="ltr">SSL/TLS 1.0</span>, וה-IV שם הוא הבלוק המוצפן האחרון של הרשומה הקודמת.
+        בפתרונות המצורפים למועד א 2024 ולמבחן התרגול לדוגמה כתוב <span dir="ltr">TLS 1.1</span>; לפי השקף הגרסה היא <span dir="ltr">SSL/TLS 1.0</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>BEAST מנצל IV צפוי ב-CBC: התוקף שולט בבלוק גלוי, בוחר אותו כ-XOR של ה-IV הידוע, הבלוק המוצפן שלפני הבלוק הסודי וניחוש, ובודק אם יוצא אותו בלוק מוצפן. ההגנה: IV אקראי ובלתי צפוי לכל הודעה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        "<span dir="ltr">beast attack</span>" נשאל בחלק המושגים של מבחן התרגול מועד א 2024, ו-"<span dir="ltr">Beast attack</span>" מופיע גם ברשימת שאלות התרגול (שאלה 31).
+        בשאלה 1 של מבחן התרגול לדוגמה (פרוטוקול TLS) הפתרון מזכיר את BEAST כתוצאה של <span dir="ltr">chained IV</span> צפוי.
+        ובשאלה 1 של מבחן התרגול מועד ב 2024 שואלים "מהו וקטור אתחול?", והפתרון מונה "וקטור אתחול ידוע" בין החולשות של צופני בלוקים.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 42–45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חיישן מצפין חבילות, וה-<span dir="ltr">nonce</span> שלו הוא מונה חבילות ששמור בזיכרון. אחרי כל הפעלה מחדש המונה חוזר ל-0, והמפתח נשאר אותו מפתח. מה לא בסדר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בתוך הפעלה אחת זה נכון, אבל אחרי הפעלה מחדש הערכים 0, 1, 2 חוזרים עם אותו מפתח. התנאי חל על כל הזוגות שהמפתח ראה אי פעם.">אין בעיה: בכל הפעלה המונה משתנה מחבילה לחבילה</button></li>
+        <li><button data-feedback="מונה הוא דרך מותרת לבחור nonce (שיטה 1 בשקף). מה שאסור הוא שזוג (k, n) יחזור.">הבעיה היא שמונה אינו אקראי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הדרישה היא שהזוג (k, n) לא ישמש אף פעם יותר מפעם אחת. מונה מותר, אבל רק כל עוד הוא לא חוזר אחורה בזמן שהמפתח לא מתחלף.">זוגות (k, n) חוזרים: אחרי ההפעלה מחדש חבילות מקבלות שוב nonce שכבר שימש עם אותו מפתח</button></li>
+        <li><button data-feedback="ה-nonce לא צריך להיות סודי; לפעמים הוא נשלח בגלוי. הבעיה היא שהוא חוזר.">הבעיה היא שה-nonce לא סודי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשתי מערכות מצפינים עם <span dir="ltr">nonce</span>. במערכת א׳ ה-nonce הוא מונה הודעות שגם המקבל סופר. במערכת ב׳ המצפין מגריל nonce אקראי. באיזו מערכת חייבים לשלוח את ה-nonce יחד עם הטקסט המוצפן?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הפענוח D(k, c, n) צריך את ה-nonce. במערכת א׳ למקבל יש אותו מצב, והוא יודע בעצמו מה ה-nonce הבא. במערכת ב׳ רק המצפין יודע מה הוגרל.">רק במערכת ב׳</button></li>
+        <li><button data-feedback="דווקא את המונה המקבל יודע, כי הוא סופר בעצמו. את ה-nonce האקראי הוא לא יכול לדעת אם לא שולחים לו.">רק במערכת א׳</button></li>
+        <li><button data-feedback="במערכת א׳ אין צורך: כשלמפענח יש אותו מצב, הוא יודע את ה-nonce בלי שישלחו לו.">בשתיהן</button></li>
+        <li><button data-feedback="ה-nonce לא סודי. התפקיד שלו הוא לשנות את ההצפנה מהודעה להודעה, והמפענח חייב לדעת אותו.">באף אחת, כי ה-nonce צריך להישאר סודי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אותה הודעה של 4 בלוקים נשלחת פעמיים ב-<span dir="ltr">CBC</span>, באותו מפתח, עם <span dir="ltr">IV</span> אקראי חדש בכל פעם. מה יראה מאזין שמשווה את שני הטקסטים המוצפנים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה היה נכון אילו כל בלוק היה תלוי רק בבלוק הגלוי שלו. ב-CBC כל בלוק תלוי גם בבלוק המוצפן הקודם, ולכן השינוי ב-c[0] עובר הלאה.">רק הבלוק המוצפן הראשון שונה, והשאר זהים</button></li>
+        <li><button data-feedback="זה בדיוק מה שה-IV האקראי בא למנוע. ההצפנה תלויה גם ב-IV, שהוא שונה בכל פעם.">שני טקסטים מוצפנים זהים, כי המפתח וההודעה זהים</button></li>
+        <li><button data-feedback="ה-IV לא רק נשלח; הוא נכנס ב-XOR לבלוק הראשון לפני ההצפנה. לכן הבלוקים המוצפנים משתנים יחד איתו.">רק ה-IV שונה, וכל הבלוקים המוצפנים זהים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-IV השונה משנה את מה שנכנס לצופן בבלוק הראשון, ולכן c[0] שונה. c[0] נכנס ב-XOR לבלוק הבא, ולכן גם c[1] שונה, וכך השינוי עובר לאורך כל השרשרת.">כל הבלוקים המוצפנים שונים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מקבל קיבל <span dir="ltr">IV, c[0], …, c[99]</span> שהוצפנו ב-<span dir="ltr">CBC</span>, והוא רוצה רק את <span dir="ltr">m[57]</span>. מה הוא צריך?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בהצפנה אכן כל בלוק מחכה לקודם. בפענוח הבלוק הקודם שצריך הוא הבלוק המוצפן c[56], וזה כבר נמצא בטקסט המוצפן.">לפענח קודם את כל הבלוקים מ-m[0] ועד m[56]</button></li>
+        <li><button data-correct="true" data-feedback="נכון. m[57] = D(k, c[57]) ⊕ c[56], ושני הבלוקים המוצפנים כבר אצלו. אין צורך לפענח שום בלוק אחר: השרשרת מחייבת סדר רק בהצפנה.">את המפתח, את c[57] ואת c[56]</button></li>
+        <li><button data-feedback="D(k, c[57]) נותן את m[57] ⊕ c[56], לא את m[57]. צריך גם את c[56] כדי לבטל את ה-XOR.">את המפתח ואת c[57] בלבד</button></li>
+        <li><button data-feedback="ב-CBC הבלוק עובר XOR עם הבלוק המוצפן הקודם, לא עם הגלוי. לכן צריך את c[56], לא את m[56].">את המפתח, את c[57] ואת m[56]</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו מהדרכים הבאות לבחור את ה-<span dir="ltr">IV</span> של כל הודעה ב-<span dir="ltr">CBC</span> בטוחה לפי הפרק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מונה לא חוזר, אבל הוא צפוי: התוקף יודע מראש מה יהיה ה-IV הבא. לפי הפרק, CBC עם IV צפוי אינו בטוח מול מתקפת טקסט גלוי נבחר.">מונה שעולה ב-1 בכל הודעה, כי הוא לעולם לא חוזר</button></li>
+        <li><button data-feedback="הוא נראה אקראי, אבל מי שהאזין להודעה הקודמת כבר ראה אותו, ולכן יודע אותו לפני ההודעה הבאה. זה בדיוק הבאג של SSL/TLS 1.0.">הבלוק המוצפן האחרון של ההודעה הקודמת, כי הוא נראה אקראי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-IV צריך גם להשתנות וגם להיות בלתי צפוי. ערך אקראי שמוגרל ברגע ההצפנה לא ידוע לאף אחד מראש.">IV אקראי חדש לכל הודעה, שמוגרל רק ברגע ההצפנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q"><span dir="ltr">IV</span> אקראי נשלח בגלוי בתחילת הטקסט המוצפן, כך שהתוקף רואה אותו. למה בכל זאת הוא מונע את ההתקפה על <span dir="ltr">IV</span> צפוי?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בהתקפה התוקף מכין את הטקסט הגלוי שלו לפי ה-IV שעומד להגיע. כשה-IV מוגרל רק ברגע ההצפנה, הטקסט כבר נבחר, ולראות את ה-IV אחר כך כבר לא עוזר.">כי ההתקפה דורשת לדעת את ה-IV לפני שבוחרים את הטקסט הגלוי, ו-IV אקראי ידוע רק אחרי ההצפנה</button></li>
+        <li><button data-feedback="ה-IV נשלח בגלוי, גם ב-CBC תקין. השאלה היא לא אם התוקף יראה אותו, אלא מתי: לפני שהוא בוחר את הטקסט הגלוי, או אחרי.">כי ה-IV האקראי סודי, והתוקף לא יכול לקרוא אותו</button></li>
+        <li><button data-feedback="הצופן עצמו נשאר דטרמיניסטי: אותו קלט נותן אותו פלט. ה-IV האקראי משנה את הקלט שנכנס לצופן, באופן שהתוקף לא יכול לדעת מראש.">כי IV אקראי הופך את הצופן E(k, ·) ללא דטרמיניסטי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות ״מתקן״ את <span dir="ltr">SSL/TLS 1.0</span> כך: ה-<span dir="ltr">IV</span> נשאר הבלוק המוצפן האחרון של הרשומה הקודמת, אבל מחליפים את <span dir="ltr">AES-128</span> ב-<span dir="ltr">AES-256</span>. האם זה עוצר את <span dir="ltr">BEAST</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-BEAST לא מנחשים את המפתח, והמפתח לא נחשף בשום שלב. אורך המפתח לא משנה את העובדה שה-IV של הרשומה הבאה ידוע מראש.">כן: מפתח ארוך יותר מונע ניחושים</button></li>
+        <li><button data-feedback="ה-IV הוא בלוק מוצפן שכבר עבר ברשת, והתוקף ראה אותו בלי קשר למפתח. החלפת המפתח לא מסתירה אותו.">כן, כי עם מפתח אחר התוקף כבר לא יודע את ה-IV</button></li>
+        <li><button data-correct="true" data-feedback="נכון. BEAST לא שובר את הצופן; הוא מנצל את זה שה-IV של הרשומה הבאה ידוע לפני ההצפנה. התיקון הוא IV אקראי ובלתי צפוי לכל רשומה.">לא: החולשה היא שה-IV ידוע מראש, וצופן חזק יותר לא משנה את זה</button></li>
+        <li><button data-feedback="ECB גרוע יותר: בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים. הפתרון הוא להישאר ב-CBC עם IV אקראי ובלתי צפוי.">לא, וצריך לעבור ל-ECB, שאין בו IV</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

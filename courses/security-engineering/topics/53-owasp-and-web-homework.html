@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OWASP ותרגיל הבית בווב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="53-owasp-and-web-homework">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: איפה כל זה עומד, ואיך מתאמנים</h2>
+    <p>
+      ביחידה הזו עברנו על <span class="term" data-term="sql-injection">הזרקת SQL</span>, על <span class="term" data-term="xss">XSS</span> ועל <span class="term" data-term="csrf">CSRF</span>.
+      סוף ההרצאה עונה על שתי שאלות: עד כמה החולשות האלה נפוצות באמת, ואיפה מתרגלים אותן בפועל.
+      התשובה לשאלה הראשונה היא טבלת שכיחות; לשנייה, אתר אימון של <span class="term" data-term="owasp">OWASP</span>, ושני תרגילי בית: אחד על XSS ואחד על CSRF.
+    </p>
+    <aside class="callout callout-key">
+      <p>הפרק הזה לא מוסיף מתקפה חדשה. הוא מראה כמה נפוצות המתקפות שלמדנו, ומציג את שני תרגילי הבית שבהם בונים אותן ומתגוננים מפניהן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 80–88</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. טבלת השכיחות של חולשות ווב</h2>
+    <p>השקף מציג את חלקו של כל סוג חולשה, באחוזים:</p>
+    <table>
+      <thead><tr><th>אחוז</th><th>החולשה</th></tr></thead>
+      <tbody>
+        <tr><td>37%</td><td>XSS (<span dir="ltr">Cross-site scripting</span>)</td></tr>
+        <tr><td>16%</td><td>הזרקת SQL (<span dir="ltr">SQL injection</span>)</td></tr>
+        <tr><td>5%</td><td>חשיפת נתיבים (<span dir="ltr">Path disclosure</span>)</td></tr>
+        <tr><td>5%</td><td>מניעת שירות (<span dir="ltr">Denial-of-service attack</span>)</td></tr>
+        <tr><td>4%</td><td>הרצת קוד שרירותי (<span dir="ltr">Arbitrary code execution</span>)</td></tr>
+        <tr><td>4%</td><td>השחתת זיכרון (<span dir="ltr">Memory corruption</span>)</td></tr>
+        <tr><td>4%</td><td>CSRF (<span dir="ltr">Cross-site request forgery</span>)</td></tr>
+        <tr><td>3%</td><td>דליפת מידע (<span dir="ltr">Data breach (information disclosure)</span>)</td></tr>
+        <tr><td>3%</td><td>הכללת קובץ שרירותי (<span dir="ltr">Arbitrary file inclusion</span>)</td></tr>
+        <tr><td>2%</td><td>הכללת קובץ מקומי (<span dir="ltr">Local file inclusion</span>)</td></tr>
+        <tr><td>1%</td><td>הכללת קובץ מרוחק (<span dir="ltr">Remote file inclusion</span>)</td></tr>
+        <tr><td>1%</td><td>גלישת חוצץ (<span dir="ltr">Buffer overflow</span>)</td></tr>
+        <tr><td>15%</td><td>אחר, כולל הזרקת קוד (<span dir="ltr">PHP/JavaScript</span>) ועוד (<span dir="ltr">Other, including code injection</span>)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שתי השורות הראשונות הן בדיוק שתי מתקפות ההזרקה שלמדנו ביחידה: XSS לבדה היא יותר משליש, ויחד עם הזרקת SQL הן יותר ממחצית הטבלה.
+      CSRF, הנושא של הפרק הקודם, נמצאת ב-4%.
+    </p>
+    <aside class="callout callout-warn">
+      <p>הכותרת בשקף היא <span dir="ltr">"OWASP TOP 10"</span>, אבל הטבלה היא לא רשימת עשר הקטגוריות של <span dir="ltr">OWASP Top 10</span>. יש בה 13 שורות של אחוזים שמסתכמות ב-100%, והשקף לא אומר מה המקור שלה ומאיזו שנה היא. כדאי לזכור את הטבלה כמו שהיא, בלי לקרוא לה "רשימת ה-Top 10".</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה OWASP ומה זה Top 10 (לא נדרש למבחן)</summary>
+      <p>
+        <span dir="ltr">OWASP</span> היא קהילה פתוחה וללא מטרות רווח שמפרסמת חומרים חופשיים על אבטחת אפליקציות ווב.
+        הפרסום המוכר ביותר שלה, <span dir="ltr">OWASP Top 10</span>, הוא רשימה של עשר קטגוריות הסיכון החשובות לאפליקציות ווב, שמתעדכנת מדי כמה שנים. הזרקה (<span dir="ltr">Injection</span>), שהזרקת SQL היא דוגמה לה, מופיעה בה לאורך השנים.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>בטבלה של השקף XSS במקום הראשון (37%), הזרקת SQL שנייה (16%), ו-CSRF ב-4%. הטבלה היא שכיחות של חולשות, לא רשימת ה-<span dir="ltr">OWASP Top 10</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 80</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מקום להתאמן: WebGoat ו-WebWolf</h2>
+    <p>
+      השקף הבא מציג את <span class="term" data-term="webgoat"><span dir="ltr">Web goat &amp; Web wolf</span></span>, עם קישור לדף הפרויקט:
+      <a href="https://owasp.org/www-project-webgoat" dir="ltr">https://owasp.org/www-project-webgoat</a>.
+      בשקף אין עוד הסבר מלבד השם, הקישור ולוגו של עז עם ספל "<span dir="ltr">WEB GOAT</span>".
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה WebGoat (לא נדרש למבחן)</summary>
+      <p>
+        <span dir="ltr">WebGoat</span> היא אפליקציית ווב שנבנתה פגיעה בכוונה, כדי שאפשר יהיה לתרגל עליה מתקפות כמו אלה שבפרקים האחרונים בלי לפגוע באף אחד.
+        <span dir="ltr">WebWolf</span> היא אפליקציית עזר שבאה איתה ומדמה את הצד של התוקף. מתרגלים רק עליהן, או על שרתים שבניתם בעצמכם כמו בתרגילי הבית, אף פעם לא על אתר של מישהו אחר.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>המרצה מפנה ל-<span dir="ltr">WebGoat</span> ו-<span dir="ltr">WebWolf</span> של <span dir="ltr">OWASP</span> כמקום להתאמן בחולשות ווב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 81</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תרגיל בית 1: מתקפת XSS</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (<span dir="ltr">HW assignment 1 – XSS attack</span>)</p>
+      <p>המשימה, כמו שהיא מופיעה בשקפים:</p>
+      <ol>
+        <li>צריך ליצור מתקפת XSS (<span dir="ltr">You need to create a XSS attack</span>).</li>
+        <li>לכתוב שרת <span dir="ltr">HTTP</span> שמגיש בלוג של לקוח, כמו בתמונה: תמונה, תגובות של גולשים, ושדה "התגובה שלך" עם כפתור שליחה (<span dir="ltr">Write an HTTP server that serves client blog like this</span>).</li>
+        <li>לוודא שאפשר להזריק סקריפט שמציג חלון <span dir="ltr">alert</span> (<span dir="ltr">See that you can inject an alert script</span>).</li>
+        <li>לכתוב שרת נוסף, של התוקף, שמוסיף לבלוג שבשרת הראשון תגובה עם תמונה (<span dir="ltr">Write another eval HTTP server which added on blog a comment with an image on the first server</span>).</li>
+        <li>כשהתמונה נטענת, לחטוף את עוגיית המושב ולהציג תמונה של עוגיפלצת (<span dir="ltr">On the image load hijack the session cookie and displays the cookie monster photo</span>).</li>
+        <li>השרת של התוקף יציג בדף ה-<span dir="ltr">index.html</span> שלו את עוגיות המושב שגנב מכל האתרים (<span dir="ltr">The eval server would show the session cookie it stole from all cites in it's index.html page</span>).</li>
+      </ol>
+      <p>
+        מה עוזר: בפרק <a href="50-xss-types.html">הזרקת סקריפטים בין אתרים</a>, בלוק 2 (גניבת עוגייה כהשלכה של XSS), בלוק 3 (מהלך התקיפה בארבעה צעדים) ובלוק 5 (XSS מאוחסן, עם לוח ההודעות שמציג תגובות לכל המבקרים).
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/53-owasp-and-web-homework/hw1-blog.png" alt="שקף HW assignment 1 – XSS attack: You need to create a XSS attack; Write an HTTP server that serves client blog like this; See that you can inject an alert script; לידו דוגמה של בלוג: תמונה של חתול, שתי תגובות oh so cute!! ו-I love this, ושדה Yout Comment עם כפתור Submit" loading="lazy">
+      <figcaption>הבלוג שצריך לבנות בתרגיל 1 · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 82</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">eval HTTP server</span>"; נראה שהכוונה <span dir="ltr">evil</span>, כלומר השרת של התוקף. "<span dir="ltr">cites</span>" הוא <span dir="ltr">sites</span> (אתרים), ובצילום המסך כתוב "<span dir="ltr">Yout Comment</span>" במקום <span dir="ltr">Your Comment</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בתרגיל 1 בונים את שני הצדדים: בלוג פגיע, ושרת של "תוקף" שאוסף עוגיות. הכול רץ על שרתים שלכם בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 82–83</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. תרגיל בית 2: מתקפת CSRF וההגנה מפניה</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (<span dir="ltr">HW assignment 2 – anti CSFR attack</span>)</p>
+      <p>המשימה, כמו שהיא מופיעה בשקפים, בשלושה חלקים:</p>
+      <p><strong>הבנק:</strong></p>
+      <ul>
+        <li>ליצור דף אינטרנט של בנק (<span dir="ltr">Create a bank web page</span>).</li>
+        <li>הדף מציג את הכסף הנוכחי שלכם ואת היסטוריית ההעברות (<span dir="ltr">The page shows your current money and trasfer history</span>).</li>
+        <li>בקשת <span dir="ltr">GET</span> עם ערך העברה <span dir="ltr">x</span> ומשתמש <span dir="ltr">y</span> צריכה להוריד את הסכום מהחשבון שלכם ולהעביר אותו לחשבון בנק אחר (<span dir="ltr">The GET request Transfer value =x user = y. should subtract the amount from your account and move to another bank account</span>).</li>
+        <li>אפשר שזה יהיה אותו דף כמו קודם (עם החתול), ולהשתמש בקוד השרת מהתרגיל הקודם.</li>
+      </ul>
+      <p><strong>המתקפה:</strong></p>
+      <ul>
+        <li>לפתוח את הדפדפן בלשונית אחת (<span dir="ltr">open the browser on one tab</span>).</li>
+        <li>ליצור קיצור דרך לחיץ, על ידי גרירת הכתובת (<span dir="ltr">Create a clickable short cut (by draging the URL)</span>).</li>
+        <li>להכין כתובת עם בקשת <span dir="ltr">GET</span> קיימת שגורמת לכם להעביר כסף (<span dir="ltr">Prepare a url with already existing get reqeust that causes you transfer money</span>).</li>
+        <li>להראות איך לחיצה על הקיצור מעבירה את הסכום ל-<span dir="ltr">dr. evil</span>.</li>
+      </ul>
+      <p><strong>ההגנה, להוסיף אסימון CSRF</strong> (<span dir="ltr">Defence – Add CSRF TOKEN</span>):</p>
+      <ul>
+        <li>כשהמשתמש לוחץ על הכפתור, הוא מקבל טופס "האם אתה בטוח?" עם אסימון אקראי נגד CSRF. בשקף מופיע שלד של טופס <span dir="ltr">POST</span> עם שדה טקסט, שדה נסתר בשם <span dir="ltr">csrf</span> שהערך שלו מסומן <span dir="ltr">??</span>, וכפתור <span dir="ltr">OK</span>.</li>
+        <li>לבדוק את האסימון בכל בקשה (<span dir="ltr">Check every request for the token</span>).</li>
+        <li>להראות שהמתקפה כבר לא עובדת (<span dir="ltr">Show the attack doesnot work now!</span>).</li>
+      </ul>
+      <p><strong>מה מגישים:</strong> אין צורך במסד נתונים, אפשר לשמור בקובץ. צריך להגיש גם את קוד המקור וגם סרטון הדגמה קצר שמראה איך זה עובד.</p>
+      <p>
+        מה עוזר: בפרק <a href="52-csrf.html">זיוף בקשות בין אתרים</a>, בלוקים 1–3 (מה CSRF ולמה הבקשה עוברת עם העוגייה), בלוק 5 (למה דף אישור לבד לא מספיק) ובלוק 6 (אסימונים מסונכרנים).
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/53-owasp-and-web-homework/hw2-bank.png" alt="שקף HW assignment 2 – anti CSFR attack: ליצור דף בנק שמציג את הכסף הנוכחי ואת היסטוריית ההעברות; בקשת GET עם ערך העברה x ומשתמש y מורידה את הסכום ומעבירה לחשבון אחר; אפשר להשתמש בקוד השרת מהתרגיל הקודם; לידו צילום מסך של בנק לדוגמה בשם NovaBank עם יתרה, היסטוריית העברות וטופס Transfer Money" loading="lazy">
+      <figcaption>תרגיל 2: דף הבנק · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 84</figcaption>
+    </figure>
+    <p>שקף נוסף בתרגיל מצייר את הזרימה שהמרצה מצפה לה בין הלקוח לשרת:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/53-owasp-and-web-homework/hw2-token-flow.png" alt="תרשים רצף בין client ל-server: Get ואז Html page; Buy Now button post, השרת מגריל אסימון (randomise token) ומחזיר Confirmation page with token=***; אחר כך Post ? Auth=yes token =***, השרת בודק את האסימון (Check token) ומחזיר Congradulation page" loading="lazy">
+      <figcaption>תרגיל 2: הזרימה שהמרצה מציג לחלק ההגנה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 87</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקפי התרגיל כתוב "<span dir="ltr">CSFR</span>"; הכוונה <span dir="ltr">CSRF</span>. בשקף ההגנה ובתרשים מדובר על כפתור "<span dir="ltr">buy now</span>", אף שהתרגיל עוסק בהעברה בנקאית; נראה שהכוונה לכפתור שמבצע את הפעולה הרגישה. ב-"<span dir="ltr">Congradulation page</span>" הכוונה <span dir="ltr">Congratulation</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בתרגיל 2 בונים בנק פגיע, מראים מתקפת CSRF עליו, ואז מוסיפים אסימון CSRF ומראים שהמתקפה נכשלת. מגישים קוד וסרטון הדגמה קצר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 84–88</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל פרויקט של אתר בנק קורא את טבלת השכיחות ואומר: "CSRF היא רק 4%, אז אפשר לוותר על ההגנה מפניה". מה הפגם בטיעון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שהשקף לא מציין מקור ושנה, אבל זה לא הפגם העיקרי. גם בטבלה עדכנית לגמרי הטיעון היה נופל, כי שכיחות היא לא נזק.">הפגם הוא רק שהטבלה ישנה; בטבלה עדכנית הטיעון היה נכון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הטבלה אומרת איזה חלק מהחולשות שנמצאו הן CSRF, לא כמה נזק חולשה אחת כזו עושה באתר מסוים. באתר בנק, בקשה מזויפת אחת יכולה להעביר כסף בשם הלקוח.">הטבלה מראה כמה החולשה נפוצה, לא כמה היא מזיקה; בבנק, CSRF אחת מספיקה כדי להעביר כסף בשם הלקוח</button></li>
+        <li><button data-feedback="ההיגיון של ללכת לפי האחוז הגבוה מתעלם ממה שהאתר הזה עושה. אתר בנק מבצע פעולות רגישות בשם משתמשים מחוברים, ובדיוק אותן CSRF מנצלת.">אין פגם: עדיף להשקיע רק ב-XSS, שהיא 37%</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">סטודנט רואה בטבלה שגלישת חוצץ היא 1% ומסיק: "באגים של גלישת חוצץ נדירים בתוכנה בכלל". למה המסקנה לא נובעת מהטבלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זו טבלת שכיחות של חולשות ווב. אחוז נמוך בה אומר משהו רק על אפליקציות ווב, ולא על סוגים אחרים של תוכנה.">כי הטבלה מתארת חולשות של אפליקציות ווב, ולא אומרת כלום על תוכנה מסוגים אחרים</button></li>
+        <li><button data-feedback="אין בטבלה שום רמז ששורה אחת מסתירה אחרת. המסקנה נופלת מסיבה אחרת: הטבלה עוסקת בחולשות ווב בלבד.">כי גלישת חוצץ מסתתרת בטבלה בתוך השורה של XSS</button></li>
+        <li><button data-feedback="האחוז נכתב כמו שהוא בשקף, ואין סיבה לחשוד בו. הבעיה היא בהכללה: מטבלה של חולשות ווב אי אפשר להסיק על כל התוכנה.">כי 1% הוא בטח טעות הקלדה בשקף</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">שתי השורות הגדולות בטבלה, XSS והזרקת SQL, הן יחד יותר ממחצית. מה המשותף להן, שמסביר למה הרגל אחד בפיתוח פוגע בשתיהן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הזרקת SQL לא קשורה לעוגיות; היא פוגעת במסד הנתונים. המשותף הוא הדרך שבה המתקפה נכנסת, לא מה שהיא לוקחת.">בשתיהן התוקף גונב את עוגיית המושב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שתיהן מתקפות הזרקה: נתון שהמשתמש שלח מגיע למקום שבו הוא מתפרש כקוד, בדף (XSS) או בשאילתה (SQL). לכן ההרגל לטפל בקלט כנתון בלבד, ולעולם לא כקוד, פוגע בשתיהן.">בשתיהן נתון שהמשתמש שלח מגיע למקום שבו הוא מתפרש כקוד</button></li>
+        <li><button data-feedback="הזרקת SQL קורית בשרת, מול מסד הנתונים, לא בדפדפן. המשותף הוא שקלט של משתמש מתפרש כקוד, בכל אחד מהמקומות.">שתיהן רצות בדפדפן של הקורבן</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">סורק מוצא באתר שדה תגובות שמציג את מה שגולש כתב לכל המבקרים הבאים, בלי שום טיפול. לאיזו שורה בטבלה הממצא הזה שייך?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-CSRF הקוד של התוקף נשאר באתר שלו ורק גורם לדפדפן לשלוח בקשה. כאן מה שהתוקף כותב נשמר באתר עצמו ומגיע לדף של כל מבקר.">CSRF, כי התוקף גורם לדפדפן של מבקרים אחרים לעשות משהו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. קלט של משתמש נשמר ומוצג בדף לכל המבקרים בלי טיפול, ולכן יכול להתפרש כקוד בתוך הדף של האתר. זה XSS מאוחסן, כמו לוח ההודעות בפרק על סוגי XSS.">XSS, כי מה שגולש כותב נכנס לדף של האתר ויכול להתפרש שם כקוד</button></li>
+        <li><button data-feedback="דליפת מידע היא חשיפה של נתונים שהיו אמורים להישאר סודיים. התגובות כאן ציבוריות מלכתחילה; הבעיה היא שהן יכולות להפוך לקוד בדף.">דליפת מידע, כי התגובה של גולש אחד מוצגת לאחרים</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">צוות תיקן את כל חולשות ה-XSS והזרקת ה-SQL באתר. נניח שהחולשות האחרות נשארו באותם יחסים ביניהן כמו בטבלה. איזה חלק מהחולשות שנשארו יהיה CSRF?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="4% הוא החלק של CSRF מתוך כל הטבלה. כשמוציאים 53% מהחולשות, החלק של CSRF מתוך מה שנשאר גדל.">4%, כמו בטבלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. נשארו 100% − 37% − 16% = 47% מהטבלה, ו-CSRF היא 4 מתוכם: 4/47, כלומר בערך 8.5%.">בערך 8.5%</button></li>
+        <li><button data-feedback="47% הוא מה שנשאר מכל הטבלה אחרי התיקון, לא החלק של CSRF בתוכו. צריך לחלק: 4 מתוך 47.">47%</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">סטודנט רוצה לבדוק איך עובדת גניבת עוגייה, ומציע לנסות את זה על פורום פופולרי שיש לו בו חשבון. מה הדרך שהפרק מציע, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם אם הוא מתכוון לגעת רק בחשבון שלו, הוא עדיין תוקף אתר של מישהו אחר, וקוד מוזרק בפורום מגיע לכל המבקרים. מתרגלים רק על סביבה שנבנתה לזה או על שרתים שלכם.">לנסות על הפורום, כל עוד הוא קורא רק את העוגייה של עצמו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. WebGoat נבנתה פגיעה בכוונה, ו-WebWolf מדמה את צד התוקף, כדי שאפשר יהיה לתרגל בלי לפגוע באף אחד. גם בתרגילי הבית הכול רץ על שרתים שלכם בלבד.">להתאמן על אפליקציה שנבנתה פגיעה בכוונה לשם אימון, או על שרתים שבנה בעצמו, כי שם אין קורבן אמיתי</button></li>
+        <li><button data-feedback="ההבדל בין סביבת אימון לאתר אמיתי הוא לא בגודל האתר אלא בכך שבאתר אמיתי יש משתמשים אמיתיים שעלולים להיפגע.">לבחור פורום קטן ולא מוכר, כי שם הנזק קטן</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

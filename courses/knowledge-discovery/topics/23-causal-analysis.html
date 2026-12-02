@@ -272,76 +272,75 @@ src_bytes → duration → label</code></pre>
     <h2>11. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמת השקף, מספר כיבויי האש והנזק עולים יחד. מה גורם לשניהם?</p>
+      <p class="quiz-q">בסקר של חברות נמצא: בחברות עם יותר אנשי אבטחה מדווחים יותר אירועי אבטחה. מנהל מסיק שאנשי האבטחה &quot;גורמים&quot; לאירועים. מתברר שחברות גדולות מעסיקות יותר אנשי אבטחה וגם מותקפות יותר. מה התפקיד של גודל החברה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו בדיוק הטעות שהשקף מזהיר ממנה: יש מתאם, אבל כיבוי האש לא גרם לנזק.">כיבוי האש גורם לנזק</button></li>
-        <li><button data-correct="true" data-feedback="נכון. השריפה משפיעה על שניהם, ולכן היא משתנה מבלבל שיוצר מתאם כוזב.">השריפה</button></li>
-        <li><button data-feedback="אין קשר סיבתי ישיר מהנזק לכיבויים בדוגמה. שניהם תוצאה של אותו גורם.">הנזק גורם לכיבויי אש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. גודל החברה משפיע גם על מספר אנשי האבטחה וגם על מספר האירועים, ויוצר ביניהם מתאם שלא נובע מסיבתיות. זה אותו מבנה כמו השריפה בדוגמת כיבוי האש.">משתנה מבלבל: הוא משפיע על שניהם ויוצר מתאם כוזב</button></li>
+        <li><button data-feedback="מתווך יושב בדרך: X משפיע עליו, והוא על Y. כאן אנשי האבטחה לא גורמים לגודל החברה; הגודל משפיע על שניהם מלמעלה.">משתנה מתווך: דרכו אנשי האבטחה משפיעים על האירועים</button></li>
+        <li><button data-feedback="דווקא יש לו תפקיד מרכזי: הוא מסביר את המתאם. בלי להתחשב בו, המנהל מסיק סיבתיות ממתאם.">אין לו תפקיד, כי המתאם בין אנשי האבטחה לאירועים כבר נמדד</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה אסור שיופיע ב-<span dir="ltr">DAG</span>?</p>
+      <p class="quiz-q">הדרכת עובדים מפחיתה את מספר הלחיצות על קישורים חשודים, ופחות לחיצות מובילות לפחות פריצות. ההדרכה משפיעה על הפריצות רק דרך הלחיצות. מה התפקיד של הלחיצות, ואיזו שיטת זיהוי בנויה על משתנה כזה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="חצים הם חלק מה-DAG: הם מצביעים לכיוון הסיבתיות.">חצים בין משתנים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Acyclic: אין מחזורים, ולא ייתכן X→Y→X.">מעגל, כמו <span dir="ltr">X→Y→X</span></button></li>
-        <li><button data-feedback="משתנה יכול להשפיע על כמה משתנים, למשל משתנה מבלבל שמשפיע על X ועל Y.">משתנה שמשפיע על שני משתנים</button></li>
+        <li><button data-feedback="משתנה מבלבל משפיע על שני הצדדים מלמעלה. כאן ההדרכה משפיעה על הלחיצות, והלחיצות על הפריצות: הן בדרך, לא מעל.">משתנה מבלבל, ושיטת הדלת האחורית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההדרכה משפיעה על הפריצות דרך הלחיצות (X → M → Y), אז הלחיצות הן משתנה מתווך. קריטריון הדלת הקדמית מזהה סיבתיות דרך משתנים מתווכים.">משתנה מתווך, ושיטת הדלת הקדמית</button></li>
+        <li><button data-feedback="התפקיד נכון, אבל השיטה לא: הדלת האחורית שולטת במשתנים מבלבלים כדי לחסום נתיבים כוזבים. השיטה שעוברת דרך מתווכים היא הדלת הקדמית.">משתנה מתווך, ושיטת הדלת האחורית</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה מבנה מתאר משתנה מתווך (<span dir="ltr">Mediator</span>)?</p>
+      <p class="quiz-q">חוקר רוצה להעריך את ההשפעה של מדיניות סיסמאות על פריצות, ויודע שיש משתנה מבלבל, אבל אף אחד לא מדד אותו. למה זה מונע ממנו להשתמש בשיטת הדלת האחורית?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. מתווך הוא משתנה ש-X משפיע דרכו על Y."><span dir="ltr">X → M → Y</span></button></li>
-        <li><button data-feedback="זה מבנה של משתנה מבלבל: C משפיע גם על X וגם על Y."><span dir="ltr">C → X, C → Y</span></button></li>
-        <li><button data-feedback="זה מעגל, ומעגל אסור ב-DAG."><span dir="ltr">X → M → X</span></button></li>
+        <li><button data-feedback="אפשר שיהיו כמה מבלבלים. הבעיה כאן היא אחרת: את המבלבל הזה לא מדדו.">כי הדלת האחורית עובדת רק כשיש משתנה מבלבל אחד בדיוק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בדלת האחורית שולטים במשתנים המבלבלים כדי לחסום את הנתיב הכוזב. משתנה שלא נמדד אין במה לשלוט, אז הנתיב הכוזב נשאר פתוח.">כי השיטה שולטת במבלבלים, ובמשתנה שלא נמדד אי אפשר לשלוט</button></li>
+        <li><button data-feedback="הדלת האחורית נועדה בדיוק למקרים עם משתנים מבלבלים. המכשול הוא שהמבלבל הזה לא נמדד.">כי הדלת האחורית מיועדת רק למשתנים מתווכים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו שיטה מזהה סיבתיות דרך משתנים מתווכים?</p>
+      <p class="quiz-q">סטודנט משרטט <span dir="ltr">DAG</span> לתקיפה: &quot;התקפה ← התרעה&quot;, ו&quot;התרעה ← התקפה&quot; (כי ההתרעה גורמת לתוקף לנסות שוב). מה הבעיה בשרטוט?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Back-door criterion שולט במשתנים המבלבלים כדי לחסום נתיבים כוזבים.">Back-door criterion</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Front-door criterion מזהה סיבתיות דרך mediators.">Front-door criterion</button></li>
-        <li><button data-feedback="Instrumental variables משתמשים במשתנים חיצוניים, לא במתווכים.">Instrumental variables</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שני החצים יוצרים מעגל, התקפה ← התרעה ← התקפה. ב-DAG אסורים מעגלים: משתנה לא יכול להיות, דרך שרשרת, הסיבה של עצמו. אפשר לפצל לפי זמן, למשל &quot;התקפה ראשונה&quot; ו&quot;ניסיון שני&quot;.">נוצר מעגל, ולכן זה כבר לא <span dir="ltr">DAG</span></button></li>
+        <li><button data-feedback="ב-DAG החצים חייבים להיות מכוונים, וכאן הם מכוונים. הבעיה היא ששני החצים יחד סוגרים מעגל.">חסרים כיווני חצים</button></li>
+        <li><button data-feedback="ב-DAG אין מספרים כלל, רק מבנה. הבעיה היא המעגל.">חסרות הסתברויות על החצים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מודד <span dir="ltr">ATT</span>?</p>
+      <p class="quiz-q">חוק חסימה חדש הופעל רק על 20 השרתים שהותקפו הכי הרבה. ההנהלה שואלת: &quot;כמה זה עזר לשרתים שקיבלו את החוק?&quot;. איזה סוג השפעת טיפול עונה על השאלה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה ATE: ממוצע ההשפעה על כל האוכלוסייה.">את ממוצע ההשפעה על כל האוכלוסייה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ATT הוא Average Treatment on Treated: ממוצע ההשפעה על הקבוצה שקיבלה טיפול.">את ממוצע ההשפעה על הקבוצה שקיבלה את הטיפול</button></li>
-        <li><button data-feedback="זה HTE: השונות בהשפעה בין פרטים.">את השונות בהשפעה בין פרטים</button></li>
-        <li><button data-feedback="זה CATE: ממוצע ההשפעה בתת-קבוצות מסוימות.">את ממוצע ההשפעה בתת-קבוצה מסוימת</button></li>
+        <li><button data-feedback="ATE הוא ממוצע ההשפעה על כל האוכלוסייה, כולל השרתים שלא קיבלו את החוק. השאלה היא רק על אלה שקיבלו.">‏<span dir="ltr">ATE</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ATT הוא ממוצע ההשפעה על הקבוצה שקיבלה את הטיפול. כאן זה חשוב במיוחד, כי השרתים שקיבלו אותו שונים מהשאר: הם המותקפים ביותר.">‏<span dir="ltr">ATT</span></button></li>
+        <li><button data-feedback="HTE מודד את השונות בהשפעה בין פרטים, כלומר כמה היא משתנה משרת לשרת. ההנהלה שואלת על ממוצע ההשפעה בקבוצה אחת.">‏<span dir="ltr">HTE</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">במסגרת ניתוח המדיניות, מה בא מיד אחרי בניית ה-<span dir="ltr">DAG</span>?</p>
+      <p class="quiz-q">אנליסט מחשב מיד את ההבדל בכמות הפריצות לפני ואחרי מדיניות חדשה, ורק אחר כך משרטט <span dir="ltr">DAG</span> &quot;בשביל המצגת&quot;. מה הבעיה בסדר הזה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הערכת ההשפעה באה רק אחרי זיהוי המבלבלים.">הערכת ההשפעה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. הסדר: Define treatment, Identify outcomes, Build causal model, Identify confounders, Estimate effect, Sensitivity analysis.">זיהוי המשתנים המבלבלים</button></li>
-        <li><button data-feedback="ניתוח הרגישות הוא השלב האחרון, אחרי הערכת ההשפעה.">ניתוח רגישות</button></li>
-        <li><button data-feedback="הגדרת הטיפול היא השלב הראשון, עוד לפני ה-DAG.">הגדרת הטיפול</button></li>
+        <li><button data-feedback="הסדר משנה. ה-DAG הוא לא קישוט: הוא מה שמראה אילו משתנים מבלבלים צריך לזהות לפני ההערכה.">אין בעיה, הסדר לא משנה כל עוד שניהם נעשים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במסגרת ניתוח המדיניות בונים את ה-DAG ומזהים מבלבלים לפני שמעריכים את ההשפעה. בלי זה, המספר שחושב יכול לשקף מתאם עם גורם אחר ולא את ההשפעה של המדיניות.">בלי <span dir="ltr">DAG</span> קודם הוא לא יודע אילו מבלבלים לזהות, אז ההערכה עלולה לשקף מתאם ולא סיבתיות</button></li>
+        <li><button data-feedback="ניתוח רגישות בא בסוף, אחרי ההערכה, ובודק כמה התוצאה חסינה. הבעיה כאן היא שהמבנה הסיבתי לא נבנה לפני ההערכה.">הבעיה היא רק שהוא דילג על ניתוח הרגישות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">כמה תכונות יש לכל רשומה במערך <span dir="ltr">KDD Cup 99</span>?</p>
+      <p class="quiz-q">ב-<span dir="ltr">DAG</span> של <span dir="ltr">KDD Cup 99</span>, נניח שחוק חדש משנה ישירות רק את <span dir="ltr">service</span>. לפי החצים, אילו משתנים עשויים להשתנות בעקבות זה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ב-DAG המופשט מופיעות 6 תכונות, אבל במערך כולו יש יותר.">6</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 41 תכונות לכל רשומה, בשלוש קבוצות: בסיס, תוכן ותעבורה.">41</button></li>
-        <li><button data-feedback="4 הוא מספר סוגי ההתקפה שהשקף מונה (DoS, Probe, U2R, R2L), לא מספר התכונות.">4</button></li>
+        <li><button data-feedback="החץ הולך מ-protocol_type אל service, לא להפך. שינוי ב-service לא משפיע אחורה על protocol_type.">‏<span dir="ltr">protocol_type</span>, וגם כל מה שאחרי <span dir="ltr">service</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. החצים יוצאים מ-service אל dst_bytes ואל flag, ומשניהם אל label. כל מה שבהמשך השרשרת יכול להשתנות. protocol_type נמצא לפני service, ו-src_bytes ו-duration בשרשרת נפרדת.">‏<span dir="ltr">dst_bytes</span>, <span dir="ltr">flag</span> ו-<span dir="ltr">label</span></button></li>
+        <li><button data-feedback="label אכן יכול להשתנות, אבל רק דרך המתווכים. dst_bytes ו-flag נמצאים בדרך, ולכן גם הם משתנים.">רק <span dir="ltr">label</span></button></li>
+        <li><button data-feedback="אין חץ מ-service אל src_bytes או duration. הם בשרשרת נפרדת שמגיעה ל-label בעצמה.">כל המשתנים בגרף, כולל <span dir="ltr">src_bytes</span> ו-<span dir="ltr">duration</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-<span dir="ltr">DAG</span> של <span dir="ltr">KDD Cup 99</span>, איך <span dir="ltr">protocol_type</span> משפיע על <span dir="ltr">label</span>?</p>
+      <p class="quiz-q">מדיניות אבטחה חדשה הופעלה במרץ בסניף אחד בלבד. יש נתוני פריצות חודשיים משני הסניפים, לפני ואחרי. איזו שיטה מהפרק מנצלת בדיוק את המבנה הזה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="אין חץ ישיר מ-protocol_type ל-label בדוגמה.">ישירות, בחץ אחד</button></li>
-        <li><button data-correct="true" data-feedback="נכון. protocol_type → service → dst_bytes → label (וגם דרך flag). זו השפעה עקיפה.">בעקיפין, דרך <span dir="ltr">service</span> ומשם דרך <span dir="ltr">dst_bytes</span> או <span dir="ltr">flag</span></button></li>
-        <li><button data-feedback="protocol_type מחובר ל-service, ומשם יש נתיבים ל-label, ולכן יש השפעה.">אין לו השפעה על התווית</button></li>
+        <li><button data-feedback="התאמה לפי ציון נטייה מתאימה בין יחידות דומות. כאן יש שתי קבוצות ומדידות לפני ואחרי, ושיטה אחרת בנויה בדיוק על השוואה לאורך זמן.">התאמה לפי ציון נטייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הפרש ההפרשים משווה בין קבוצות לאורך זמן: כמה השתנה בסניף עם המדיניות, לעומת כמה השתנה בסניף בלי. השינוי בסניף השני מראה מה היה קורה בכל מקרה.">הפרש ההפרשים</button></li>
+        <li><button data-feedback="השוואה לפני ואחרי בסניף אחד מתעלמת מהסניף השני, ולא מראה מה היה קורה בלי המדיניות. השיטה שמשתמשת בשתי הקבוצות לאורך זמן היא הפרש ההפרשים.">השוואה של לפני ואחרי בסניף עם המדיניות בלבד</button></li>
       </ul>
     </div>
   </section>

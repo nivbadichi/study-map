@@ -501,75 +501,75 @@ for train_index, val_index in kf.split(X_train_scaled):
     <h2>12. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">לרשת יש 3 שכבות (לפי הספירה של המרצה). כמה שכבות חבויות יש בה?</p>
+      <p class="quiz-q">ברשת סיגמואידית, נוירון הפלט הוציא 0.8, והפלט הרצוי לדוגמה הוא 0. לפי הנוסחה של הדוגמה המחושבת, מה התיקון (<span dir="ltr">correct</span>) שלו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. שכבת הקלט לא נספרת, ולכן 3 שכבות הן 2 חבויות ועוד שכבת פלט.">3</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לרשת בעלת N שכבות יש N − 1 שכבות חבויות, כי שכבת הקלט לא נספרת.">2</button></li>
-        <li><button data-feedback="לא. N שכבות נותנות N − 1 חבויות, כלומר 2.">1</button></li>
+        <li><button data-feedback="זו רק הטעות, 0 − 0.8. צריך לכפול גם בשיפוע של הסיגמואיד, out·(1 − out).">−0.8</button></li>
+        <li><button data-correct="true" data-feedback="נכון. (0 − 0.8)·0.8·(1 − 0.8) = −0.8·0.16 = −0.128. הסימן השלילי אומר שהפלט גבוה מדי, ולכן משקלות שמגיעים מנוירונים עם פלט חיובי יקטנו.">−0.128</button></li>
+        <li><button data-feedback="הגודל נכון אבל הסימן אבד. הטעות היא הרצוי פחות הפלט, 0 − 0.8, והיא שלילית: הפלט גבוה מדי.">0.128</button></li>
+        <li><button data-feedback="כאן הוכפל רק ב-(1 − out). הנגזרת של הסיגמואיד היא out·(1 − out), כלומר 0.8·0.2.">−0.16</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה ב-backpropagation אי אפשר להשתמש בפונקציית הסף של הפרספטרון?</p>
+      <p class="quiz-q">ברשת עם <span dir="ltr">ReLU</span> בשכבה החבויה, הסכום שנכנס לנוירון מסוים יוצא שלילי בכל דוגמת אימון. מה <span dir="ltr">back-propagation</span> יעשה למשקלות שנכנסים אליו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="המהירות לא הבעיה. הבעיה היא שצריך לגזור את השגיאה לפי המשקלות.">כי היא איטית מדי לחישוב</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כדי ש-E תהיה גזירה לפי המשקלות, g חייבת להיות גזירה, ופונקציית הסף אינה גזירה ואפילו לא רציפה.">כי היא לא גזירה (ואפילו לא רציפה)</button></li>
-        <li><button data-feedback="לא. גם סיגמואיד מחזירה ערכים בין 0 ל-1; הבעיה היא הגזירות.">כי היא מחזירה רק ערכים בין 0 ל-1</button></li>
+        <li><button data-feedback="הטעות אכן חוזרת אחורה, אבל בדרך היא מוכפלת בשיפוע של הנוירון עצמו. כשהקלט שלילי השיפוע של ReLU הוא 0, ולכן גם δ שלו 0.">יתעדכנו כרגיל, כי הטעות מהפלט מחלחלת אליו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. δ של הנוירון הוא השיפוע שלו כפול האשמה שהוא אוסף, והשיפוע 0, אז δ = 0 ו-Δw = η·קלט·0 = 0. זה ה-Dying ReLU: הנוירון תקוע על 0 ולא יוצא מזה.">לא ישתנו בכלל, כי השיפוע שלו 0 ולכן גם δ שלו 0</button></li>
+        <li><button data-feedback="אין מנגנון כזה. כל עוד השיפוע 0, δ = 0 ואין שום צעד, לא לכיוון &quot;החייאה&quot; ולא לשום כיוון.">יגדלו בהדרגה עד שהנוירון יתחיל שוב להוציא ערכים חיוביים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הנגזרת של הסיגמואיד g(x) = 1/(1+e^−x)?</p>
+      <p class="quiz-q">ברשת ה-<span dir="ltr">XOR</span> עם השכבה החבויה (ספים 1, 2, 1 ומשקלות 1, −2, 1 אל הפלט), מחליפים את המשקל של נוירון ה-<span dir="ltr">AND</span> מ-<span dir="ltr">−2</span> ל-<span dir="ltr">−1</span>. איזו פונקציה הרשת מחשבת עכשיו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו הנגזרת של tanh, לא של סיגמואיד.">1 − g²(x)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. g'(x) = g(x)·(1 − g(x)), ולכן בדוגמה המחושבת מופיע out·(1 − out).">g(x)·(1 − g(x))</button></li>
-        <li><button data-feedback="לא. זו נוסחת ReLU, לא נגזרת של סיגמואיד.">max(0, x)</button></li>
+        <li><button data-feedback="ב-(1,1) הסכום בפלט הוא עכשיו 1 − 1 + 1 = 1, והוא מגיע לסף. נוירון ה-AND כבר לא מבטל את המקרה הזה, אז זה לא XOR.">עדיין <span dir="ltr">XOR</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. שלושת המקרים הראשונים לא השתנו (0, 1, 1), וב-(1,1) הסכום 1 − 1 + 1 = 1, אז z = 1. הביטול של −2 היה בדיוק מה שהפך OR ל-XOR.">OR</button></li>
+        <li><button data-feedback="ב-(0,1) ו-(1,0) רק נוירון צד אחד דולק, הסכום 1 והפלט 1. AND היה נותן 0 במקרים האלה.">AND</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה זו בעיית ה-Dying ReLU?</p>
+      <p class="quiz-q">סטודנט מימש את כלל העדכון כך: <span dir="ltr">W ← W + η·∂l/∂W</span>. מה יקרה באימון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה תיאור של בעיית התמוססות הגרדיאנט, ש-ReLU דווקא עוזרת נגדה.">גרדיאנטים קטנים מאוד בסיגמואיד ברשתות עמוקות</button></li>
-        <li><button data-correct="true" data-feedback="נכון. אם הקלט תמיד שלילי, הפלט תמיד 0, הגרדיאנט 0, והנוירון לא מתעדכן יותר.">נוירון שהקלט שלו תמיד שלילי מוציא תמיד 0 ומפסיק ללמוד</button></li>
-        <li><button data-feedback="זה חיסרון אחר של ReLU, ההתפשטות הלא מוגבלת, לא מוות של נוירונים.">ערכים חיוביים גדולים מאוד גורמים לאי-יציבות</button></li>
+        <li><button data-feedback="הגודל של הצעד אותו גודל, אבל הכיוון הפוך. זה לא עניין של מהירות.">אותו דבר, רק שהאימון יהיה איטי יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הגרדיאנט מצביע לכיוון שבו ההפסד עולה הכי מהר. בלי המינוס הרשת הולכת בדיוק בכיוון הזה, וההפסד יעלה במקום לרדת.">ההפסד יעלה, כי כל צעד הולך בכיוון שבו הוא גדל הכי מהר</button></li>
+        <li><button data-feedback="η קטן רק מקטין את הצעדים; הם עדיין בכיוון הלא נכון, במעלה העקומה.">עם η קטן מספיק זה לא משנה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-gradient descent, השיפוע של E לפי משקל מסוים חיובי. מה עושים למשקל?</p>
+      <p class="quiz-q">בדוגמה המחושבת, נניח שהמשקל מ-<span dir="ltr">B</span> אל נוירון הפלט היה 0. מה היה קורה בצעד הלמידה לתיקון של <span dir="ltr">B</span> ולמשקלות שנכנסים אליו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="שיפוע חיובי אומר שהגדלת המשקל מגדילה את השגיאה, אז הולכים לכיוון ההפוך.">מגדילים אותו</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Δw = −η·∂E/∂w: שיפוע חיובי, ולכן מקטינים את המשקל.">מקטינים אותו</button></li>
-        <li><button data-feedback="לא. משאירים משקל רק כשהשיפוע 0 (במינימום).">משאירים אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. B אוסף אשמה רק מהנוירונים שהוא מזין, משוקללת במשקל הקשר: 0·0.0723 = 0. אם B לא השפיע על הפלט, הוא לא אשם בטעות, ו-Δw = α·out·0 = 0 לכל המשקלות שנכנסים אליו.">התיקון של <span dir="ltr">B</span> היה 0, והמשקלות שנכנסים אליו לא היו משתנים בצעד הזה</button></li>
+        <li><button data-feedback="B מקבל את האשמה של נוירון הפלט רק דרך הקשר ביניהם. כשהמשקל 0, לא עוברת דרכו אשמה.">התיקון של <span dir="ltr">B</span> היה שווה לתיקון של הפלט, 0.0723</button></li>
+        <li><button data-feedback="A ו-B באותה שכבה ולא מחוברים זה לזה. אשמה עוברת רק מנוירון לנוירונים שמזינים אותו.">B היה מקבל את התיקון של A במקום</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה המחושבת, הפלט היה 0.672 והפלט הרצוי 1. מה התיקון (correct) של נוירון הפלט?</p>
+      <p class="quiz-q">ברשת אחרת שגיאת האימון יורדת כל הזמן, ושגיאת האימות לפי <span dir="ltr">epoch</span> היא: 0 → 0.30, 100 → 0.15, 200 → 0.12, 300 → 0.14, 400 → 0.18. איפה הכי נכון לעצור את האימון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו רק הטעות, 1 − 0.672. צריך לכפול גם ב-out·(1 − out).">0.328</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 0.328·0.672·(1 − 0.672) = 0.0723.">0.0723</button></li>
-        <li><button data-feedback="0.672 הוא הפלט עצמו, לא התיקון.">0.672</button></li>
-        <li><button data-feedback="0.009 הוא התיקון של נוירון בשכבה החבויה השנייה, לא של נוירון הפלט.">0.009</button></li>
+        <li><button data-feedback="שגיאת האימון הנמוכה ביותר לא אומרת כלום על נתונים חדשים. ב-400 שגיאת האימות כבר עלתה, כלומר הרשת משננת.">ב-<span dir="ltr">epoch</span> 400, כי שם שגיאת האימון הכי נמוכה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שגיאת האימות היא המדד לאיכות על נתונים שלא נראו. היא הכי נמוכה ב-200 ומשם עולה, וזו תחילת התאמת-היתר.">ב-<span dir="ltr">epoch</span> 200, כי שם שגיאת האימות הכי נמוכה</button></li>
+        <li><button data-feedback="ב-100 הרשת עוד משתפרת על נתוני האימות (0.15 ואז 0.12). עוצרים כשהיא מפסיקה להשתפר שם.">ב-<span dir="ltr">epoch</span> 100, כדי לא להסתכן</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף השגיאה של WEKA, מאז epoch 200 שגיאת האימות נשארת 0.11 ושגיאת האימון ממשיכה לרדת. מה זה מסמן?</p>
+      <p class="quiz-q">בהרצת ה-<span dir="ltr">WEKA</span> על נתוני בלוטת התריס, עמית אומר: &quot;93.8% נכון, אז הרשת מזהה היטב את ארבע המחלקות.&quot; מה מטריצת הבלבול מראה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. הרשת דווקא ממשיכה לשפר את האימון; הבעיה היא שהיא לא משתפרת על נתונים חדשים.">שהרשת הפסיקה ללמוד לגמרי</button></li>
-        <li><button data-correct="true" data-feedback="נכון. זה הדפוס של התאמת-יתר: הרשת מתחילה לשנן את נתוני האימון, וכדאי לעצור לפניו.">תחילת התאמת-יתר (overfitting)</button></li>
-        <li><button data-feedback="קצב הלמידה הוא 0.3 לאורך כל ההרצה; הדפוס הזה מתאר התאמת-יתר.">שקצב הלמידה גבוה מדי</button></li>
+        <li><button data-feedback="ROC Area ממוצע גבוה לא מציל מחלקה שהרשת לא חוזה אף פעם. במחלקה secondary ה-Recall הוא 0.">שהעמית צודק, כי גם ה-<span dir="ltr">ROC Area</span> הממוצע גבוה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. רוב הרשומות הן negative, אז הצלחה עליהן מרימה את האחוז הכללי. מחלקה d לא נחזית אף פעם (עמודה d כולה אפסים), ו-compensated נחזית נכון רק ב-74 מתוך 194.">שרוב הרשומות שייכות למחלקה אחת, ומחלקה קטנה אחת לא נחזית אף פעם</button></li>
+        <li><button data-feedback="אין ברשת סימן לכך. העמודה d ריקה כי הרשת אף פעם לא בוחרת בה, ולא כי חסרים לה נוירוני פלט: יש ארבעה, אחד לכל מחלקה.">שלרשת חסר נוירון פלט אחד</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה היו ערכי ברירת המחדל של WEKA שהמרצה השתמשה בהם?</p>
+      <p class="quiz-q">הערכים הרצויים בפלט של רשת הם בין −1 ל-1, אבל בנוירון הפלט שמו סיגמואיד. מה הבעיה, ומה התיקון שמתאים לפרק?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. -L 0.3, -M 0.2, -N 500, וגודל מנה 100.">קצב למידה 0.3, מומנטום 0.2, 500 epochs, מנה של 100</button></li>
-        <li><button data-feedback="לא. קצב הלמידה היה 0.3 ומספר ה-epochs 500.">קצב למידה 0.5, 100 epochs</button></li>
-        <li><button data-feedback="לא. 0.2 הוא המומנטום, וקצב הלמידה היה 0.3; גודל המנה 100.">קצב למידה 0.2, מנה של 500</button></li>
+        <li><button data-feedback="ReLU לא מחזירה ערכים שליליים בכלל (max(0, x)), אז היא לא פותרת את הבעיה של הטווח.">אין בעיה; אם רוצים, אפשר להחליף ל-<span dir="ltr">ReLU</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. סיגמואיד מוציא רק ערכים בין 0 ל-1, אז לא יגיע אף פעם לערכים שליליים, והשגיאה בדוגמאות האלה לא תרד. tanh נועדה בדיוק לטווח −1 עד 1, והיא גזירה (g' = 1 − g²).">סיגמואיד לא יוצא שלילי; <span dir="ltr">tanh</span> מכסה את הטווח מ-−1 עד 1</button></li>
+        <li><button data-feedback="פונקציית הסף לא גזירה, ולכן אי אפשר ללמוד איתה ב-back-propagation. הבעיה כאן היא הטווח, והפתרון tanh.">צריך לחזור לפונקציית הסף של הפרספטרון</button></li>
       </ul>
     </div>
 

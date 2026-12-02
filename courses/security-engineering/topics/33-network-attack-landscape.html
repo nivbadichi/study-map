@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפת התקיפות ברשת: מודל איום ושכבות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="33-network-attack-landscape">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: גלישה אחת, הרבה תחנות בדרך</h2>
+    <p>
+      פותחים את המחשב בבית קפה ונכנסים לפייסבוק. נראה כמו פעולה אחת, אבל ברקע המחשב מדבר עם כמה וכמה שרתים:
+      הוא מבקש כתובת ברשת, מברר מי הנתב, שואל איפה נמצא פייסבוק, פותח חיבור ורק אז מוריד את הדף.
+      כל אחת מהשיחות האלה היא הזדמנות לתוקף להיכנס באמצע.
+    </p>
+    <p>
+      המצגת פותחת בשלוש המטרות של אבטחה, אותן מטרות שראינו בתחילת הקורס, והפעם מול הרשת:
+    </p>
+    <ul>
+      <li><span class="term" data-term="confidentiality">סודיות</span> (<span dir="ltr">Confidentiality</span>): אף אחד בדרך לא קורא את מה ששלחנו.</li>
+      <li><span class="term" data-term="integrity">שלמות</span> (<span dir="ltr">Integrity</span>): אף אחד בדרך לא משנה את מה ששלחנו.</li>
+      <li><span class="term" data-term="availability">זמינות</span> (<span dir="ltr">Availability</span>): השירות עונה כשאנחנו פונים אליו.</li>
+    </ul>
+    <p>
+      הפרק הזה הוא המפה של כל יחידת תקיפות הרשת: נעבור על השלבים של הגלישה, ונסמן בכל שלב איזו תקיפה אפשרית בו.
+      הפרקים הבאים מפרטים כל תקיפה.
+    </p>
+    <aside class="callout callout-key">
+      <p>כל פרוטוקול שהמחשב משתמש בו בדרך לאתר הוא נקודת כניסה אפשרית לתוקף. כדי להבין את התקיפות, צריך קודם להבין את סדר השיחות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מודל האיום: ארבעה דברים שתוקף ברשת יכול לעשות</h2>
+    <p>
+      <span class="term" data-term="threat-model">מודל איום</span> (<span dir="ltr">Threat Model</span>) אומר ממה אנחנו מתגוננים: מה התוקף מסוגל לעשות.
+      בשקף יש ארבע יכולות, מהחלשה לחזקה:
+    </p>
+    <table>
+      <thead><tr><th>היכולת (כמו בשקף)</th><th>מה התוקף עושה</th><th>באיזו מטרה הוא פוגע</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="eavesdropping">האזנה</span> (<span dir="ltr">Eavesdropping</span>)</td><td>רק מקשיב לתעבורה ורושם אותה</td><td>סודיות</td></tr>
+        <tr><td><span class="term" data-term="packet-injection">הזרקת חבילות</span> (<span dir="ltr">Packet injection</span>)</td><td>שולח לרשת חבילות משלו, למשל חבילות שנראות כאילו באו ממישהו אחר</td><td>שלמות, ולפעמים זמינות</td></tr>
+        <tr><td><span class="term" data-term="mitm">האדם שבתווך</span> (<span dir="ltr">Man in the Middle</span>, <span dir="ltr">MitM</span>)</td><td>יושב בין שני הצדדים: כל התעבורה עוברת דרכו, והוא יכול לקרוא, לשנות, להוסיף או לזרוק חבילות</td><td>סודיות ושלמות</td></tr>
+        <tr><td><span class="term" data-term="dos">מניעת שירות</span> (<span dir="ltr">D.O.S</span>, <span dir="ltr">Denial of Service</span>)</td><td>מונע מהשירות לענות למשתמשים אמיתיים</td><td>זמינות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      ההבדל בין מאזין לבין אדם שבתווך חוזר לאורך כל היחידה. מאזין רואה, אבל לא נוגע.
+      אדם שבתווך שולט במה שעובר, ולכן הוא מסוכן הרבה יותר. בפרק על
+      <a href="34-link-layer-attacks.html">שכבת הקו</a> נראה את שני הסוגים זה לצד זה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב <span dir="ltr">Eavedroping</span>. הכתיב הנכון הוא <span dir="ltr">Eavesdropping</span> (האזנת סתר).</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        "מהן הפוזיציות שבהן התוקף יכול למקם את עצמו ברשת?" נשאל במבחן התרגול מועד ב 2024 (שאלה 2) ובמבחן התרגול לדוגמה (שאלה 6), ומופיע ברשימת שאלות התרגול (שאלה 3).
+        בפתרון שבקבצים של המבחנים יש שלוש פוזיציות: מאזין, מחדיר חבילות ואדם שבתווך, ומחדיר החבילות הוא זה שיכול לבצע מניעת שירות.
+        ברשימת המושגים מופיעים גם <span dir="ltr">Mitm</span> ו-<span dir="ltr">Ease-injection-mitm</span> (כנראה: <span dir="ltr">Eavesdrop, injection, MitM</span>).
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 3, 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. השכבות: איפה כל פרוטוקול יושב</h2>
+    <p>
+      תקשורת ברשת בנויה בשכבות. כל שכבה פותרת בעיה אחת ומשתמשת בשירות של השכבה שמתחתיה.
+      כשמחשב שולח מידע, כל שכבה עוטפת אותו בכותרת משלה, ובצד השני כל שכבה מסירה את הכותרת שלה.
+      המצגת מראה את <span class="term" data-term="osi-model">מודל שבע השכבות של ISO</span> (<span dir="ltr">ISO 7 Layer model</span>):
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/33-network-attack-landscape/osi-layers.png" alt="שתי מכונות, Machine 01 ו-Machine 02, ובכל אחת שבע שכבות מלמעלה למטה: Application, Presentation, Session, Transport, Network, Data Link (MAC), Physical. ליד כל שכבה חבילת DATA שעוטפים אותה, והחיבור הפיזי בין המכונות בתחתית" loading="lazy">
+      <figcaption>מודל שבע השכבות: כל שכבה מדברת עם השכבה המקבילה בצד השני · <span dir="ltr">n1-network.pdf</span>, עמ׳ 4</figcaption>
+    </figure>
+    <p>
+      בפועל באינטרנט משתמשים ב<span class="term" data-term="tcp-ip-model">מודל של ארבע שכבות</span> (<span dir="ltr">TCP/IP Model</span>, ובשקף: <span dir="ltr">Internet Protocol Suite</span>).
+      הטבלה בשקף מראה איזה פרוטוקול שייך לאיזו שכבה. אלה הפרוטוקולים שנפגוש ביחידה:
+    </p>
+    <table>
+      <thead><tr><th>שכבה</th><th>פרוטוקולים מהטבלה בשקף (חלקי)</th></tr></thead>
+      <tbody>
+        <tr><td>אפליקציה (<span dir="ltr">Application Layer</span>)</td><td><span dir="ltr">BGP, DHCP, DNS, FTP, HTTP, NTP, SSH, TLS/SSL</span></td></tr>
+        <tr><td>תעבורה (<span dir="ltr">Transport Layer</span>)</td><td><span dir="ltr">TCP, UDP, DCCP, SCTP</span></td></tr>
+        <tr><td>אינטרנט (<span dir="ltr">Internet Layer</span>)</td><td><span dir="ltr">IP (IPv4, IPv6), ICMP, IGMP, IPsec</span></td></tr>
+        <tr><td>קו (<span dir="ltr">Link Layer</span>)</td><td><span dir="ltr">ARP, NDP, OSPF, PPP, Media Access Control (Ethernet, DSL, ISDN, FDDI)</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>
+        שימו לב: לפי הטבלה הזו <span dir="ltr">DHCP</span>, <span dir="ltr">DNS</span> ו-<span dir="ltr">BGP</span> הם פרוטוקולים של שכבת האפליקציה,
+        למרות שבהמשך המצגת הם מופיעים תחת הכותרת "<span dir="ltr">IP layer</span>". נחזור לזה בפרק על
+        <a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a>.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 4–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. התמונה הגדולה: חמישה שלבים עד פייסבוק</h2>
+    <p>
+      השקף "<span dir="ltr">Big Picture</span>" מסדר את הגלישה לפייסבוק בחמישה שלבים. בכל שלב רשום איזה פרוטוקול רץ, ומעל איזה פרוטוקול:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/33-network-attack-landscape/big-picture.png" alt="תרשים Big Picture: Join a WLAN; Get an IP address דרך IP, UDP ו-DHCP; Get MAC Address for IP of router, DNS etc. דרך ARP; Get IP of www.facebook.com דרך IP, UDP ו-DNS; Connect to Facebook דרך IP, TCP, HTTP(S) ו-Session, שממנו יוצאים Javascript, High level Comm ו-HTML. בצד טבלת Internet Protocol Suite לפי ארבע שכבות" loading="lazy">
+      <figcaption>חמשת השלבים של כניסה לפייסבוק, וטבלת הפרוטוקולים לפי שכבה · <span dir="ltr">n1-network.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <ol>
+      <li><strong>מצטרפים לרשת האלחוטית</strong> (<span dir="ltr">Join a WLAN</span>).</li>
+      <li><strong>מקבלים כתובת IP</strong>: בעזרת <span class="term" data-term="dhcp">DHCP</span>, שרץ מעל <span dir="ltr">UDP</span> מעל <span dir="ltr">IP</span>.</li>
+      <li><strong>מבררים את כתובת ה-MAC של הנתב</strong> (ושל שרת ה-DNS ועוד): בעזרת <span class="term" data-term="arp">ARP</span>.</li>
+      <li><strong>מבררים את כתובת ה-IP של <span dir="ltr">www.facebook.com</span></strong>: בעזרת <span class="term" data-term="dns">DNS</span>, מעל <span dir="ltr">UDP</span> מעל <span dir="ltr">IP</span>.</li>
+      <li><strong>מתחברים לפייסבוק</strong>: <span dir="ltr">TCP</span> מעל <span dir="ltr">IP</span>, מעליו <span dir="ltr">HTTP(S)</span>, ומעליו מושב (<span dir="ltr">Session</span>) שבתוכו רצים <span dir="ltr">JavaScript</span>, תקשורת ברמה גבוהה ו-<span dir="ltr">HTML</span>.</li>
+    </ol>
+    <p>
+      למה דווקא בסדר הזה? כל שלב צריך את התוצאה של הקודם. בלי כתובת IP אי אפשר לדבר עם אף אחד. כדי לשלוח חבילה לנתב ברשת המקומית צריך את כתובת ה-MAC שלו.
+      כדי לפנות לפייסבוק צריך את כתובת ה-IP שלו, ואותה מקבלים מ-DNS. ורק עם הכתובת אפשר לפתוח חיבור <span dir="ltr">TCP</span> ולבקש את הדף.
+    </p>
+    <aside class="callout callout-exam">
+      <p>
+        במבחן התרגול מועד א 2024 (שאלה 3): "נכנסתי לשנקר והתחברתי לשרת של google". מסבירים אילו חבילות יוצאות ונכנסות ובאיזה סדר, עם
+        <span dir="ltr">DHCP, ARP, HTTP, DNS</span> ולחיצת היד של <span dir="ltr">TCP</span>, ואז מדגימים איך תוקף יכול לתקוף כל אחד מהם.
+        הסדר הוא בדיוק חמשת השלבים כאן, והתקיפות הן המפה שבסעיף 6.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. כך זה נראה על הקו: הקלטה אמיתית</h2>
+    <p>
+      המצגת מראה הקלטה של התעבורה (בתוכנה שמציגה כל חבילה בשורה). הנה השורות החשובות, שלב אחרי שלב.
+    </p>
+    <p><strong>הצטרפות לרשת</strong> (עמ׳ 6). המחשב עדיין בלי כתובת, ולכן הוא שולח בקשת <span dir="ltr">DHCP</span> מהכתובת <span dir="ltr">0.0.0.0</span> לכל הרשת (<span dir="ltr">255.255.255.255</span>), ושרת ה-<span dir="ltr">DHCP</span> מאשר:</p>
+<pre><code>0.0.0.0        -> 255.255.255.255  DHCP  DHCP Request - Transaction ID 0x34c277d5
+10.27.152.5    -> 10.27.152.168    DHCP  DHCP ACK     - Transaction ID 0x34c277d5
+Broadcast                          ARP   Who has 10.27.152.1?  Tell 10.27.152.168
+                                   ARP   10.27.152.1 is at 00:04:75:f6:ab:8e</code></pre>
+    <p>
+      התוצאה בשקף: הכתובת של המחשב היא <span dir="ltr">10.27.152.168</span>, והנתב (<span dir="ltr">Gateway</span>) הוא <span dir="ltr">10.27.152.1</span>.
+      שאלת ה-<span dir="ltr">ARP</span> "מי זה <span dir="ltr">10.27.152.1</span>?" נשלחת לכולם, והתשובה נותנת את כתובת ה-MAC של הנתב.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/33-network-attack-landscape/join-wifi.png" alt="הקלטת תעבורה בשקף Join WiFi network: שורות DHCP Request ו-DHCP ACK עם Transaction ID 0x34c277d5, ושורות ARP: Who has 10.27.152.1? Tell 10.27.152.168 ו-10.27.152.1 is at 00:04:75:f6:ab:8e. בראש השקף: Own IP 10.27.152.168, Gateway 10.27.152.1" loading="lazy">
+      <figcaption>הצטרפות לרשת: <span dir="ltr">DHCP</span> נותן כתובת, ו-<span dir="ltr">ARP</span> מוצא את הנתב · <span dir="ltr">n1-network.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p><strong>איפה פייסבוק?</strong> (עמ׳ 7). שאלת <span dir="ltr">DNS</span> לשרת השמות, ומיד אחריה לחיצת היד של <span dir="ltr">TCP</span> ובקשת הדף:</p>
+<pre><code>10.27.152.168 -> 129.27.142.23   DNS   Standard query A www.facebook.com
+129.27.142.23 -> 10.27.152.168   DNS   Standard query response A 66.220.158.32
+10.27.152.168 -> 66.220.158.32   TCP   58738 > http [SYN] Seq=0
+66.220.158.32 -> 10.27.152.168   TCP   http > 58738 [SYN, ACK] Seq=0 Ack=1
+10.27.152.168 -> 66.220.158.32   TCP   58738 > http [ACK] Seq=1 Ack=1
+10.27.152.168 -> 66.220.158.32   HTTP  GET / HTTP/1.1</code></pre>
+    <p>
+      <strong>התחברות</strong> (עמ׳ 8). הדף הראשי עובר ב-<span dir="ltr">HTTP</span> רגיל, וההתחברות עוברת ל-<span dir="ltr">HTTPS</span>:
+      חיבור <span dir="ltr">TCP</span> חדש לפורט <span dir="ltr">https</span>, ואחריו הודעות <span class="term" data-term="tls">TLS</span>:
+      <span dir="ltr">Client Hello, Server Hello, Certificate, Client Key Exchange, Change Cipher Spec, Encrypted Handshake Message</span>,
+      ומשם רק <span dir="ltr">Application Data</span>, כלומר מידע מוצפן.
+    </p>
+    <p>
+      <strong>פרסום פוסט</strong> (עמ׳ 9). מעל <span dir="ltr">HTTP(S)</span> נבנה מושב (<span dir="ltr">Session</span>), ובתוכו <span dir="ltr">JavaScript</span>, תקשורת ברמה גבוהה ו-<span dir="ltr">HTML</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>עד שלב ה-<span dir="ltr">HTTPS</span>, כל מה שעבר (<span dir="ltr">DHCP, ARP, DNS</span>, לחיצת היד, <span dir="ltr">HTTP</span>) עבר גלוי ובלי שום הוכחה מי שלח אותו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 6–9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מפת התקיפות: מי נכנס באיזה שלב</h2>
+    <p>
+      השקף "<span dir="ltr">Attacks</span>" מצייר את הדרך מהבלוגר, דרך הרשת האלחוטית (<span dir="ltr">WLAN</span>), נקודת הגישה, ספקית האינטרנט (<span dir="ltr">ISP</span>) והאינטרנט,
+      עד שרת ה-<span dir="ltr">DNS</span> ושרת פייסבוק. תוקף יושב גם ברשת המקומית וגם מעבר לספקית. ליד הציור חמש תקיפות:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/33-network-attack-landscape/attacks-map.png" alt="תרשים Attacks: Blogger ו-Attacker בתוך WLAN, Access Point/Router, ISP, Internet, DNS ו-Facebook Server, ותוקף נוסף ליד ה-ISP. חמש תוויות: Capture HTTP Session; Fake HTTPS certificate, make user accept it; Poison ARP cache, make traffic flow through attacker; Fake DNS Reply, bring user to another domain for account data phishing; Fake Access Point" loading="lazy">
+      <figcaption>חמש תקיפות על הדרך לפייסבוק · <span dir="ltr">n1-network.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>התקיפה (כמו בשקף)</th><th>מה התוקף משיג</th><th>איפה לומדים</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Fake Access Point</span></td><td>נקודת גישה מזויפת: הקורבן מתחבר לרשת של התוקף, וכל התעבורה שלו עוברת דרכו</td><td>מוזכר רק במפה</td></tr>
+        <tr><td><span dir="ltr">Poison ARP cache, make traffic flow through attacker</span></td><td>הקורבן חושב שהתוקף הוא הנתב, והתעבורה זורמת דרך התוקף</td><td><a href="34-link-layer-attacks.html">תקיפות בשכבת הקו</a></td></tr>
+        <tr><td><span dir="ltr">Fake DNS Reply, bring user to another domain for account data phishing</span></td><td>תשובת <span dir="ltr">DNS</span> מזויפת שולחת את המשתמש לשרת אחר, שם גונבים את פרטי החשבון שלו (פישינג)</td><td><a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a></td></tr>
+        <tr><td><span dir="ltr">Capture HTTP Session</span></td><td>מי שרואה את התעבורה הגלויה לוקח את המושב של המשתמש</td><td>יחידת אבטחת הווב</td></tr>
+        <tr><td><span dir="ltr">Fake HTTPS certificate, make user accept it</span></td><td><span class="term" data-term="certificate">תעודה</span> מזויפת, כדי לשבת באמצע גם כשהחיבור מוצפן</td><td>יחידת <span dir="ltr">TLS</span> ותעודות</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>
+        כמעט כל תקיפה במפה נועדה לאותו דבר: להפוך את התוקף לאדם שבתווך. ההבדל הוא רק באיזה שלב של הגלישה הוא משקר.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בבית קפה תוקף רק מקליט את כל התעבורה ולא שולח אף חבילה. משתמש נכנס לאתר ב-<span dir="ltr">HTTP</span> רגיל ומקליד סיסמה. באיזו מטרה של אבטחה התוקף כבר פגע?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מאזין רואה ולא נוגע: הוא קרא משהו שלא נועד לו. הוא לא שינה אף חבילה ולא עצר את השירות.">סודיות</button></li>
+        <li><button data-feedback="שלמות נפגעת כשמשנים את מה שנשלח, והתוקף לא שינה כלום. מה שיקרה אם ישתמש בסיסמה אחר כך הוא עניין אחר; ההאזנה עצמה פוגעת בסודיות.">שלמות, כי עכשיו יש לו את הסיסמה</button></li>
+        <li><button data-feedback="מאזין לא שולח חבילות ולא מעמיס על אף אחד. השירות עונה כרגיל.">זמינות, כי ההקלטה מאטה את הרשת</button></li>
+        <li><button data-feedback="לא צריך לשלוח כלום כדי לפגוע בסודיות. מספיק לקרוא.">באף אחת, כי הוא לא שלח כלום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף שולח לנתב של בית הקפה זרם עצום של חבילות משלו, עד שהנתב מפסיק לענות ללקוחות. איזו יכולת ממודל האיום הוא מפעיל, ובאיזו מטרה הוא פוגע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא לא מקשיב, הוא שולח. והמטרה שלו היא שהשירות לא יענה, לא לקרוא משהו.">האזנה, ופגיעה בסודיות</button></li>
+        <li><button data-feedback="כדי להיות אדם שבתווך התעבורה של אחרים צריכה לעבור דרכו. כאן הוא רק מציף מבחוץ ולא נוגע בחבילות של אחרים.">אדם שבתווך, ופגיעה בשלמות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הוא מכניס לרשת חבילות משלו, והתוצאה היא שמשתמשים אמיתיים לא מקבלים שירות: מניעת שירות, פגיעה בזמינות.">הזרקת חבילות, ופגיעה בזמינות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מחשב בבית הקפה קיבל בתשובת <span dir="ltr">ARP</span> את כתובת ה-MAC של התוקף במקום זו של הנתב. כל השאר נכון: כתובת ה-IP שלו, כתובת הנתב ושרת ה-<span dir="ltr">DNS</span>. אילו שלבים מהמשך הגלישה יעברו דרך התוקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הטעות לא נשארת ב-ARP. כל חבילה שיוצאת מהרשת המקומית נשלחת לכתובת ה-MAC של הנתב, וזו עכשיו כתובת של התוקף.">רק שאלות ARP נוספות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כדי לשלוח חבילה החוצה המחשב צריך את ה-MAC של הנתב. כתובות ה-IP נכונות, אבל המסגרות נשלחות לתוקף, והוא הופך לאדם שבתווך בכל השלבים שאחרי.">גם שאלת ה-DNS וגם החיבור לפייסבוק, כי שתיהן יוצאות מהרשת דרך הנתב</button></li>
+        <li><button data-feedback="ברשת המקומית מסגרת נשלחת לפי כתובת MAC, לא לפי IP. כתובת IP נכונה לא עוזרת כשהמסגרת הולכת ל-MAC הלא נכון.">כלום, כי כתובות ה-IP נכונות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהקלטה, בקשת ה-<span dir="ltr">DHCP</span> יוצאת מ-<span dir="ltr">0.0.0.0</span> אל <span dir="ltr">255.255.255.255</span>. למה תוקף שמחובר לאותה רשת אלחוטית יכול לענות עליה, אולי עוד לפני השרת האמיתי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא לא צריך לדעת אותו מראש: הבקשה מגיעה גם אליו, וה-Transaction ID כתוב בתוכה.">כי הוא יודע את ה-<span dir="ltr">Transaction ID</span> מראש</button></li>
+        <li><button data-feedback="הכתובת שלו לא קשורה לזה. מה שמאפשר את זה הוא שהבקשה נשלחת לכולם ושאין שום הוכחה מי ענה.">כי הוא קיבל כתובת IP לפני כולם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. למחשב עוד אין כתובת והוא לא יודע מי השרת, אז הוא שואל את כל הרשת. כל מי שברשת שומע את השאלה, ועד שלב ה-HTTPS שום דבר לא מוכיח מי שלח את התשובה.">כי הבקשה משודרת לכל הרשת, ואין בתשובה שום הוכחה מי שלח אותה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">משתמשת מקלידה בדפדפן ישירות את כתובת ה-IP של הבנק, בלי שם. איזו תקיפה מהמפה כבר לא תעבוד עליה, ואיזו עדיין כן?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בלי שם אין שאלת DNS, אז אין מה לזייף. אבל החבילות עדיין יוצאות דרך הנתב ברשת המקומית, ומי שהרעיל את ה-ARP יושב בדרך.">תשובת DNS מזויפת לא תעבוד, אבל הרעלת ARP עדיין תעביר את התעבורה דרך התוקף</button></li>
+        <li><button data-feedback="היא דילגה רק על שלב ה-DNS. שלב ה-ARP נחוץ תמיד כדי לשלוח חבילה החוצה.">שתיהן לא יעבדו, כי היא דילגה על כל השלבים</button></li>
+        <li><button data-feedback="הפוך. בלי שם אין שאלת DNS לזייף, ואילו ARP נחוץ בכל מקרה כדי להגיע לנתב.">הרעלת ARP לא תעבוד, אבל תשובת DNS מזויפת כן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">משתמש מתחבר לאתר ב-<span dir="ltr">HTTPS</span>, הדפדפן מזהיר שהתעודה לא תקינה, והוא לוחץ "המשך בכל זאת". מה זה אומר לפי מפת התקיפות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החיבור מוצפן, אבל ייתכן שהוא מוצפן אל התוקף. זה בדיוק מה שהתעודה נועדה למנוע.">כלום: החיבור עדיין מוצפן, ולכן בטוח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במפה: Fake HTTPS certificate, make user accept it. המשתמש עשה בעצמו את החלק של make user accept it, והתוקף יכול לשבת באמצע ולקרוא.">ייתכן שהוא קיבל תעודה מזויפת, והתוקף יושב באמצע וקורא למרות ההצפנה</button></li>
+        <li><button data-feedback="האזהרה היא על התעודה, בשלב ה-HTTPS. היא לא אומרת מה קרה בשלבים שלפניו.">התוקף הרעיל את ה-DHCP</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף יושב מעבר לספקית האינטרנט, רחוק מבית הקפה. איזו תקיפה מהמפה הוא לא יכול לבצע משם על המשתמשים בבית הקפה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שאלת ה-DNS יוצאת לאינטרנט, אל שרת שמות רחוק, ולכן תוקף שנמצא מחוץ לרשת המקומית יכול לנסות לענות עליה.">תשובת DNS מזויפת</button></li>
+        <li><button data-feedback="התעודה מוצגת בחיבור עצמו, והחיבור עובר באינטרנט. מקום רחוק לא מונע את זה, אם התעבורה עוברת דרכו.">תעודת HTTPS מזויפת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ARP הוא פרוטוקול של שכבת הקו, והוא פועל בתוך הרשת המקומית: השאלה על כתובת ה-MAC של הנתב משודרת רק לכולם בבית הקפה. מי שלא נמצא שם לא שומע אותה ולא יכול לענות.">הרעלת ARP</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 2–10</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

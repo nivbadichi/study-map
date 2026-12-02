@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פונקציות גיבוב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="22-hash-functions-intro">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: טביעת אצבע קצרה להודעה ארוכה</h2>
+    <p>
+      עד עכשיו בקורס עסקנו בסודיות: איך מסתירים הודעה מתוקף. מהפרק הזה נעבור לשאלה אחרת: איך יודעים שהודעה <strong>לא שונתה</strong> בדרך.
+      הכלי הראשון לזה הוא <span class="term" data-term="hash-function">פונקציית גיבוב</span> (<span dir="ltr">Hash Function</span>), שמסמנים <span dir="ltr">H</span>.
+    </p>
+    <p>
+      פונקציית גיבוב מקבלת הודעה <span dir="ltr">M</span> בכל אורך ומחזירה תג (<span dir="ltr">Tag</span>) קצר באורך קבוע, <span dir="ltr">T = H(M)</span>.
+      אפשר לחשוב על התג כעל טביעת אצבע של ההודעה: קטן, אבל מייצג אותה.
+    </p>
+    <p>הדוגמה בשקף מראה איך משתמשים בזה, בארבעה צעדים:</p>
+    <ol>
+      <li>אליס מחשבת <span dir="ltr">T = H(M)</span>.</li>
+      <li>אליס שולחת את <span dir="ltr">M</span> לבוב בערוץ לא מאובטח, שאיב (<span dir="ltr">Eve</span>) שולטת בו.</li>
+      <li>בנפרד, אליס שולחת את <span dir="ltr">T</span> לבוב בערוץ מאובטח.</li>
+      <li>בוב מחשב בעצמו <span dir="ltr">T′ = H(M)</span> ובודק ש-<span dir="ltr">T′ = T</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/22-hash-functions-intro/hash-check-flow.png" alt="אליס מחשבת T = H(M), שולחת את M בערוץ שאיב שולטת בו ואת T בערוץ מאובטח נפרד, ובוב מחשב T′ = H(M) ובודק שהוא שווה ל-T" loading="lazy">
+      <figcaption>בדיקת שלמות בעזרת גיבוב: ההודעה בערוץ פתוח, התג בערוץ מאובטח · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <p>
+      למה זה עובד? ההודעה הארוכה עוברת בערוץ שהתוקף שולט בו, אבל התג הקצר עובר בערוץ שהוא לא יכול לשנות.
+      אם איב משנה את <span dir="ltr">M</span>, בוב יקבל גיבוב אחר, והבדיקה תיכשל. בתנאי אחד: שאיב לא יכולה למצוא הודעה אחרת עם אותו גיבוב. על התנאי הזה כל הפרק.
+    </p>
+    <aside class="callout callout-key">
+      <p>פונקציית גיבוב הופכת הודעה ארוכה לתג קצר באורך קבוע. היא מאפשרת לבדוק שהודעה לא שונתה, כל עוד את התג עצמו התוקף לא יכול לשנות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 1, 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. למה משתמשים בגיבוב</h2>
+    <p>השקף מונה שש דוגמאות לשימוש בפונקציות גיבוב:</p>
+    <table>
+      <thead><tr><th>שימוש</th><th>מה הגיבוב עושה שם</th></tr></thead>
+      <tbody>
+        <tr><td>הורדת קובץ עם סכום ביקורת (<span dir="ltr">checksum</span>)</td><td>בודקים שהקובץ שהורד הוא בדיוק הקובץ שפורסם</td></tr>
+        <tr><td>מזהה לקבצים ול-commits (כמו ב-<span dir="ltr">git</span>)</td><td>הגיבוב משמש שם קצר וייחודי לתוכן</td></tr>
+        <tr><td>זיהוי קבצים זהים</td><td>לחיסכון בכפילויות (<span dir="ltr">deduplication</span>) ולזיהוי שינויים</td></tr>
+        <tr><td>שרשור בלוקים בבלוקצ׳יין</td><td>קישור בין הבלוקים, ויחד עם הוכחת עבודה (<span dir="ltr">proof-of-work</span>) גם חותמת זמן</td></tr>
+        <tr><td>שמירה מאובטחת של סיסמאות התחברות</td><td>לפי השקף, זה דורש פונקציית גיבוב <strong>מיוחדת</strong> לסיסמאות</td></tr>
+        <tr><td>הכרזה על התחייבות (<span dir="ltr">commitment</span>)</td><td>מפרסמים היום את הגיבוב של משהו, וחושפים את התוכן עצמו רק מאוחר יותר</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בדוגמה של ההתחייבות השקף מוסיף בחיוך שזה "לא קשור להאשטגים": המילה <span dir="ltr">hash</span> היא אותה מילה, אבל אין קשר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. לא לבלבל עם…</h2>
+    <p>
+      המילה "גיבוב" משמשת בכמה הקשרים. בקורס הזה הכוונה לפונקציית גיבוב <strong>קריפטוגרפית</strong>, שעומדת מול תוקף.
+      השקף מבדיל אותה משלושה דברים דומים:
+    </p>
+    <table>
+      <thead><tr><th>מה</th><th>מה הוא עושה</th><th>במה הוא שונה</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>גיבוב סיסמאות או פונקציית גזירת מפתח (<span dir="ltr">Password Hash / Key Derivation Function</span>), למשל <span dir="ltr">PBKDF2</span></td>
+          <td>ממפה סיסמה לגיבוב סיסמה או למפתח</td>
+          <td>דרישות <strong>חזקות יותר</strong></td>
+        </tr>
+        <tr>
+          <td>גיבוב לא קריפטוגרפי (<span dir="ltr">Non-Cryptographic Hash</span>)</td>
+          <td>ממפה ערכים לערכים מפוזרים בערך באחידות, למשל אינדקס בטבלת גיבוב</td>
+          <td>דרישות אחרות, <strong>חלשות יותר</strong>, ואין תוקף</td>
+        </tr>
+        <tr>
+          <td>קודים לגילוי ולתיקון שגיאות וסכומי ביקורת, למשל <span class="term" data-term="crc"><span dir="ltr">CRC32</span></span></td>
+          <td>מתקנים שגיאות שידור <strong>מקריות</strong></td>
+          <td>אין תוקף; בדרך כלל קצרים יותר, ומבטיחים לגלות רק שינויים מסוימים, כמו היפוך ביט בודד</td>
+        </tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>
+        <span dir="ltr">CRC</span> הוא לא כלי אבטחה. הוא תוכנן נגד רעש, לא נגד מישהו שמשנה את ההודעה בכוונה.
+        נחזור לזה בפרק <a href="25-mac-definition.html">קוד אימות הודעה</a>, שם רואים שתוקף פשוט משנה את ההודעה ומחשב <span dir="ltr">CRC</span> חדש.
+      </p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס נשאל: "מהו <span dir="ltr">PBKDF2</span> ולמה הוא משמש?". מהשקף הזה: זו פונקציה שממפה סיסמה לגיבוב סיסמה או למפתח, עם דרישות חזקות יותר מגיבוב רגיל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שלוש דרישות הביטחון</h2>
+    <p>
+      מה בדיוק אסור שהתוקף יוכל לעשות? השקף מגדיר שלוש תכונות. ההבדל ביניהן הוא <strong>מה נותנים לתוקף</strong> ו<strong>מה הוא צריך למצוא</strong>.
+    </p>
+    <table>
+      <thead><tr><th>תכונה</th><th>נותנים לתוקף</th><th>אסור שיוכל למצוא</th><th>מחיר גנרי</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="preimage-resistance">עמידות למקור</span> (<span dir="ltr">Preimage resistance</span>)</td>
+          <td>תג <span dir="ltr">T</span></td>
+          <td>הודעה כלשהי <span dir="ltr">M</span> עם <span dir="ltr">T = H(M)</span></td>
+          <td>בערך <span dir="ltr">2<sup>t</sup></span> ניסיונות</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="second-preimage-resistance">עמידות למקור שני</span> (<span dir="ltr">Second preimage resistance</span>)</td>
+          <td>הודעה <span dir="ltr">M</span></td>
+          <td>הודעה שנייה <span dir="ltr">M′ ≠ M</span> עם <span dir="ltr">H(M′) = H(M)</span></td>
+          <td>בערך <span dir="ltr">2<sup>t</sup></span> ניסיונות</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="collision-resistance">עמידות להתנגשויות</span> (<span dir="ltr">Collision resistance</span>)</td>
+          <td>כלום</td>
+          <td>שתי הודעות שונות כלשהן <span dir="ltr">M, M′</span> עם <span dir="ltr">H(M′) = H(M)</span></td>
+          <td>בערך <span dir="ltr">2<sup>t/2</sup></span> ניסיונות (!)</td>
+        </tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/22-hash-functions-intro/three-properties.png" alt="שלוש תכונות הביטחון: עמידות למקור (בהינתן תג T, למצוא M עם T = H(M), בערך 2 בחזקת t), עמידות למקור שני (בהינתן M, למצוא M′ שונה עם אותו גיבוב, בערך 2 בחזקת t), עמידות להתנגשויות (למצוא שתי הודעות שונות עם אותו גיבוב, בערך 2 בחזקת t חלקי 2)" loading="lazy">
+      <figcaption>שלוש תכונות הביטחון של פונקציית גיבוב והמחיר הגנרי של כל אחת · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <p>
+      שימו לב לסימן הקריאה שבשקף ליד ההתנגשויות. בשתי התכונות הראשונות התוקף מקבל יעד קבוע ומנסה לפגוע בו, ולכן הוא צריך בערך <span dir="ltr">2<sup>t</sup></span> ניסיונות.
+      בהתנגשות הוא חופשי לבחור <strong>את שתי</strong> ההודעות, וזה הופך את המשימה לקלה בהרבה: רק <span dir="ltr">2<sup>t/2</sup></span>.
+      למה דווקא חצי מהחזקה? זה פרדוקס יום ההולדת, ונראה אותו בפרק <a href="23-collision-resistance-birthday.html">עמידות להתנגשויות ופרדוקס יום ההולדת</a>.
+    </p>
+    <aside class="callout callout-note">
+      <p>בשקף האות <span dir="ltr">t</span> לא מוגדרת. נראה שהכוונה לאורך התג בביטים: יש <span dir="ltr">2<sup>t</sup></span> תגים אפשריים, ולכן ניחוש עיוור פוגע בתג מסוים בערך אחרי <span dir="ltr">2<sup>t</sup></span> ניסיונות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מקור: נותנים תג, מחפשים הודעה. מקור שני: נותנים הודעה, מחפשים הודעה אחרת עם אותו גיבוב. התנגשות: לא נותנים כלום, מחפשים כל זוג. ההתנגשות היא הקלה ביותר לתוקף, <span dir="ltr">2<sup>t/2</sup></span> במקום <span dir="ltr">2<sup>t</sup></span>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס מופיע המושג "<span dir="ltr">Hash function</span>" (וגם "<span dir="ltr">Hash</span>" ברשימת המושגים). תשובה טובה מגדירה את הפונקציה ומונה את שלוש התכונות עם המחיר הגנרי של כל אחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. רמת ביטחון: כמה ביטים צריך</h2>
+    <p>
+      כדי להשוות בין שיטות, מודדים <span class="term" data-term="n-bit-security">ביטחון של n ביט</span> (<span dir="ltr">n-bit Security</span>):
+      תוקף יצטרך בערך <span dir="ltr">2<sup>n</sup></span> זמן חישוב כדי שיהיה לו סיכוי טוב לשבור את השיטה.
+    </p>
+    <ul>
+      <li><strong>ביטחון של 128 ביט</strong> נחשב לבחירה טובה לרוב השימושים. ולכן, לפי השקף, פלט הגיבוב צריך להיות <span dir="ltr">2 × 128 = 256</span> ביט, בגלל פרדוקס יום ההולדת.</li>
+      <li><strong>ביטחון של 256 ביט</strong> עדיף לשימושים מיוחדים, ולביטחון גבוה יותר מול מחשבים קוונטיים (<span dir="ltr">post-quantum</span>).</li>
+    </ul>
+    <p>
+      למה פי 2? כי ההתקפה הזולה ביותר על גיבוב של <span dir="ltr">t</span> ביט היא מציאת התנגשות, במחיר <span dir="ltr">2<sup>t/2</sup></span> (בלוק 4).
+      עם פלט של 256 ביט המחיר הוא <span dir="ltr">2<sup>128</sup></span>, כלומר בדיוק ביטחון של 128 ביט.
+    </p>
+    <aside class="callout callout-warn">
+      <p>השקף מזהיר: לפעמים רואים טענות ביטחון בכתיב <span dir="ltr">O</span> (<span dir="ltr">O-notation</span>). זו בדרך כלל לא טענה בעלת משמעות, כי הקבועים שמסתתרים בתוך ה-<span dir="ltr">O</span> יכולים לעשות הבדל גדול.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף כתוב שזמן החישוב נמדד ב"מספר הפעלות של הצופן" (<span dir="ltr">number of cipher evaluations</span>). בהקשר של גיבוב, המקבילה היא מספר החישובים של פונקציית הגיבוב.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אורך הגיבוב צריך להיות פי 2 מרמת הביטחון הרצויה: לביטחון של 128 ביט צריך פלט של 256 ביט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הפונקציות המתוקננות ומה TLS מקבל</h2>
+    <p>
+      ב-<span dir="ltr">TLS</span> משתמשים בפונקציות גיבוב לחתימות ולבניית קודי אימות (<span dir="ltr">MAC</span>).
+      הן מתוקננות על ידי <span dir="ltr">NIST</span>, נקראות <span class="term" data-term="sha"><span dir="ltr">SHA</span></span> (<span dir="ltr">Secure Hash Algorithm</span>),
+      ובנויות לפי תבנית <span dir="ltr">MD</span>, כלומר בניית <span dir="ltr">Merkle-Damgård</span> שנלמד בפרק <a href="24-merkle-damgard.html">בניית Merkle-Damgård ו-SHA</a>.
+    </p>
+    <table>
+      <thead><tr><th>משפחה</th><th>אורך גיבוב</th><th>ביטחון</th><th><span dir="ltr">TLS 1.2</span></th><th><span dir="ltr">TLS 1.3</span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">MD5</span></td><td>128 ביט</td><td>שבורה</td><td>נתמכת</td><td>לא נתמכת</td></tr>
+        <tr><td><span dir="ltr">SHA-1</span></td><td>160 ביט</td><td>שבורה</td><td>נתמכת</td><td>רק לתעודות ישנות (<span dir="ltr">legacy certificates</span>)</td></tr>
+        <tr><td rowspan="4"><span dir="ltr">SHA-2</span></td><td>224 ביט</td><td>112 ביט</td><td>נתמכת</td><td>לא נתמכת</td></tr>
+        <tr><td>256 ביט</td><td>128 ביט</td><td>נתמכת</td><td>נתמכת</td></tr>
+        <tr><td>384 ביט</td><td>192 ביט</td><td>נתמכת</td><td>נתמכת</td></tr>
+        <tr><td>512 ביט</td><td>256 ביט</td><td>נתמכת</td><td>נתמכת</td></tr>
+        <tr><td><span dir="ltr">SHA-3</span></td><td>*</td><td>*</td><td>עוד לא</td><td>עוד לא</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/22-hash-functions-intro/sha-table-tls.png" alt="טבלת פונקציות הגיבוב המתוקננות: MD5 ו-SHA-1 שבורות, ארבעה אורכים של SHA-2 עם רמת הביטחון של כל אחד, SHA-3 עוד לא, ותמיכה ב-TLS 1.2 וב-TLS 1.3 מסומנת בסימני וי ואיקס" loading="lazy">
+      <figcaption>פונקציות גיבוב מתוקננות ותמיכה בהן ב-<span dir="ltr">TLS 1.2</span> וב-<span dir="ltr">TLS 1.3</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <p>
+      הטבלה מאשרת את הכלל מבלוק 5: בכל שורה של <span dir="ltr">SHA-2</span> הביטחון הוא חצי מאורך הגיבוב.
+      ו-<span dir="ltr">TLS 1.3</span> השאיר רק את מה שנותן לפחות 128 ביט ביטחון; <span dir="ltr">SHA-1</span> נשארה רק לתעודות ישנות.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">MD5</span> ו-<span dir="ltr">SHA-1</span> שבורות. <span dir="ltr">SHA-256</span> נותנת 128 ביט ביטחון, וזו הבחירה הסבירה לרוב השימושים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה שולחת לבוב עדכון תוכנה בערוץ שאיב שולטת בו, ואת הגיבוב שלו בערוץ מאובטח נפרד. איב רואה את העדכון האמיתי ורוצה להחליף אותו בקובץ זדוני שיעבור את הבדיקה של בוב. איזו תכונה של פונקציית הגיבוב עומדת בדרכה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בהתנגשות התוקף בוחר בעצמו את שתי ההודעות. כאן הודעה אחת נקבעה על ידי החברה, ואיב רק מחפשת את השנייה. זו משימה קשה יותר, עם יעד קבוע.">עמידות להתנגשויות, כי היא מחפשת שתי הודעות עם אותו גיבוב</button></li>
+        <li><button data-feedback="קרוב, אבל במקור נותנים לתוקף רק תג. כאן איב מחזיקה גם את ההודעה המקורית עצמה, ולכן זו התכונה של מקור שני.">עמידות למקור, כי היא מחפשת הודעה שמתאימה לתג</button></li>
+        <li><button data-feedback="הערוץ המאובטח מונע מאיב לשנות את התג. אבל אם היא תמצא קובץ אחר עם אותו גיבוב, התג הישן יתאים גם לו. לכן צריך גם את תכונת הגיבוב.">שום תכונה: מספיק שהערוץ של הגיבוב מאובטח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההודעה המקורית קבועה ונתונה לה, וגם התג קבוע. היא צריכה M′ ≠ M עם H(M′) = H(M), ולכן המחיר הגנרי הוא בערך 2^t.">עמידות למקור שני: יש לה הודעה נתונה, והיא צריכה הודעה אחרת עם אותו גיבוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שני אתרים מפיצים את אותו קובץ. באתר א׳ הקובץ נמצא בשרת מראה (<span dir="ltr">mirror</span>) שתוקף שולט בו, והגיבוב שלו מפורסם באתר הרשמי, שהתוקף לא יכול לשנות. באתר ב׳ הקובץ והגיבוב נמצאים שניהם על שרת שהתוקף שולט בו. איפה בדיקת הגיבוב מגינה עליכם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גיבוב חזק לא עוזר באתר ב׳: התוקף לא צריך לשבור אותו. הוא פשוט מחשב את הגיבוב של הקובץ הזדוני ומפרסם אותו במקום הישן.">בשניהם, אם הגיבוב הוא <span dir="ltr">SHA-256</span></button></li>
+        <li><button data-feedback="זה בדיוק ההפך. כשהקובץ והגיבוב באותו מקום שהתוקף שולט בו, הוא מחליף את שניהם. ההגנה באה מכך שהתג מגיע ממקום שהתוקף לא יכול לשנות.">רק באתר ב׳, כי שם הקובץ והגיבוב מגיעים מאותו מקור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בדיקת גיבוב עובדת רק אם התוקף לא יכול לשנות את התג, כמו הערוץ המאובטח בדוגמה של השקף. באתר ב׳ התוקף מחליף גם את הקובץ וגם את הגיבוב, והבדיקה עוברת.">רק באתר א׳</button></li>
+        <li><button data-feedback="באתר א׳ התוקף צריך למצוא מקור שני לקובץ נתון, בערך 2^t ניסיונות. עם גיבוב באורך מספיק זה לא מעשי.">באף אחד, כי התוקף תמיד יכול למצוא קובץ אחר עם אותו גיבוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס מפרסמת היום את <span dir="ltr">H(x)</span>, כש-<span dir="ltr">x</span> היא התחזית שלה לתוצאת משחק, ותחשוף את <span dir="ltr">x</span> אחרי המשחק. אליס רוצה לרמות: להכין מראש שתי תחזיות שונות עם אותו גיבוב, ואחרי המשחק לחשוף את זו שהתבררה כנכונה. איזו תכונה של <span dir="ltr">H</span> מונעת ממנה את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="במקור שני ההודעה הראשונה נתונה מראש ואינה בשליטת התוקף. כאן אליס בוחרת את שתיהן בעצמה, ולכן זו התנגשות.">עמידות למקור שני</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אליס בוחרת בעצמה את שתי ההודעות, ואין לה יעד קבוע. זו בדיוק מציאת התנגשות, המשימה הזולה ביותר לתוקף, בערך 2^(t/2). לכן להתחייבות צריך גיבוב ארוך מספיק גם מול התנגשויות.">עמידות להתנגשויות</button></li>
+        <li><button data-feedback="עמידות למקור מונעת מאחרים לגלות את x מתוך H(x) לפני החשיפה. היא לא עוסקת בשתי הודעות עם אותו גיבוב.">עמידות למקור</button></li>
+        <li><button data-feedback="הפרסום המוקדם קובע את הגיבוב, לא את ההודעה. אם אליס מצאה מראש שתי תחזיות עם אותו גיבוב, היא יכולה לחשוף כל אחת מהן.">שום תכונה: אליס לא יכולה לרמות, כי הגיבוב פורסם לפני המשחק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כדי לחסוך מקום, מתכנן שומר רק את 128 הביטים הראשונים של הפלט של <span dir="ltr">SHA-256</span>, ומשתמש בהם כתג. כמה ביטחון נשאר לו מול התנגשויות, לפי המחיר הגנרי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="SHA-256 נותנת 128 ביט ביטחון כי הפלט שלה 256 ביט. אחרי הקיצוץ התג הוא 128 ביט, וההתקפה הגנרית עובדת על התג הזה.">128 ביט, כי <span dir="ltr">SHA-256</span> עצמה נותנת 128 ביט ביטחון</button></li>
+        <li><button data-feedback="ההתקפה הגנרית לא תלויה במבנה הפנימי. היא מגבבת הודעות ומחפשת שני תגים שווים, ובתג של 128 ביט זה עולה בערך 2^64.">256 ביט, כי החישוב הפנימי עדיין של <span dir="ltr">SHA-256</span></button></li>
+        <li><button data-feedback="זה חילוק ב-2 פעמיים. חצי מאורך התג נכנס לחזקה פעם אחת: 128/2 = 64.">בערך 32 ביט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המחיר הגנרי של התנגשות תלוי באורך התג שבודקים בפועל: t = 128, ולכן 2^(t/2) = 2^64. כמה חזקה הפונקציה הפנימית לא משנה, כי ההתקפה הגנרית לא מסתכלת בתוכה.">בערך 64 ביט: התנגשות בתג של 128 ביט עולה בערך 2<sup>64</sup></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לתוקף שתי משימות: (1) למצוא מקור לתג נתון של גיבוב באורך 160 ביט; (2) למצוא התנגשות כלשהי בגיבוב באורך 256 ביט. לפי המחירים הגנריים, איזו משימה זולה יותר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. במקור המחיר הוא 2^t עם t = 160. בהתנגשות המחיר הוא 2^(t/2) עם t = 256, כלומר 2^128. פלט ארוך יותר לא מבטיח משימה יקרה יותר, כי סוג ההתקפה משנה את החזקה.">משימה 2: בערך 2<sup>128</sup>, לעומת 2<sup>160</sup> במשימה 1</button></li>
+        <li><button data-feedback="אורך הפלט הוא רק חצי מהתמונה. במקור התוקף צריך לפגוע ביעד קבוע, בערך 2^160, וזה יקר יותר מ-2^128 של ההתנגשות.">משימה 1, כי הגיבוב שלה קצר יותר</button></li>
+        <li><button data-feedback="בהתנגשות אין גיבוב מסוים: התוקף חופשי לבחור את שתי ההודעות, ולכן המחיר הוא חצי מהחזקה.">הן עולות אותו דבר, כי בשתיהן מחפשים הודעה עם גיבוב מסוים</button></li>
+        <li><button data-feedback="2^256 הוא המחיר של פגיעה ביעד קבוע בגיבוב של 256 ביט. להתנגשות המחיר הוא 2^(256/2) = 2^128.">משימה 1, כי משימה 2 עולה 2<sup>256</sup></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">פרוטוקול מצרף לכל הודעה ערך <span dir="ltr">CRC32</span> כדי "לגלות שינויים". תוקף באמצע הדרך משנה את סכום ההעברה בהודעה. מה הדבר הפשוט ביותר שהוא יעשה כדי שהבדיקה בצד השני תעבור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא לא צריך להתאים לערך הישן. ה-CRC עובר באותו ערוץ שהוא שולט בו, אז הוא מחליף אותו בערך החדש.">ינסה בערך 2<sup>32</sup> הודעות עד שימצא אחת עם אותו ערך <span dir="ltr">CRC</span></button></li>
+        <li><button data-feedback="CRC מבטיח לגלות שינויים מסוימים שנובעים מרעש, כמו היפוך ביט בודד, כשאף אחד לא מתקן את הערך. תוקף מחשב CRC מחדש, ואז אין מה לגלות.">הוא לא יוכל, כי <span dir="ltr">CRC</span> מגלה כל היפוך ביט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. CRC לא תלוי בשום סוד, והוא נועד לשגיאות מקריות כשאין תוקף. מי ששינה את ההודעה בכוונה פשוט מחשב אותו מחדש.">יחשב <span dir="ltr">CRC32</span> חדש להודעה ששינה ויחליף את הישן</button></li>
+        <li><button data-feedback="אין כאן צורך בהתנגשות. CRC אינו כלי אבטחה: מחשבים אותו בקלות לכל הודעה, ופשוט מחליפים את הערך.">יצטרך למצוא התנגשות ב-<span dir="ltr">CRC32</span>, בערך 2<sup>16</sup> ניסיונות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט טוען: "מציאת התנגשות קשה יותר ממציאת מקור שני, כי בהתנגשות צריך למצוא שתי הודעות ולא אחת". איפה הטעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מספר ההודעות שמוציאים בסוף לא קובע את המחיר. מה שקובע הוא אם יש יעד קבוע. בלי יעד, התנגשות היא הזולה מבין שלוש המשימות.">אין טעות: התנגשות עולה 2<sup>2t</sup>, כי מחפשים שתי הודעות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החופש לבחור את שתיהן הוא מה שמוזיל את המשימה. במקור שני ההודעה הראשונה נתונה, וכל ניסיון צריך לפגוע בגיבוב שלה, בערך 2^t.">בהתנגשות אין יעד קבוע: התוקף חופשי לבחור את שתי ההודעות</button></li>
+        <li><button data-feedback="במקור שני דווקא נותנים לתוקף הודעה M, והוא מחפש M′ ≠ M עם אותו גיבוב. כשנותנים רק תג, זו התכונה של מקור.">הטעות היא שבמקור שני בכלל לא נותנים לתוקף הודעה</button></li>
+        <li><button data-feedback="לפי השקף, התנגשות עולה רק 2^(t/2). זה ההבדל בין משימה עם יעד קבוע לבין חיפוש של זוג כלשהו.">שתי המשימות עולות אותו דבר, 2<sup>t</sup></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

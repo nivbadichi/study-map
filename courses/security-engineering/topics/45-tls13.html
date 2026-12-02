@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLS 1.3 והמצב היום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="45-tls13">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: במקום עוד טלאי, להוציא את החלקים החלשים</h2>
+    <p>
+      בפרקים הקודמים ראינו שרשרת של התקפות על <span class="term" data-term="tls"><span dir="ltr">TLS</span></span> עד גרסה 1.2:
+      <span class="term" data-term="beast-attack"><span dir="ltr">BEAST</span></span>, <span class="term" data-term="crime-attack"><span dir="ltr">CRIME</span></span>,
+      <a href="43-padding-oracle-lucky13.html">אורקל הריפוד ו-<span dir="ltr">Lucky 13</span></a>, ו<a href="44-rc4-attacks.html">ההטיות של <span dir="ltr">RC4</span></a>.
+      כל פעם הוסיפו תיקון, וכל פעם מצאו דרך לעקוף אותו.
+    </p>
+    <p>
+      <span dir="ltr">TLS 1.3</span> (<span dir="ltr">RFC 8446</span>, 2018) הולך בדרך אחרת: הוא <strong>מוציא</strong> מהפרוטוקול את הרכיבים שההתקפות ניצלו,
+      משנה את לחיצת היד, ונבנה מההתחלה יחד עם הקהילה המדעית.
+      בפרק הזה נראה מה המצגת אומרת על המצב הנוכחי, מה הוסר, מה השתפר, ואיך בודקים מה הדפדפן שלכם משתמש בו.
+    </p>
+    <aside class="callout callout-key">
+      <p>הלקח של כל הסדרה: רכיב חלש עדיף להסיר מאשר לטלא. <span dir="ltr">TLS 1.3</span> הסיר את <span dir="ltr">CBC</span>, את <span dir="ltr">RC4</span> ואת הדחיסה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 11, 15, 48, 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. המצב הנוכחי לפי המצגת</h2>
+    <table>
+      <thead><tr><th>מה</th><th>מה כתוב בשקף</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>חבילות הצפנה עם <span class="term" data-term="cbc"><span dir="ltr">CBC</span></span></td>
+          <td>אפשר לתקן אותן נגד <span dir="ltr">BEAST</span> ו-<span dir="ltr">Lucky 13</span>. אבל המוניטין שלהן נפגע מסדרה ארוכה של התקפות, וגם הביצועים בעייתיים: <span dir="ltr">AES-CBC</span> יחד עם <span class="term" data-term="hmac"><span dir="ltr">HMAC</span></span> די איטי.</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="rc4"><span dir="ltr">RC4</span></span></td>
+          <td>"די מת" (<span dir="ltr">pretty much dead</span>).</td>
+        </tr>
+        <tr>
+          <td>הכיוון</td>
+          <td>מעבר ל-<span dir="ltr">AE</span> ב-<span dir="ltr">TLS 1.3</span>.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <span dir="ltr">AE</span> הוא <span class="term" data-term="authenticated-encryption">הצפנה מאומתת</span> (<span dir="ltr">Authenticated Encryption</span>):
+      אלגוריתם אחד שנותן גם סודיות וגם שלמות, במקום להרכיב בעצמנו הצפנה ו-<span dir="ltr">MAC</span> ולטעות בסדר ביניהם, כמו ב-<span dir="ltr">MAC-Encode-Encrypt</span>.
+      את הרעיון עצמו פגשנו <a href="30-tls-record-protocol.html">בפרק על הצפנה מאומתת ברשומת TLS</a>.
+    </p>
+    <aside class="callout callout-key">
+      <p>המצב לפי המצגת: <span dir="ltr">CBC</span> אפשר לטלא, אבל הוא איטי ונפגע שוב ושוב; <span dir="ltr">RC4</span> מת; <span dir="ltr">TLS 1.3</span> עובר להצפנה מאומתת (<span dir="ltr">AE</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. אלגוריתמים חדשים להצפנה מאומתת</h2>
+    <p>השקף מסביר למה צריך אלגוריתמי <span dir="ltr">AE</span> חדשים, ומה נוסף:</p>
+    <ul>
+      <li>הם חשובים בסביבות שבהן <span dir="ltr">AES</span> <strong>לא זמין בחומרה</strong>. שם, כמו שראינו עם <span dir="ltr">RC4</span>, הצפנה בתוכנה צריכה להיות מהירה.</li>
+      <li>צופני הזרם <span class="term" data-term="salsa20"><span dir="ltr">Salsa20</span></span> ו-<span class="term" data-term="chacha"><span dir="ltr">ChaCha</span></span> נוספו ל-<span dir="ltr">TLS 1.3</span>.</li>
+      <li>ה-<span dir="ltr">MAC</span> שנקרא <span class="term" data-term="poly1305"><span dir="ltr">Poly1305</span></span> נוסף ל-<span dir="ltr">TLS 1.3</span>.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ש-<span dir="ltr">Salsa20</span> ו-<span dir="ltr">ChaCha</span> נוספו ל-<span dir="ltr">TLS 1.3</span>. נראה שבתקן עצמו נכנס רק <span dir="ltr">ChaCha20</span>, כשהוא משולב עם <span dir="ltr">Poly1305</span> לחבילה אחת של הצפנה מאומתת, ואין חבילה עם <span dir="ltr">Salsa20</span>. את <span dir="ltr">Salsa20</span> עצמו פגשנו בפרק על צופני זרם בחומרה ובימינו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>צופן זרם מודרני (<span dir="ltr">ChaCha</span>) יחד עם <span dir="ltr">MAC</span> מהיר (<span dir="ltr">Poly1305</span>) נותנים הצפנה מאומתת מהירה גם בלי תמיכה ב-<span dir="ltr">AES</span> בחומרה. זה בדיוק התפקיד ש-<span dir="ltr">RC4</span> מילא פעם, בלי ההטיות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 50</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מה הוסר ב-TLS 1.3, ולמה זה סוגר את ההתקפות</h2>
+    <p>השקף "<span dir="ltr">TLS 1.3 – Changes</span>" מונה קודם את מה שהוסר. מול כל רכיב, ההתקפה מהקורס שהוא היה פתח אליה:</p>
+    <table>
+      <thead><tr><th>מה הוסר</th><th>הקשר להתקפות שלמדנו</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">SHA-1, MD5</span></td><td>פונקציות גיבוב ישנות. השקף הזה לא מפרט למה, ובשקף הגרסאות כתוב שב-<span dir="ltr">TLS 1.3</span> "מוותרים על צפנים חלשים".</td></tr>
+        <tr><td><span class="term" data-term="des"><span dir="ltr">DES</span></span>, <span dir="ltr">3DES</span></td><td>צפני בלוקים ישנים; כאן הם ברשימת ההסרה בלי הסבר נוסף.</td></tr>
+        <tr><td><span dir="ltr">RC4</span></td><td>הטיות בזרם המפתח ושחזור עוגיות (<a href="44-rc4-attacks.html">פרק 44</a>).</td></tr>
+        <tr><td><span dir="ltr">AES-CBC</span></td><td>הבעיות של <span dir="ltr">CBC</span>: <span class="term" data-term="padding-oracle">אורקל ריפוד</span> ו-<span class="term" data-term="lucky13"><span dir="ltr">Lucky 13</span></span> (<a href="43-padding-oracle-lucky13.html">פרק 43</a>), וגם <span dir="ltr">BEAST</span>.</td></tr>
+        <tr><td>דחיסה</td><td>השקף עצמו כותב בסוגריים: <span dir="ltr">CRIME</span>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב: <span dir="ltr">AES</span> עצמו לא הוסר. מה שהוסר הוא <span dir="ltr">AES</span> <strong>במצב <span dir="ltr">CBC</span></strong>, עם השילוב <span dir="ltr">MAC-Encode-Encrypt</span> והריפוד שלו.
+      במקומו באה הצפנה מאומתת, כמו <span dir="ltr">AES-GCM</span> שבה <span dir="ltr">Google</span> התמקדה (פרק 44), או <span dir="ltr">ChaCha</span> עם <span dir="ltr">Poly1305</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>כל רכיב שהוסר ב-<span dir="ltr">TLS 1.3</span> הוא שורש של התקפה מהסדרה: <span dir="ltr">AES-CBC</span> (אורקל ריפוד, <span dir="ltr">Lucky 13</span>), <span dir="ltr">RC4</span> (הטיות), דחיסה (<span dir="ltr">CRIME</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 11, 45, 51–52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. לחיצת יד קצרה יותר ומוצפנת יותר</h2>
+    <p>
+      כדי להבין מה השתפר, נזכור את <span class="term" data-term="tls-handshake">לחיצת היד</span> (<span dir="ltr">Handshake</span>) של <span dir="ltr">TLS 1.2</span>, בתרחיש המלא:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/45-tls13/tls12-handshake.png" alt="שקף TLS 1.2 Handshake (RFC 5246): לקוח ושרת, ארבעה שלבים. 1 ClientHello; 2 ServerHello, Certificate, ServerKeyExchange, CertificateRequest, ServerHelloDone; 3 Certificate, ClientKeyExchange, CertificateVerify, ChangeCipherSpec, Finished; 4 ChangeCipherSpec, Finished; ואז Application Data. הודעות האדומות אופציונליות, רק עם תעודת לקוח" loading="lazy">
+      <figcaption>לחיצת היד של <span dir="ltr">TLS 1.2</span>: ארבע שליחות עד שמתחיל המידע של האפליקציה · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p>
+      ב-<span dir="ltr">TLS 1.2</span> הלקוח שולח (1), השרת עונה (2), הלקוח שולח שוב (3), והשרת עונה (4). רק אז מתחיל <span dir="ltr">Application Data</span>.
+      כלומר שני סבבים מלאים של הלוך-חזור לפני שנשלח המידע הראשון. וגם: ההצפנה מתחילה רק ב-<span dir="ltr">ChangeCipherSpec</span>, ולכן כל מה שנשלח לפניו, כולל תעודת השרת (<span dir="ltr">Certificate</span>), עובר בגלוי.
+    </p>
+    <p>השיפורים בלחיצת היד של <span dir="ltr">TLS 1.3</span>, לפי השקף:</p>
+    <table>
+      <thead><tr><th>שיפור</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td>כל ההודעות אחרי <span dir="ltr">ServerHello</span> מוצפנות</td><td>מה שבא אחרי התשובה הראשונה של השרת כבר לא עובר בגלוי, בניגוד ל-<span dir="ltr">TLS 1.2</span>.</td></tr>
+        <tr><td>לחיצת יד של <span dir="ltr">1-RTT</span></td><td><span dir="ltr">RTT</span> הוא זמן הלוך-חזור (<span dir="ltr">Round Trip Time</span>). לחיצת היד לוקחת סבב אחד, לא שניים.</td></tr>
+        <tr><td><span class="term" data-term="zero-rtt"><span dir="ltr">0-RTT</span></span> עם מפתחות משותפים מראש (<span dir="ltr">pre-shared keys</span>)</td><td>כשלשני הצדדים כבר יש מפתח משותף, אפשר לשלוח מידע בלי לחכות לסבב בכלל.</td></tr>
+        <tr><td>מכונת מצבים פשוטה יותר</td><td>פחות מצבים והודעות, ולכן פחות מקומות לטעות במימוש.</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">TLS 1.3</span> מצפין את כל מה שאחרי <span dir="ltr">ServerHello</span>, ומקצר את לחיצת היד לסבב אחד (<span dir="ltr">1-RTT</span>), או לאפס סבבים (<span dir="ltr">0-RTT</span>) כשיש מפתח משותף מראש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 13, 51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. סיכום: ההתקפות על TLS, ודרך אחרת לתכנן</h2>
+    <p>
+      שקף הסיכום אומר: היו הרבה התקפות על <span dir="ltr">TLS 1.2</span>, גם תיאורטיות וגם מעשיות; בעיות בגלל <span dir="ltr">CBC</span> (אורקל ריפוד), ו-<span dir="ltr">RC4</span> גם הוא פגיע.
+      <span dir="ltr">TLS 1.3</span> נועד להסיר רבים מהרכיבים החלשים של 1.2. הנה כל ההתקפות מהמצגת בטבלה אחת:
+    </p>
+    <table>
+      <thead><tr><th>התקפה</th><th>מה היא מנצלת</th><th>מתי ואיפה</th><th>מה עצר אותה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">BEAST</span></td><td><span dir="ltr">IV</span> לא אקראי ב-<span dir="ltr">CBC</span>, ב-<span dir="ltr">SSL 3.0</span> וב-<span dir="ltr">TLS 1.0</span></td><td>תיאוריה 1995, מעשית 2011</td><td>פיצול רשומות (<span dir="ltr">record splitting</span>) בדפדפנים; <span dir="ltr">IV</span> אקראי ב-1.1 וב-1.2</td></tr>
+        <tr><td><span dir="ltr">CRIME</span></td><td>דחיסה אופציונלית: אורך הטקסט המוצפן מגלה כמה הטקסט נדחס</td><td>תיאוריה 2004, מעשית 2012</td><td>כיבוי הדחיסה; ב-1.3 הדחיסה הוסרה</td></tr>
+        <tr><td>אורקל ריפוד</td><td>ה-<span dir="ltr">MAC</span> נבדק רק אחרי ריפוד תקין, והזמן מסגיר</td><td>הבדל של כ-2 מילישניות ב-<span dir="ltr">OpenSSL</span></td><td>שגיאות אחידות בתקן של <span dir="ltr">TLS 1.2</span></td></tr>
+        <tr><td><span dir="ltr">Lucky 13</span></td><td>זמן ה-<span dir="ltr">HMAC</span> תלוי באורך, גם אחרי התיקון</td><td>כל הגרסאות עד <span dir="ltr">TLS 1.2</span></td><td>ב-1.3 <span dir="ltr">AES-CBC</span> הוסר</td></tr>
+        <tr><td>הטיות <span dir="ltr">RC4</span></td><td>זרם מפתח לא אחיד; אותה עוגייה מוצפנת שוב ושוב</td><td>כ-50% מהחיבורים ב-2013</td><td>כיבוי <span dir="ltr">RC4</span> אצל היצרנים; ב-1.3 הוסר</td></tr>
+      </tbody>
+    </table>
+    <p>והשינוי בדרך העבודה, לפי שקף הסיכום:</p>
+    <ul>
+      <li>עניין עצום מצד הקהילה המדעית.</li>
+      <li>ניתוח אבטחה כבר בשלב התכנון, לא אחרי שהפרוטוקול בשימוש.</li>
+      <li>ההערות של החוקרים שולבו בתקן הסופי של <span dir="ltr">TLS 1.3</span>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">BEAST</span> ו-<span dir="ltr">CRIME</span> עברו שנים בין התיאוריה למעשה. ב-<span dir="ltr">TLS 1.3</span> הקשיבו לחוקרים <strong>לפני</strong> שהפרוטוקול יצא, ולא אחרי ההתקפה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה, שאלה 1: "הסבר מהו פרוטוקול ה-TLS. תאר אותו בקצרה. רשום מתקפות העבר הידועות בפרוטוקול ה-TLS". וברשימת שאלות התרגול, שאלה 1: "רשום טעויות ובאגים ידועים בפרוטוקול ה-TLS בפרוטרוט". הטבלה שלמעלה היא נקודת התחלה טובה לחזרה.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בפתרון המקוצר של מבחן התרגול לדוגמה כתוב ש-<span dir="ltr">BEAST</span> התאפשרה ב-<span dir="ltr">TLS 1.1</span>, שאורקל הריפוד היה ב-1.2, ומופיעה גם "גרסה 2.1". לפי השקפים, <span dir="ltr">BEAST</span> רלוונטית רק ל-<span dir="ltr">SSL 3.0</span> ול-<span dir="ltr">TLS 1.0</span> (וב-1.1 וב-1.2 ה-<span dir="ltr">IV</span> כבר אקראי), ו-<span dir="ltr">Lucky 13</span> חלה על כל הגרסאות עד 1.2. במבחן כדאי לכתוב לפי השקפים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 17–19, 24, 28, 38, 45, 51–52; <span dir="ltr">sample-exam.docx</span>, שאלה 1; <span dir="ltr">question-list.docx</span>, שאלה 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדיקה: מה הדפדפן שלי משתמש בו?</h2>
+    <p>
+      השקף האחרון לפני תרגיל הבית הוא צילום מסך של אתר שבודק את לקוח ה-TLS שפתח אותו (הדפדפן). השקף לא נותן את כתובת האתר.
+      בצילום, האתר קובע שהלקוח "כנראה בסדר" (<span dir="ltr">Probably Okay</span>), ומציג שלושה חלקים, כל אחד עם הדירוג <span dir="ltr">Good</span>:
+    </p>
+    <ul>
+      <li><strong>גרסה</strong> (<span dir="ltr">Version</span>): לפי הצילום, הלקוח משתמש ב-<span dir="ltr">TLS 1.3</span>.</li>
+      <li><strong>תמיכה במפתחות חד-פעמיים</strong> (<span dir="ltr">Ephemeral Key Support</span>).</li>
+      <li><strong>תמיכה בכרטיסי מושב</strong> (<span dir="ltr">Session Ticket Support</span>).</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/45-tls13/howsmyssl.png" alt="צילום מסך של דף אינטרנט: Your SSL client is Probably Okay. שלושה חלקים עם תווית Good ירוקה: Version (הלקוח משתמש ב-TLS 1.3), Ephemeral Key Support ו-Session Ticket Support" loading="lazy">
+      <figcaption>תוצאת הבדיקה של דפדפן בשקף: שלושה חלקים, כולם <span dir="ltr">Good</span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 53</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (<span dir="ltr">HW assignments</span>, עמ׳ 54). המשימות, בלי פתרון:</p>
+      <ul>
+        <li>הסבירו את המבנה הכללי של פרוטוקול TLS (<span dir="ltr">Explain the general structure of the TLS protocol</span>). עוזר: הפרק "יסודות TLS ולחיצת היד", ובלוק 5 כאן.</li>
+        <li>תארו את התקפות BEAST (<span dir="ltr">Describe BEAST attacks</span>). עוזר: הפרק "התקפות BEAST ו-CRIME".</li>
+        <li>תארו את התקפות CRIME (<span dir="ltr">Describe CRIME attacks</span>). עוזר: הפרק "התקפות BEAST ו-CRIME".</li>
+        <li>תארו בפירוט את התקפת Lucky13 (<span dir="ltr">Describe the Lucky13 attack in detail</span>). עוזר: <a href="43-padding-oracle-lucky13.html">פרק 43</a>, בלוקים 6–7.</li>
+        <li>תארו את הרעיון הכללי של התקפת RC4 על TLS (<span dir="ltr">Describe the general idea of the RC4 attack on TLS</span>). עוזר: <a href="44-rc4-attacks.html">פרק 44</a>, בלוק 5.</li>
+        <li>ציינו כמה מההבדלים בין TLS 1.2 ל-TLS 1.3 (<span dir="ltr">Name some of the differences between TLS 1.2 and TLS 1.3</span>). עוזר: בלוקים 4–5 כאן.</li>
+        <li>הסבירו כל חלק בדף הבית של "how is my SSL" (<span dir="ltr">Explain every part in the "how is my SSL" home page</span>). עוזר: בלוק 7 כאן, שמראה מה רואים בדף; ההסבר של כל חלק הוא חלק מהתרגיל.</li>
+      </ul>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אפשר לבדוק בפועל באיזו גרסת TLS ובאילו יכולות הדפדפן שלכם משתמש. בצילום בשקף התוצאה היא <span dir="ltr">TLS 1.3</span>, ושלושת החלקים מסומנים <span dir="ltr">Good</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 53–54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל שרת נשאר ב-<span dir="ltr">TLS 1.2</span>, אבל מאפשר רק <span dir="ltr">AES-GCM</span>, מכבה את הדחיסה ולא מאפשר <span dir="ltr">RC4</span>. איזו מההתקפות שבטבלת הסיכום עדיין רלוונטית אליו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כל התקפה בטבלה נשענת על רכיב: BEAST, אורקל הריפוד ו-Lucky 13 על CBC, CRIME על דחיסה, וההטיות על RC4. המנהל הוציא את כל הרכיבים האלה בעצמו. זה בדיוק מה ש-TLS 1.3 עשה ברמת התקן.">אף אחת, כי הוא הוציא בעצמו את כל הרכיבים שההתקפות נשענות עליהם</button></li>
+        <li><button data-feedback="לא. Lucky 13 חלה על מימושי CBC עד TLS 1.2. היא נשענת על הריפוד של CBC, ולא על מספר הגרסה לבדו."><span dir="ltr">Lucky 13</span>, כי היא חלה על כל הגרסאות עד <span dir="ltr">TLS 1.2</span></button></li>
+        <li><button data-feedback="לא. BEAST מנצלת IV לא אקראי ב-CBC של SSL 3.0 ו-TLS 1.0. ב-1.2 ה-IV אקראי, ופה אין CBC בכלל."><span dir="ltr">BEAST</span>, כי עדיין לא עבר ל-<span dir="ltr">TLS 1.3</span></button></li>
+        <li><button data-feedback="לא. CRIME נשענת על דחיסה, והיא כבויה. AES-GCM הוא הצפנה מאומתת, לא דחיסה."><span dir="ltr">CRIME</span>, כי <span dir="ltr">AES-GCM</span> דוחס את הנתונים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">טלפון מתחבר לשרת שדיבר איתו אתמול, ולשניהם כבר יש מפתח משותף מראש. ב-<span dir="ltr">TLS 1.3</span>, מתי הטלפון יכול לשלוח את הבקשה הראשונה שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זה 0-RTT: כשלשני הצדדים כבר יש מפתח משותף מראש, אפשר לשלוח מידע בלי לחכות לסבב בכלל.">מיד, כבר עם ההודעה הראשונה (<span class="term" data-term="zero-rtt">0-RTT</span>)</button></li>
+        <li><button data-feedback="לא. 1-RTT הוא המקרה הרגיל של TLS 1.3, בלי מפתח משותף מראש. כאן יש מפתח כזה, ולכן אפשר לקצר עוד.">אחרי סבב הלוך-חזור אחד</button></li>
+        <li><button data-feedback="לא. שני סבבים הם לחיצת היד המלאה של TLS 1.2. TLS 1.3 מקצר את זה גם בלי מפתח מראש.">אחרי שני סבבים, כמו בלחיצת יד מלאה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">זמן הלוך-חזור בין לקוח לשרת הוא 100 מילישניות. בלי לספור את הקמת <span dir="ltr">TCP</span>, בערך כמה זמן עובר עד שאפשר לשלוח מידע של האפליקציה, בלחיצת יד מלאה של <span dir="ltr">TLS 1.2</span> ובחיבור ראשון ב-<span dir="ltr">TLS 1.3</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ב-1.2 יש ארבע שליחות, כלומר שני סבבים מלאים: 2 × 100 = 200. ב-1.3 לחיצת היד היא 1-RTT, כלומר 100.">200 ב-1.2, ו-100 ב-1.3</button></li>
+        <li><button data-feedback="לא. ארבע השליחות של 1.2 הן שני סבבים, לא ארבעה: כל סבב הוא הלוך וגם חזור.">400 ב-1.2, ו-100 ב-1.3</button></li>
+        <li><button data-feedback="לא. 0-RTT אפשרי רק כשיש כבר מפתח משותף מראש. בחיבור ראשון אין, ולכן 1.3 לוקח סבב אחד.">200 ב-1.2, ו-0 ב-1.3</button></li>
+        <li><button data-feedback="לא. 100 הוא זמן של סבב אחד, וזה השיפור של 1.3. לחיצת היד המלאה של 1.2 לוקחת שני סבבים.">100 בשתיהן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חומת אש בארגון חוסמת אתרים לפי תעודת השרת, שהיא קוראת מתוך לחיצת היד בלי לפענח כלום. מה קורה לשיטה הזו כשהאתרים עוברים ל-<span dir="ltr">TLS 1.3</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. התעודה ציבורית, אבל השאלה היא אם היא עוברת ברשת בגלוי. ב-TLS 1.3 היא לא.">ממשיכה לעבוד, כי תעודה היא מידע ציבורי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-TLS 1.2 ההצפנה מתחילה רק ב-ChangeCipherSpec, והתעודה עוברת לפני כן בגלוי. ב-TLS 1.3 כל ההודעות אחרי ServerHello מוצפנות, ובהן התעודה.">מפסיקה לעבוד, כי התעודה נשלחת אחרי <span dir="ltr">ServerHello</span> ולכן מוצפנת</button></li>
+        <li><button data-feedback="לא. קיצור לחיצת היד לא חושף יותר מידע; להפך, יותר הודעות מוצפנות.">עובדת טוב יותר, כי לחיצת היד קצרה יותר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח בונה פרוטוקול חדש ומתכנן להגן על כל רשומה כך: <span dir="ltr">MAC</span>, אחר כך ריפוד, אחר כך <span dir="ltr">AES-CBC</span>. לפי הכיוון של <span dir="ltr">TLS 1.3</span>, מה עדיף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה התיקון של TLS 1.2, ו-Lucky 13 הראתה שגם אחריו נשאר הבדל זמן. TLS 1.3 לא טלא את השיטה, הוא הוציא אותה.">להשאיר את הסדר, אבל לחשב <span dir="ltr">MAC</span> תמיד, גם כשהריפוד שגוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. TLS 1.3 עבר להצפנה מאומתת (AE): אלגוריתם אחד שנותן סודיות ושלמות, במקום להרכיב הצפנה ו-MAC לבד ולטעות בסדר, כמו ב-MAC-Encode-Encrypt.">להשתמש ב<span class="term" data-term="authenticated-encryption">הצפנה מאומתת</span>, אלגוריתם אחד לסודיות ולשלמות, כמו <span dir="ltr">AES-GCM</span></button></li>
+        <li><button data-feedback="לא. ב-RC4 אין ריפוד, אבל יש הטיות בזרם המפתח, והוא הוסר ב-TLS 1.3.">לעבור ל-<span dir="ltr">RC4</span>, כדי שלא יהיה ריפוד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כש-<span dir="ltr">TLS 1.3</span> הוציא את <span dir="ltr">RC4</span>, נשאר ״חור״ שצריך היה למלא, ולכן נוספו <span class="term" data-term="chacha">ChaCha</span> ו-<span class="term" data-term="poly1305">Poly1305</span>. איזה חור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. AES לא הוסר מ-TLS 1.3; הוסר רק AES במצב CBC. ההסבר נמצא במה ש-RC4 נתן ושום דבר אחר לא נתן.">AES הוסר, וצריך היה צופן בלוקים אחר במקומו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. RC4 היה מהיר בתוכנה, כשאין במעבד תמיכה ב-AES. אחרי שהוסר, מכשירים כאלה צריכים עדיין הצפנה מהירה. ChaCha עם Poly1305 נותנים הצפנה מאומתת מהירה בתוכנה, בלי ההטיות של RC4.">הצפנה מהירה בתוכנה למכשירים בלי <span dir="ltr">AES</span> בחומרה, התפקיד ש-RC4 מילא, הפעם בלי ההטיות</button></li>
+        <li><button data-feedback="לא. TLS 1.3 לא שומר תאימות ל-RC4; הוא הוציא אותו לגמרי. ChaCha הוא צופן זרם אחר.">תאימות לשרתים ישנים שמדברים רק RC4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ועדת תקינה מגלה חולשה בתכונה אופציונלית של פרוטוקול, שמעט משתמשים צריכים. לפי הדרך שבה תוכנן <span dir="ltr">TLS 1.3</span>, מה עדיף לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה הדפוס של TLS עד 1.2: כל פעם תיקון, וכל פעם מצאו דרך לעקוף אותו. TLS 1.3 הלך בדרך ההפוכה.">להוסיף טלאי ולהשאיר את התכונה, בשביל תאימות</button></li>
+        <li><button data-feedback="לא. ב-BEAST וב-CRIME עברו שנים מהתיאוריה עד המתקפה, ובינתיים כולם היו חשופים. ב-TLS 1.3 הקשיבו לחוקרים לפני שהפרוטוקול יצא.">לחכות עד שמישהו יראה מתקפה מעשית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. TLS 1.3 הוציא את הרכיבים החלשים (CBC, RC4, דחיסה) במקום לטלא אותם, וניתח את האבטחה כבר בשלב התכנון.">להוציא את התכונה מהפרוטוקול, ולבדוק את האבטחה כבר בשלב התכנון</button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 13, 15, 49–52</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -568,75 +568,77 @@ ex:CS101 ex:title "Databases" .</code></pre>
     <h2>13. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">ברשת הסמנטית של השקף, האם פינגווין עף?</p>
+      <p class="quiz-q">ברשת סמנטית: Bird –is-a→ Animal, ל-Animal יש breathes, ל-Bird יש can-fly = true. Ostrich –is-a→ Bird, ול-Ostrich יש can-fly = false. Ozzy הוא מופע של Ostrich. מה עונים על Ozzy?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו ברירת המחדל של Bird, אבל הצומת Penguin, שהוא ספציפי יותר, דורס אותה.">כן, כי הוא Bird וציפורים עפות</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Penguin דורס את ברירת המחדל של Bird, כי הצומת הכי ספציפי במסלול מנצח.">לא, כי Penguin דורס את Bird</button></li>
-        <li><button data-feedback="ברשת יש תשובה: היא נמצאת בצומת Penguin עצמו.">אי אפשר לדעת מהרשת</button></li>
+        <li><button data-feedback="Ozzy יורש מ-Bird, אבל Ostrich נמצא קרוב יותר אליו במסלול ודורס את ברירת המחדל. הצומת הכי ספציפי מנצח.">עף ונושם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. can-fly נמצא קודם ב-Ostrich, הצומת הכי ספציפי, והוא false. breathes לא נדרס בשום מקום, אז הוא עובר בירושה מ-Animal דרך כל קשתות ה-is-a.">לא עף, אבל נושם</button></li>
+        <li><button data-feedback="הדריסה של Ostrich חלה רק על can-fly. תכונות אחרות ממשיכות לזרום בירושה מ-Animal.">לא עף ולא נושם, כי Ostrich חוסם את הירושה</button></li>
+        <li><button data-feedback="אין כאן סתירה שהרשת לא יודעת לפתור: יש מסלול אחד, והצומת הכי ספציפי בו מכריע.">אי אפשר לדעת, כי יש סתירה בין Bird ל-Ostrich</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה תרגום נכון ל-"Every student is a person"?</p>
+      <p class="quiz-q">ברשת: ל-Mammal יש ברירת מחדל lives-on = land, Whale –is-a→ Mammal, ו-Moby הוא מופע של Whale. הרשת מסיקה ש-Moby חי ביבשה. עכשיו מוסיפים ל-Whale את המשבצת lives-on = sea. מה קרה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו בדיוק המלכודת מהשקף: המשפט הזה טוען שהכול הוא סטודנט."><span dir="ltr">∀x (Student(x) ∧ Person(x))</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. ∀ הולך עם →: לכל x, אם x סטודנט אז x אדם."><span dir="ltr">∀x (Student(x) → Person(x))</span></button></li>
-        <li><button data-feedback="∃ אומר שיש לפחות אחד, ולא מדבר על כל הסטודנטים."><span dir="ltr">∃x (Student(x) ∧ Person(x))</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. Whale ספציפי יותר מ-Mammal ודורס את ברירת המחדל, כמו הפינגווין. ידע חדש ביטל מסקנה ישנה, וזו הסקה לא מונוטונית. בלוגיקה קלאסית, שהיא מונוטונית, זה לא יכול לקרות.">המסקנה הישנה בוטלה; זו הסקה לא מונוטונית, שבלוגיקה קלאסית לא קורית</button></li>
+        <li><button data-feedback="אין כאן סתירה שהרשת לא יודעת לפתור: יש מסלול אחד, והצומת הכי ספציפי בו, Whale, מכריע.">נוצרה סתירה בין Mammal ל-Whale, והרשת לא יודעת מה לענות</button></li>
+        <li><button data-feedback="זה הכלל של לוגיקה קלאסית, שהיא מונוטונית. ברשת עם ברירות מחדל, צומת ספציפי יותר דורס את המסקנה הישנה.">שתי המסקנות נשארות, כי הוספת ידע אף פעם לא מבטלת מסקנה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ידוע רק takes(alice, CS101). מה עונה מערכת OWL לשאלה takes(alice, CS102)?</p>
+      <p class="quiz-q">איזה תרגום נכון ללוגיקה מסדר ראשון של "כל רופא מטפל באיזשהו מטופל"?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו התשובה בעולם סגור (מסדי נתונים, Prolog). OWL עובדת בעולם פתוח.">לא</button></li>
-        <li><button data-correct="true" data-feedback="נכון. OWL מניחה עולם פתוח: מידע חסר הוא לא ידוע, ולא שקר.">לא ידוע</button></li>
-        <li><button data-feedback="אין שום עובדה שתומכת בזה, ולכן אי אפשר לענות כן.">כן</button></li>
+        <li><button data-feedback="עם ∧ אחרי ∀ הנוסחה טוענת שכל דבר בעולם הוא רופא. ∀ הולך עם →."><span dir="ltr">∀x (Doctor(x) ∧ ∃y (Patient(y) ∧ Treats(x, y)))</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ∀ הולך עם → (&quot;לכל x, אם הוא רופא...&quot;), ו-∃ הולך עם ∧ (&quot;קיים y שהוא מטופל וגם...&quot;). המטופל יכול להיות שונה לכל רופא."><span dir="ltr">∀x (Doctor(x) → ∃y (Patient(y) ∧ Treats(x, y)))</span></button></li>
+        <li><button data-feedback="סדר הכמתים הפוך: זה אומר שיש מטופל אחד שכל הרופאים מטפלים בו. כמו ההבדל בין שתי הקריאות של Student –attends→ Course."><span dir="ltr">∃y ∀x (Doctor(x) → (Patient(y) ∧ Treats(x, y)))</span></button></li>
+        <li><button data-feedback="∃ עם → הוא המלכודת: הביטוי בסוגריים נהיה אמת לכל y שאינו מטופל, אז הנוסחה כמעט לא דורשת כלום."><span dir="ltr">∀x (Doctor(x) → ∃y (Patient(y) → Treats(x, y)))</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה פירוש "הסקה נאותה" (Sound)?</p>
+      <p class="quiz-q">הכלל: Rain → Cancelled (אם יורד גשם, המשחק מבוטל). היום לא ירד גשם, והמשחק בכל זאת בוטל. האם הכלל הופר?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. Sound: ⊢ גורר ⊨. כל מה שגוזרים בכללי ההסקה באמת נובע מבסיס הידע.">כל מה שאפשר לגזור באמת נובע (⊢ גורר ⊨)</button></li>
-        <li><button data-feedback="זו ההגדרה של שלמות (Complete): ⊨ גורר ⊢.">כל מה שנובע אפשר לגזור (⊨ גורר ⊢)</button></li>
-        <li><button data-feedback="נאותות לא אומרת כלום על מהירות. היא אומרת שהגזירה לא מייצרת מסקנות שגויות.">ההסקה תמיד מסתיימת מהר</button></li>
+        <li><button data-feedback="הכלל לא אומר שגשם הוא הסיבה היחידה לביטול. הוא מדבר רק על מה שקורה כשיורד גשם.">כן, כי המשחק בוטל בלי גשם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. P → Q שקרי רק בשורה אחת של הטבלה: P אמת ו-Q שקר. כאן P (גשם) שקר, ולכן הגרירה אמת, מה שלא יהיה Q.">לא; גרירה מופרת רק כשיורד גשם והמשחק לא מבוטל</button></li>
+        <li><button data-feedback="אפשר לקבוע: לפי טבלת האמת, כשההנחה שקרית הגרירה אמת.">אי אפשר לדעת בלי לבדוק עוד ימים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה ההבדל בין טקסונומיה לאונטולוגיה, לפי השקף?</p>
+      <p class="quiz-q">בבסיס הידע יש רק את העובדה flight(TLV, ROM). שואלים: flight(TLV, PAR)? מה יענו Prolog ומנוע הסקה של OWL?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הפוך: הטקסונומיה היא שמסווגת, והאונטולוגיה מוסיפה תכונות ויחסים.">טקסונומיה מגדירה יחסים, ואונטולוגיה רק מסווגת</button></li>
-        <li><button data-correct="true" data-feedback="נכון. במשפט אחד מהשקף: טקסונומיה אומרת כיצד לסווג דברים; אונטולוגיה מתארת מה הם הדברים וכיצד הם קשורים זה לזה.">טקסונומיה מסווגת דברים; אונטולוגיה מתארת גם מה הם וכיצד הם קשורים</button></li>
-        <li><button data-feedback="בסולם של השקף הן שתי מדרגות שונות: טקסונומיה היא היררכיית is-a, ואונטולוגיה מוסיפה אקסיומות לוגיות והסקה.">אין ביניהן הבדל</button></li>
+        <li><button data-feedback="רק אחת המערכות עובדת בהנחת עולם פתוח. ב-Prolog מה שלא ידוע כאמת הוא שקר.">שתיהן: לא ידוע</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Prolog עובד בעולם סגור (שלילה ככישלון): מה שאי אפשר להוכיח נחשב שקר. OWL עובד בעולם פתוח: מידע חסר הוא לא ידוע, לא שקר.">Prolog: לא. OWL: לא ידוע</button></li>
+        <li><button data-feedback="הפכתם: מסדי נתונים ו-Prolog הם עולם סגור, ו-OWL עולם פתוח.">Prolog: לא ידוע. OWL: לא</button></li>
+        <li><button data-feedback="ב-OWL היעדר של עובדה לא הופך אותה לשקר. רק בעולם סגור זה כך.">שתיהן: לא</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באונטולוגיית ה-OWL מהשקף, למה הוספת ":CS101 a :Person" הופכת אותה ללא עקבית?</p>
+      <p class="quiz-q">אונטולוגיה: <span dir="ltr">:teaches rdfs:domain :Lecturer ; rdfs:range :Course .</span> <span dir="ltr">:Lecturer rdfs:subClassOf :Employee .</span> <span dir="ltr">:dana :teaches :algo .</span> מה מנוע ההסקה יסיק?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="במודל פתוח אין בעיה שפרט שייך לכמה מחלקות, כל עוד הן לא זרות.">כי לפרט אסור להיות ביותר ממחלקה אחת</button></li>
-        <li><button data-correct="true" data-feedback="נכון. CS101 כבר מוסק כ-Course (מהטווח של takes), ו-Course זרה ל-Person.">כי Course ו-Person מוגדרות כזרות</button></li>
-        <li><button data-feedback="ה-reasoner מסיק ש-alice היא Person; זה לא נוגע ל-CS101.">כי alice כבר מוגדרת כ-Person</button></li>
+        <li><button data-feedback="זו חשיבה של עולם סגור. ב-OWL התחום של teaches מספיק כדי להסיק ש-dana היא Lecturer, גם בלי שנכתב במפורש.">כלום, כי לא נכתב שאף אחד הוא Lecturer</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מהתחום (domain): dana היא Lecturer. מתת-המחלקה: היא גם Employee. מהטווח (range): algo הוא Course. כמו alice ו-CS101 בשקף.">dana היא Lecturer וגם Employee, ו-algo הוא Course</button></li>
+        <li><button data-feedback="התחום והטווח התחלפו אצלכם. domain חל על הנושא (dana), ו-range על המושא (algo).">dana היא Course, ו-algo הוא Lecturer</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי טבלת ההשוואה, איזה ייצוג הוא "כריע למחצה" (Semi-decidable)?</p>
+      <p class="quiz-q">לאותה אונטולוגיה מוסיפים <span dir="ltr">:Course owl:disjointWith :Employee .</span> ואחר כך <span dir="ltr">:algo :teaches :intro .</span> מה יקרה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="OWL 2 DL כריעה; בשביל זה היא מוגבלת.">OWL 2 DL</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ללוגיקה מסדר ראשון יש כוח ביטוי גבוה מאוד, והמחיר הוא שהיא רק כריעה למחצה.">לוגיקה מסדר ראשון</button></li>
-        <li><button data-feedback="Datalog מופיעה בטבלה ככריעה.">Datalog</button></li>
-        <li><button data-feedback="לרשתות סמנטיות אין בכלל משמעות פורמלית, כך כתוב בטבלה.">רשתות סמנטיות</button></li>
+        <li><button data-feedback="המנוע לא בוחר איזו טענה לזרוק. הוא בודק אם יש מודל שבו כל הטענות נכונות יחד, וכאן אין.">המנוע יתעלם מהשלשה החדשה וימשיך כרגיל</button></li>
+        <li><button data-feedback="זה היה נכון בלי אקסיומת הזרות. אבל Course ו-Employee זרות, ואי אפשר להיות בשתיהן.">algo פשוט ישויך גם ל-Course וגם ל-Employee</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מהתחום של teaches, algo הוא Lecturer ולכן Employee. אבל כבר הוסק ש-algo הוא Course, ו-Course זרה ל-Employee. כמו CS101 a Person בשקף, האונטולוגיה נהיית לא עקבית.">האונטולוגיה תהיה לא עקבית</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">במסגרת ClimateEvent מהתרגיל, הערך Medium של Severity מסומן כ-Default. מה המשמעות?</p>
+      <p class="quiz-q">רוצים להוכיח Mortal(bob) ברזולוציה, מתוך C1: ¬Human(x) ∨ Mortal(x) ו-C2: Human(bob). איזו פסוקית מוסיפים בהתחלה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. זו ברירת מחדל: מופע יכול לדרוס אותה, כמו Israel_Heatwave_2023 עם Severity: High.">זה הערך אם המופע לא קובע אחר, ומופע יכול לדרוס אותו</button></li>
-        <li><button data-feedback="ברירת מחדל אפשר לדרוס. בשלב 3 המופעים מקבלים High ו-Very High.">כל אירוע אקלים חייב להיות בחומרה בינונית</button></li>
-        <li><button data-feedback="ערך שמחושב רק כשצריך הוא היבט if-needed, כמו wingspan בכנרית. כאן זו ברירת מחדל.">הערך מחושב בפרוצדורה בכל פעם שצריך אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ברזולוציה מוסיפים את השלילה של המטרה ומחפשים סתירה. מ-¬Mortal(bob) ו-C1 יוצא ¬Human(bob), וזה סותר את C2: הגענו ל-⊥, והמטרה הוכחה."><span dir="ltr">¬Mortal(bob)</span></button></li>
+        <li><button data-feedback="מוסיפים את מה שרוצים להוכיח רק בשלילה. הוספת המטרה עצמה לא תוביל לסתירה ולא תוכיח כלום."><span dir="ltr">Mortal(bob)</span></button></li>
+        <li><button data-feedback="¬Human(bob) הוא צעד באמצע הדרך, שיוצא מהשלילה של המטרה עם C1. נקודת ההתחלה היא שלילת המטרה."><span dir="ltr">¬Human(bob)</span></button></li>
       </ul>
     </div>
   </section>

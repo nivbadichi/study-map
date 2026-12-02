@@ -285,71 +285,67 @@ i_block[0..14] (Extent Header + Leaf):
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">למה הקרנל לא צריך לחפש איפה נמצאת תיקיית השורש?</p>
+      <p class="quiz-q">הקרנל מחפש את <span dir="ltr">/usr/include/stdio.h</span>. כמה בלוקי נתונים של תיקיות הוא צריך לקרוא עד שהוא יודע מה מספר ה-inode של <span dir="ltr">stdio.h</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הסופר-בלוק מתאר את מערכת הקבצים, אבל השקף מסביר שהשורש ידוע בגלל מספר inode קבוע.">כי הנתיב שלה כתוב בסופר-בלוק</button></li>
-        <li><button data-correct="true" data-feedback="נכון: השורש תמיד ב-inode 2 (EXT4_ROOT_INO), ולכן כל חיפוש נתיב מתחיל שם ישירות.">כי היא תמיד ב-inode מספר 2</button></li>
-        <li><button data-feedback="בלוק 9216 הוא הבלוק של השורש בדוגמה של יצחק, אבל מגיעים אליו דרך ה-extent של inode 2, לא כי המספר קבוע.">כי היא תמיד בבלוק 9216</button></li>
-        <li><button data-feedback="inode 1 הוא רשימת הבלוקים הפגומים.">כי היא תמיד ב-inode מספר 1</button></li>
+        <li><button data-feedback="מספר ה-inode של השורש ידוע מראש (2), אבל את הבלוק שלו עדיין צריך לקרוא כדי למצוא בו את &quot;usr&quot;. מה שחוסכים הוא רק את חיפוש השורש עצמו.">2: של <span dir="ltr">/usr</span> ושל <span dir="ltr">/usr/include</span>, כי השורש ידוע מראש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הלולאה: inode 2 ← בלוק 9216, שם מוצאים usr ← הבלוק של /usr, שם מוצאים include ← הבלוק של /usr/include, שם מוצאים stdio.h ואת מספר ה-inode שלו. שלוש תיקיות, שלושה בלוקים.">3: של <span dir="ltr">/</span>, של <span dir="ltr">/usr</span> ושל <span dir="ltr">/usr/include</span></button></li>
+        <li><button data-feedback="הבלוק של stdio.h עצמו הוא תוכן הקובץ, לא בלוק של תיקייה. את מספר ה-inode שלו כבר מוצאים בבלוק של /usr/include.">4: שלוש התיקיות ועוד הבלוק של <span dir="ltr">stdio.h</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בטבלה של בלוק 9216 מוחקים את הרשומה <span dir="ltr">"var"</span>. מה יהיה ה-<span dir="ltr">rec_len</span> של <span dir="ltr">"usr"</span> שלפניה?</p>
+      <p class="quiz-q">בבלוק 9216 מוחקים את הרשומה <span dir="ltr">"lost+found"</span> (<span dir="ltr">rec_len = 20</span>), שבאה מיד אחרי <span dir="ltr">".."</span>. מה המצב בבלוק אחרי המחיקה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="אם היה נשאר 12, הקריאה הייתה נוחתת על הרשומה שנמחקה.">12</button></li>
-        <li><button data-correct="true" data-feedback="נכון: מוסיפים את ה-rec_len של var (12) ל-rec_len של usr (12), וכך מדלגים מעל הרשומה שנמחקה.">24</button></li>
-        <li><button data-feedback="ב-O(1) לא מזיזים בתים ולא משנים את הרשומות שאחרי. רק הרשומה שלפני גדלה.">12, ושאר הרשומות זזות 12 בתים אחורה</button></li>
-        <li><button data-feedback="3992 הוא ה-rec_len של tmp, הרשומה האחרונה. הוא לא משתנה כאן.">3992</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מחיקה ב-O(1): מוסיפים את ה-rec_len של הרשומה שנמחקה (20) ל-rec_len של הרשומה שלפניה (12). הקריאה מ-&quot;..&quot; קופצת 32 בתים ישר ל-&quot;boot&quot;, ואף בית לא זז.">ה-<span dir="ltr">rec_len</span> של <span dir="ltr">".."</span> הופך ל-32, ושאר הרשומות נשארות במקומן</button></li>
+        <li><button data-feedback="במחיקה ב-O(1) לא מזיזים אף בית. זה בדיוק היתרון: רק משנים מספר אחד ברשומה שלפני.">כל הרשומות שאחרי זזות 20 בתים אחורה, וה-<span dir="ltr">rec_len</span> של <span dir="ltr">".."</span> נשאר 12</button></li>
+        <li><button data-feedback="ה-rec_len של הרשומה האחרונה מכסה את הבתים שנשארו בסוף הבלוק. כאן החור נמצא באמצע, והרשומה שלפניו היא שמכסה אותו.">ה-<span dir="ltr">rec_len</span> של <span dir="ltr">"tmp"</span>, הרשומה האחרונה, גדל ב-20</button></li>
+        <li><button data-feedback="אם ה-rec_len של &quot;..&quot; היה הופך ל-20, הקריאה הייתה נוחתת באמצע הרשומה שנמחקה. צריך לחבר את שני האורכים: 12 + 20.">ה-<span dir="ltr">rec_len</span> של <span dir="ltr">".."</span> הופך ל-20</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">על איזה inode מצביעה הרשומה <span dir="ltr">'..'</span> בבלוק של תיקיית השורש?</p>
+      <p class="quiz-q">תוכנית במצב משתמש פותחת תיקייה ומנסה להוסיף לה רשומה בעצמה עם <span dir="ltr">write()</span>. מה יקרה, ולמה המערכת בנויה כך?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון: לשורש אין אב, ולכן גם '.' וגם '..' מצביעים על inode 2. בשורש cd .. נשאר ב-/.">2</button></li>
-        <li><button data-feedback="inode 1 הוא רשימת הבלוקים הפגומים, לא תיקייה.">1</button></li>
-        <li><button data-feedback="11 הוא lost+found, תיקייה שנמצאת בתוך השורש.">11</button></li>
-        <li><button data-feedback="ל-'..' בשורש יש ערך: בטבלה בשקף הוא 2.">אין לה ערך, כי לשורש אין אב</button></li>
+        <li><button data-feedback="תיקייה היא אמנם קובץ, אבל הדגל S_IFDIR אוסר לכתוב אליה עם write() ממצב משתמש. כך לא נוצרות רשומות שבורות.">זה יעבוד, כי תיקייה היא קובץ כמו כל קובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הדגל S_IFDIR אוסר על תוכנה במצב משתמש לכתוב לתיקייה עם write(). רק קריאות מערכת כמו mkdir, creat, rename ו-unlink משנות אותה, וכך הקרנל שומר על מבנה הרשומות (rec_len, name_len, ה-inode) תקין.">הכתיבה תיחסם; רק קריאות המערכת של הקרנל (כמו <span dir="ltr">creat</span> או <span dir="ltr">rename</span>) משנות תיקייה, וכך המבנה שלה נשמר תקין</button></li>
+        <li><button data-feedback="ההרשאות של התיקייה לא מספיקות כאן: גם הבעלים לא כותב לתיקייה ב-write(). השינויים עוברים רק דרך קריאות מערכת ייעודיות.">זה יעבוד רק אם התוכנית שייכת לבעלים של התיקייה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בחיפוש <span dir="ltr">/home/itzhak</span>, לאיזה inode קופצים אחרי שמוצאים את <span dir="ltr">"home"</span> בבלוק 9216?</p>
+      <p class="quiz-q">שני תהליכים צריכים לשלוח הודעות זה לזה בשני הכיוונים, דרך נקודה שמופיעה כנתיב בעץ התיקיות. איזה סוג קובץ מתאים?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="262145 הוא ה-inode של etc.">262145</button></li>
-        <li><button data-correct="true" data-feedback="נכון: לפי הטבלה, home הוא inode 655361. קוראים את בלוק הנתונים שלו ומחפשים בו itzhak.">655361</button></li>
-        <li><button data-feedback="786433 הוא ה-inode של tmp.">786433</button></li>
-        <li><button data-feedback="1000 הוא ה-UID של יצחק, לא מספר inode.">1000</button></li>
+        <li><button data-feedback="צינור עם שם הוא ערוץ חד-כיווני. בשביל שני הכיוונים הוא לא מספיק לבד.">צינור עם שם (<span dir="ltr">p</span>)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שקע מקומי הוא נקודת קצה דו-כיוונית לתקשורת בין תהליכים, והוא מופיע כנתיב בעץ התיקיות.">שקע מקומי (<span dir="ltr">s</span>)</button></li>
+        <li><button data-feedback="קובץ רגיל הוא רצף בתים שנשמר בדיסק, לא ערוץ תקשורת. אין בו מנגנון ששולח הודעה מתהליך אחד לשני.">קובץ רגיל (<span dir="ltr">-</span>) ששניהם כותבים אליו</button></li>
+        <li><button data-feedback="התקן תווים הוא ממשק לחומרה (כמו /dev/tty), לא ערוץ בין שני תהליכים.">התקן תווים (<span dir="ltr">c</span>)</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו אות מסמנת את <span dir="ltr">/dev/null</span>, ולמה?</p>
+      <p class="quiz-q">מורה יוצר תיקייה משותפת עם הרשאות <span dir="ltr">0777</span>, בלי <span dir="ltr">sticky bit</span>. סטודנט א מנסה למחוק קובץ שסטודנט ב יצר שם. מה צפוי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="b הוא התקן בלוקים עם חוצץ וגישה אקראית, כמו /dev/nvme0n1.">b, כי הוא התקן ב-/dev</button></li>
-        <li><button data-correct="true" data-feedback="נכון: /dev/null מופיע בשקף כדוגמה להתקן תווים, רצף בתים בלי חוצץ (S_IFCHR).">c, כי הוא התקן תווים</button></li>
-        <li><button data-feedback="p הוא צינור עם שם (FIFO) לתקשורת בין תהליכים.">p, כי הוא צינור</button></li>
-        <li><button data-feedback="- הוא קובץ רגיל. /dev/null הוא התקן.">-, כי הוא קובץ רגיל</button></li>
+        <li><button data-feedback="ההגנה הזו היא בדיוק מה שה-sticky bit מוסיף. בלעדיו, תיקייה שפתוחה לכתיבה לכולם מאפשרת לכל אחד למחוק בה.">המחיקה תיכשל, כי רק הבעלים מוחק קבצים שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 0777 פותח את התיקייה לכתיבה לכולם, ומחיקה היא שינוי של התיקייה. ב-/tmp מוסיפים את ה-sticky bit (1777) בדיוק כדי שרק הבעלים או root יוכלו למחוק קובץ.">המחיקה תצליח; בגלל זה ב-<span dir="ltr">/tmp</span> מוסיפים את ה-<span dir="ltr">sticky bit</span></button></li>
+        <li><button data-feedback="root יכול למחוק תמיד, אבל השאלה היא על סטודנט רגיל. בלי sticky bit, תיקייה פתוחה לכתיבה לכולם מאפשרת לו למחוק.">רק root יכול למחוק קבצים בתיקייה משותפת</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">יצחק (UID 1000) מנסה למחוק ב-<span dir="ltr">/tmp</span> קובץ שמשתמש אחר יצר. מה יקרה?</p>
+      <p class="quiz-q">החשמל נופל אחרי שהקרנל כתב inode חדש לקובץ, אבל לפני שהוסיף את הרשומה שלו לתיקייה. מה היומן של <span dir="ltr">jbd2</span> אמור להבטיח אחרי ההדלקה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="1777 מאפשר לכולם ליצור קבצים, אבל ה-sticky bit מגביל את המחיקה.">המחיקה תצליח, כי <span dir="ltr">/tmp</span> פתוחה לכתיבה לכולם</button></li>
-        <li><button data-correct="true" data-feedback="נכון: ה-sticky bit (t) ב-/tmp מאפשר רק לבעלים של הקובץ, או ל-root, למחוק אותו.">המחיקה תיכשל, כי רק הבעלים של הקובץ או root יכולים למחוק אותו</button></li>
-        <li><button data-feedback="דווקא ליצור קבצים ב-/tmp כל משתמש יכול. ההגבלה היא על מחיקת קבצים של אחרים.">יצחק לא יכול אפילו ליצור קבצים ב-<span dir="ltr">/tmp</span></button></li>
+        <li><button data-feedback="היומן לא מתקן את תוכן הקובץ בשביל המשתמש. התפקיד שלו הוא מטא-דאטה עקבי: שהעדכון יקרה כולו או לא יקרה בכלל.">שתוכן הקובץ ישוחזר מגרסה קודמת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המטרה היא עדכוני מטא-דאטה אטומיים: כל העדכונים של הפעולה קורים, או שאף אחד מהם לא קורה. כך לא נשארים עם inode מוקצה שאף רשומת תיקייה לא מצביעה עליו.">שהפעולה תושלם כולה או לא תקרה בכלל, ולא יישאר inode בלי רשומה בתיקייה</button></li>
+        <li><button data-feedback="בלי יומן זה בדיוק המצב שעלול להיווצר: חצי עדכון. היומן קיים כדי למנוע אותו.">שה-inode יישאר מוקצה בלי שם, וזה תקין</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה המטרה של רישום מראש ביומן (<span dir="ltr">jbd2</span>) לפי השקף?</p>
+      <p class="quiz-q">בבלוק הנתונים של התיקייה <span dir="ltr">/home</span> (inode 655361) יש רשומה בשם <span dir="ltr">".."</span>. על איזה inode היא מצביעה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="השקף לא מדבר על מהירות, אלא על שלמות המטא-דאטה.">להאיץ קריאה של קבצים גדולים</button></li>
-        <li><button data-feedback="היומן לא שומר עותקים של קבצים למשתמש, אלא את עדכוני המטא-דאטה המתוכננים.">לשמור גרסאות קודמות של קבצים</button></li>
-        <li><button data-correct="true" data-feedback="נכון: היומן מבטיח שעדכוני מטא-דאטה יהיו אטומיים גם בהפסקת חשמל פתאומית.">שעדכוני מטא-דאטה יישארו שלמים גם בהפסקת חשמל</button></li>
-        <li><button data-feedback="מפות הביטים עושות את זה. היומן מגן על עדכונים מפני קריסה.">לעקוב אחרי בלוקים פנויים</button></li>
+        <li><button data-feedback="655361 הוא inode של /home עצמה. עליו מצביעה הרשומה &quot;.&quot;, לא &quot;..&quot;.">655361</button></li>
+        <li><button data-correct="true" data-feedback="נכון. &quot;..&quot; מצביעה על תיקיית האב. האב של /home הוא השורש, שתמיד ב-inode 2. רק בשורש עצמו &quot;.&quot; ו-&quot;..&quot; מצביעות שתיהן על אותו inode.">2, כי תיקיית האב של <span dir="ltr">/home</span> היא השורש</button></li>
+        <li><button data-feedback="1000 הוא ה-UID של יצחק, לא מספר inode. וגם itzhak היא תיקיית בן של /home, לא האב שלה.">1000, של התיקייה של יצחק</button></li>
       </ul>
     </div>
   </section>

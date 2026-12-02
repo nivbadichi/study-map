@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הרעלת DHCP, BGP ו-DNS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="36-dhcp-bgp-dns-poisoning">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שלושה פרוטוקולים שמאמינים לכל מי שעונה</h2>
+    <p>
+      ב<a href="34-link-layer-attacks.html">שכבת הקו</a> ראינו ש-<span dir="ltr">ARP</span> מאמין לכל תשובה, ושמי שעונה בשם הנתב הופך ל<span class="term" data-term="mitm">אדם שבתווך</span>.
+      בפרק הזה נראה שאותה בעיה חוזרת בשלושה פרוטוקולים חשובים יותר, שהאינטרנט כולו נשען עליהם:
+    </p>
+    <ul>
+      <li><span class="term" data-term="dhcp"><span dir="ltr">DHCP</span></span>: נותן למחשב חדש ברשת את הכתובת שלו, את כתובת הנתב ואת שרת ה-<span dir="ltr">DNS</span>.</li>
+      <li><span class="term" data-term="bgp"><span dir="ltr">BGP</span></span> (<span dir="ltr">Border Gateway Protocol</span>): הנתבים הגדולים של האינטרנט מספרים זה לזה לאן לשלוח תעבורה.</li>
+      <li><span class="term" data-term="dns"><span dir="ltr">DNS</span></span>: מתרגם שם כמו <span dir="ltr">www.tau.ac.il</span> לכתובת IP.</li>
+    </ul>
+    <p>
+      באף אחד מהם, כפי שהמצגת מציגה אותם, אין הוכחה שמי שעונה הוא באמת מי שהוא טוען. הרעלה (<span dir="ltr">poisoning</span>) פירושה להכניס תשובה שקרית שהקורבן יאמין לה וישתמש בה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף המעבר שלוש ההרעלות מופיעות תחת הכותרת "<span dir="ltr">IP layer</span>", אבל בטבלת הפרוטוקולים של אותה מצגת (עמ׳ 5)
+        <span dir="ltr">BGP</span>, <span dir="ltr">DHCP</span> ו-<span dir="ltr">DNS</span> רשומים בשכבת האפליקציה (<span dir="ltr">Application Layer</span>).
+        אם שואלים באיזו שכבה הם, התשובה לפי הטבלה היא שכבת האפליקציה. הכותרת כנראה מתכוונת לכך שהם קובעים לאן חבילות ה-IP יגיעו.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 5, 21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הרעלת DHCP</h2>
+    <p>
+      מחשב שמצטרף לרשת עוד לא יודע כלום: לא את הכתובת שלו, לא מי הנתב ולא מי שרת השמות. לכן הוא שולח בקשה לכל הרשת. בהקלטה מ<a href="33-network-attack-landscape.html">מפת התקיפות</a>:
+    </p>
+<pre><code>0.0.0.0     -> 255.255.255.255  DHCP  DHCP Request - Transaction ID 0x34c277d5
+10.27.152.5 -> 10.27.152.168    DHCP  DHCP ACK     - Transaction ID 0x34c277d5</code></pre>
+    <p>השקף על <span class="term" data-term="dhcp-poisoning">הרעלת DHCP</span> (<span dir="ltr">DHCP poisoning</span>) מסביר את הבעיה:</p>
+    <ul>
+      <li>הלקוח מבקש כתובת IP בבקשה ששודרה לכולם (<span dir="ltr">broadcast request</span>).</li>
+      <li>השרת עונה, <strong>בלי שום אימות</strong>. יש מפרטים שמוסיפים אימות, אבל לא משתמשים בהם הרבה (<span dir="ltr">some specs exist but not widely used</span>).</li>
+      <li>בתשובה יש הרבה שדות: כתובת IP, כתובת הנתב, שרת ה-<span dir="ltr">DNS</span>, ורשימת דומיינים של <span dir="ltr">DNS</span>.</li>
+      <li>תוקף יכול להתחזות לשרת ה-<span dir="ltr">DHCP</span> מול לקוחות חדשים ברשת.</li>
+    </ul>
+    <p>למה זה מסוכן? כי כל שדה בתשובה הוא משהו שהמחשב יאמין לו מעכשיו:</p>
+    <table>
+      <thead><tr><th>שדה בתשובה (כמו בשקף)</th><th>אם התוקף כותב שם את עצמו</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">router address</span>, כתובת הנתב</td><td>כל חבילה שיוצאת מהרשת נשלחת לתוקף: הוא אדם שבתווך</td></tr>
+        <tr><td><span dir="ltr">DNS server</span>, שרת השמות</td><td>כל שאלה "מה הכתובת של..." מגיעה לתוקף, והוא עונה מה שהוא רוצה (הרעלת DNS, סעיף 6)</td></tr>
+        <tr><td><span dir="ltr">IP address</span>, הכתובת של המחשב</td><td>התוקף קובע איזו כתובת יקבל הקורבן</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>הרעלת DHCP היא "הרעלה בסיטונאות": תשובה מזויפת אחת קובעת למחשב גם מי הנתב וגם מי שרת השמות, ודרכם התוקף יכול לשלוט בכל התעבורה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 6, 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הרעלת BGP</h2>
+    <p>
+      האינטרנט מורכב מהרבה רשתות גדולות. הנתבים בגבולות שלהן משתמשים ב-<span dir="ltr">BGP</span> כדי להודיע אחד לשני "דרכי אפשר להגיע לטווח הכתובות הזה",
+      טווח שנקרא קידומת (<span dir="ltr">prefix</span>). כל נתב בוחר לפי ההודעות האלה לאן להעביר חבילות.
+    </p>
+    <p>השקף על <span class="term" data-term="bgp-hijacking">הרעלת BGP</span> (<span dir="ltr">BGP poisoning</span>) בנוי כשאלות ותשובות:</p>
+    <ul>
+      <li>כל נתב שמשתתף ב-<span dir="ltr">BGP</span> יכול להכריז על מסלול לקידומת (<span dir="ltr">announce route to a prefix</span>).</li>
+      <li>ומה אם לתוקף יש נתב? הוא יכול להכריז על <strong>כל</strong> קידומת או מסלול. התעבורה לכתובות האלה תזרום אליו.</li>
+      <li>איך מתקנים? <span class="term" data-term="sbgp"><span dir="ltr">SBGP</span></span>: חתימה קריפטוגרפית על הכרזות המסלול (<span dir="ltr">cryptographic signing of route announcements</span>).</li>
+      <li>אבל בשביל זה צריך לדעת מי מורשה להכריז על כל קידומת IP (<span dir="ltr">Must know who is allowed to announce every particular IP prefix</span>).</li>
+    </ul>
+    <p>
+      ההבדל מ-<span dir="ltr">ARP</span> ומ-<span dir="ltr">DHCP</span> הוא בגודל: הרעלת ARP או DHCP עובדת ברשת מקומית אחת, והרעלת BGP יכולה להסיט תעבורה של אזורים שלמים באינטרנט.
+      בפרק "מקרים אמיתיים" בסוף היחידה נראה שני מקרים כאלה מהמצגת: טורקיה ב-2014 ופייסבוק ב-2021.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">BGP</span> אין בדיקה מי רשאי להכריז על כתובות. התיקון שהמצגת מציעה, <span dir="ltr">SBGP</span>, מוסיף חתימות, ודורש לדעת מראש מי הבעלים של כל קידומת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. איך DNS עובד: עץ של שרתים</h2>
+    <p>
+      שרתי <span dir="ltr">DNS</span> מסודרים בעץ. בראש העץ שרתי השורש (<span dir="ltr">ROOT DNS SERVERS</span>), מתחתם שרתי הסיומות, וכך הלאה. הדוגמה בשקף ישראלית:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/36-dhcp-bgp-dns-poisoning/dns-hierarchy.png" alt="DNS SERVERS HIERARCHY: מתחת ל-ROOT DNS SERVERS ארבעה שרתים: .il, .com, .net, .org. מתחת ל-.il: .co.il ו-.ac.il. מתחת ל-.ac.il: .bgu.ac.il, .huji.ac.il, .tau.ac.il. המסלול root, .il, .ac.il, .tau.ac.il מודגש בצהוב" loading="lazy">
+      <figcaption>היררכיית שרתי ה-<span dir="ltr">DNS</span> · <span dir="ltr">n1-network.pdf</span>, עמ׳ 31</figcaption>
+    </figure>
+    <ul>
+      <li>מתחת לשורש: <span dir="ltr">.il, .com, .net, .org</span></li>
+      <li>מתחת ל-<span dir="ltr">.il</span>: <span dir="ltr">.co.il, .ac.il</span></li>
+      <li>מתחת ל-<span dir="ltr">.ac.il</span>: <span dir="ltr">.bgu.ac.il, .huji.ac.il, .tau.ac.il</span></li>
+    </ul>
+    <p>
+      כשהדפדפן צריך את <span dir="ltr">www.tau.ac.il</span>, את העבודה עושה <span class="term" data-term="dns-resolver">שרת שמברר שמות</span> (<span dir="ltr">DNS resolver</span>).
+      בשקף "<span dir="ltr">Name Resolution</span>" הוא מסומן כקופסה צהובה ליד הדפדפן, והמסלול שלו מודגש בעץ: שורש, אחריו <span dir="ltr">.il</span>, אחריו <span dir="ltr">.ac.il</span>, ובסוף <span dir="ltr">.tau.ac.il</span>, שיודע את הכתובת.
+      כל שלב מפנה לשלב הבא, עד שמגיעים לתשובה.
+    </p>
+    <aside class="callout callout-key">
+      <p>הדפדפן לא שואל את העץ בעצמו. הוא סומך על שרת הבירור, ושרת הבירור סומך על התשובות שהוא מקבל. מי שמכניס תשובה שקרית לשרשרת הזו, שולט לאן המשתמש יגיע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 31, 33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. כשה-DNS נופל: מתקפת DDoS</h2>
+    <p>
+      מכיוון שכל גלישה מתחילה ב-<span dir="ltr">DNS</span>, מי שמפיל אותו מפיל הרבה אתרים בבת אחת. השקף "<span dir="ltr">DNS DDoS</span>" אומר:
+      "זה באמת קרה ב-2016", כשרשת הבוטים <span dir="ltr">Mirai</span> ביצעה מתקפת <span class="term" data-term="ddos"><span dir="ltr">DDoS</span></span> נגד אחד משרתי השורש של ה-<span dir="ltr">DNS</span>,
+      ושיתקה חלקים מהאינטרנט למשך כמה ימים.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        נראה שהשקף לא מדויק בשני פרטים. לפי מה שידוע בדרך כלל, מתקפת <span dir="ltr">Mirai</span> ב-2016 פגעה בחברה גדולה שמספקת שירותי <span dir="ltr">DNS</span> (<span dir="ltr">Dyn</span>), ולא באחד משרתי השורש,
+        וההשבתה נמשכה שעות, לא ימים. מה שחשוב למבחן לא משתנה: <span dir="ltr">DDoS</span> על שרתי <span dir="ltr">DNS</span> משבית אתרים רבים בבת אחת, כי בלי תרגום שם לכתובת אי אפשר להגיע אליהם.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הרעלת DNS: הבנק המזויף</h2>
+    <p>
+      אליס (<span dir="ltr">Alice</span>) מקלידה בדפדפן <span dir="ltr">www.somebank.com</span>. הבנק האמיתי נמצא בכתובת <span dir="ltr">1.0.100.100</span>.
+      ב<span class="term" data-term="dns-poisoning">הרעלת DNS</span> (<span dir="ltr">DNS poisoning</span>) מלורי גורם לכך שהשם יתורגם לכתובת אחרת, <span dir="ltr">6.6.6.6</span>,
+      שבה יושב בנק מזויף. אליס רואה דף כניסה שנראה בדיוק כמו של הבנק, עם שם משתמש וסיסמה, ומקלידה אותם אצל מלורי.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/36-dhcp-bgp-dns-poisoning/dns-poisoning.png" alt="ציור DNS POISONING: אליס מול דפדפן בכתובת www.somebank.com שמציג דף כניסה של SOME BANK עם Username ו-Password. מלורי באמצע. הבנק האמיתי בכתובת IP: 1.0.100.100 ובנק מזויף קטן בכתובת IP: 6.6.6.6" loading="lazy">
+      <figcaption>השם נשאר <span dir="ltr">www.somebank.com</span>, אבל הכתובת היא של מלורי · <span dir="ltr">n1-network.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <p>
+      למה זה אפשרי? השקף הבא אומר את זה במשפט אחד: <strong>מערכת ה-DNS לא משתמשת בשום קריפטוגרפיה</strong> (<span dir="ltr">The DNS system does not use any cryptography</span>).
+      אין חתימה על התשובה, ולכן אין דרך לדעת שהיא באמת הגיעה מהשרת הנכון. השקף מציג שני סוגי תוקפים מול ה-DNS:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/36-dhcp-bgp-dns-poisoning/dns-no-crypto.png" alt="THE DNS SYSTEM DOES NOT USE ANY CRYPTOGRAPHY. שני מגנים: OFF-PATH ATTACKERS עם מגן שלם, ו-MitM ADVERSARIES עם מגן סדוק. מימין עץ DNS עם .com, .il, .net, .org, ומתחת ל-.co.il: .hotels.co.il, .banks.co.il, .airports.co.il" loading="lazy">
+      <figcaption>אין קריפטוגרפיה ב-DNS: תוקף מחוץ לנתיב מול אדם שבתווך · <span dir="ltr">n1-network.pdf</span>, עמ׳ 36</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th></th><th><span class="term" data-term="off-path-attacker">תוקף מחוץ לנתיב</span> (<span dir="ltr">off-path attacker</span>)</th><th>אדם שבתווך (<span dir="ltr">MitM adversary</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>איפה הוא</td><td>לא על הדרך בין הקורבן לשרת</td><td>על הדרך: התעבורה עוברת דרכו</td></tr>
+        <tr><td>רואה את שאלת ה-DNS?</td><td>לא</td><td>כן</td></tr>
+        <tr><td>מה הוא צריך כדי להרעיל</td><td>לשלוח תשובה מזויפת "בעיוורון" ולקוות שתתאים לשאלה ותגיע לפני התשובה האמיתית</td><td>פשוט לענות על השאלה שהוא רואה, או לשנות את התשובה האמיתית</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>
+        השקף הוא תמונה מסרטון, בלי טקסט שמסביר את שני המגנים. המגן של התוקף מחוץ לנתיב מצויר שלם, והמגן מול האדם שבתווך סדוק.
+        נראה שהכוונה היא שמול תוקף מחוץ לנתיב יש קצת הגנה (הוא לא רואה את השאלה ונאלץ לנחש), ומול אדם שבתווך אין הגנה בכלל. זו אותה תבנית שהמצגת מציגה בהמשך לגבי <span dir="ltr">TCP</span> (עמ׳ 56).
+      </p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        ברשימת שאלות התרגול (שאלה 3b): "רשום כמה דרכים שבהן התקפת <span dir="ltr">MitM</span> חמורה יותר מהתקפת <span dir="ltr">off-path</span>". הטבלה שלמעלה היא נקודת ההתחלה:
+        האדם שבתווך רואה את התעבורה, לא צריך לנחש, ויכול גם לשנות ולזרוק, לא רק להוסיף.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 34–36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הרעלת DNS "חוקית": הרשת של הקניון</h2>
+    <p>
+      שני השקפים האחרונים בנושא נקראים "<span dir="ltr">“legal” DNS poisoning attack</span>", והם ציורים בלבד. מתחברים לרשת האלחוטית של קניון,
+      הדפדפן מבקש <span dir="ltr">www.somewhere.com</span>, ובמקום האתר מופיע טופס: "<span dir="ltr">Some information about you, please</span>" עם כפתור <span dir="ltr">Submit</span>.
+      בשקף הבא הטופס, הקניון והאינטרנט מצוירים בשורה: הטופס בא לפני שמגיעים לאינטרנט.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/36-dhcp-bgp-dns-poisoning/legal-dns-poisoning.png" alt="ציור legal DNS poisoning attack: דפדפן בכתובת www.somewhere.com מציג טופס SOME INFORMATION ABOUT YOU, PLEASE עם שלושה שדות וכפתור SUBMIT, וליד מבנה של MALL עם סמל רשת אלחוטית" loading="lazy">
+      <figcaption>ברשת של הקניון, הדפדפן מקבל טופס במקום האתר שביקש · <span dir="ltr">n1-network.pdf</span>, עמ׳ 37</figcaption>
+    </figure>
+    <p>
+      השקפים לא כותבים את המסקנה, אבל היא עולה מהציור: מי שמפעיל את הרשת שולט גם בתשובות ה-<span dir="ltr">DNS</span> שהיא נותנת, ויכול לשלוח כל משתמש לדף משלו לפני שהוא מקבל גישה לאינטרנט.
+      זו בדיוק הטכניקה של הרעלת DNS, רק שכאן בעל הרשת עושה אותה בגלוי. לכן המילה "חוקית" במירכאות.
+    </p>
+    <aside class="callout callout-key">
+      <p>מי ששולט ברשת שאתם מחוברים אליה שולט גם בתשובות ה-DNS שאתם מקבלים. ברשת ציבורית, בעל הרשת הוא אדם שבתווך מעצם הגדרתו.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקפים כתוב <span dir="ltr">DNS Poising</span> ו-<span dir="ltr">poisioning</span>. הכוונה ל-<span dir="ltr">poisoning</span>, הרעלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 37–38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. סיכום: ארבע דרכים להפוך לאדם שבתווך</h2>
+    <p>עם הרעלת ARP מהפרק הקודם, יש לנו ארבע הרעלות. כולן עובדות מאותה סיבה: הפרוטוקול מאמין לתשובה בלי לבדוק מי שלח אותה.</p>
+    <table>
+      <thead><tr><th>הרעלה</th><th>על מה התוקף משקר</th><th>איפה התוקף צריך להיות</th><th>מה המצגת אומרת על הגנה</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="arp-poisoning"><span dir="ltr">ARP</span></span></td><td>מה כתובת ה-MAC של הנתב</td><td>באותה רשת מקומית</td><td>אין הגנה במצגת</td></tr>
+        <tr><td><span dir="ltr">DHCP</span></td><td>מי הנתב ומי שרת השמות</td><td>באותה רשת מקומית, מול מחשב חדש</td><td>מפרטים עם אימות קיימים, אבל לא נפוצים</td></tr>
+        <tr><td><span dir="ltr">DNS</span></td><td>מה הכתובת של שם</td><td>על הדרך, או מחוץ לה ומנחש</td><td>"לא משתמש בשום קריפטוגרפיה"</td></tr>
+        <tr><td><span dir="ltr">BGP</span></td><td>דרך מי עובר המסלול לקידומת</td><td>בעל נתב שמשתתף ב-BGP</td><td><span dir="ltr">SBGP</span>: חתימה על הכרזות</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>
+        "מנה 4 דרכים להפוך לאדם שבתווך" נשאל במבחן התרגול מועד ב 2024 (שאלה 2) ובמבחן התרגול לדוגמה (שאלה 6), ומופיע ברשימת שאלות התרגול (שאלה 3a). בפתרון שבקבצים: הרעלת <span dir="ltr">ARP</span>, <span dir="ltr">DHCP</span>, <span dir="ltr">DNS</span> ו-<span dir="ltr">BGP</span>,
+        וההגנה נגד אדם שבתווך היא שימוש ב<span class="term" data-term="certificate">תעודות</span> ובשרשרת אמון.
+        גם במבחן התרגול מועד א 2024 (שאלה 3) מבקשים להדגים איך תוקפים את <span dir="ltr">DHCP</span>, <span dir="ltr">ARP</span> ו-<span dir="ltr">DNS</span>.
+      </p>
+    </aside>
+    <p>
+      למה תעודות עוזרות? נחזור לבנק המזויף: גם אם הרעלת ה-DNS הצליחה ואליס הגיעה ל-<span dir="ltr">6.6.6.6</span>, השרת של מלורי לא יכול להציג תעודה תקפה בשם <span dir="ltr">www.somebank.com</span>.
+      לכן במפת התקיפות התוקף צריך גם "<span dir="ltr">Fake HTTPS certificate, make user accept it</span>": בלי שהמשתמש יקבל תעודה מזויפת, ההרעלה לבדה לא מספיקה מול <span dir="ltr">HTTPS</span>.
+      התעודות ושרשרת האמון נלמדות ביחידת <span dir="ltr">TLS</span>.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה: הגנות שלא מופיעות במצגת (לא נדרש למבחן)</summary>
+      <p>
+        לכל אחת מההרעלות יש היום הגנה מקובלת. ל-<span dir="ltr">DNS</span> יש הרחבה בשם <span dir="ltr">DNSSEC</span> שמוסיפה חתימות דיגיטליות לתשובות.
+        במתגים מנוהלים אפשר לקבוע שרק יציאה מסוימת רשאית לשלוח תשובות <span dir="ltr">DHCP</span>. וב-<span dir="ltr">BGP</span> יש היום מערכת שבה בעלי כתובות חותמים על אילו רשתות רשאיות להכריז עליהן, ברוח <span dir="ltr">SBGP</span> מהמצגת.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 10, 19, 29–36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מפעיל שרת <span dir="ltr">DHCP</span> מזויף ברשת של משרד. מחשב שעובד כבר שעות עם כתובת תקינה: האם הוא מושפע מיד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="תשובת DHCP מגיעה רק למחשב שמבקש כתובת. מחשב שכבר קיבל כתובת לא שולח עכשיו בקשה, ולכן אין לו תשובה מזויפת לקבל.">כן, כל המחשבים ברשת מקבלים את התשובות המזויפות מיד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף התוקף מתחזה לשרת ה-DHCP מול לקוחות חדשים. מי שמבקש עכשיו כתובת, בבקשה ששודרה לכולם, הוא מי שעלול לקבל את התשובה של התוקף.">לא מיד: ההרעלה פוגעת במחשבים שמבקשים כתובת, כמו מחשב שמצטרף עכשיו לרשת</button></li>
+        <li><button data-feedback="אין בשקף שום הגבלה לרשת אלחוטית. מה שקובע הוא אם המחשב שולח עכשיו בקשת DHCP.">לא, כי הרעלת DHCP עובדת רק ברשת אלחוטית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהרעלת DHCP התוקף כתב את עצמו רק בשדה "שרת DNS", והשאיר את כתובת הנתב האמיתית. הקורבן גולש לבנק לפי השם שלו. מה עובר דרך התוקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="את התעבורה היוצאת קובעת כתובת הנתב, והיא נשארה אמיתית. דרך התוקף עוברות רק שאלות השמות.">כל התעבורה של הקורבן</button></li>
+        <li><button data-feedback="הנתב אמיתי, אבל את התשובה לשאלה לאן להגיע נותן התוקף. מי שקובע את הכתובת קובע לאן הקורבן יגיע.">כלום, כי הנתב אמיתי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל שאלה מה הכתובת של... מגיעה אליו. על שם הבנק הוא יכול לענות בכתובת של שרת שלו, ולשלוח את הקורבן לשם בלי לגעת בשאר התעבורה.">שאלות השמות: הוא יכול לענות שהבנק נמצא בכתובת של שרת שלו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו מציע לתקן את <span dir="ltr">BGP</span> כך: כל נתב יחתום במפתח הפרטי שלו על ההכרזות שהוא שולח, בלי שום רשימה של מי הבעלים של כל קידומת. האם זה עוצר תוקף שיש לו נתב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החתימה מוכיחה מי הכריז, לא שמותר לו להכריז. התוקף יחתום בעצמו על הכרזה שקרית, והחתימה תהיה תקינה.">כן, כי עכשיו כל הכרזה חתומה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכן השקף מוסיף ל-SBGP את הדרישה לדעת מי רשאי להכריז על כל קידומת. חתימה בלי רשימת הרשאות לא מבדילה בין הבעלים לבין מי שחוטף.">לא, כי התוקף יחתום בעצמו על ההכרזה השקרית; צריך לדעת מי רשאי להכריז על כל קידומת</button></li>
+        <li><button data-feedback="SBGP מוסיף בדיוק קריפטוגרפיה ל-BGP. הבעיה בהצעה היא לא החתימה עצמה, אלא שאין מול מה לבדוק אותה.">לא, כי אי אפשר להוסיף קריפטוגרפיה ל-BGP</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מחובר רק לרשת האלחוטית של קניון. באיזו מארבע ההרעלות הוא לא יכול להשתמש משם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ARP עובד ברשת המקומית, ושם הוא נמצא.">הרעלת ARP</button></li>
+        <li><button data-feedback="מחשבים חדשים בקניון ישדרו בקשת DHCP לכל הרשת, והוא יכול לענות.">הרעלת DHCP</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כדי להכריז על מסלולים צריך נתב שמשתתף ב-BGP. מי שרק מחובר לרשת של קניון אין לו נתב כזה.">הרעלת BGP</button></li>
+        <li><button data-feedback="את תשובות השמות של השכנים הוא יכול לזייף, למשל דרך הרעלת DHCP שמכניסה אותו כשרת השמות שלהם.">הרעלת DNS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שתוקף השתלט על השרת של <span dir="ltr">.ac.il</span>. לאילו שמות הוא יכול לשלוח משתמשים למקום אחר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השרת של .ac.il מפנה לשרתים של כל מה שמתחתיו. מי שעונה בשמו יכול להפנות כל אחד מהם לשרת שלו.">רק לשמות שהם בדיוק <span dir="ltr">ac.il</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. שרת הבירור יורד בעץ מהשורש, וכל שלב סומך על ההפניה של השלב שמעליו. מי ששולט ב-.ac.il שולט בהפניות לכל השמות שמתחתיו. .co.il נמצא בענף אחר תחת .il.">לכל שם מתחת ל-<span dir="ltr">.ac.il</span>, כמו <span dir="ltr">www.tau.ac.il</span> ו-<span dir="ltr">www.bgu.ac.il</span>, אבל לא ל-<span dir="ltr">.co.il</span></button></li>
+        <li><button data-feedback="‎.il נמצא מעל .ac.il, והוא מפנה את .co.il לשרת אחר. ההשתלטות על .ac.il לא נוגעת בענף הזה.">לכל שם שמסתיים ב-<span dir="ltr">.il</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בזמן מתקפת DDoS על שרתי DNS, שרת האינטרנט של אתר חדשות עובד מצוין. איזה משתמש עדיין מגיע לאתר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם דפדפן אחר צריך לתרגם את השם לכתובת, ואת התרגום הזה אי אפשר לקבל עכשיו.">משתמש שמקליד את שם האתר בדפדפן אחר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השרת עצמו עובד; מה שנפל הוא התרגום משם לכתובת. מי שכבר יודע את הכתובת לא צריך DNS.">משתמש שמתחבר ישירות לפי כתובת ה-IP של השרת</button></li>
+        <li><button data-feedback="המתקפה פוגעת בשרתי ה-DNS, לא בשרת של האתר. האתר לא נגיש רק כי אי אפשר למצוא את הכתובת שלו.">אף משתמש, כי השרת נופל יחד עם ה-DNS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מחוץ לנתיב שמנסה להרעיל שרת בירור שולח עשרות תשובות מזויפות על כל שאלה. אדם שבתווך שולח תשובה אחת. מה מסביר את ההבדל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לפי השקף DNS לא משתמש בשום קריפטוגרפיה, לא אצל התוקף ולא אצל השרת.">התשובות של תוקף מחוץ לנתיב מוצפנות, ולכן רבות מהן נדחות</button></li>
+        <li><button data-feedback="אין מפתחות ב-DNS. היתרון של האדם שבתווך הוא שהוא רואה את התעבורה.">לאדם שבתווך יש את המפתח של שרת ה-DNS</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אדם שבתווך רואה את השאלה ויכול לענות עליה בדיוק, או לשנות את התשובה האמיתית. מי שמחוץ לנתיב שולח בעיוורון, ולכן צריך הרבה ניסיונות.">התוקף מחוץ לנתיב לא רואה את השאלה, ונאלץ לנחש תשובה שתתאים לה ותגיע לפני האמיתית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הרעלת DNS שלחה את אליס לשרת של מלורי במקום לבנק. הדפדפן מציג אזהרה על התעודה, אליס לוחצת "המשך בכל זאת" ומקלידה סיסמה. מה קרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החיבור מוצפן, אבל אל מלורי. הצפנה לא עוזרת כשהצד השני הוא התוקף.">כלום, כי החיבור ב-HTTPS ולכן מוצפן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. HTTPS עצר את ההרעלה בדיוק בנקודה של האזהרה. כשאליס עקפה אותה, היא ביצעה בעצמה את השלב Fake HTTPS certificate, make user accept it, וההרעלה הצליחה.">מלורי קיבלה את הסיסמה, כי אליס קיבלה בעצמה את התעודה המזויפת</button></li>
+        <li><button data-feedback="HTTPS לא מתקן תשובת DNS. הוא רק בודק אם לשרת שהגיעו אליו יש תעודה תקפה לשם, והאזהרה אמרה שאין.">הדפדפן תיקן את תשובת ה-DNS והעביר אותה לבנק האמיתי</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 29–38</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

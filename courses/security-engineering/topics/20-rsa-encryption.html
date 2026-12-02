@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הצפנת RSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="20-rsa-encryption">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מנעול שכל אחד יכול לסגור, ורק אחת יכולה לפתוח</h2>
+    <p>
+      בהצפנה סימטרית שני הצדדים מחזיקים את אותו מפתח. ב<span class="term" data-term="asymmetric-encryption">הצפנה אסימטרית</span>
+      (<span dir="ltr">Asymmetric Encryption</span>) המטרה היא סודיות (<span dir="ltr">Confidentiality</span>), אבל יש לכל אחד זוג מפתחות:
+      מפתח אחד שמפרסמים לכולם, ומפתח אחד ששומרים בסוד.
+    </p>
+    <p>השקף מחלק את השיטה לשלושה אלגוריתמים:</p>
+    <table>
+      <thead><tr><th>אלגוריתם</th><th>מי מבצע</th><th>מה קורה</th></tr></thead>
+      <tbody>
+        <tr><td>יצירת מפתחות (<span dir="ltr">Key Generation</span>)</td><td>אליס</td><td>מייצרת <span class="term" data-term="private-key">מפתח פרטי</span> (<span dir="ltr">private key</span>) ואת <span class="term" data-term="public-key">המפתח הציבורי</span> (<span dir="ltr">public key</span>) שמתאים לו. את הציבורי היא מפיצה לכולם, ואת הפרטי שומרת בבטחה.</td></tr>
+        <tr><td>הצפנה (<span dir="ltr">Encrypt</span>)</td><td>בוב, או כל אחד אחר</td><td>מצפין הודעה <span dir="ltr">M</span> בעזרת המפתח הציבורי: <span dir="ltr">C = E<sub>pub</sub>(M)</span>, ושולח את <span dir="ltr">C</span> לאליס.</td></tr>
+        <tr><td>פענוח (<span dir="ltr">Decrypt</span>)</td><td>רק אליס</td><td>מפענחת בעזרת המפתח הפרטי: <span dir="ltr">D<sub>priv</sub>(C) = M</span>.</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/20-rsa-encryption/asymmetric-algorithms.png" alt="שלושת האלגוריתמים של הצפנה אסימטרית: אליס מייצרת זוג מפתחות, בוב או כל אחד מצפין במפתח הציבורי, ואליס מפענחת במפתח הפרטי" loading="lazy">
+      <figcaption>שלושת האלגוריתמים של הצפנה אסימטרית · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בהצפנה אסימטרית כל אחד יכול להצפין לאליס (במפתח הציבורי שלה), אבל רק אליס יכולה לפענח (במפתח הפרטי שלה).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 22, 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. פונקציה חד-כיוונית עם דלת סתרים</h2>
+    <p>
+      איך בונים מנעול כזה? הקריפטוגרפיה האסימטרית נשענת הרבה על
+      <span class="term" data-term="one-way-function">פונקציות חד-כיווניות</span> (<span dir="ltr">one-way functions</span>):
+      קל לחשב אותן, וקשה להפוך אותן. כלומר, קל לחשב את <span dir="ltr">f(x)</span> מתוך <span dir="ltr">x</span>, וקשה למצוא את <span dir="ltr">x</span> כשנותנים רק את <span dir="ltr">f(x)</span>.
+    </p>
+    <p>
+      אבל פונקציה שאף אחד לא יכול להפוך לא עוזרת לאליס, כי גם היא צריכה לפענח. לכן צריך
+      <span class="term" data-term="trapdoor-one-way-function">פונקציה חד-כיוונית עם דלת סתרים</span> (<span dir="ltr">trapdoor one-way function</span>):
+      פונקציה חד-כיוונית שאפשר בכל זאת להפוך בקלות בעזרת פיסת מידע נוספת, מידע הסתרים (<span dir="ltr">trapdoor information</span>).
+    </p>
+    <p>הציור בשקף מסכם את זה בשלוש מילים:</p>
+    <ul>
+      <li>קל לנעול (<span dir="ltr">easy to lock</span>): זו ההצפנה, שכל אחד יכול לבצע.</li>
+      <li>קשה לפתוח (<span dir="ltr">hard to open</span>): מי שרואה רק את המוצפן לא מצליח לחזור להודעה.</li>
+      <li>אלא אם יש לך את המפתח (<span dir="ltr">unless you have the key</span>): מידע הסתרים הוא המפתח הפרטי.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>הצפנה אסימטרית היא פונקציה חד-כיוונית עם דלת סתרים: כל אחד מחשב אותה, ורק מי שמחזיק את מידע הסתרים יכול להפוך אותה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. RSA: יצירת מפתחות, הצפנה ופענוח</h2>
+    <p>
+      ב-1977 הציעו ריבסט, שמיר ואדלמן (<span dir="ltr">Rivest, Shamir, Adleman</span>) את
+      <span class="term" data-term="rsa">RSA</span>, אחת משיטות ההצפנה הראשונות במפתח ציבורי.
+      לפי השקף, גם הצפנת RSA וגם שיטת החתימה הקשורה אליה נמצאות בשימוש נרחב, ועל ההמצאה הם קיבלו את פרס טיורינג ב-2002.
+    </p>
+    <p>השיטה בנויה כך (כל החשבון מודולו <span dir="ltr">n</span>):</p>
+    <table>
+      <thead><tr><th>שלב</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>בוחרים שני ראשוניים גדולים ואקראיים <span dir="ltr">p, q</span></td></tr>
+        <tr><td>2</td><td>מחשבים את המודולוס (<span dir="ltr">modulus</span>) <span dir="ltr">n = p · q</span></td></tr>
+        <tr><td>3</td><td>בוחרים מעריך ציבורי (<span dir="ltr">public exponent</span>) <span dir="ltr">e</span> שזר (<span dir="ltr">co-prime</span>) ל-<span dir="ltr">φ(n)</span></td></tr>
+        <tr><td>4</td><td>מחשבים מעריך פרטי (<span dir="ltr">private exponent</span>) <span dir="ltr">d ≡ e<sup>−1</sup> (mod φ(n))</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      המפתח הציבורי הוא <span dir="ltr">(e, n)</span> והמפתח הפרטי הוא <span dir="ltr">(d, n)</span>.
+      ההצפנה והפענוח הם פשוט העלאה בחזקה:
+    </p>
+<pre><code>Encrypt:  C ≡ M^e  (mod n)
+Decrypt:  M ≡ C^d  (mod n)</code></pre>
+    <p>
+      בצד השקף יש פתק תזכורת עם שני כלים מהפרק על חשבון מודולרי:
+      <span class="term" data-term="euler-phi-function">פונקציית אוילר</span> (<span dir="ltr">Euler function</span>)
+      <span dir="ltr">φ(pq) = (p − 1)(q − 1)</span>, ו<span class="term" data-term="euler-theorem">משפט אוילר</span>
+      (<span dir="ltr">Euler theorem</span>): אם <span dir="ltr">a, n</span> זרים, אז <span dir="ltr">a<sup>φ(n)</sup> ≡ 1 (mod n)</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/20-rsa-encryption/rsa-keygen.png" alt="שקף הצפנת RSA: יצירת מפתחות בארבעה שלבים, המפתח הציבורי (e, n) והפרטי (d, n), הצפנה C ≡ M^e ופענוח M ≡ C^d, ופתק עם פונקציית אוילר ומשפט אוילר" loading="lazy">
+      <figcaption>הצפנת RSA: יצירת מפתחות, הצפנה ופענוח · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ב-RSA: ציבורי <span dir="ltr">(e, n)</span>, פרטי <span dir="ltr">(d, n)</span>, כאשר <span dir="ltr">d</span> הוא ההופכי של <span dir="ltr">e</span> מודולו <span dir="ltr">φ(n)</span>. מצפינים ב-<span dir="ltr">M<sup>e</sup></span> ומפענחים ב-<span dir="ltr">C<sup>d</sup></span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 25–26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. למה הפענוח מחזיר את ההודעה</h2>
+    <p>בשקף שורת הפענוח כתובה כשרשרת אחת:</p>
+<pre><code>M ≡ C^d ≡ M^(e·d) ≡ M^(1 + k·φ(n)) ≡ M   (mod n)</code></pre>
+    <p>כדאי לפרק אותה לצעדים, כי השקף מדלג על שניים מהם:</p>
+    <ol>
+      <li><span dir="ltr">C<sup>d</sup> = (M<sup>e</sup>)<sup>d</sup> = M<sup>e·d</sup></span>: פשוט חוקי חזקות.</li>
+      <li>בחרנו את <span dir="ltr">d</span> כך ש-<span dir="ltr">e · d ≡ 1 (mod φ(n))</span>. זה אומר ש-<span dir="ltr">e · d</span> גדול בדיוק ב-1 מכפולה של <span dir="ltr">φ(n)</span>, כלומר <span dir="ltr">e · d = 1 + k · φ(n)</span> עבור מספר שלם <span dir="ltr">k</span>.</li>
+      <li>לכן <span dir="ltr">M<sup>e·d</sup> = M · (M<sup>φ(n)</sup>)<sup>k</sup></span>. לפי משפט אוילר <span dir="ltr">M<sup>φ(n)</sup> ≡ 1</span>, ולכן כל הביטוי שווה ל-<span dir="ltr">M · 1<sup>k</sup> = M</span>.</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>בשקף המעבר מ-<span dir="ltr">M<sup>e·d</sup></span> ל-<span dir="ltr">M<sup>1+kφ(n)</sup></span> לא מוסבר, ומשפט אוילר מופעל בלי לבדוק את התנאי שלו (ש-<span dir="ltr">M</span> ו-<span dir="ltr">n</span> זרים). הצעד השלישי למעלה מכסה רק את המקרה שבו הם זרים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>ידוע שהפענוח של RSA נכון גם כאשר <span dir="ltr">M</span> אינו זר ל-<span dir="ltr">n</span> (כלומר מתחלק ב-<span dir="ltr">p</span> או ב-<span dir="ltr">q</span>), אבל ההוכחה של המקרה הזה דורשת כלי נוסף שלא מופיע בשקפים.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>הפענוח עובד כי <span dir="ltr">e · d = 1 + k · φ(n)</span>, ומשפט אוילר "מוחק" את החלק <span dir="ltr">k · φ(n)</span> מהמעריך.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. דוגמה מספרית עם ראשוניים קטנים</h2>
+    <p>השקף מריץ את כל השיטה עם מספרים "זעירים" (<span dir="ltr">tiny</span>), כדי שאפשר יהיה לבדוק ביד:</p>
+    <table>
+      <thead><tr><th>שלב</th><th>חישוב</th></tr></thead>
+      <tbody>
+        <tr><td>ראשוניים</td><td><span dir="ltr">p = 3, q = 11</span></td></tr>
+        <tr><td>מודולוס</td><td><span dir="ltr">n = p · q = 33</span></td></tr>
+        <tr><td>פונקציית אוילר</td><td><span dir="ltr">φ(n) = (p − 1)(q − 1) = 2 · 10 = 20</span></td></tr>
+        <tr><td>מעריך ציבורי</td><td><span dir="ltr">e = 3</span>, זר ל-20</td></tr>
+        <tr><td>מעריך פרטי</td><td><span dir="ltr">d ≡ e<sup>−1</sup> (mod 20) ≡ 7</span>, כי <span dir="ltr">d · e = 3 · 7 = 21 = 20 + 1 ≡ 1 (mod 20)</span></td></tr>
+        <tr><td>הצפנת <span dir="ltr">M = 4</span></td><td><span dir="ltr">C ≡ 4<sup>3</sup> ≡ 31 (mod 33)</span></td></tr>
+        <tr><td>פענוח <span dir="ltr">C = 31</span></td><td><span dir="ltr">M ≡ 31<sup>7</sup> ≡ 4 (mod 33)</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/20-rsa-encryption/rsa-example.png" alt="דוגמת RSA מהשקף: p=3, q=11, n=33, φ(n)=20, e=3, d=7, הצפנת M=4 נותנת C=31, ופענוח C=31 מחזיר 4" loading="lazy">
+      <figcaption>דוגמת RSA עם <span dir="ltr">p = 3, q = 11</span> · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 27</figcaption>
+    </figure>
+    <p>
+      איך מוצאים את <span dir="ltr">d</span>? צריך מספר שהמכפלה שלו ב-<span dir="ltr">e</span> נותנת שארית 1 בחלוקה ב-<span dir="ltr">φ(n)</span>.
+      במספרים קטנים אפשר לעבור על <span dir="ltr">1 + φ(n)</span>, <span dir="ltr">1 + 2·φ(n)</span>, <span dir="ltr">1 + 3·φ(n)</span> וכן הלאה,
+      ולעצור במספר הראשון שמתחלק ב-<span dir="ltr">e</span>. כאן כבר <span dir="ltr">1 + 20 = 21</span> מתחלק ב-3, ולכן <span dir="ltr">d = 21 / 3 = 7</span>.
+      עבור מספרים גדולים, לפי השקפים, את ההופכי מוצאים באלגוריתם של אוקלידס המורחב (<span dir="ltr">Extended Euclidean Algorithm</span>).
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הבדיקה">איך בודקים ביד את ההצפנה והפענוח?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הצפנה:</strong> <span dir="ltr">4<sup>3</sup> = 64</span>, ו-<span dir="ltr">64 − 33 = 31</span>. לכן <span dir="ltr">C = 31</span>.</div>
+        <div class="reveal-step"><strong>פענוח, טריק:</strong> <span dir="ltr">31 ≡ −2 (mod 33)</span>, ולכן <span dir="ltr">31<sup>7</sup> ≡ (−2)<sup>7</sup> = −128</span>.</div>
+        <div class="reveal-step"><strong>מחזירים לטווח:</strong> <span dir="ltr">−128 + 4 · 33 = −128 + 132 = 4</span>. קיבלנו בחזרה את <span dir="ltr">M = 4</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד א 2024 (שאלה 4, סעיף 2): נתונים <span dir="ltr">p</span>, <span dir="ltr">q</span> והמפתח הציבורי, ויש למצוא את המפתח הפרטי, עם חישובים מפורטים. הדרך היא בדיוק זו של הדוגמה: מחשבים <span dir="ltr">n = p · q</span>, אחר כך <span dir="ltr">φ(n) = (p − 1)(q − 1)</span>, ואז מוצאים <span dir="ltr">d</span> כך ש-<span dir="ltr">e · d ≡ 1 (mod φ(n))</span>. את המספרים של המבחן עצמו פותרים בפרק המבחנים. גם המושג "<span dir="ltr">Diffie helman / RSA</span>" מופיע ברשימת המושגים של קובץ שאלות התרגול.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 11, 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הביטחון: בעיית RSA ופירוק לגורמים</h2>
+    <p>
+      התוקף רואה את המפתח הציבורי ואת המוצפן. מה שהוא צריך לפתור נקרא
+      <span class="term" data-term="rsa-problem">בעיית RSA</span> (<span dir="ltr">RSA Problem, RSAP</span>):
+      בהינתן מודולוס <span dir="ltr">n</span>, מעריך <span dir="ltr">e</span> ומוצפן <span dir="ltr">C</span>, למצוא <span dir="ltr">M</span> כך ש-<span dir="ltr">M<sup>e</sup> ≡ C (mod n)</span>.
+    </p>
+    <ul>
+      <li>
+        אם יודעים לפתור את <span class="term" data-term="integer-factorization-problem">בעיית הפירוק לגורמים</span>
+        (<span dir="ltr">Integer Factorization Problem, IFP</span>), אפשר לשחזר את <span dir="ltr">p, q</span> מתוך <span dir="ltr">n</span> ולשבור את RSA.
+        למה? מ-<span dir="ltr">p, q</span> מחשבים את <span dir="ltr">φ(n)</span>, ומשם את <span dir="ltr">d</span>, בדיוק כמו שאליס עשתה ביצירת המפתחות.
+      </li>
+      <li>מאמינים ש-RSAP קשה בדיוק כמו IFP, ושלא ניתן לפתור אותה כאשר <span dir="ltr">n</span> גדול.</li>
+      <li>לכן <span dir="ltr">n</span> חייב להיות גדול מספיק, כך שזמן הריצה של אלגוריתמי הפירוק הטובים ביותר לא יהיה מעשי לאף תוקף.</li>
+      <li>שיא הפירוק בשקף: ב-2009 פורק מודולוס של 768 ביט, בעלות של כ-2000 שנות מעבד (<span dir="ltr">CPU years</span>).</li>
+      <li>"רמת ביטחון של <span dir="ltr">k</span> ביט" פירושה שאנחנו מעריכים שפירוק <span dir="ltr">n</span> ייקח יותר מ-<span dir="ltr">2<sup>k</sup></span> זמן.</li>
+      <li>גודל מפתח מומלץ: לביטחון של 128 ביט, אורך של כ-3072 ביט.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">p should be about 3072 bits long</span>", אבל ב-RSA האות <span dir="ltr">p</span> היא אחד משני הראשוניים. נראה שהמשפט הועתק משקף דיפי-הלמן, שבו <span dir="ltr">p</span> הוא המודולוס; ב-RSA הכוונה למודולוס <span dir="ltr">n</span>. גם שקף הסיכום מדבר על "גודלי מפתח של 3072+ ביט".</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מי שמפרק את <span dir="ltr">n</span> ל-<span dir="ltr">p · q</span> שובר את RSA. הביטחון נשען על כך שפירוק של <span dir="ltr">n</span> גדול (כ-3072 ביט) אינו מעשי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 28, 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הבעיה של RSA "של ספר": הוא דטרמיניסטי</h2>
+    <p>
+      השיטה שראינו עד עכשיו נקראת <span class="term" data-term="textbook-rsa">RSA "של ספר"</span> (<span dir="ltr">textbook RSA</span>), ולפי השקף יש בה בעיה גדולה:
+      היא <strong>דטרמיניסטית</strong>. אותה הודעה עם אותו מפתח נותנת תמיד את אותו מוצפן.
+    </p>
+    <p>
+      למה זה מסוכן? אם להודעה יש מעט אפשרויות (אנטרופיה נמוכה), למשל <span dir="ltr">M ∈ {yes, no, maybe}</span>,
+      התוקף יכול ליירט את <span dir="ltr">C</span>, לנחש את <span dir="ltr">M</span>, להצפין את הניחוש בעצמו במפתח הציבורי, ולבדוק אם יצא <span dir="ltr">C = RSA(M)</span>.
+      הוא לא צריך לשבור שום דבר: המפתח הציבורי פתוח לכולם.
+    </p>
+    <p>
+      לכן צריך <span class="term" data-term="padding">ריפוד</span> (<span dir="ltr">padding scheme</span>) שיהפוך את RSA ל<span class="term" data-term="semantic-security">בטוח סמנטית</span>
+      (<span dir="ltr">semantically secure</span>). ההגדרה בשקף היא
+      <span class="term" data-term="ind-cca">אי-הבחנה תחת התקפת מוצפן נבחר מסתגלת</span>
+      (<span dir="ltr">Indistinguishability under Adaptive Chosen-Ciphertext Attack</span>):
+    </p>
+    <ul>
+      <li>התוקף מכיר את המפתח הציבורי ובוחר שתי הודעות <span dir="ltr">M<sub>0</sub>, M<sub>1</sub></span>.</li>
+      <li>הוא מקבל מוצפן <span dir="ltr">C</span> של אחת מהן.</li>
+      <li>הוא לא מסוגל להבחין אם <span dir="ltr">C = E(M<sub>0</sub>)</span> או <span dir="ltr">C = E(M<sub>1</sub>)</span>, גם אם מותר לו לבקש פענוח של כל מוצפן אחר.</li>
+    </ul>
+    <p>
+      שימו לב ש-RSA "של ספר" נכשל בהגדרה הזו מיד: התוקף פשוט מצפין בעצמו את <span dir="ltr">M<sub>0</sub></span> ומשווה ל-<span dir="ltr">C</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">any C ≠ C*</span>", אבל המוצפן שהתוקף קיבל נקרא באותה הגדרה <span dir="ltr">C</span>. הכוונה: מותר לבקש פענוח של כל מוצפן חוץ מזה שהתוקף צריך לזהות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הצפנה דטרמיניסטית במפתח ציבורי מאפשרת "לנחש ולבדוק". לכן RSA אמיתי תמיד משתמש בריפוד אקראי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. ריפוד בתקן PKCS #1: גרסה 1.5 ו-OAEP</h2>
+    <p>
+      התקן <span class="term" data-term="pkcs1">PKCS #1</span> (<span dir="ltr">Public-Key Cryptography Standard</span>) מגדיר שתי שיטות הצפנה ב-RSA (<span dir="ltr">RSAES</span>):
+    </p>
+    <p><strong><span dir="ltr">RSAES-PKCS1-v1_5</span></strong>: לפי השקף היא מיושנת (<span dir="ltr">deprecated</span>). מצפינים את הבלוק:</p>
+<pre><code>C = RSA( 00 02 | ≥ 8 random bytes | 00 | message M )</code></pre>
+    <p>
+      שני בתים קבועים, לפחות 8 בתים אקראיים, בית אפס שמסמן איפה הריפוד נגמר, ואז ההודעה.
+      בזכות הבתים האקראיים, אותה הודעה מוצפנת כל פעם למוצפן אחר.
+    </p>
+    <p><strong><span dir="ltr">RSAES-OAEP</span></strong> (<span class="term" data-term="oaep">ריפוד הצפנה אסימטרית אופטימלי</span>, <span dir="ltr">optimal asymmetric encryption padding</span>), בשלושה שלבים:</p>
+    <ol>
+      <li>מחשבים <span dir="ltr">H = hash(label L)</span>, ומייצרים זרע אקראי (<span dir="ltr">random seed</span>) באורך <span dir="ltr">|H|</span> בתים.</li>
+      <li>בונים בלוק נתונים <span dir="ltr">H | 0···0 | 01 | M</span> באורך <span dir="ltr">|n| − |H| − 1</span>. מעבירים את הזרע דרך פונקציה <span dir="ltr">hash*</span> ועושים <span class="term" data-term="xor">XOR</span> עם בלוק הנתונים: זה "הנתונים המוסווים" (<span dir="ltr">masked data</span>). אחר כך מעבירים את הנתונים המוסווים דרך <span dir="ltr">hash*</span> ועושים XOR עם הזרע: זה "הזרע המוסווה" (<span dir="ltr">masked seed</span>).</li>
+      <li>מצפינים: <span dir="ltr">C = RSA( 00 | masked seed | masked data )</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/20-rsa-encryption/rsa-padding.png" alt="ריפוד ב-PKCS #1: מבנה הבלוק של RSAES-PKCS1-v1_5, ותרשים OAEP שבו הזרע האקראי ובלוק הנתונים מוסווים זה בעזרת זה דרך hash* ו-XOR לפני הצפנת RSA" loading="lazy">
+      <figcaption>שתי שיטות הריפוד של PKCS #1 · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 30</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>השקף לא מגדיר מהי <span dir="ltr">hash*</span> (פונקציה שמייצרת "מסכה" באורך הרצוי מתוך הקלט). פונקציות גיבוב עצמן נלמדות רק במפגש הבא. מה שחשוב כאן: הזרע האקראי מתערבב בכל ההודעה, ולכן המוצפן שונה בכל פעם.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>גם <span dir="ltr">v1_5</span> וגם OAEP מכניסים אקראיות לפני ההעלאה בחזקה. OAEP היא השיטה המומלצת; <span dir="ltr">v1_5</span> מסומנת בשקף כמיושנת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: <span dir="ltr">p = 5</span>, <span dir="ltr">q = 13</span>, <span dir="ltr">e = 5</span>. מהו המעריך הפרטי <span dir="ltr">d</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="13 הוא ההופכי של 5 מודולו 64, כלומר חישבתם φ(n) = n − 1. זו הנוסחה לראשוני, ו-65 אינו ראשוני: φ(65) = (5 − 1)(13 − 1) = 48.">13</button></li>
+        <li><button data-correct="true" data-feedback="נכון. n = 65 ו-φ(n) = 4 · 12 = 48. מחפשים 1 + k·48 שמתחלק ב-5: 49 לא, 97 לא, 145 כן, ו-145 / 5 = 29. בדיקה: 5 · 29 = 145 = 3 · 48 + 1.">29</button></li>
+        <li><button data-feedback="5 · 19 = 95 = 48 + 47, כלומר 1− ולא 1 מודולו 48. המכפלה צריכה להיות גדולה ב-1 מכפולה של 48.">19</button></li>
+        <li><button data-feedback="התנאי הוא ש-e יהיה זר ל-φ(n), לא ל-n, כי את d מחשבים מודולו φ(n). 5 ו-48 זרים, ולכן d קיים.">אין d, כי 5 מחלק את n</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איב מכירה את המפתח הציבורי מהשקף, <span dir="ltr">(e, n) = (3, 33)</span>. היא מנסה לפענח מוצפן <span dir="ltr">C</span> על ידי העלאה שלו שוב בחזקת <span dir="ltr">e</span>. האם היא מקבלת את <span dir="ltr">M</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אין סיבה שההצפנה תבטל את עצמה. מה שמבטל את M^e הוא חזקה d שבה e·d ≡ 1 מודולו φ(n).">כן, כי פעולת המפתח הציבורי מבטלת את עצמה</button></li>
+        <li><button data-feedback="הגודל של M לא משנה את החשבון: באופן כללי M^9 שונה מ-M. רק d מחזיר את M.">כן, אם M קטן מספיק</button></li>
+        <li><button data-feedback="עם p ו-q היא הייתה מחשבת את d ומפענחת בו. אבל העלאה בחזקת e לא מחזירה את M גם אז.">רק אם היא יודעת גם את p ואת q</button></li>
+        <li><button data-correct="true" data-feedback="נכון. (M^e)^e = M^9. הפענוח עובד רק עם מעריך שמכפלתו ב-e היא 1 + k·φ(n), כמו d = 7 (21 = 20 + 1). למשל עם M = 4: C = 31, ו-31^3 ≡ (−2)^3 = −8 ≡ 25, לא 4.">לא: היא מקבלת M בחזקת 9, ו-9 אינו 1 מודולו φ(n) = 20</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף לא הצליח לפרק את <span dir="ltr">n</span>, אבל באג הדליף לו את <span dir="ltr">φ(n)</span>. מה הוא יכול לעשות עכשיו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. e ציבורי, ו-d ≡ e^−1 (mod φ(n)). את n מפרקים בהתקפה רק כדי להגיע ל-φ(n), ומי שקיבל את φ(n) ישירות דילג על הצעד הקשה.">לחשב את d כהופכי של e מודולו φ(n), ולפענח הכול</button></li>
+        <li><button data-feedback="p ו-q נחוצים רק כדי לחשב את φ(n). מי שכבר מחזיק את φ(n) מחשב את d בלעדיהם.">כלום, הוא עדיין צריך את p ואת q</button></li>
+        <li><button data-feedback="להצפין יכול כל אחד גם בלי φ(n). עם φ(n) הוא מקבל את היכולת לפענח.">רק להצפין הודעות, כמו כל אחד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מעבדה מצפינה ב-<span dir="ltr">RSA</span> ״של ספר״ את סוג הדם של כל מטופל (אחת משמונה אפשרויות), במפתח הציבורי של בית החולים. מאזין אוסף את המוצפנים. מה הוא יכול ללמוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה כל מה שהיה לומד אילו לא היה לו מפתח ההצפנה. כאן המפתח ציבורי, אז הוא יכול לייצר את המוצפנים בעצמו ולדעת את הערך עצמו.">רק אילו מטופלים שותפים לאותו סוג דם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. RSA של ספר דטרמיניסטי והמפתח ציבורי, ולכן כל אחד יכול לייצר את שמונת המוצפנים האפשריים. שמונה אפשרויות הן אנטרופיה נמוכה, כמו yes/no/maybe בשקף.">את סוג הדם של כל מטופל: הוא מצפין בעצמו את שמונה האפשרויות ומשווה</button></li>
+        <li><button data-feedback="אין צורך לפרק כלום. ״לנחש ולבדוק״ משתמש רק במפתח הציבורי.">כלום, בלי לפרק את n</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אותה מעבדה עוברת ל-<span dir="ltr">RSAES-OAEP</span>. לשני מטופלים אותו סוג דם. מה המאזין רואה, ולמה ״לנחש ולבדוק״ כבר לא עובד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="עם ריפוד אקראי אותה הודעה לא נותנת אותו מוצפן פעמיים. זו כל המטרה של הריפוד.">שני מוצפנים זהים, אבל הוא לא יכול לקרוא אותם</button></li>
+        <li><button data-feedback="הריפוד מוסר רק אחרי הפענוח, וזה דורש את המפתח הפרטי. במפתח הציבורי אפשר רק להצפין.">מוצפנים שונים, אבל הוא מסיר את הריפוד בעזרת המפתח הציבורי ומשווה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הזרע האקראי מתערבב בכל ההודעה לפני ההעלאה בחזקה, ולכן כל הצפנה של אותה הודעה יוצאת שונה. התוקף לא יכול לשחזר את אותו מוצפן ולהשוות.">שני מוצפנים שונים, וגם ההצפנה שלו לניחוש יוצאת אחרת, בגלל הזרע האקראי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו מציע ״RSA פשוט יותר״: המודולוס הוא ראשוני אחד <span dir="ltr">p</span>, המפתח הציבורי <span dir="ltr">(e, p)</span>, וההצפנה <span dir="ltr">C ≡ M<sup>e</sup> (mod p)</span>. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כאן לא צריך למצוא מעריך: e ידוע. מה שצריך הוא d, וזה הופכי מודולו p − 1, חישוב קל.">אין בעיה, כי לוגריתם בדיד קשה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-RSA דלת הסתרים היא הידיעה של p ו-q, שבלעדיה אי אפשר לחשב את φ(n). כשהמודולוס ראשוני, ה-φ שלו גלוי לכולם, ו-d ≡ e^−1 (mod p − 1) נגיש לכל אחד. אין יותר דלת סתרים.">כל אחד יודע ש-φ(p) = p − 1, ולכן כל אחד מחשב את d ומפענח</button></li>
+        <li><button data-feedback="הגודל לא עוזר: φ(p) = p − 1 גלוי בכל גודל, ואת d מחשבים באלגוריתם האוקלידי המורחב.">אין בעיה אם p ענק</button></li>
+        <li><button data-feedback="הפענוח היה עובד, מאותו משפט אוילר. הבעיה היא שכל אחד יכול לפענח, לא רק בעלת המפתח.">הבעיה היא שהפענוח לא יחזיר את M</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה ב-<span dir="ltr">RSA</span> מחשבים את <span dir="ltr">d</span> כהופכי של <span dir="ltr">e</span> מודולו <span dir="ltr">φ(n)</span>, ולא מודולו <span dir="ltr">n</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="d מוסתר בכל מקרה. המודולוס שבו מחשבים את d לא נבחר בגלל סודיות, אלא בגלל מה שגורם לפענוח להחזיר את M.">כי n ציבורי, ואת d צריך להסתיר</button></li>
+        <li><button data-feedback="בדוגמה של השקף, 7 הוא ההופכי של 3 מודולו 20. מודולו 33 ל-3 אין הופכי בכלל, כי 3 מחלק את 33.">אין הבדל, שני החישובים נותנים אותו d</button></li>
+        <li><button data-correct="true" data-feedback="נכון. M^(e·d) = M · (M^φ(n))^k ≡ M. המעריך ״מסתובב״ מודולו φ(n), לא מודולו n.">כי לפי משפט אוילר M^φ(n) ≡ 1, ולכן במעריך משנה רק השארית מודולו φ(n); e·d = 1 + k·φ(n) נותן בדיוק M</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

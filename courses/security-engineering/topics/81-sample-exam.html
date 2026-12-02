@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול לדוגמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="81-sample-exam">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. מה יש בקובץ, ואיך לעבוד עם הדף</h2>
+    <p>
+      הקובץ "מבחן לדוגמא" הוא מבחן תרגול לדוגמה, עם פתרונות מקוצרים שכתב המרצה. המבנה שלו דומה למבחני התרגול של 2024, עם הבדל אחד בחלק א׳ (בטבלה למטה).
+      בדף הזה כל שאלה מופיעה כמו בקובץ, ואחריה התשובה שבקובץ, מוסתרת מאחורי כפתור. כדאי לנסות לענות לבד קודם, בעל פה או על דף, ורק אז לפתוח.
+    </p>
+    <p>
+      התשובות בקובץ קצרות, והמרצה עצמו כותב בראשן "ביתר פירוט בשקפים". בכמה מקומות הן גם לא מדויקות. בכל מקום כזה יש אזהרה שמסבירה מה כתוב בשקפים, ומתחת לכל שאלה יש קישור לפרק שמלמד את הנושא.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th><th>ניקוד</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>עונים על 3 מתוך 6 שאלות, אחת מכל קטגוריה: קריפטוגרפיה (1–2), אבטחת מערכות (3–4), אבטחת רשת (5–6)</td><td>20 נקודות לשאלה</td></tr>
+        <tr><td>חלק ב׳: מושגים</td><td>בוחרים 4 מתוך 6 מושגים ומסבירים "מהן ומה הקשר שלהן לאבטחת מידע"</td><td>10 נקודות למושג</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בכותרת הקובץ כתוב: שלוש שעות, חומר סגור, "מועד: א", עם מחברות בחינה. אין בה שורה על מחשבון, כמו שיש במבחני התרגול של 2024.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>שאלה 6 (העמדות של התוקף ואיך נעשים "אדם שבתווך") חוזרת כמעט מילה במילה במבחן תרגול 2024, מועד ב׳, וברשימת שאלות התרגול. גם שאלה 2 (שתי שיטות ההצפנה הסימטרית) ושאלה 4 (המחסנית של <span dir="ltr">add</span>) מופיעות שוב ברשימת התרגול, והמושגים <span dir="ltr">LFSR</span> ו-<span dir="ltr">Promiscuous mode</span> נשאלים גם במבחן תרגול 2024, מועד ב׳.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, הכותרת והוראות החלקים</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שאלה 1: פרוטוקול TLS והמתקפות עליו</h2>
+    <p><strong>השאלה, כלשון הקובץ (קריפטוגרפיה):</strong></p>
+    <ol>
+      <li>הסבר מהו פרוטוקול ה<span dir="ltr">TLS</span>. תאר אותו בקצרה.</li>
+      <li>רשום מתקפות העבר הידועות בפרוטוקול ה<span dir="ltr">TLS</span>?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ:</strong> <span class="term" data-term="tls">TLS</span> הוא פרוטוקול להגנה בשכבת ה-<span dir="ltr">transport</span>. הוא מתחיל בהעברת <span dir="ltr">certificate</span> מצד השרת והחלפת יכולות, וסיכום על מפתח משותף, פרוטוקול הצפנה סימטרית ופונקציית חתימה.</div>
+        <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 1.1 השתמשו ב-<span dir="ltr">chained IV</span>, כלומר ה-<span dir="ltr">IV</span> היה הבלוק האחרון לקידוד מהחבילה הקודמת, מה שהפך אותו לצפוי ואיפשר את ה-<span class="term" data-term="beast-attack"><span dir="ltr">BEAST attack</span></span>.</div>
+        <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 1.2 השרת נתן אינדיקציה האם הטעות היא ב-<span dir="ltr">pad</span> או לא, ובכך הפך להיות <span class="term" data-term="padding-oracle"><span dir="ltr">padding oracle</span></span>.</div>
+        <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 2.1 השרת נתן אינדיקציה זהה לכל סוגי הטעויות, אבל באמצעות תקיפת תזמון (<span dir="ltr">Timing attack</span>) יכולנו לדעת האם יש בעיה ב-<span dir="ltr">pad</span> או לא.</div>
+        <div class="reveal-step">ב-<span dir="ltr">TLS</span> גרסה 1.2 הפעילו דחיסה, מה שאפשר את ה-<span class="term" data-term="crime-attack"><span dir="ltr">crime attack</span></span>.</div>
+        <div class="reveal-step">לאחר מכן עברו להשתמש ב-<span class="term" data-term="rc4"><span dir="ltr">RC4</span></span>, שיש בו חולשות סטטיסטיות מובנות.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>מספרי הגרסאות בתשובה שבקובץ לא תואמים את השקפים. במבחן כדאי לכתוב לפי השקפים:</p>
+      <ul>
+        <li>בקובץ כתוב שה-<span dir="ltr">IV</span> המשורשר היה ב-<span dir="ltr">TLS 1.1</span>, אבל בשקף של <span dir="ltr">BEAST</span> כתוב שהמתקפה רלוונטית רק לערכות <span dir="ltr">CBC</span> ב-<span dir="ltr">SSL 3.0</span> וב-<span dir="ltr">TLS 1.0</span>. <span dir="ltr">TLS 1.1</span> הוא דווקא הגרסה שתיקנה את זה.</li>
+        <li>בקובץ כתוב שאורקל הריפוד נבע מאינדיקציה ב-<span dir="ltr">TLS 1.2</span>, אבל בשקפים כתוב שב-<span dir="ltr">TLS 1.0</span> הישן אורקל הריפוד נבע מהודעות שגיאה שונות (<span dir="ltr">decryption_failed</span> מול <span dir="ltr">bad_record_mac</span>). <span dir="ltr">TLS 1.2</span> הוא התקן שהמליץ על שגיאה אחידה.</li>
+        <li>בקובץ כתוב "<span dir="ltr">TLS</span> גרסה 2.1", ואין גרסה כזו. מתקפת התזמון שמתוארת שם היא <span class="term" data-term="lucky13"><span dir="ltr">Lucky 13</span></span>, ולפי השקף היא חלה על כל הגרסאות עד <span dir="ltr">TLS 1.2</span> (<span dir="ltr">SSLv3.0, TLS 1.0/1.1/1.2, DTLS</span>).</li>
+        <li>בקובץ כתוב ש-<span dir="ltr">CRIME</span> נבעה מדחיסה שהופעלה ב-<span dir="ltr">TLS 1.2</span>. בשקף לא מוזכרת גרסה: <span dir="ltr">CRIME</span> מנצלת את הדחיסה האופציונלית ב-<span dir="ltr">TLS</span>, וההגנה היא לכבות אותה.</li>
+      </ul>
+    </aside>
+    <p>
+      החלק על <span dir="ltr">RC4</span> כן תואם את השקפים: אחרי <span dir="ltr">BEAST</span> ו-<span dir="ltr">Lucky 13</span> מומחים המליצו לעבור ל-<span dir="ltr">RC4</span> כדי לברוח מ-<span dir="ltr">CBC</span>, ואז התגלו ההטיות הסטטיסטיות שלו.
+    </p>
+    <p>
+      הפרקים שמלמדים את זה:
+      <a href="41-tls-basics.html">יסודות TLS</a>,
+      <a href="42-beast-crime.html">BEAST ו-CRIME</a>,
+      <a href="31-padding-oracle.html">Padding Oracle</a>,
+      <a href="43-padding-oracle-lucky13.html">Lucky 13</a>,
+      <a href="44-rc4-attacks.html">RC4 ב-TLS</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, שאלה 1 ופתרונה; <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 17, 19, 28; <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 55–56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שאלה 2: שתי השיטות של הצפנה סימטרית</h2>
+    <p><strong>השאלה, כלשון הקובץ (קריפטוגרפיה):</strong></p>
+    <ol>
+      <li>מהן 2 המתודולוגיות להצפנה סימטרית. מה היתרונות והחסרונות של כל אחת מהן?</li>
+      <li>מנה שמות של כמה מהפרוטוקולים בכל אחת מהשיטות הללו.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ:</strong> המתודות להצפנה סימטרית הן <span class="term" data-term="stream-cipher"><span dir="ltr">stream cipher</span></span> ו-<span class="term" data-term="block-cipher"><span dir="ltr">block cipher</span></span>.</div>
+        <div class="reveal-step"><span dir="ltr">Stream cipher</span> מהיר בהרבה, אבל לא ניתן למקבול. כמו כן הוא חשוף בקלות לשינוי המידע (<span dir="ltr">bit flipping attack</span>), לשימוש חוזר באותו המפתח (<span class="term" data-term="two-time-pad"><span dir="ltr">two time pad</span></span>) ולבניית <span dir="ltr">PRNG</span> צפוי (כמו <span class="term" data-term="lfsr"><span dir="ltr">LFSR</span></span>). השימושי ביותר בין הפרוטוקולים הוא <span dir="ltr">RC4</span>, ששימש ל-<span dir="ltr">TLS WEP CCS</span>. <span dir="ltr">A5/1</span> הוא פרוטוקול שמשמש ב-<span dir="ltr">GSM</span>.</div>
+        <div class="reveal-step"><span dir="ltr">Block cipher</span> לעומתו יותר איטי, אבל במודים מסוימים ניתן למקבול. קשה יותר לזייף מידע, ופחות רגיש לשימושים באותו מפתח (<span dir="ltr">chosen iv attack</span>). דוגמאות: <span dir="ltr">3DES</span>, <span dir="ltr">AES</span>. התקפות ידועות במוד <span dir="ltr">cbc</span>: <span dir="ltr">beast</span>, <span dir="ltr">lucky 13</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>בקובץ כתוב ש-<span dir="ltr">RC4</span> שימש ל-"<span dir="ltr">TLS WEP CCS</span>". בשקף של <span dir="ltr">RC4</span> כתוב שהוא שימש ב-<span dir="ltr">HTTPS</span> וב-<span dir="ltr">WEP</span>; המילה <span dir="ltr">CCS</span> לא מופיעה בשקפים, ונראה שזו טעות הקלדה. בשקפים יש <span dir="ltr">CSS</span> של <span dir="ltr">DVD</span>, אבל הוא מוצג כדוגמה ל-<span dir="ltr">LFSR</span> בחומרה, לא ל-<span dir="ltr">RC4</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>המבנה של תשובה טובה: שתי השיטות, ולכל אחת מה היא עושה, החולשות שלה ושמות של צפנים. צופני זרם: <span dir="ltr">RC4</span>, <span dir="ltr">A5/1</span> (על בסיס <span dir="ltr">LFSR</span>), <span dir="ltr">Salsa20</span>. צופני בלוקים: <span dir="ltr">DES</span>, <span dir="ltr">3DES</span>, <span dir="ltr">AES</span>, עם אופני ההפעלה שלהם.</p>
+    </aside>
+    <p>
+      הפרקים שמלמדים את זה:
+      <a href="06-prg-stream-ciphers.html">צופני זרם</a>,
+      <a href="07-lfsr-and-estream.html">LFSR ו-Salsa20</a>,
+      <a href="08-stream-cipher-attacks.html">התקפות על צופני זרם</a>,
+      <a href="09-block-cipher-basics.html">צופן בלוקים</a>,
+      <a href="14-cbc-and-beast.html">CBC ו-BEAST</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, שאלה 2 ופתרונה; <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 28, 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שאלה 3: ארגז חול בעזרת מערכת ההפעלה, ומתקפת Xorg</h2>
+    <p><strong>השאלה, כלשון הקובץ (אבטחת מערכות):</strong></p>
+    <ol>
+      <li>הסבר את עקרון הפעולה בהן ניתן לעשות <span class="term" data-term="sandbox"><span dir="ltr">sandboxing</span></span> באמצעות מערכת ההפעלה.</li>
+      <li>תאר מתקפה (<span dir="ltr">Xorg</span>): כיצד ניתן להעלות את רמת ההרשאות ועל מה היא מבוססת.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ (לסעיף 1 בלבד):</strong> בלינוקס יש הרשאות על קבצים לפי <span dir="ltr">uid</span>, <span dir="ltr">gid</span>, <span dir="ltr">other</span>. דרייברים (<span dir="ltr">driver</span>) הם גם קבצים (שנמצאים ב-<span dir="ltr">/dev</span>), וכך גם סוקטים (<span dir="ltr">socket</span>) שאפשר לפתוח, לקרוא ולכתוב אליהם כמו לקבצים. אין לאפליקציות הרשאות לפתוח סוקט על פורטים מסוימים ששמורים ל-<span dir="ltr">root user</span>. תהליכים מובדלים בזיכרון על ידי ה-<span dir="ltr">MMU</span>.</div>
+        <div class="reveal-step">כל תהליך (<span dir="ltr">process</span>) מקבל את ה-<span class="term" data-term="uid"><span dir="ltr">uid</span></span> וה-<span dir="ltr">gid</span> שלו אחרי תהליך ההזדהות, לפי הרשום בקובץ <span dir="ltr">/etc/password</span>, וזה מגביל לו את הגישה למערכת הקבצים ולדרייברים. אפשר לעשות <span class="term" data-term="chroot"><span dir="ltr">chroot</span></span> ולכלוא את האפליקציה בתוך ספרייה מסוימת. ב-<span dir="ltr">secure linux</span> אפשר גם להגביל משתמש בקריאות מערכת. בדיקת ההרשאות נעשית בבקשת הפתיחה <span dir="ltr">open()</span> לקובץ.</div>
+        <div class="reveal-step">תהליכים שחשופים להשתלטות על ידי <span dir="ltr">code injection</span>, או באנדרואיד אפליקציות מהאינטרנט, מקבלים לרוב זהות משתמש שלא מאפשרת להן לעשות הרבה. הן צריכות להפעיל <span dir="ltr">RPC</span> (<span dir="ltr">remote procedure call</span>) לאפליקציית מערכת מורשית כדי לבקש ממנה לעשות דברים בשמן; או שהתהליך האב פותח עבורן קבצים מסוימים שהן יצטרכו, עושה <span dir="ltr">fork()</span> ומשנה את ה-<span dir="ltr">uid</span>, כך שהן לא יכולות לפעול מעבר להרשאות שנתן להן האב.</div>
+        <div class="reveal-step">באמצעים האלה, ראשית הנזק מוגבל לאותן בקשות שהוגדרו מראש, ושנית אפשר להפעיל מנגנוני הרשאות לתהליכים שונים או לשאול את המשתמש אם הוא מרשה פעילות מסוימת.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>
+        שלושה תיקונים קטנים לתשובה שבקובץ: הקובץ שבו נמצא ה-<span dir="ltr">UID</span> של משתמש נקרא בשקפים <span dir="ltr">/etc/passwd</span>, לא <span dir="ltr">/etc/password</span>.
+        "<span dir="ltr">secure linux</span>" לא מופיע בשקפים, ונראה שהכוונה ל-<span dir="ltr">SELinux</span>; בשקפים סינון קריאות מערכת נלמד דרך <span dir="ltr">seccomp</span>.
+        והחלק על אנדרואיד וה-<span dir="ltr">RPC</span> לא מופיע בשקפים שבתיקיית הקורס.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        לסעיף 2 (<span dir="ltr">Xorg</span>) אין תשובה בקובץ. גם בשקפים אין: השקף "<span dir="ltr">Xorg exploit</span>" במצגת על אבטחת מערכת ההפעלה הוא רק תמונה מתוך סרטון, בלי טקסט ובלי הסבר.
+        המתקפה הזו היא גם משימה בתרגיל הבית של אותה מצגת, ולכן אין כאן תשובה משלנו. כדאי לשאול את המרצה מאיפה ללמוד אותה.
+      </p>
+    </aside>
+    <p>
+      הפרקים שמלמדים את זה:
+      <a href="67-least-privilege-os.html">הרשאה מינימלית</a>,
+      <a href="68-unix-access-control.html">הרשאות ביוניקס</a>,
+      <a href="69-setuid-and-chroot.html">setuid ו-chroot</a>,
+      <a href="70-sandbox-types-seccomp.html">ארגזי חול</a>,
+      <a href="73-vm-vs-container-tradeoffs.html">VM מול מכולה (ושם השקף של Xorg)</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, שאלה 3 ופתרונה; <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 18 (וראו הפרקים)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שאלה 4: המחסנית של add, ‏return to libc וההגנות</h2>
+    <p><strong>השאלה, כלשון הקובץ (אבטחת מערכות):</strong> נתונה הפונקציה:</p>
+<pre><code>Int add(int x){
+    char buff[5]={0};
+    .....
+    return buff[0];
+}</code></pre>
+    <ol>
+      <li>כיצד נראה ה-<span dir="ltr">stack</span> של פונקציה זו, ועל ידי מי מוקצה כל חלק?</li>
+      <li>הסבר מהי התקפת <span dir="ltr">return to libc</span>? כיצד עלינו לשנות את מבנה המחסנית?</li>
+      <li>מהן אמצעי המגננה של הקומפיילר כדי למנוע מתקפה מהסוג הזה?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף 1:</strong> ה-<span dir="ltr">stack</span> נראה כך, מלמעלה למטה:
+<pre><code>Buff[4]                 (callee)
+..
+Buff[1]                 (callee)
+Buff[0]                 (callee)
+Previous base pointer   (caller)
+Return address          (caller)
+Int x                   (caller)
+Return value            (caller)</code></pre>
+        </div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> בהתקפת <span class="term" data-term="buffer-overflow"><span dir="ltr">buffer overflow</span></span> אנחנו דורסים את ה-<span dir="ltr">buffer</span> ומשנים את ה-<span class="term" data-term="return-address"><span dir="ltr">return address</span></span>. בהתקפת <span dir="ltr">return to libc</span> אנחנו מכניסים ל-<span dir="ltr">buffer</span> קוד זדוני ומפנים את כתובת החזרה לתחילת ה-<span dir="ltr">buffer</span>.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> מנגנוני ההגנה של הקומפיילר הם: <span dir="ltr">Address space randomization</span> (<span class="term" data-term="aslr"><span dir="ltr">ASLR</span></span>), <span dir="ltr">Data execution prevention</span> (<span class="term" data-term="dep"><span dir="ltr">DEP</span></span>), <span class="term" data-term="stack-canary"><span dir="ltr">Canaries</span></span>, <span dir="ltr">Secure stack</span>. (הסבר מפורט במצגות.)</div>
+        <div class="reveal-step">בקובץ היו גם ציורים של המחסנית עם תיבות "<span dir="ltr">Malicious code in assembly</span>", שבהם הקוד הזדוני יושב בחוצץ. הציורים לא נשמרו בהעתק, נשארו רק התוויות.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/81-sample-exam/stack-table.png" alt="טבלת מחסנית: שלוש שורות עם נקודה, Buff[0], Previous EBP ו-Return address מתחתיהן" loading="lazy">
+      <figcaption>ציור המחסנית מתוך הפתרון בקובץ. זה אותו ציור כמו בשקף על התולעת של מוריס · <span dir="ltr">sample-exam.docx</span>; <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 33</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        בקובץ כתוב שב-<span dir="ltr">return to libc</span> מכניסים קוד זדוני לחוצץ וקופצים לתחילתו, אבל זה מה שהשקפים מראים תחת "<span dir="ltr">Morris worm – self execution</span>" (עמ׳ 33).
+        בשקף "<span dir="ltr">Return to libc attack</span>" (עמ׳ 35) כתובת החזרה מצביעה אל פונקציה שכבר קיימת בספרייה הסטנדרטית של <span dir="ltr">C</span>, למשל <span dir="ltr">system()</span>. לא מזריקים קוד בכלל, משתמשים בקוד שכבר יש.
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/81-sample-exam/return-to-libc.png" alt="שקף Return to libc attack: שורת תאים במחסנית, התא של כתובת החזרה מסומן, וחץ ממנו אל מדף ספרים שכתוב עליו C standard library, ליד התווית void system()" loading="lazy">
+      <figcaption>ב-<span dir="ltr">return to libc</span> כתובת החזרה מפנה לספרייה הסטנדרטית, לא לחוצץ · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        שתי הערות על המחסנית שבקובץ. ערך ההחזרה לא תופס תא במחסנית בדוגמאות של ההרצאה: <span dir="ltr">return 0</span> הופך ל-<span dir="ltr">xor eax,eax</span>, כלומר הערך עובר ברגיסטר <span dir="ltr">EAX</span>.
+        ו"מי מקצה": את ה-<span dir="ltr">EBP</span> הקודם דוחפת הפונקציה שנקראה (<span dir="ltr">push ebp</span> בתחילתה), אף שהערך עצמו שייך לקורא. את כתובת החזרה דוחפת פקודת ה-<span dir="ltr">CALL</span> של הקורא, ואת <span dir="ltr">x</span> הקורא שם לפני הקריאה.
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/81-sample-exam/mitigations.png" alt="שקף mitigations: Secure coding review עם strncpy, כלי ניתוח סטטי, שפה בטוחה לזיכרון, ASLR, DEP, Canaries ו-safe stacks" loading="lazy">
+      <figcaption>רשימת המגננות המלאה בשקפים · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 61</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף המגננות כתוב "<span dir="ltr">safe stacks</span>", ונראה שזה מה שהקובץ קורא לו "<span dir="ltr">Secure stack</span>". השקף לא אומר שכל ההגנות הן של הקומפיילר: בפרקים על ההגנות הקנרית מוצגת כאפשרות של <span dir="ltr">gcc</span> והמחסנית הבטוחה כאפשרות של <span dir="ltr">clang</span>, ו-<span dir="ltr">ASLR</span> ו-<span dir="ltr">DEP</span> מתוארים כתכונות של מרחב הכתובות ושל הזיכרון. בשקף יש עוד שלוש מגננות שהקובץ לא מזכיר: סקירת קוד (<span dir="ltr">strncpy()</span> במקום <span dir="ltr">strcpy</span>), כלי ניתוח סטטי, ושפה בטוחה לזיכרון.
+      </p>
+    </aside>
+    <p>
+      הפרקים שמלמדים את זה:
+      <a href="61-stack-frames-x86.html">מסגרת מחסנית</a> (שם גם טבלת "מי מקצה כל חלק"),
+      <a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>,
+      <a href="64-stack-canary-safe-stack.html">קנרית מחסנית</a>,
+      <a href="65-aslr-dep-sandbox.html">ASLR ו-DEP</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, שאלה 4 ופתרונה; <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 14–16, 21–22, 33, 35, 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שאלה 5: זיוף בקשות בין אתרים (CSRF)</h2>
+    <p><strong>השאלה, כלשון הקובץ (אבטחת רשת):</strong> הסבר מהו <span dir="ltr">cross site forgery (CSFR)</span>? איך מיישמים אותה? וכיצד מתגוננים מפניה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ:</strong> מתקפת <span dir="ltr">CSFR</span> היא כאשר בדפדפן שלך רץ קוד מאתר זדוני אחר, והוא מנסה לגשת בשמך לאתר לגיטימי. הדרך למניעה היא הגרלת מספר רנדומלי (<span dir="ltr">CSRF token</span>) ושליחת דף אישור למשתמש. מאחר שקיימת מדיניות <span dir="ltr">S.O.P</span> (<span class="term" data-term="same-origin-policy"><span dir="ltr">same origin policy</span></span>), האתר הזדוני לא יכול לקרוא את המספר הרנדומלי שנשלח.</div>
+        <div class="reveal-step">בקובץ היה גם ציור של ההודעות בין הלקוח לשרת. הציור עצמו לא נשמר, אבל התוויות שלו כן, ולפיהן הסדר הוא:
+<pre><code>client -> server : Get
+server -> client : Html page
+client -> server : OK button post
+          server : randomize token
+server -> client : Confirmation page with token=***
+client -> server : Post ? Auth=yes token=***
+          server : Check token
+server -> client : Congratulations page</code></pre>
+        </div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>השם המלא הוא <span dir="ltr">Cross-Site Request Forgery</span>, ובקיצור <span class="term" data-term="csrf"><span dir="ltr">CSRF</span></span>. בקובץ כתוב "<span dir="ltr">cross site forgery (CSFR)</span>", בלי המילה <span dir="ltr">request</span> ועם אותיות בסדר הפוך. גם בכותרת של תרגיל הבית בשקפים כתוב "<span dir="ltr">anti CSFR</span>", אבל בשקפי ההסבר עצמם כתוב <span dir="ltr">CSRF / XSRF</span>.</p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/81-sample-exam/csrf-flow.png" alt="איור Cross-Site Request Forgery: 1 הקורבן נכנס לבנק, 2 הבנק נותן לו אסימון אימות, 3 ההאקר שולח בקשה מזויפת שנראית כאילו באה מהבנק, 4 הקורבן מעביר אותה לבנק בלי לדעת, 5 הבקשה המזויפת מתבצעת עם האסימון שניתן קודם" loading="lazy">
+      <figcaption>מהלך <span dir="ltr">CSRF</span> בחמישה צעדים · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 72</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הבעיה, במילים של השקף: האתר מוודא שהבקשה הגיעה מהדפדפן של משתמש מחובר, אבל לא מוודא שהמשתמש עצמו התכוון לשלוח אותה. האסימון האקראי עובד כי הוא לא נמצא בעוגייה, והאתר הזדוני לא יכול לקרוא אותו מהדף בגלל מדיניות אותו מקור.</p>
+    </aside>
+    <p>
+      הפרקים שמלמדים את זה:
+      <a href="52-csrf.html">CSRF</a>,
+      <a href="47-same-origin-policy.html">מדיניות אותו מקור</a>,
+      <a href="48-cookies.html">עוגיות</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, שאלה 5 ופתרונה; <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 71–74, 76, 84</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שאלה 6: העמדות של התוקף ו"האדם שבתווך"</h2>
+    <p><strong>השאלה, כלשון הקובץ (אבטחת רשת):</strong> מהן הפוזיציות בהן התוקף יכול למקם את עצמו ברשת? מהי התקפת ה"אדם שבאמצע" ומדוע היא חמורה? כיצד אפשר להפוך להיות <span dir="ltr">MITM</span>? (מנה 4 דרכים)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ:</strong> מתקיף יכול לשים את עצמו באחת משלוש הפוזיציות: מאזין (<span class="term" data-term="eavesdropping"><span dir="ltr">Eavesdropping</span></span>), מחדיר חבילות (<span class="term" data-term="packet-injection"><span dir="ltr">Packet injection</span></span>), אדם באמצע (<span class="term" data-term="mitm"><span dir="ltr">MitM</span></span>).</div>
+        <div class="reveal-step">התקפת ה"אדם באמצע" מאפשרת לעקוף פרוטוקולים להחלפת מפתחות ולהתחזות לאתר מסוים.</div>
+        <div class="reveal-step">אפשר להפוך ל"אדם באמצע" באמצעות: <span class="term" data-term="arp-poisoning"><span dir="ltr">ARP poisoning</span></span>, <span class="term" data-term="dhcp-poisoning"><span dir="ltr">DHCP poisoning</span></span>, <span class="term" data-term="dns-poisoning"><span dir="ltr">DNS poisoning</span></span>, <span dir="ltr">BGP poising</span>.</div>
+        <div class="reveal-step">אמצעי ההגנה נגד התקפה זו הוא שימוש ב-<span class="term" data-term="certificate"><span dir="ltr">certificates</span></span> וב-<span class="term" data-term="chain-of-trust"><span dir="ltr">chain of trust</span></span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>"<span dir="ltr">BGP poising</span>" בקובץ הוא טעות הקלדה. בשקפים המתקפה הזו נקראת חטיפת <span dir="ltr">BGP</span> (<span class="term" data-term="bgp-hijacking"><span dir="ltr">BGP hijacking</span></span>): הכרזה כוזבת על נתיבים, כך שתעבורה של אחרים עוברת דרך התוקף.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>
+        בשקף של מודל האיום ברשת יש ארבע יכולות ולא שלוש: האזנה, הזרקת חבילות, אדם שבתווך, ומניעת שירות. הקובץ מונה שלוש עמדות, כי מניעת שירות היא דבר שעושים מעמדה של מחדיר חבילות; כך גם כתוב בפתרון של מבחן תרגול 2024, מועד ב׳.
+        כדי לענות על "מדוע היא חמורה", כדאי להוסיף את מה שהשקפים מראים: האדם שבתווך רואה את כל התעבורה, ולכן הוא יכול לקרוא, לשנות, להוסיף ולזרוק חבילות, ולא צריך לנחש דבר.
+      </p>
+    </aside>
+    <p>
+      הפרקים שמלמדים את זה:
+      <a href="33-network-attack-landscape.html">מפת תקיפות הרשת</a>,
+      <a href="34-link-layer-attacks.html">שכבת הקו</a>,
+      <a href="36-dhcp-bgp-dns-poisoning.html">DHCP, ‏BGP, ‏DNS</a>,
+      <a href="40-https-certificates.html">תעודות</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, שאלה 6 ופתרונה; <span dir="ltr">n1-network.pdf</span>, עמ׳ 3, 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. חלק ב׳: ששת המושגים</h2>
+    <p>בחלק הזה בוחרים 4 מתוך 6. לכל מושג הנה התשובה שבקובץ, ומתחתיה מה כדאי להוסיף או לתקן לפי השקפים.</p>
+
+    <p><strong>1. <span dir="ltr">LFSR</span></strong> (<a href="07-lfsr-and-estream.html">הפרק על LFSR</a>)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step">משמש כאבן בניין ב-<span dir="ltr">prng</span> שמשמש להצפנות סימטריות, דוגמת <span dir="ltr">a5/1</span>.</div>
+      </div>
+    </div>
+
+    <p><strong>2. <span dir="ltr">Digital Signature</span></strong> (<a href="21-digital-signatures.html">הפרק על חתימות דיגיטליות</a>)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><span class="term" data-term="digital-signature">חתימה דיגיטלית</span> משמשת כאישור אוטנטיקציה ואינטגריטי של הודעות, על ידי דחיסה באמצעות <span class="term" data-term="hash-function">פונקציית <span dir="ltr">hash</span></span> ולאחריה חתימה במפתח פרטי, שאותה אפשר לוודא באמצעות המפתח הציבורי.</div>
+      </div>
+    </div>
+
+    <p><strong>3. <span dir="ltr">Birthday/generic attack</span></strong> (<a href="23-collision-resistance-birthday.html">הפרק על פרדוקס יום ההולדת</a>)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><span class="term" data-term="generic-attack">התקפה גנרית</span> על פונקציות <span dir="ltr">hash</span>. משמעותה הרצת ערכים רנדומליים עד למציאת <span dir="ltr">collision</span>, ואותה אפשר לעשות במחצית מכמות הביטים של אורך ה-<span dir="ltr">hash</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>"במחצית מכמות הביטים" פירושו זמן ריצה, לא מספר ביטים. בשקף כתוב שההתקפה הגנרית מוצאת התנגשות בזמן <span dir="ltr">O(2<sup>n/2</sup>)</span> לגיבוב של <span dir="ltr">n</span> ביטים, בזכות <span class="term" data-term="birthday-paradox">פרדוקס יום ההולדת</span>. למשל לגיבוב של 128 ביטים: בערך 2<sup>64</sup> חישובים, ולא 64 חישובים.</p>
+    </aside>
+
+    <p><strong>4. <span dir="ltr">Promiscuous mode</span></strong> (<a href="34-link-layer-attacks.html">הפרק על שכבת הקו</a>)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><span class="term" data-term="promiscuous-mode">מוד "מתירני"</span> מאפשר להאזין לרשת גם אם כתובת ה-<span dir="ltr">mac</span> לא מופנית לכרטיס הרשת שלך.</div>
+      </div>
+    </div>
+
+    <p><strong>5. <span dir="ltr">DDoS</span></strong> (<a href="35-ip-spoofing-dos.html">הפרק על זיוף IP ו-DoS</a>)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><span class="term" data-term="ddos"><span dir="ltr">DDoS</span></span> (<span dir="ltr">Distributed Denial of service</span>) פירושו התקפה מבוזרת על שרת, שמטרתה למנוע מהשרת לענות להודעות אמת. נעשית על ידי שתילת סוס טרויאני על מחשבים רבים, וקריאה להם "להפיץ" את השרת בהודעות ביום פקודה מסוים.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>"להפיץ את השרת" בקובץ הוא כנראה "להציף את השרת". בשקפים הדוגמה ל-<span dir="ltr">DDoS</span> היא רשת הבוטים <span dir="ltr">Mirai</span>, שב-2016 הציפה שרתי <span dir="ltr">DNS</span>.</p>
+    </aside>
+
+    <p><strong>6. <span dir="ltr">Container</span></strong> (<a href="71-vms-and-containers.html">הפרק על VM ומכולות</a>)</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><span class="term" data-term="container">"מכלית"</span>: דרך ליצירת <span dir="ltr">sandboxing</span> לאפליקציה מסוימת. האפליקציה רצה מתוך מנוע ה-<span dir="ltr">container</span>, שמונע ממנה קריאות מערכת מסוימות וגישה למערכת הקבצים המלאה. מצד שני הוא מספק לה מערכת קבצים עם הספריות והבינארים שהיא עשויה להצטרך, דרך <span dir="ltr">image</span>.</div>
+      </div>
+    </div>
+
+    <aside class="callout callout-key">
+      <p>ההוראה בחלק ב׳ מבקשת שני דברים לכל מושג: מה הוא, ומה הקשר שלו לאבטחת מידע. התשובות בקובץ עונות בעיקר על הראשון. במבחן כדאי להוסיף משפט על השני, למשל: <span dir="ltr">LFSR</span> לבדו צפוי ולכן שבור; מצב מתירני הוא הכלי של מאזין ברשת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">sample-exam.docx</span>, חלק ב׳ ופתרונו; <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 9; <span dir="ltr">n1-network.pdf</span>, עמ׳ 13–15, 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בפונקציה <span dir="ltr">add</span> מעתיקים לתוך <span dir="ltr">buff</span> יותר מ-5 בתים, בלי בדיקה. המחסנית גדלה כלפי מטה, כך שמה שנדחף מאוחר יותר יושב בכתובת נמוכה יותר, והכתיבה מעבר לסוף החוצץ ממשיכה לכתובות הגבוהות. לפי מי שדוחף כל חלק, מה נדרס ראשון אחרי החוצץ, ומה אחריו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-EBP הקודם נדחף אחרי כתובת החזרה, ולכן הוא בכתובת נמוכה ממנה, צמוד לחוצץ. הגלישה פוגשת אותו קודם.">כתובת החזרה, ואחריה ה-EBP הקודם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקורא שם קודם את x, ה-CALL דוחף את כתובת החזרה, add דוחפת את ה-EBP הקודם ואז מקצה את buff. לכן מהכתובת הנמוכה לגבוהה: buff, ‏EBP קודם, כתובת חזרה, x, והגלישה מגיעה לכתובת החזרה מיד אחרי ה-EBP.">ה-EBP הקודם, ואחריו כתובת החזרה</button></li>
+        <li><button data-feedback="x נדחף ראשון, לפני ה-CALL, ולכן הוא בכתובת הגבוהה ביותר מבין הארבעה. הגלישה מגיעה אליו אחרון.">הארגומנט x, ואחריו כתובת החזרה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ברגע שבו הפקודה הראשונה של <span dir="ltr">add</span>, <span dir="ltr">push ebp</span>, עוד לא רצה, אילו מחלקי המסגרת כבר נמצאים במחסנית?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הקורא שם את x לפני הקריאה, ופקודת ה-CALL שלו דוחפת את כתובת החזרה. את ה-EBP הקודם דוחפת add עצמה ב-push ebp, ואת buff היא מקצה אחר כך.">x וכתובת החזרה</button></li>
+        <li><button data-feedback="הערך אכן שייך לקורא, אבל מי שדוחף אותו היא הפונקציה שנקראה, בפקודה push ebp שעוד לא רצה. על זה בדיוק מזהירה ההערה בדף.">x, כתובת החזרה וה-EBP הקודם, כי הערך של ה-EBP שייך לקורא</button></li>
+        <li><button data-feedback="את כתובת החזרה דוחפת פקודת ה-CALL של הקורא, כחלק מהקריאה עצמה, עוד לפני שהפקודה הראשונה של add רצה.">רק x, כי את כתובת החזרה add דוחפת בעצמה</button></li>
+        <li><button data-feedback="חלק מהמסגרת נבנה עוד לפני ש-add מתחילה: הקורא שם את x, וה-CALL דוחף את כתובת החזרה.">כלום, כי add מקצה את כל המסגרת שלה בעצמה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במחשב פועלת ההגנה <span dir="ltr">DEP</span>, שמסמנת אזורי נתונים כמו המחסנית כלא-ניתנים להרצה. איזו משתי המתקפות שבדף עדיין יכולה לעבוד: הזרקת קוד לחוצץ וקפיצה אליו, או <span dir="ltr">return to libc</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="דווקא זו נחסמת: הקוד המוזרק יושב בחוצץ שבמחסנית, ו-DEP לא נותן להריץ קוד מאזור כזה.">הזרקת קוד לחוצץ וקפיצה אליו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-return to libc כתובת החזרה מפנה לפונקציה שכבר קיימת בספרייה הסטנדרטית, כמו system(). שום דבר לא רץ מהמחסנית, ולכן DEP לבדו לא עוצר אותה."><span dir="ltr">return to libc</span></button></li>
+        <li><button data-feedback="DEP חוסם הרצה מאזורי נתונים. return to libc לא מריצה קוד מהמחסנית, אלא קופצת לקוד שכבר נמצא בספרייה.">אף אחת מהן</button></li>
+        <li><button data-feedback="רק אחת מהן תלויה בהרצת קוד מהמחסנית. חשבו לאן כל אחת קופצת.">שתיהן באותה מידה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בחלק ב׳ סטודנט כותב על <span dir="ltr">Promiscuous mode</span> רק: "מוד שמאפשר להאזין לרשת גם אם כתובת ה-MAC לא מופנית לכרטיס הרשת שלך". לפי ההוראה של החלק, מה הכי חסר בתשובה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההוראה מבקשת שני דברים: מה המושג, ומה הקשר שלו לאבטחת מידע. התשובה עונה רק על הראשון.">שום דבר: ההוראה שואלת רק מה המושג</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התשובה מסבירה מה המושג, אבל לא למה הוא חשוב לאבטחה. מצב מתירני הוא מה שמאפשר לתוקף בעמדת מאזין לקרוא תעבורה שלא נשלחה אליו.">משפט על הקשר לאבטחה: זה הכלי של מאזין, שקורא תעבורה של אחרים בלי שהם יודעים</button></li>
+        <li><button data-feedback="מצב מתירני לבדו לא הופך אף אחד לאדם שבתווך. הוא רק מאפשר להאזין; כדי שהתעבורה תעבור דרך התוקף צריך למשל הרעלת ARP או DHCP.">הסבר איך מצב מתירני הופך את התוקף לאדם שבתווך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף ברשת אלחוטית רוצה לא רק לקרוא את דף הבנק שהקורבן מקבל, אלא גם לשנות אותו בדרך. מה מספיק לו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מצב מתירני מאפשר לקבל מסגרות שלא נשלחו אליו, כלומר להאזין. הוא לא מעביר את התעבורה דרך התוקף, ולכן לא מאפשר לשנות אותה בדרך.">להעביר את כרטיס הרשת שלו למצב מתירני</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אדם שבתווך רואה את כל התעבורה, ולכן יכול לקרוא, לשנות, להוסיף ולזרוק חבילות. הרעלת ARP היא אחת הדרכים שבקובץ להגיע לעמדה הזו.">להפוך לאדם שבתווך, למשל בהרעלת <span dir="ltr">ARP</span>, כך שהתעבורה תעבור דרכו</button></li>
+        <li><button data-feedback="זו הצפה, מעמדה של מחדיר חבילות. היא לא נותנת לו לראות או לשנות את הדף שהקורבן מקבל.">לשלוח הרבה חבילות לשרת של הבנק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף שלא נמצא על הנתיב בין הלקוחות לשרת מציף את השרת בחבילות שהוא מייצר בעצמו. מאיזו משלוש העמדות שבקובץ הוא פועל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מאזין רק קורא תעבורה, הוא לא שולח. הצפה דורשת לשלוח חבילות.">מאזין</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי ההערה בדף, מניעת שירות היא דבר שעושים מעמדה של מחדיר חבילות: הוא שולח חבילות משלו, ולא צריך שהתעבורה של אחרים תעבור דרכו.">מחדיר חבילות</button></li>
+        <li><button data-feedback="כדי להציף שרת לא צריך שהתעבורה של אחרים תעבור דרכך. מספיק לשלוח חבילות, וזו עמדה חלשה יותר.">אדם שבתווך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">על אותו שרת צריך להריץ שתי אפליקציות, וכל אחת דורשת גרסה אחרת של אותה ספרייה. לפי התשובה בקובץ על <span dir="ltr">Container</span>, איך מכולה פותרת את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי התשובה בקובץ, מנוע המכולות מספק לאפליקציה מערכת קבצים עם הספריות והבינאריים שלה דרך image, ולכן בכל מכולה יכולה להיות גרסה אחרת.">כל מכולה מקבלת מה-image מערכת קבצים משלה, עם הספריות שהאפליקציה שלה צריכה</button></li>
+        <li><button data-feedback="במכולה אין מערכת הפעלה אורחת, וזה ההבדל ממכונה וירטואלית. מה שהיא מקבלת הוא מערכת קבצים עם ספריות.">כל מכולה מקבלת מערכת הפעלה אורחת משלה</button></li>
+        <li><button data-feedback="בלי מכולות אולי כך, אבל כל מכולה מקבלת מה-image מערכת קבצים משלה, ובה הספריות שלה.">אי אפשר: על שרת אחד יש רק עותק אחד של כל ספרייה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">גם כש-<span dir="ltr">DEP</span> פועל, מתקפת <span dir="ltr">return to libc</span> צריכה לכתוב בכתובת החזרה את המיקום של <span dir="ltr">system()</span> בזיכרון. מה ישתנה אם תופעל גם <span dir="ltr">ASLR</span>, שמפזרת באקראי את מיקומי האזורים במרחב הכתובות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הפונקציה עדיין שם, אבל לא במקום קבוע. מה שהתוקף צריך הוא הכתובת שלה, ו-ASLR היא בדיוק מה שמסתיר אותה.">שום דבר, כי system() היא חלק מהספרייה הסטנדרטית</button></li>
+        <li><button data-feedback="זה התפקיד של DEP, לא של ASLR. ו-return to libc בכל מקרה לא מריצה קוד מהמחסנית.">המחסנית תסומן כלא-ניתנת להרצה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. return to libc עוקפת את DEP כי היא משתמשת בקוד קיים, אבל היא חייבת לדעת איפה הקוד הזה. ASLR מפזרת את המיקומים, ולכן שתי ההגנות יחד חזקות יותר מכל אחת לבד.">התוקף כבר לא יודע מראש איפה system() נמצאת, ולכן לא יודע איזו כתובת לכתוב</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

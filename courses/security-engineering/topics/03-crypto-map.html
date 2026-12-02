@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפת הקריפטוגרפיה וההצפנה הסימטרית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="03-crypto-map">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: ארגז כלים, לא כלי אחד</h2>
+    <p>
+      בפרק הראשון ראינו מטרות אבטחה כמו <span class="term" data-term="confidentiality">סודיות</span> ו<span class="term" data-term="integrity">שלמות</span>. קריפטוגרפיה היא אחד הכלים העיקריים להשיג אותן כשהמידע עובר ברשת או נשמר במקום שאינו בשליטתנו.
+    </p>
+    <p>
+      אבל "קריפטוגרפיה" היא לא אלגוריתם אחד. היא ארגז כלים: יש כלי להצפנה, כלי לבדיקה שמשהו לא שונה, כלי להסכמה על מפתח, ועוד.
+      הפרק הזה הוא המפה של הארגז: אילו מטרות יש לקריפטוגרפיה, אילו אבני בניין קיימות, ואיפה כל אחת תופיע בהמשך הקורס. אחר כך נתמקד בכלי הראשון: ההצפנה הסימטרית.
+    </p>
+    <aside class="callout callout-key">
+      <p>לכל מטרה קריפטוגרפית יש אבני בניין משלה. לפני שבוחרים אלגוריתם, שואלים איזו מטרה רוצים להשיג.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 1–3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מטרות הקריפטוגרפיה</h2>
+    <p>השקף מציג ארבע מטרות (<span dir="ltr">Crypto goals</span>):</p>
+    <table>
+      <thead><tr><th>מטרה בשקף</th><th>מה היא אומרת</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="key-establishment">הקמת מפתח</span> (<span dir="ltr">Key establishment</span>)</td><td>שני צדדים מגיעים למפתח סודי משותף.</td></tr>
+        <tr><td>שלמות (<span dir="ltr">integrity</span>)</td><td>אפשר לגלות אם ההודעה שונתה בדרך.</td></tr>
+        <tr><td>אמינות / חתימה (<span dir="ltr">Reliability / signature</span>)</td><td>אפשר לדעת מי שלח את ההודעה.</td></tr>
+        <tr><td>סודיות / הצפנה (<span dir="ltr">Confidentiality / encryption</span>)</td><td>רק מי שמחזיק במפתח יכול לקרוא את ההודעה.</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/03-crypto-map/crypto-goals.png" alt="תרשים: Crypto goals מתפצל לארבעה: Key establishment, integrity, Reliability / signature, Confidentiality / encryption" loading="lazy">
+      <figcaption>ארבע המטרות של הקריפטוגרפיה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בשקף יש רק את שמות המטרות; ההסברים בעמודה השנייה הם שלנו, במילים פשוטות. את החתימות נלמד ביחידה "שלמות ואימות: גיבוב, MAC וחתימות", ואת הקמת המפתח ביחידה "הצפנה אסימטרית".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. אבני הבניין: גיבוב, אסימטרי, סימטרי</h2>
+    <p>השקף "Crypto block" מסדר את כלי הקריפטוגרפיה בעץ של שלושה ענפים, ולכל ענף שתי משפחות ושמות של אלגוריתמים מוכרים:</p>
+    <table>
+      <thead><tr><th>ענף</th><th>משפחה</th><th>דוגמאות בשקף</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2">גיבוב (<span dir="ltr">Hash</span>)</td><td><span dir="ltr">MD</span></td><td><span dir="ltr">SHA1, SHA2/256</span></td></tr>
+        <tr><td><span dir="ltr">sponge</span></td><td><span dir="ltr">SHA3</span></td></tr>
+        <tr><td rowspan="2"><span class="term" data-term="asymmetric-encryption">אסימטרי</span> (<span dir="ltr">Asymmetric</span>)</td><td>יצירת מפתח משותף (<span dir="ltr">Shared Key generation</span>)</td><td><span dir="ltr">DH, ECCDH</span></td></tr>
+        <tr><td>זוג מפתחות ציבורי ופרטי (<span dir="ltr">Public/private Key pair</span>)</td><td><span dir="ltr">RSA, El-gamal</span></td></tr>
+        <tr><td rowspan="2"><span class="term" data-term="symmetric-encryption">סימטרי</span> (<span dir="ltr">symmetric</span>)</td><td><span class="term" data-term="block-cipher">צופן בלוקים</span> (<span dir="ltr">Block cipher</span>)</td><td><span dir="ltr">AES, DES</span></td></tr>
+        <tr><td><span class="term" data-term="stream-cipher">צופן זרם</span> (<span dir="ltr">Stream cipher</span>)</td><td><span dir="ltr">RC4, A5.1/2, salsa</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/03-crypto-map/crypto-blocks.png" alt="עץ Crypto block עם שלושה ענפים: Hash (MD: SHA1, SHA2/256; sponge: SHA3), Asymmetric (Shared Key generation: DH, ECCDH; Public/private Key pair: RSA, El-gamal), symmetric (Block cipher: AES, DES; Stream cipher: RC4, A5.1/2, salsa)" loading="lazy">
+      <figcaption>עץ אבני הבניין של הקריפטוגרפיה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <p>
+      העץ הזה הוא גם מפת הדרכים של יחידות הקריפטוגרפיה באתר: הענף הסימטרי נלמד בשתי היחידות הבאות (צופני זרם, ואחריהם צופני בלוקים), הענף האסימטרי ביחידה "הצפנה אסימטרית", וענף הגיבוב ביחידה "שלמות ואימות".
+    </p>
+    <aside class="callout callout-exam">
+      <p>שאלה שחוזרת: "להצפנה סימטרית יש שתי מתודולוגיות: הצפנות זרם והצפנות בלוקים". נשאלה במבחן התרגול מועד ב 2024 (שאלה 1), במבחן התרגול לדוגמה (שאלה 2) וברשימת שאלות התרגול (שאלה 4). כאן מכירים את שתי המשפחות בעץ; איך כל אחת עובדת, ומה היתרונות והחולשות שלה, נלמד בשתי היחידות הבאות.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>שמות בשקף שכדאי להכיר בצורתם המקובלת: <span dir="ltr">A5.1/2</span> הם שני צפנים, <span dir="ltr">A5/1</span> ו-<span dir="ltr">A5/2</span> (כך הם כתובים בהמשך המצגת); <span dir="ltr">ECCDH</span> נראה כמו כתיב של <span dir="ltr">ECDH</span>, דיפי-הלמן על עקומים אליפטיים. השקף לא מסביר מה הן <span dir="ltr">MD</span> ו-<span dir="ltr">sponge</span>; את בניית <span dir="ltr">Merkle-Damgård</span> נלמד ביחידת הגיבוב.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שלושה ענפים: גיבוב, אסימטרי, סימטרי. בסימטרי יש שתי משפחות: צופן בלוקים (<span dir="ltr">AES, DES</span>) וצופן זרם (<span dir="ltr">RC4, A5/1, Salsa20</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מודל ההצפנה הסימטרית</h2>
+    <p>
+      בהצפנה סימטרית לשני הצדדים יש <strong>אותו מפתח</strong> (<span dir="ltr">same key</span>). בשקף, אליס ובוב מחזיקים שניהם במפתח <span dir="ltr">K</span>:
+    </p>
+    <ol>
+      <li>אליס מכניסה את ההודעה <span dir="ltr">m</span> ואת המפתח <span dir="ltr">K</span> לאלגוריתם ההצפנה <span dir="ltr">E</span>, ומקבלת טקסט מוצפן <span dir="ltr">c := E(K, m)</span>.</li>
+      <li>הטקסט המוצפן <span dir="ltr">c</span> עובר בערוץ, שבו תוקף עלול לראות אותו.</li>
+      <li>בוב מכניס את <span dir="ltr">c</span> ואת אותו מפתח <span dir="ltr">K</span> לאלגוריתם הפענוח <span dir="ltr">D</span>, ומקבל בחזרה את <span dir="ltr">m</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/03-crypto-map/symmetric-model.png" alt="ציור בכתב יד: Alice עם מפתח K מכניסה m לקופסה E ומוציאה c := E(K,m); c עובר לקופסה D של Bob עם מפתח K, שמוציאה m; קשת מתחת מחברת את שני המפתחות ומסומנת same key" loading="lazy">
+      <figcaption>אליס ובוב חולקים מפתח אחד · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <p>
+      בהמשך המצגת (עמ׳ 23) זה מנוסח בצורה מדויקת: צופן מעל מרחב מפתחות <span dir="ltr">K</span>, מרחב הודעות <span dir="ltr">M</span> ומרחב טקסטים מוצפנים <span dir="ltr">C</span> הוא זוג אלגוריתמים "יעילים" <span dir="ltr">(E, D)</span> כך ש:
+    </p>
+<pre><code>∀ m ∈ M, k ∈ K :   D(k, E(k, m)) = m</code></pre>
+    <p>
+      במילים: אם מצפינים ואז מפענחים עם אותו מפתח, מקבלים בדיוק את ההודעה המקורית. זה תנאי הנכונות של כל צופן. שימו לב שזה עוד לא אומר שהצופן <strong>בטוח</strong>; את השאלה הזאת נפתח בפרקים הבאים.
+    </p>
+    <aside class="callout callout-note">
+      <p>האלגוריתמים <span dir="ltr">E</span> ו-<span dir="ltr">D</span> לא סודיים. הסוד היחיד הוא המפתח <span dir="ltr">K</span>. לכן השאלה הגדולה של הצפנה סימטרית היא איך אליס ובוב משיגים מפתח משותף מלכתחילה; זו בדיוק מטרת "הקמת המפתח" מבלוק 2.</p>
+    </aside>
+    <p>
+      לפני שממשיכים לצפנים מודרניים, המצגת עוצרת בהיסטוריה, ומפנה לספר של דייוויד קאהן (<span dir="ltr">David Kahn</span>), <span dir="ltr">"The code breakers"</span> (1996). בפרק הבא נראה כמה צפנים היסטוריים, וכולם, כפי שהשקף אומר, נשברו.
+    </p>
+    <aside class="callout callout-key">
+      <p>הצפנה סימטרית: אותו מפתח <span dir="ltr">K</span> להצפנה ולפענוח. <span dir="ltr">c := E(K, m)</span>, ובצד השני <span dir="ltr">D(K, c) = m</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 4–5, 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">עירייה מפרסמת הודעות בלוח פתוח לכולם. היא לא רוצה להסתיר אותן, אבל התושבים צריכים לדעת שהודעה באמת יצאה מראש העירייה ולא ממתחזה. איזו מטרה קריפטוגרפית מתאימה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההודעות פתוחות לכולם בכוונה, כך שאין כאן מה להסתיר.">סודיות / הצפנה</button></li>
+        <li><button data-feedback="קרוב, אבל לא מספיק. שלמות אומרת שאפשר לגלות אם ההודעה שונתה בדרך. היא לא אומרת מי כתב אותה מלכתחילה; מתחזה יכול לכתוב הודעה שלמה לגמרי.">שלמות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השאלה כאן היא מי שלח את ההודעה, וזו מטרת האמינות והחתימה. היא שונה מסודיות (אין מה להסתיר) ומשלמות (לגלות שינוי בדרך).">אמינות / חתימה</button></li>
+        <li><button data-feedback="לא. הקמת מפתח היא דרך לשני צדדים להגיע לסוד משותף. כאן יש אלפי קוראים שלא צריכים שום סוד, רק לדעת מי שלח.">הקמת מפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שני אנשים שמעולם לא נפגשו רוצים לדבר בהצפנה סימטרית דרך האינטרנט. מה הבעיה שהם צריכים לפתור קודם, ואיזה ענף בעץ מטפל בה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אם ישלחו את המפתח בערוץ גלוי, כל מי שרואה את הערוץ יחזיק בו ויוכל לפענח. המפתח הוא הסוד היחיד, ולכן אסור לחשוף אותו.">אין בעיה: אחד מהם שולח את המפתח בהודעה רגילה, ואז מצפינים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצפנה סימטרית מניחה שלשני הצדדים כבר יש אותו מפתח. להגיע אליו זו מטרת הקמת המפתח, ובעץ היא שייכת לענף האסימטרי (יצירת מפתח משותף).">להגיע למפתח משותף סודי; הענף האסימטרי</button></li>
+        <li><button data-feedback="לא. צופן בלוקים מצפין בעזרת מפתח שכבר קיים. הוא לא פותר את השאלה איך משיגים אותו.">לבחור צופן בלוקים חזק; הענף הסימטרי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף השיג את הקוד המלא של אלגוריתם ההצפנה <span dir="ltr">E</span> ושל הפענוח <span dir="ltr">D</span> של מערכת סימטרית, אבל לא את המפתח. האם עכשיו הוא יכול לקרוא הודעות מוצפנות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. האלגוריתמים לא אמורים להיות סודיים מלכתחילה. כדי להפעיל את D צריך גם את K, ואותו אין לו.">כן, כי עם הקוד של D אפשר לפענח כל הודעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. E ו-D לא סודיים; הסוד היחיד הוא המפתח K. צופן שנשבר כשמישהו רואה את האלגוריתם היה נשען על הסוד הלא נכון.">לא, כי הסוד היחיד הוא המפתח, והאלגוריתמים ממילא לא סודיים</button></li>
+        <li><button data-feedback="לא. גם עם הקוד של E וגם של D, בלי המפתח אין לו דרך להשתמש בהם על ההודעה. אין צורך ש-E יישאר סודי.">רק אם השיג גם את E וגם את D; אחד מהם לא מספיק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו מציע "צופן": <span dir="ltr">E(k, m) = m</span> ו-<span dir="ltr">D(k, c) = c</span>, כלומר ההודעה נשלחת כמו שהיא. האם הוא עומד בתנאי הנכונות <span dir="ltr">D(k, E(k, m)) = m</span>, והאם הוא בטוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. התנאי כן מתקיים: D(k, m) = m. הבעיה היא במקום אחר.">לא עומד בתנאי, ולכן הוא לא צופן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פענוח של E(k, m) מחזיר את m, אז התנאי מתקיים. אבל כל מי שרואה את c רואה את m. תנאי הנכונות רק מבטיח שבוב יקבל את ההודעה; הוא לא אומר כלום על ביטחון.">עומד בתנאי, אבל לא בטוח: נכונות לא מבטיחה ביטחון</button></li>
+        <li><button data-feedback="לא. העובדה שהוא עומד בתנאי הנכונות לא הופכת אותו לבטוח. התנאי עוסק רק בכך שבעל המפתח מקבל את ההודעה בחזרה.">עומד בתנאי, ולכן הוא בטוח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באלגוריתם הצפנה מסוים, תחת אותו מפתח <span dir="ltr">k</span>, שתי הודעות שונות <span dir="ltr">m<sub>1</sub> ≠ m<sub>2</sub></span> מוצפנות לאותו טקסט מוצפן <span dir="ltr">c</span>. האם זה יכול להיות צופן תקין?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. D(k, c) מחזיר תשובה אחת, אבל תנאי הנכונות דורש שתהיה גם m₁ וגם m₂. אי אפשר לקיים את שתי הדרישות, ולכן בצופן תקין שתי הודעות שונות לא יוצפנו לאותו c תחת אותו מפתח.">לא, כי D(k, c) לא יכול להחזיר גם את m<sub>1</sub> וגם את m<sub>2</sub></button></li>
+        <li><button data-feedback="לא. זה לא מסתיר יותר טוב, אלא שובר את הנכונות: גם בוב לא יוכל לדעת איזו הודעה נשלחה.">כן, וזה אפילו טוב: התוקף לא יודע איזו מהשתיים נשלחה</button></li>
+        <li><button data-feedback="לא. התנאי חייב להתקיים לכל מפתח ולכל הודעה (∀ m, k). מספיק מפתח אחד שבו הוא נכשל.">כן, כל עוד זה קורה רק עם מפתח אחד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס ובוב כבר חולקים מפתח <span dir="ltr">K</span>. כרמל רוצה גם היא לדבר עם בוב בהצפנה סימטרית, ובוב מציע שתשתמש באותו <span dir="ltr">K</span> כדי לחסוך. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מבחינה טכנית אין מגבלה כזאת. הבעיה היא מי מחזיק בסוד.">אין בעיה טכנית או אבטחתית; זה רק פחות מסודר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהצפנה סימטרית מי שמחזיק ב-K יכול לפענח. כרמל תוכל לקרוא את ההודעות של אליס לבוב, ואליס את של כרמל. כל זוג צריך מפתח משלו.">כרמל תוכל לפענח את ההודעות בין אליס לבוב, ולהפך</button></li>
+        <li><button data-feedback="לא. ההצפנה תעבוד בדיוק אותו דבר: D(K, E(K, m)) = m לכל מי שמחזיק ב-K. זו בדיוק הבעיה, לא הפתרון.">ההצפנה פשוט לא תעבוד, כי מפתח מיועד לזוג אחד בלבד</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

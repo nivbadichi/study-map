@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניתוב בצל ו-Tor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="54-tor-onion-routing">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: להסתיר לא רק מה נאמר, אלא גם מי מדבר עם מי</h2>
+    <p>
+      עד עכשיו בקורס הצפנו את <em>התוכן</em>. אבל גם כשהתוכן מוצפן, כל חבילה ברשת נושאת כתובת מקור וכתובת יעד.
+      מי שיושב בדרך, למשל ספק האינטרנט, רואה לאיזה אתר פניתם, והאתר עצמו רואה מאיזו כתובת באתם.
+    </p>
+    <p>
+      ההרצאה מנסחת את הבעיה כך: אולי אינכם רוצים לחשוף את כתובת ה-<span dir="ltr">IP</span> שלכם בפני מחשב חיצוני,
+      ואת האתרים שבהם ביקרתם ואת נתוני התעבורה שלכם בפני ספק האינטרנט המקומי (<span dir="ltr">ISP</span>).
+      זו בדיוק המטרה של <span class="term" data-term="anonymity">אנונימיות</span> (<span dir="ltr">Anonymity</span>) ברשת,
+      והכלי שההרצאה מלמדת לשם כך הוא <span class="term" data-term="tor">Tor</span>.
+    </p>
+    <p>
+      המצגת של המפגש נקראת "אנונימיות והגנות" (<span dir="ltr">Anonymity and defenses</span>), ויש לה שני חלקים:
+      קודם אנונימיות (הפרק הזה ו<a href="55-tor-hidden-services.html">הפרק הבא</a>), ואחר כך מנגנוני הגנה של ארגון:
+      <a href="56-vpn-tunneling.html">VPN</a>, קרברוס, אפס אמון וחומות אש.
+    </p>
+    <aside class="callout callout-key">
+      <p>הצפנה רגילה מסתירה את התוכן. אנונימיות מסתירה את הקשר: מי מדבר עם מי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 1, 3, 32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מפת ההגנות של היחידה (Active defences)</h2>
+    <p>
+      לפני החלק על אנונימיות, השקף השני מציג את התמונה הגדולה של הגנה פעילה ברשת ארגונית, בשתי שכבות:
+    </p>
+    <ul>
+      <li><strong>היקף הרשת</strong> (<span dir="ltr">Perimeter</span>): <span class="term" data-term="firewall">חומות אש</span> (<span dir="ltr">Firewalls</span>), שערי <span class="term" data-term="vpn">VPN</span> (<span dir="ltr">VPN gateways</span>), ומערכות <span dir="ltr">IDS/IPS</span>.</li>
+      <li><strong>חלוקה פנימית</strong> (<span dir="ltr">Internal segmentation</span>): <span dir="ltr">VLANs</span>, תת-רשתות (<span dir="ltr">subnets</span>) ו-<span dir="ltr">DMZs</span>.</li>
+    </ul>
+    <p>
+      התרשים "תכנון רשת מאובטח וחלוקה" (<span dir="ltr">Secure Network Design and Segmentation</span>) מסדר את הרשת כשרשרת:
+      האינטרנט, אחריו חומת האש, אחריה אזור ה-<span dir="ltr">DMZ</span> (שרתי <span dir="ltr">Web</span>, דואר ו-<span dir="ltr">DNS</span>),
+      אחריו הרשת הפנימית (<span dir="ltr">VLANs/Subnets</span>), ובסוף הנכסים הקריטיים (מסדי נתונים ואפליקציות).
+      מתחת לשרשרת יש שלוש תוויות: ניטור <span dir="ltr">IDS/IPS</span>, <span dir="ltr">NAC (802.1X, Compliance)</span>,
+      ו-<span class="term" data-term="zero-trust">אפס אמון</span>: "לאמת כל בקשה" (<span dir="ltr">Zero Trust: Verify Every Request</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/54-tor-onion-routing/defence-map.png" alt="שקף Active defences: מימין רשימת Perimeter ו-Internal segmentation, ומשמאל תרשים שרשרת Internet, Firewall, DMZ (Web, Mail, DNS), Internal Network (VLANs/Subnets), Critical Assets (DB, Apps) עם התוויות IDS/IPS Monitoring, Zero Trust: Verify Every Request ו-NAC (802.1X, Compliance)" loading="lazy">
+      <figcaption>הגנה פעילה: היקף וחלוקה פנימית · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>השקף לא מסביר את הקיצורים <span dir="ltr">IDS/IPS</span>, <span dir="ltr">NAC</span> ו-<span dir="ltr">802.1X</span>. חומות אש, <span dir="ltr">DMZ</span> ואפס אמון מוסברים בפרקים האחרונים של היחידה.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: מה הקיצורים אומרים (לא נדרש למבחן)</summary>
+      <p><span dir="ltr">IDS</span> הוא מערכת לגילוי חדירות (<span dir="ltr">Intrusion Detection System</span>), ו-<span dir="ltr">IPS</span> מערכת שגם חוסמת אותן (<span dir="ltr">Intrusion Prevention System</span>). <span dir="ltr">NAC</span> הוא בקרת גישה לרשת (<span dir="ltr">Network Access Control</span>), ו-<span dir="ltr">802.1X</span> הוא תקן לאימות מכשיר לפני שהוא מקבל גישה לרשת.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>ההגנה בנויה בשכבות: חומה בהיקף, ואחריה חלוקה פנימית, כך שמי שעבר שכבה אחת עוד לא הגיע לנכסים הקריטיים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. Tor בפועל: דפדפן, ומה יש ברשת</h2>
+    <p>
+      משתמש רגיל פוגש את Tor דרך <strong>דפדפן Tor</strong> (<span dir="ltr">Tor Browser</span>). בשקף רואים את מסך הפתיחה של <span dir="ltr">Tor Browser 9.0</span>
+      עם הכותרת <span dir="ltr">"Explore. Privately."</span> ותיבת חיפוש של <span dir="ltr">DuckDuckGo</span>. מבחוץ זה נראה כמו דפדפן רגיל; ההבדל הוא בדרך שבה החבילות עוברות, כפי שנראה מיד.
+    </p>
+    <p>
+      ברשת Tor יש גם אתרים שזמינים רק בתוכה, <span class="term" data-term="hidden-service">שירותי בצל</span> (<span dir="ltr">onion services</span>), שהם הנושא של <a href="55-tor-hidden-services.html">הפרק הבא</a>.
+      השקף מביא טבלה (מתוך ויקיפדיה) של שירותי בצל מבוססי <span dir="ltr">Web</span> בפברואר 2016, לפי קטגוריה:
+    </p>
+    <table>
+      <thead><tr><th>קטגוריה</th><th>% מכלל השירותים</th><th>% מהשירותים הפעילים</th></tr></thead>
+      <tbody>
+        <tr><td>אלימות (<span dir="ltr">Violence</span>)</td><td>0.3</td><td>0.6</td></tr>
+        <tr><td>נשק (<span dir="ltr">Arms</span>)</td><td>0.8</td><td>1.5</td></tr>
+        <tr><td>חברתי לא חוקי (<span dir="ltr">Illicit Social</span>)</td><td>1.2</td><td>2.4</td></tr>
+        <tr><td>פריצה (<span dir="ltr">Hacking</span>)</td><td>1.8</td><td>3.5</td></tr>
+        <tr><td>קישורים לא חוקיים (<span dir="ltr">Illicit links</span>)</td><td>2.3</td><td>4.3</td></tr>
+        <tr><td>פורנוגרפיה לא חוקית (<span dir="ltr">Illicit pornography</span>)</td><td>2.3</td><td>4.5</td></tr>
+        <tr><td>קיצוניות (<span dir="ltr">Extremism</span>)</td><td>2.7</td><td>5.1</td></tr>
+        <tr><td>לא חוקי, אחר (<span dir="ltr">Illicit Other</span>)</td><td>3.8</td><td>7.3</td></tr>
+        <tr><td>כספים לא חוקיים (<span dir="ltr">Illicit Finance</span>)</td><td>6.3</td><td>12</td></tr>
+        <tr><td>סמים (<span dir="ltr">Illicit Drugs</span>)</td><td>8.1</td><td>15.5</td></tr>
+        <tr><td>חוקי או לא ידוע (<span dir="ltr">Non-illicit+Unknown</span>)</td><td>22.6</td><td>43.2</td></tr>
+        <tr><td><strong>סך הכול לא חוקי</strong> (<span dir="ltr">Illicit total</span>)</td><td>29.7</td><td>56.8</td></tr>
+        <tr><td>לא פעילים (<span dir="ltr">Inactive</span>)</td><td>47.7</td><td></td></tr>
+        <tr><td>פעילים (<span dir="ltr">Active</span>)</td><td>52.3</td><td></td></tr>
+      </tbody>
+    </table>
+    <p>
+      איך קוראים את הטבלה: כמעט חצי מהשירותים (47.7%) בכלל לא היו פעילים. מתוך הפעילים, 56.8% היו בקטגוריה לא חוקית, והקטגוריה הגדולה ביותר הייתה סמים (15.5%).
+    </p>
+    <aside class="callout callout-key">
+      <p>אותה טכנולוגיה שמגינה על פרטיות משמשת גם לפשיעה: לפי הטבלה, יותר ממחצית שירותי הבצל הפעילים בפברואר 2016 היו לא חוקיים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 4–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ניתוב בצל: הודעה עטופה בשלוש שכבות הצפנה</h2>
+    <p>
+      השם Tor בא מ-<span dir="ltr">The Onion Routing</span>, <span class="term" data-term="onion-routing">ניתוב בצל</span>.
+      התמונה בשקף היא בצל חתוך: בלב הבצל ההודעה (<span dir="ltr">message</span>), ומסביבה שכבות, ולכל שכבה מפתח משלה: <span dir="ltr">k1</span>, <span dir="ltr">k2</span>, <span dir="ltr">k3</span>.
+    </p>
+    <p>השקף הבא מראה למי שייך כל מפתח:</p>
+    <ul>
+      <li><strong>הלקוח</strong> (<span dir="ltr">client</span>) מחזיק את שלושת המפתחות: <span dir="ltr">k1, k2, k3</span>.</li>
+      <li>בדרך לשרת יש שלושה <span class="term" data-term="tor-relay">צמתי Tor</span>: לצומת הראשון יש רק <span dir="ltr">k1</span>, לשני רק <span dir="ltr">k2</span>, ולשלישי רק <span dir="ltr">k3</span>.</li>
+      <li>אחרי הצומת השלישי ההודעה מגיעה לשרת (<span dir="ltr">server</span>).</li>
+    </ul>
+    <p>
+      מכאן העבודה: הלקוח עוטף את ההודעה קודם ב-<span dir="ltr">k3</span> (השכבה הפנימית), מעליה ב-<span dir="ltr">k2</span>, ומעל הכול ב-<span dir="ltr">k1</span> (השכבה החיצונית, כמו בתמונת הבצל).
+      כל צומת מקלף שכבה אחת, היחידה שהוא יכול לפתוח, ומעביר את מה שנשאר הלאה. הצומת הראשון מקלף את <span dir="ltr">k1</span>, השני את <span dir="ltr">k2</span>, והשלישי את <span dir="ltr">k3</span>, ורק אז ההודעה גלויה ונשלחת לשרת.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/54-tor-onion-routing/three-keys.png" alt="שקף TOR // DARK WEB: הלקוח מחזיק שלושה מפתחות k1, k2, k3; חץ ממנו לצומת אדום עם k1, משם לצומת צהוב עם k2, משם לצומת כחול עם k3, ומשם לשרת" loading="lazy">
+      <figcaption>ללקוח שלושה מפתחות, ולכל צומת מפתח אחד · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הלקוח מצפין שלוש פעמים, מהשכבה הפנימית (<span dir="ltr">k3</span>) אל החיצונית (<span dir="ltr">k1</span>). כל צומת מחזיק מפתח אחד בלבד ומקלף שכבה אחת בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 6, 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. המסלול: שלושה צמתים אקראיים, והקישור האחרון גלוי</h2>
+    <p>
+      שקף מאת <span dir="ltr">EFF</span>, "<span dir="ltr">How Tor Works: 2</span>", מראה את אותו רעיון על רשת שלמה.
+      ברשת יש הרבה מחשבים, וחלקם צמתי Tor (מסומנים בצלב ירוק). הצעד שבשקף:
+    </p>
+<pre><code>Step 2: Alice's Tor client picks a random path to destination server.
+Green links are encrypted, red links are in the clear.</code></pre>
+    <p>
+      כלומר: תוכנת ה-Tor של אליס בוחרת <strong>מסלול אקראי</strong> אל שרת היעד (בוב), דרך שלושה צמתי Tor.
+      הקישורים הירוקים, מאליס לצומת הראשון ובין הצמתים, מוצפנים. הקישור האדום, מהצומת האחרון לבוב, עובר <strong>בגלוי</strong> (<span dir="ltr">in the clear</span>).
+      בתמונה יש גם מחשבים אחרים, <span dir="ltr">Jane</span> ו-<span dir="ltr">Dave</span>, שלא נמצאים על המסלול.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/54-tor-onion-routing/random-path.png" alt="שקף EFF How Tor Works: 2: אליס מחוברת בחצים ירוקים מוצפנים דרך שלושה צמתי Tor, ומהצומת האחרון חץ אדום מקווקו לא מוצפן לבוב; בצד נמצאים גם Jane ו-Dave" loading="lazy">
+      <figcaption>מסלול אקראי של שלושה צמתים; רק הקישור האחרון גלוי · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>הקישור האחרון, מהצומת השלישי לשרת, לא מוצפן על ידי Tor. Tor מסתיר <em>מי</em> שולח, אבל מי שמאזין לקישור הזה (או הצומת השלישי עצמו) רואה את התוכן כפי שהוא יוצא מהשכבה האחרונה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>השקף ממוספר "<span dir="ltr">2</span>" כי הוא לקוח מסדרה של <span dir="ltr">EFF</span>. הצעדים 1 ו-3 של אותה סדרה לא נמצאים במצגת.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: איך מגינים גם על הקישור האחרון (לא נדרש למבחן)</summary>
+      <p>אם האתר עצמו עובד ב-<span dir="ltr">HTTPS</span>, התוכן מוצפן גם על הקישור האחרון, הפעם על ידי <span dir="ltr">TLS</span> בין הדפדפן לשרת. Tor אחראי על הסתרת הכתובות, ו-<span dir="ltr">TLS</span> על התוכן מקצה לקצה.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>המסלול אקראי ועובר בשלושה צמתים. כל הקישורים בתוך Tor מוצפנים, והקישור מהצומת האחרון ליעד גלוי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. החבילה המקוננת: כל שכבה מגלה רק את הכתובת הבאה</h2>
+    <p>
+      השקף הבא מצייר את החבילה עצמה כקופסאות זו בתוך זו:
+    </p>
+<pre><code>IP 1 [ IP 2 [ IP 3 [ IP 4  payload ] ] ]</code></pre>
+    <p>
+      מבחוץ כתוב <span dir="ltr">IP 1</span>, ובכל קופסה פנימית כתובת נוספת, עד הקופסה האדומה שבה <span dir="ltr">IP 4</span> והתוכן (<span dir="ltr">payload</span>).
+      יחד עם השקפים הקודמים, אפשר לקרוא את זה כך: <span dir="ltr">IP 1</span>, <span dir="ltr">IP 2</span> ו-<span dir="ltr">IP 3</span> הן הכתובות של שלושת הצמתים, ו-<span dir="ltr">IP 4</span> היא הכתובת של השרת.
+      כל קופסה היא שכבת הצפנה אחת, ובתוכה כתוב לאן לשלוח הלאה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/54-tor-onion-routing/nested-packet.png" alt="ארבע קופסאות מקוננות: IP 1 מחוץ לקופסה הכחולה, בתוכה IP 2, בתוכה קופסה בהירה עם IP 3, ובתוכה קופסה אדומה עם IP 4 ו-payload" loading="lazy">
+      <figcaption>חבילת Tor: כל שכבה עוטפת את הכתובת הבאה · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+    <p>מה רואה כל משתתף במסלול:</p>
+    <table>
+      <thead><tr><th>מי</th><th>יודע מאיפה החבילה באה</th><th>יודע לאן היא הולכת</th><th>רואה את התוכן?</th></tr></thead>
+      <tbody>
+        <tr><td>צומת 1 (מפתח <span dir="ltr">k1</span>)</td><td>הלקוח (אליס)</td><td>צומת 2 (<span dir="ltr">IP 2</span>)</td><td>לא, עוד שתי שכבות סגורות</td></tr>
+        <tr><td>צומת 2 (מפתח <span dir="ltr">k2</span>)</td><td>צומת 1</td><td>צומת 3 (<span dir="ltr">IP 3</span>)</td><td>לא, עוד שכבה אחת סגורה</td></tr>
+        <tr><td>צומת 3 (מפתח <span dir="ltr">k3</span>)</td><td>צומת 2</td><td>השרת (<span dir="ltr">IP 4</span>)</td><td>כן, אחרי שקילף את השכבה האחרונה</td></tr>
+        <tr><td>השרת (בוב)</td><td>צומת 3</td><td>הוא היעד</td><td>כן</td></tr>
+      </tbody>
+    </table>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="54-onion-layers"></div>
+      <figcaption>עברו צעד אחר צעד: אליס עוטפת ב-<span dir="ltr">k3</span>, <span dir="ltr">k2</span>, <span dir="ltr">k1</span>, וכל צומת מקלף שכבה אחת. שימו לב מה כל צומת רואה, ומה לא · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7–9</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>אף משתתף במסלול לא רואה גם את אליס וגם את בוב: הצומת הראשון מכיר את אליס ולא את בוב, והאחרון מכיר את בוב ולא את אליס.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד א 2024, שאלה 2ב: "הסבר כיצד מקים הלקוח רשת אנונימית? פרט את שלבי הפרוטוקול (tor) שלב אחר שלב". בפתרון שבקובץ המבחן: דפדפן ה-Tor מקים את ה"מנהרה", כלומר בוחר 3 שרתים ומחליף איתם מפתחות ליצירת <span class="term" data-term="symmetric-encryption">מפתחות סימטריים</span> באמצעות <span class="term" data-term="diffie-hellman">דיפי-הלמן</span>; אחר כך שולח חבילה מוצפנת בשכבות, וכל צומת פותח שכבה אחת ומעביר הלאה, כך ש-<span dir="ltr">IP 4</span> מוצפן בשלושה מפתחות, אחד אחרי השני. הפתרון מצרף את ציור הקופסאות המקוננות שלמעלה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>החלפת המפתחות בדיפי-הלמן מופיעה בפתרון המבחן ולא בשקפים, שמראים רק שלכל צומת יש מפתח אחד ושללקוח יש את שלושתם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7–9; מועד א 2024, שאלה 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס גולשת לבנק ב-<span dir="ltr">HTTPS</span> בלי Tor, ואומרת: "התעבורה מוצפנת, אז ספק האינטרנט לא יודע לאיזה אתר נכנסתי". האם היא צודקת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הצפנה מסתירה את התוכן, אבל כל חבילה עדיין נושאת כתובת מקור וכתובת יעד גלויות, וספק האינטרנט רואה אותן.">כן, כי ההצפנה מסתירה את כל מה שבחבילה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה הרעיון בפתיחת הפרק: הצפנה רגילה מסתירה מה נאמר, אבל לא מי מדבר עם מי. כתובת היעד גלויה, ולכן הספק רואה שפנתה לבנק. את הקשר הזה Tor נועד להסתיר.">לא: התוכן מוסתר, אבל כתובת היעד בכל חבילה גלויה, והספק רואה שהיא מדברת עם הבנק</button></li>
+        <li><button data-feedback="HTTPS מצפין את כל תוכן השיחה, לא רק תמונות. מה שנשאר גלוי הוא הכתובות שבכל חבילה, ולכן הספק יודע עם מי היא מדברת.">לא, כי <span dir="ltr">HTTPS</span> מצפין רק את התמונות בדף</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">תוכנת Tor של אליס בונה בטעות מסלול עם <strong>צומת אחד בלבד</strong>, ושם מקלפים שכבה אחת. מה הולך לאיבוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההצפנה בקישור מאליס לצומת עדיין קיימת. מה שנשבר הוא ההפרדה: מי יודע את מי.">ההצפנה: התעבורה מאליס לצומת עוברת בגלוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עם שלושה צמתים, הראשון מכיר את אליס ולא את בוב, והאחרון מכיר את בוב ולא את אליס. צומת יחיד מקבל את החבילה מאליס ושולח אותה לבוב, ולכן הוא יודע את שניהם.">ההפרדה: הצומת היחיד יודע גם שהחבילה באה מאליס וגם שהיא הולכת לבוב</button></li>
+        <li><button data-feedback="עם צומת אחד עדיין אפשר להעביר את החבילה: הצומת מקלף את השכבה שלו ושולח לשרת. הבעיה היא לא שהחבילה לא מגיעה אלא מה שהצומת לומד.">שום דבר לא נשבר, רק החבילה לא תגיע לבוב</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">לקוח עם באג עוטף את ההודעה בסדר הפוך: <span dir="ltr">k1</span> בשכבה הפנימית ו-<span dir="ltr">k3</span> בשכבה החיצונית, ושולח לצומת הראשון כרגיל. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לכל צומת יש מפתח אחד בלבד. הצומת הראשון מחזיק רק את k1, אבל השכבה החיצונית מוצפנת ב-k3, ולכן הוא לא יכול לקלף אותה ולא יודע לאן להעביר.">הצומת הראשון לא יצליח לקלף את השכבה החיצונית, כי היא מוצפנת במפתח שאין לו</button></li>
+        <li><button data-feedback="הצמתים לא מחליפים ביניהם מפתחות; לכל אחד יש מפתח אחד. הסדר חשוב בדיוק כי כל צומת יכול לקלף רק את השכבה שלו.">זה לא משנה, הצמתים יקלפו את השכבות בכל סדר</button></li>
+        <li><button data-feedback="הצומת השלישי לא יקבל את החבילה בכלל: הצומת הראשון לא יכול לפתוח את השכבה החיצונית כדי לגלות לאן להעביר.">החבילה תגיע, אבל הצומת השלישי יראה את אליס</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">תוקף השתלט על <strong>הצומת השלישי</strong> בלבד במסלול של אליס, והאתר לא עובד ב-<span dir="ltr">HTTPS</span>. מה הוא יודע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הצומת השלישי מקבל את החבילה מהצומת השני, לא מאליס. הוא לא יודע מי שלחה אותה.">את התוכן, את כתובת השרת וגם את כתובת אליס</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי שהוא מקלף את k3 החבילה גלויה, והוא רואה את IP 4 ואת התוכן. אבל השולח מבחינתו הוא הצומת השני, ולכן אליס נשארת מוסתרת.">את התוכן ואת כתובת השרת, אבל לא מי שלחה</button></li>
+        <li><button data-feedback="השכבה של k3 היא השכבה הפנימית, ואחרי שהוא מקלף אותה התוכן גלוי. הקישור ממנו לשרת עובר בגלוי.">רק את כתובת הצומת השני, כי התוכן עדיין מוצפן</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">מישהו מאזין לקישור שבין הצומת האחרון לשרת של בוב (הקישור האדום). מה הוא רואה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="על הקישור הזה החבילה יוצאת מהצומת השלישי, ולכן כתובת המקור היא של הצומת, לא של אליס.">שאליס פונה לבוב, ומה היא שולחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקישור האחרון גלוי, ולכן התוכן חשוף (אלא אם האתר עצמו מצפין). אבל כתובת המקור היא של הצומת השלישי, ולכן המאזין לא יודע שאליס עומדת מאחורי הבקשה.">את התוכן, ושהוא מגיע מצומת Tor, אבל לא את אליס</button></li>
+        <li><button data-feedback="בתוך Tor כל הקישורים מוצפנים, אבל הקישור מהצומת האחרון ליעד עובר בגלוי, כפי שמסומן באדום בשקף.">כלום, כי כל המסלול מוצפן</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בטבלת שירותי הבצל, כל קטגוריה מופיעה גם כאחוז מכלל השירותים וגם כאחוז מהשירותים הפעילים (52.3% מכלל השירותים). קטגוריה שהיא 4.2% מכלל השירותים, כמה אחוזים היא מהשירותים הפעילים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה האחוז מכלל השירותים. האחוז מהפעילים גדול יותר, כי מחלקים בקבוצה קטנה יותר: רק 52.3%.">4.2%</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 4.2 / 52.3 ≈ 0.08, כלומר בערך 8%. כך בדיוק בנויה הטבלה: למשל כספים לא חוקיים, 6.3 / 52.3 ≈ 12%.">בערך 8%</button></li>
+        <li><button data-feedback="כפל ב-52.3% מקטין את המספר, אבל הקבוצה של הפעילים קטנה מכלל השירותים, ולכן אותו מספר שירותים הוא חלק גדול יותר ממנה. צריך לחלק.">בערך 2.2%</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">לפי תרשים התכנון המאובטח, תוקף פרץ לשרת ה-<span dir="ltr">Web</span> שב-<span dir="ltr">DMZ</span>. למה הוא עוד לא הגיע למסד הנתונים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ההגנה בנויה בשכבות: אחרי ה-DMZ באה הרשת הפנימית המחולקת, ורק אחריה הנכסים הקריטיים. מי שעבר שכבה אחת עוד לא הגיע אליהם.">כי בין ה-<span dir="ltr">DMZ</span> לנכסים הקריטיים יש עוד שכבות: הרשת הפנימית המחולקת</button></li>
+        <li><button data-feedback="מסד הנתונים לא נמצא ב-DMZ. בתרשים ה-DMZ מכיל שרתי Web, דואר ו-DNS, והנכסים הקריטיים נמצאים בסוף השרשרת.">כי מסד הנתונים יושב ב-<span dir="ltr">DMZ</span> מאחורי שרת ה-<span dir="ltr">Web</span></button></li>
+        <li><button data-feedback="ה-DMZ נמצא מאחורי חומת האש, ולכן מי שפרץ לשרת שם כבר עבר אותה. מה שעוצר אותו עכשיו הן השכבות הפנימיות.">כי חומת האש עדיין עומדת בינו לבין שרת ה-<span dir="ltr">Web</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/54-onion-layers.js" defer></script>
+</body>
+</html>

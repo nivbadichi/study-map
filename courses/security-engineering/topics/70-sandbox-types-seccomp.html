@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ארגזי חול וסינון קריאות מערכת (seccomp)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="70-sandbox-types-seccomp">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: ארגז חול לתוכנית</h2>
+    <p>
+      כלא <span dir="ltr">chroot</span> מ<a href="69-setuid-and-chroot.html">הפרק הקודם</a> מגביל רק דבר אחד: אילו קבצים התהליך רואה.
+      אבל תהליך פרוץ יכול לעשות עוד הרבה: לפתוח חיבורי רשת, לצרוך את כל הזיכרון, להריץ תוכניות אחרות. הרעיון הכללי שמכסה את כל אלה הוא
+      <span class="term" data-term="sandbox">ארגז חול</span> (<span dir="ltr">sandbox</span>).
+    </p>
+    <p>לפי ההגדרה בשקף, ארגז חול הוא <strong>סביבה מוגבלת לתוכנית</strong> (<span dir="ltr">restricted environment</span>). המשאבים של התהליך נשלטים בקפדנות, למשל:</p>
+    <ul>
+      <li>מערכת קבצים משלו (<span dir="ltr">own filesystem</span>)</li>
+      <li>בלי חיבור רשת (<span dir="ltr">no network connection</span>)</li>
+      <li>כמות מוגבלת של זיכרון</li>
+      <li>זמן מעבד מוגבל</li>
+      <li>ועוד</li>
+    </ul>
+    <p>כמו בארגז חול במגרש משחקים: מה שקורה בפנים נשאר בפנים. ויש כמה דרכים שונות לבנות ארגז כזה.</p>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה, שאלה 3 (קטגוריית אבטחת מערכות): "הסבר את עקרון הפעולה בהן ניתן לעשות <span dir="ltr">sandboxing</span> באמצעות מערכת ההפעלה". הפרק הזה, יחד עם <a href="68-unix-access-control.html">הרשאות ביוניקס</a> ו<a href="69-setuid-and-chroot.html">setuid ו-chroot</a>, הוא חומר התשובה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ארגז חול = סביבה מוגבלת שבה כל משאב של התהליך (קבצים, רשת, זיכרון, מעבד) נשלט בקפדנות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ארבעה סוגים של ארגזי חול</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/70-sandbox-types-seccomp/sandbox-types.png" alt="שקף Types of Sandboxing: Multiple types of sandboxes, different advantages, disadvantages, and use cases; ארבעה סמלים: Language-level Sandboxing, Rule-based Execution, Container, Virtualization" loading="lazy">
+      <figcaption>ארבעת סוגי ארגזי החול · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <p>לפי השקף יש כמה סוגים, ולכל אחד יתרונות, חסרונות ושימושים משלו:</p>
+    <table>
+      <thead><tr><th>סוג</th><th>במילה אחת</th><th>איפה נלמד</th></tr></thead>
+      <tbody>
+        <tr><td>ארגז חול ברמת השפה (<span dir="ltr">Language-level Sandboxing</span>)</td><td>השפה עצמה לא נותנת לעשות דברים מסוכנים</td><td>בפרק הזה</td></tr>
+        <tr><td>ביצוע מבוסס חוקים (<span dir="ltr">Rule-based Execution</span>)</td><td>רשימת חוקים של מה מותר לתוכנית</td><td>בפרק הזה</td></tr>
+        <tr><td>מכולה (<span class="term" data-term="container"><span dir="ltr">Container</span></span>)</td><td>בידוד בתוך מערכת ההפעלה</td><td>בפרקים הבאים ביחידה</td></tr>
+        <tr><td>וירטואליזציה (<span dir="ltr">Virtualization</span>)</td><td><span class="term" data-term="virtual-machine">מכונה וירטואלית</span> שלמה</td><td>בפרקים הבאים ביחידה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">Container</span> נשאל בחלק המושגים גם במבחן 2024 מועד א׳ וגם במבחן התרגול לדוגמה. הוא מוסבר בפרקים על מכולות בהמשך היחידה; כאן חשוב לזכור שהוא אחד מארבעת סוגי ארגזי החול.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ארבעה סוגים: ברמת השפה, מבוסס חוקים, מכולה, וירטואליזציה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. קוד לא מהימן וארגז חול ברמת השפה</h2>
+    <p>
+      מה עושים כשחייבים להריץ <span class="term" data-term="untrusted-code">קוד לא מהימן</span> (<span dir="ltr">Untrusted Code</span>)? התשובה בשקף:
+    </p>
+    <ul>
+      <li><strong>לא מריצים קוד מכונה</strong> (<span dir="ltr">native code</span>) בכלל.</li>
+      <li>מגבילים את הקוד הלא מהימן <strong>ברמת השפה</strong>.</li>
+      <li>משתמשים בשפות שאין בהן יכולות מסוכנות (קלט/פלט, קריאות מערכת ועוד). הדוגמאות בשקף: <span dir="ltr">JavaScript</span> ו-<span dir="ltr">WebAssembly</span>.</li>
+      <li>כשהקוד צריך גישה למשאב, <strong>שואלים את המשתמש</strong> אם לאשר.</li>
+    </ul>
+    <p>
+      הדוגמה הכי מוכרת היא הדפדפן: כל אתר שולח לדפדפן קוד, והדפדפן לא יכול לסמוך עליו. לכן הוא מריץ אותו ב<span class="term" data-term="language-level-sandboxing">ארגז חול ברמת השפה</span>.
+      לפי השקף, הקוד הזה <strong>לא יכול</strong>:
+    </p>
+    <table>
+      <thead><tr><th>הקוד לא יכול...</th><th>למה זה מגן</th></tr></thead>
+      <tbody>
+        <tr><td>לפנות למערכת ההפעלה (קריאות מערכת)</td><td>אין לו דרך ישירה לקבצים, לתהליכים או לרשת</td></tr>
+        <tr><td>לתקשר עם אפליקציות אחרות</td><td>אתר אחד לא מדבר ישירות עם תוכנות אחרות במחשב</td></tr>
+        <tr><td>לגשת לזיכרון שרירותי (אין מצביעים)</td><td>אין מצביעים, אז אין דרך לכתוב מחוץ לגבולות</td></tr>
+        <tr><td>להשתמש בזיכרון בלי הגבלה</td><td>אתר לא יכול לחנוק את המחשב</td></tr>
+        <tr><td>לקרוס (בטיחות זיכרון)</td><td>אין גלישות חוצץ שמובילות להשתלטות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      ולכן, לפי השקף, <strong>שום פעילות זדונית לא אפשרית, בתיאוריה</strong> (<span dir="ltr">No malicious activity possible (in theory)</span>).
+      המילים "בתיאוריה" חשובות: ההגנה טובה רק כמו המימוש שלה.
+    </p>
+    <aside class="callout callout-key">
+      <p>ארגז חול ברמת השפה: לא מריצים קוד מכונה, אלא שפה בלי יכולות מסוכנות (כמו <span dir="ltr">JavaScript</span>). בלי קריאות מערכת ובלי מצביעים, הקוד לא יכול לצאת מהארגז, בתיאוריה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 26–27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. המפרש הוא השומר</h2>
+    <p>מי בעצם אוכף את ההגבלות של ארגז חול ברמת השפה? השקף על המפרש (<span dir="ltr">Interpreter</span>) עונה:</p>
+    <ul>
+      <li>האבטחה מובטחת על ידי <strong>המפרש או סביבת הריצה</strong> (<span dir="ltr">interpreter/runtime environment</span>).</li>
+      <li>המפרש פשוט <strong>לא מספק פונקציות מסוכנות</strong>. אם אין פונקציה לפתוח קובץ, אי אפשר לפתוח קובץ.</li>
+      <li>השפות האלה <strong>בטוחות זיכרון</strong> (<span class="term" data-term="memory-safety"><span dir="ltr">memory safe</span></span>).</li>
+      <li>וזה <strong>הרבה יותר קל מלבנות ארגז חול לקוד מכונה</strong>.</li>
+    </ul>
+    <p>
+      זה מתחבר ישירות ליחידה הקודמת: גלישת חוצץ קורית כי בשפה כמו <span dir="ltr">C</span> אפשר לכתוב מעבר לגבולות של מערך.
+      בשפה בטוחת זיכרון זה פשוט לא אפשרי, ולכן חלק גדול מהתקיפות שלמדנו לא רלוונטי בה.
+    </p>
+    <aside class="callout callout-key">
+      <p>בארגז חול ברמת השפה, המפרש הוא נקודת האכיפה: הוא לא מציע פונקציות מסוכנות, והשפה בטוחת זיכרון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ביצוע מבוסס חוקים</h2>
+    <p>
+      מה עושים כשהתוכנית <strong>כן</strong> כתובה בקוד מכונה, למשל שרת ב-<span dir="ltr">C</span>? אי אפשר לסמוך על השפה.
+      במקום זה כותבים חוקים. לפי השקף, <span class="term" data-term="rule-based-execution">ביצוע מבוסס חוקים</span> (<span dir="ltr">Rule-based Execution</span>) עובד כך:
+    </p>
+    <ul>
+      <li>יש <strong>חוקים</strong> שקובעים מה מותר לאפליקציה לעשות.</li>
+      <li>בדרך כלל יש לאפליקציה <strong>כמה חוקים</strong>.</li>
+      <li>חוק יכול להיות <span class="term" data-term="whitelist">רשימה לבנה</span> (<span dir="ltr">whitelist</span>, רק מה שברשימה מותר) או <span class="term" data-term="blacklist">רשימה שחורה</span> (<span dir="ltr">blacklist</span>, רק מה שברשימה אסור).</li>
+      <li>כמה חוקים יחד מרכיבים <strong>מדיניות</strong> או <strong>פרופיל</strong> (<span dir="ltr">policy/profile</span>).</li>
+    </ul>
+    <p>
+      ההבדל בין שתי הרשימות חשוב. ברשימה לבנה, כל מה ששכחנו לחשוב עליו <strong>אסור</strong>. ברשימה שחורה, כל מה ששכחנו <strong>מותר</strong>.
+      לכן רשימה לבנה מתאימה יותר לעקרון ההרשאה המינימלית, ובדיוק כך בנויה הדוגמה בבלוק 7.
+    </p>
+    <aside class="callout callout-key">
+      <p>חוקים (רשימה לבנה או שחורה) → מדיניות/פרופיל לכל אפליקציה. ברשימה לבנה מה שלא הותר במפורש נחסם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. סינון קריאות מערכת עם seccomp-bpf</h2>
+    <p>
+      <a href="67-least-privilege-os.html">בפרק הראשון של היחידה</a> ראינו שכל גישה של אפליקציה למשאבים עוברת דרך קריאות מערכת. מכאן הרעיון: אם מגבילים את קריאות המערכת, מגבילים את כל מה שהתהליך יכול לעשות.
+      לפי השקף על סינון קריאות מערכת (<span dir="ltr">Syscall Filtering</span>):
+    </p>
+    <ol>
+      <li>אפליקציות יכולות להשתמש ב-<span class="term" data-term="seccomp-bpf"><span dir="ltr">seccomp-bpf</span></span> כדי להגביל את קריאות המערכת שלהן.</li>
+      <li>קודם מגדירים <strong>אילו קריאות מערכת נחוצות</strong>.</li>
+      <li>אחר כך <strong>חוסמים את כל השאר</strong>.</li>
+      <li>התוצאה: תוקף שהשתלט על האפליקציה מוגבל לקריאות המערכת שהאפליקציה עצמה משתמשת בהן. <strong>במקרים רבים אין לו <span dir="ltr">exec</span></strong>, כלומר הוא לא יכול להריץ תוכנית אחרת.</li>
+    </ol>
+    <p>לפי השקף השני, <span dir="ltr">seccomp-bpf</span> משמש הרבה ארגזי חול, גם מסחריים:</p>
+<pre><code>Docker, Firejail, Mbox, LXD, minijail</code></pre>
+    <p>
+      ואפשר אפילו לחסום <strong>פרמטרים</strong> מסוימים של קריאת מערכת. הדוגמה בשקף: לא לאפשר <span dir="ltr">read</span> אלא מהקלט הסטנדרטי.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">seccomp-bpf</span>: מגדירים את קריאות המערכת שהאפליקציה צריכה וחוסמים את כל השאר (גם לפי פרמטרים). תוקף שפורץ פנימה תקוע עם אותן קריאות, ולרוב בלי <span dir="ltr">exec</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 30–31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. דוגמה: תוכנית שכולאת את עצמה</h2>
+    <p>ההרצאה מראה תוכנית <span dir="ltr">C</span> קצרה שמפעילה <span dir="ltr">seccomp</span> על עצמה. זה קוד הגנה, ושווה לקרוא אותו שורה אחרי שורה:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/70-sandbox-types-seccomp/seccomp-code.png" alt="שקף Seccomp Example: תוכנית C שמדפיסה step 1: init, קוראת ל-prctl עם PR_SET_NO_NEW_PRIVS ו-PR_SET_DUMPABLE, יוצרת מסנן עם seccomp_init(SCMP_ACT_KILL), מוסיפה חוקי ALLOW ל-exit, exit_group, read, ול-write רק כש-SCMP_A0 שווה 1, טוענת עם seccomp_load, ואז כותבת step 2 ל-stdout ו-step 3 ל-stderr" loading="lazy">
+      <figcaption>התוכנית כפי שהיא בשקף · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 32</figcaption>
+    </figure>
+    <p>אותו קוד כטקסט:</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;seccomp.h&gt;
+#include &lt;sys/prctl.h&gt;
+int main() {
+  printf("step 1: init\n");
+  prctl(PR_SET_NO_NEW_PRIVS, 1);
+  prctl(PR_SET_DUMPABLE, 0);          // ptrace not allowed
+  scmp_filter_ctx ctx;
+  ctx = seccomp_init(SCMP_ACT_KILL);  // blacklist everything
+  // whitelist
+  seccomp_rule_add(ctx, SCMP_ACT_ALLOW, SCMP_SYS(exit), 0);
+  seccomp_rule_add(ctx, SCMP_ACT_ALLOW, SCMP_SYS(exit_group), 0);
+  seccomp_rule_add(ctx, SCMP_ACT_ALLOW, SCMP_SYS(read), 0);
+  seccomp_rule_add(ctx, SCMP_ACT_ALLOW, SCMP_SYS(write), 1,
+                   SCMP_A0(SCMP_CMP_EQ, 1));
+  seccomp_load(ctx);
+  fprintf(stdout, "step 2: only 'write' to stdout\n");
+  fprintf(stderr, "step 3: should be blocked\n");
+}</code></pre>
+    <table>
+      <thead><tr><th>שורה</th><th>מה היא עושה</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">printf("step 1: init\n")</td><td>מדפיס לפני שהמסנן קיים, ולכן עובר בלי בעיה.</td></tr>
+        <tr><td dir="ltr">prctl(PR_SET_DUMPABLE, 0)</td><td>לפי ההערה בשקף: אסור לנפות את התהליך עם <span dir="ltr">ptrace</span>.</td></tr>
+        <tr><td dir="ltr">seccomp_init(SCMP_ACT_KILL)</td><td>ברירת המחדל: כל קריאת מערכת שאין לה חוק <strong>הורגת</strong> את התהליך.</td></tr>
+        <tr><td dir="ltr">seccomp_rule_add(... ALLOW ...)</td><td>מתירים במפורש רק את <span dir="ltr">exit</span>, <span dir="ltr">exit_group</span>, <span dir="ltr">read</span>, ואת <span dir="ltr">write</span> בתנאי שהארגומנט הראשון (<span dir="ltr">SCMP_A0</span>) שווה 1, כלומר רק לפלט הסטנדרטי.</td></tr>
+        <tr><td dir="ltr">seccomp_load(ctx)</td><td>טוען את המסנן לגרעין. מכאן והלאה הוא בתוקף.</td></tr>
+        <tr><td dir="ltr">fprintf(stdout, ...)</td><td><span dir="ltr">write</span> לפלט הסטנדרטי (מתאר 1): מותר.</td></tr>
+        <tr><td dir="ltr">fprintf(stderr, ...)</td><td><span dir="ltr">write</span> לפלט השגיאות (מתאר 2): הארגומנט הראשון איננו 1, ולכן אסור.</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף, ההערה ליד <span dir="ltr">seccomp_init(SCMP_ACT_KILL)</span> היא <span dir="ltr">blacklist everything</span>. אבל מה שהשורה עושה הוא "לחסום הכול כברירת מחדל", ואחריה מתירים רק רשימה סגורה. לפי ההגדרות בבלוק 5, זה מבנה של <strong>רשימה לבנה</strong>, וההערה הבאה בקוד אכן נקראת <span dir="ltr">whitelist</span>.</p>
+    </aside>
+    <p>מה קורה כשמריצים? השקף הבא מראה את ההידור (עם הספרייה <span dir="ltr">-lseccomp</span>) ואת הריצה:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/70-sandbox-types-seccomp/seccomp-run.png" alt="שקף Seccomp Example: Compile with seccomp support: gcc seccomp.c -lseccomp -o seccomp. Run protected application: ./seccomp מדפיס step 1: init, step 2: only 'write' to stdout, ואז [1] 23414 invalid system call ./seccomp" loading="lazy">
+      <figcaption>הידור והרצה של התוכנית · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 33</figcaption>
+    </figure>
+    <p>
+      שתי השורות הראשונות מודפסות, ואז התהליך <strong>נהרג</strong> עם ההודעה <span dir="ltr">invalid system call</span>. השורה <span dir="ltr">step 3</span> לא מופיעה אף פעם:
+      הכתיבה ל-<span dir="ltr">stderr</span> לא הייתה ברשימה הלבנה, והפעולה של ברירת המחדל היא <span dir="ltr">KILL</span>.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="70-seccomp-filter"></div>
+      <figcaption>הריצו את התוכנית שורה אחרי שורה וראו כל <span dir="ltr">write</span> עוברת במסנן. לפני הטעינה אפשר לשנות את חוק ה-<span dir="ltr">write</span> ולבדוק איזה שלב יודפס · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 32–33</figcaption>
+    </figure>
+    <details class="ext-box">
+      <summary>הרחבה: מה עושה PR_SET_NO_NEW_PRIVS (לא נדרש למבחן)</summary>
+      <p>
+        השקף לא מסביר את השורה <span dir="ltr">prctl(PR_SET_NO_NEW_PRIVS, 1)</span>. בלינוקס היא מבטיחה שהתהליך וצאצאיו לא יקבלו הרשאות חדשות, גם אם יריצו קובץ <span dir="ltr">setuid</span>.
+        זה מתחבר ישירות לסכנה של קבצי <span dir="ltr">setuid</span> מ<a href="69-setuid-and-chroot.html">הפרק הקודם</a>.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>ברירת מחדל <span dir="ltr">KILL</span> + רשימה קצרה של קריאות מותרות. כל קריאה אחרת, אפילו <span dir="ltr">write</span> למתאר קובץ אחר, הורגת את התהליך.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 32–33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בקרת גישה חובה (MAC) ומדיניות</h2>
+    <p>
+      <span dir="ltr">seccomp</span> מגביל רק קריאות מערכת. הגישה הכללית יותר נקראת <span class="term" data-term="mandatory-access-control">בקרת גישה חובה</span>
+      (<span dir="ltr">Mandatory Access Control, MAC</span>), והיא חלה על <strong>משאבים רבים</strong>, לא רק על קריאות מערכת.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/70-sandbox-types-seccomp/mac-rules.png" alt="שקף Mandatory Access Control: General approach: mandatory access control system (MAC); applies to many resources, not only syscalls; Rules have a Subject: process or thread; Operation: access, write, execute; Object: file, TCP port, shared memory, syscall; OS enforces policy (set of rules)" loading="lazy">
+      <figcaption>שלושת החלקים של חוק ב-MAC · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <p>לכל חוק יש שלושה חלקים:</p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה זה</th><th>דוגמאות מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td>נושא (<span dir="ltr">Subject</span>)</td><td>מי מבקש</td><td>תהליך או תהליכון (<span dir="ltr">thread</span>)</td></tr>
+        <tr><td>פעולה (<span dir="ltr">Operation</span>)</td><td>מה הוא רוצה לעשות</td><td>גישה, כתיבה, הרצה...</td></tr>
+        <tr><td>אובייקט (<span dir="ltr">Object</span>)</td><td>על מה</td><td>קובץ, פורט <span dir="ltr">TCP</span>, זיכרון משותף, קריאת מערכת...</td></tr>
+      </tbody>
+    </table>
+    <p>מערכת ההפעלה אוכפת את ה<span class="term" data-term="security-policy">מדיניות</span>, כלומר את אוסף החוקים. לפי השקף על מדיניות (<span dir="ltr">Policies</span>):</p>
+    <ul>
+      <li>את המדיניות <strong>יוצר ומתקין מנהל המערכת</strong>.</li>
+      <li><strong>משתמשים לא יכולים לעקוף אותה</strong>. זה ה"חובה" בשם.</li>
+      <li>אפשר <strong>לאכוף</strong> אותה, כלומר להרוג את האפליקציה כשהיא מפרה חוק...</li>
+      <li>...או רק <strong>לרשום ביומן</strong> לניתוח מאוחר יותר.</li>
+    </ul>
+    <p>
+      השוו להרשאות ביוניקס מ<a href="68-unix-access-control.html">פרק ההרשאות</a>: שם הבעלים של קובץ יכול לשנות את ההרשאות שלו כרצונו.
+      ב-<span dir="ltr">MAC</span> ההחלטה שייכת למנהל, ומשתמש רגיל, וגם תוכנה זדונית שרצה בשמו, לא יכולים לשנות אותה.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה: SELinux ו-AppArmor (לא נדרש למבחן)</summary>
+      <p>
+        בהמשך ההרצאה, בתרשים של רכיבי הגרעין ש-<span dir="ltr">Docker</span> נשען עליהם, מופיעים <span dir="ltr">SELinux</span> ו-<span dir="ltr">AppArmor</span> בלי הסבר.
+        שתיהן מערכות <span dir="ltr">MAC</span> מוכרות בלינוקס: מנהל המערכת כותב פרופיל לכל תוכנית, והגרעין אוכף אותו.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>חוק ב-<span dir="ltr">MAC</span> = נושא + פעולה + אובייקט. המנהל קובע את המדיניות, משתמשים לא יכולים לעקוף אותה, והיא נאכפת (הריגה) או נרשמת ביומן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 34–35, 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">צריך להריץ תוכנית <span dir="ltr">C</span> מהודרת (קוד מכונה) שאיננה מהימנה, ואין אפשרות לכתוב אותה מחדש. איזה משני הסוגים שבפרק מתאים, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא קל, אבל העיקרון שלו הוא לא להריץ קוד מכונה בכלל. תוכנית C מהודרת כבר היא קוד מכונה, ואין שפה שאפשר להגביל.">ארגז חול ברמת השפה, כי הוא הכי קל לבנות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשאי אפשר לסמוך על השפה, מגבילים בחוקים: מגדירים אילו קריאות מערכת נחוצות וחוסמים את השאר.">ביצוע מבוסס חוקים (למשל <span dir="ltr">seccomp</span>), כי הוא מגביל את מה שהתהליך מבקש מהגרעין, בלי תלות בשפה</button></li>
+        <li><button data-feedback="אפשר. התוכנית מגיעה למשאבים רק דרך קריאות מערכת, ושם אפשר לחסום אותה.">אף אחד, כי קוד מכונה אי אפשר להגביל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קוד <span dir="ltr">JavaScript</span> בדף אינטרנט מנסה לקרוא קובץ מהדיסק של המשתמש, בלי שהמשתמש אישר. למה, בתיאוריה, הוא לא מצליח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הדפדפן רץ בזהות של המשתמש, ולכן הגרעין היה מרשה לו לקרוא את הקבצים של המשתמש. מה שעוצר את הקוד של האתר הוא שאין לו דרך לבקש.">הגרעין בודק את הרשאות הקובץ וחוסם את הדפדפן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בארגז חול ברמת השפה האכיפה היא במפרש: מה שלא מסופק לא קיים. כשהקוד צריך משאב, שואלים את המשתמש.">המפרש לא מספק לו שום פונקציה שפותחת קבצים, ואין לו קריאות מערכת</button></li>
+        <li><button data-feedback="הצפנה לא קשורה לעניין. ההגנה באה מכך שבשפה אין יכולות מסוכנות.">כי הקוד של האתר מוצפן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת <span dir="ltr">seccomp</span> מוחקים את התנאי <span dir="ltr">SCMP_A0(SCMP_CMP_EQ, 1)</span>, כך ש-<span dir="ltr">write</span> מותרת לכל מתאר. מה התוכנית תדפיס עכשיו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="step 3 נחסמה קודם רק בגלל התנאי על הארגומנט הראשון. אחרי שמוחקים אותו, אין סיבה לחסום אותה.">רק <span dir="ltr">step 1</span> ו-<span dir="ltr">step 2</span>, כמו קודם</button></li>
+        <li><button data-feedback="מחיקת התנאי מרחיבה את ההיתר, לא מצמצמת אותו. החוק עדיין ALLOW.">רק <span dir="ltr">step 1</span>, כי עכשיו <span dir="ltr">write</span> אסורה לגמרי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. step 3 נחסמה כי write ל-stderr (מתאר 2) לא עמדה בתנאי. בלי התנאי כל write מותרת.">את שלוש השורות, <span dir="ltr">step 1</span> עד <span dir="ltr">step 3</span>, בלי שהתהליך ייהרג</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף השתלט על התוכנית מהדוגמה אחרי <span dir="ltr">seccomp_load</span>, ומנסה לפתוח את הקובץ <span dir="ltr">/etc/passwd</span>. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מותרות רק exit, exit_group, read ו-write לפלט הסטנדרטי. כל קריאת מערכת אחרת, כולל פתיחת קובץ, מפעילה את ברירת המחדל.">התהליך ייהרג, כי פתיחת קובץ לא ברשימה הלבנה וברירת המחדל היא <span dir="ltr">KILL</span></button></li>
+        <li><button data-feedback="read עובדת על מתאר שכבר פתוח. כדי לקרוא קובץ חדש צריך קודם לפתוח אותו, וזו קריאת מערכת שלא הותרה.">הוא יצליח לקרוא אותו, כי <span dir="ltr">read</span> מותרת</button></li>
+        <li><button data-feedback="הרשאות הקובץ נבדקות רק אם הבקשה מגיעה לבדיקה. המסנן עוצר אותה לפני כן.">זה תלוי רק בהרשאות של הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לגרעין נוספת בשנה הבאה קריאת מערכת חדשה, ואפליקציה פרוצה מנסה להשתמש בה. מה קורה תחת פרופיל של רשימה לבנה, ומה תחת רשימה שחורה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רשימה שחורה חוסמת רק את מה שכתוב בה. קריאה שלא הייתה קיימת כשכתבו את הרשימה לא כתובה בה.">בשתיהן היא נחסמת, כי היא חדשה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ברשימה לבנה כל מה ששכחנו אסור; ברשימה שחורה כל מה ששכחנו מותר. לכן הרשימה הלבנה מתאימה יותר להרשאה מינימלית.">ברשימה לבנה היא נחסמת, כי אף אחד לא התיר אותה; ברשימה שחורה היא עוברת, כי אף אחד לא אסר אותה</button></li>
+        <li><button data-feedback="זה הפוך. רשימה לבנה מתירה רק את מה שכתוב בה.">ברשימה לבנה היא עוברת, וברשימה שחורה היא נחסמת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנה זדונית רצה בזהות של <span dir="ltr">alice</span>. היא מנסה שני דברים: לשנות את ההרשאות של קובץ ש-<span dir="ltr">alice</span> היא הבעלים שלו, ולמחוק חוק <span dir="ltr">MAC</span> שאוסר על העורך של <span dir="ltr">alice</span> לגשת לרשת. מה מצליח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הזהות של alice מספיקה לקבצים שלה, אבל לא למדיניות MAC: את המדיניות יוצר ומתקין המנהל.">שניהם, כי התוכנה רצה בזהות של <span dir="ltr">alice</span></button></li>
+        <li><button data-feedback="MAC חל על משאבים רבים, לא רק על קריאות מערכת, ובכל מקרה משתמשים לא יכולים לעקוף אותו.">רק מחיקת החוק, כי <span dir="ltr">MAC</span> חל רק על קריאות מערכת</button></li>
+        <li><button data-feedback="היא יכולה כל מה ש-alice יכולה, וזה כולל לשנות הרשאות של הקבצים שלה.">אף אחד, כי תוכנה זדונית לא יכולה לשנות כלום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהרשאות יוניקס הבעלים משנה הרשאות כרצונו, ותוכנה שרצה בשמו יכולה גם. מדיניות MAC שייכת למנהל, ומשתמשים, וגם מה שרץ בשמם, לא יכולים לעקוף אותה.">רק שינוי ההרשאות של הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: שרת שכתוב ב-<span dir="ltr">C</span> רק קורא בקשות ברשת וכותב תשובות. תוקף מצא בו גלישת חוצץ. איזה מסנן <span dir="ltr">seccomp</span> יגביל אותו הכי טוב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ברשימה שחורה כל מה ששכחנו מותר, והתוקף ימצא קריאה שלא חשבנו עליה.">רשימה שחורה שחוסמת רק את <span dir="ltr">exec</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כמו בשקף: מגדירים את הקריאות הנחוצות וחוסמים את כל השאר. התוקף מוגבל לקריאות שהשרת עצמו צריך, ובלי exec.">ברירת מחדל <span dir="ltr">KILL</span>, ורשימה לבנה של קריאות הקריאה והכתיבה שהשרת צריך בלבד</button></li>
+        <li><button data-feedback="לא. מסנן שמתיר הכול לא מגביל כלום, גם אם הוא רושם ביומן.">מסנן שמתיר הכול אבל רושם כל קריאה ביומן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: מנהל מערכת רוצה לבדוק פרופיל חדש בלי להפיל אפליקציות שעובדות. מה ההרצאה מציעה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. משתמשים לא יכולים לעקוף מדיניות; זה העיקרון של MAC.">לתת למשתמשים לבטל את המדיניות כשהיא מפריעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Policies can be enforced (kill application on violation) or just logged for later analysis. רישום ביומן מאפשר לראות מה היה נחסם בלי להרוג.">להפעיל אותה במצב רישום ביומן בלבד, ולנתח אחר כך</button></li>
+        <li><button data-feedback="לא. במצב אכיפה האפליקציה נהרגת בהפרה, וזה בדיוק מה שהמנהל רוצה למנוע בבדיקה.">להפעיל אותה מיד במצב אכיפה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/70-seccomp-filter.js" defer></script>
+</body>
+</html>

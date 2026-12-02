@@ -248,6 +248,10 @@
         <tr><td>9</td><td>0.91</td><td>0.58</td></tr>
       </tbody>
     </table>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="07-t4-roc"></div>
+      <figcaption>בחרו סף: השורות שנחשבות חיוביות מסומנות, מטריצת הבלבול מתעדכנת, והנקודה זזה על עקומת ה-<span dir="ltr">ROC</span> · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 78–82</figcaption>
+    </figure>
     <figure class="pdf-figure">
       <img src="../figures/07-evaluation-metrics/roc-t4.png" alt="טבלאות הספים 5, 7, 9 ולידן עקומת ROC של T4: הנקודות 5, 7, 9 מעל הקו האלכסוני" loading="lazy">
       <figcaption>עקומת <span dir="ltr">ROC</span> של <span dir="ltr">T4</span>, עם הנקודות של שלושת הספים · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 82</figcaption>
@@ -310,88 +314,85 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">בסיפור הרועה והזאב, מה מתאר שלילי שגוי (<span dir="ltr">FN</span>)?</p>
+      <p class="quiz-q">מסווג קיבל TP = 30, FN = 20, FP = 10, TN = 40. מה ה-Precision וה-Recall שלו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה חיובי שגוי (FP): הרועה צעק זאב, אבל לא היה זאב.">לא היה זאב, והרועה צעק "זאב"</button></li>
-        <li><button data-correct="true" data-feedback="נכון. המודל אמר שלילי (אין זאב) וטעה, כי הזאב באמת הגיע. התוצאה: הזאב אכל את כל הכבשים.">זאב איים, והרועה אמר "אין זאב"</button></li>
-        <li><button data-feedback="זה חיובי אמיתי (TP): התחזית חיובית ונכונה, והרועה גיבור.">זאב איים, והרועה צעק "זאב"</button></li>
-        <li><button data-feedback="זה שלילי אמיתי (TN): התחזית שלילית ונכונה, וכולם בסדר.">לא היה זאב, והרועה אמר "אין זאב"</button></li>
+        <li><button data-feedback="הפכתם בין השניים. Precision מחלק במה שהמודל אמר שחיובי, TP + FP = 40; Recall מחלק במה שבאמת חיובי, TP + FN = 50."><span dir="ltr">Precision = 0.60, Recall = 0.75</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. Precision = TP/(TP + FP) = 30/40 = 0.75. Recall = TP/(TP + FN) = 30/50 = 0.60."><span dir="ltr">Precision = 0.75, Recall = 0.60</span></button></li>
+        <li><button data-feedback="0.80 הוא TN/(TN + FP) = 40/50, כלומר הסגוליות. ב-Recall המונה הוא TP והמכנה הוא כל החיוביים האמיתיים."><span dir="ltr">Precision = 0.75, Recall = 0.80</span></button></li>
+        <li><button data-feedback="0.70 הוא ה-Accuracy, (30 + 40)/100. Precision ו-Recall מסתכלים רק על החיוביים, כל אחד מזווית אחרת."><span dir="ltr">Precision = 0.70, Recall = 0.70</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה שני מדדים מחושבים באותה נוסחה בדיוק?</p>
+      <p class="quiz-q">מתוך 1000 עסקאות, 10 הן הונאה (חיובי). מודל עצלן אומר תמיד "לא הונאה". מה ה-Accuracy וה-Recall שלו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Precision הוא TP/(TP+FP) ו-Specificity הוא TN/(TN+FP). אלה נוסחאות שונות.">Precision ו-Specificity</button></li>
-        <li><button data-feedback="Accuracy סופר את כל הפגיעות (TP+TN) מכל הדוגמאות, ו-F1 הוא ממוצע הרמוני של Precision ו-Recall.">Accuracy ו-F1</button></li>
-        <li><button data-correct="true" data-feedback="נכון. שניהם TP/(TP+FN): מתוך כל החיוביים האמיתיים, כמה תפסנו. בשקף של הדוגמה שניהם יוצאים 42/52 = 0.8.">Sensitivity ו-Recall</button></li>
-        <li><button data-feedback="Precision מחלק ב-TP+FP (כל מה שנחזה חיובי), ו-Recall מחלק ב-TP+FN (כל מה שבאמת חיובי).">Precision ו-Recall</button></li>
+        <li><button data-correct="true" data-feedback="נכון. TN = 990, FN = 10, ואין בכלל TP ו-FP. Accuracy = 990/1000 = 0.99, אבל Recall = 0/10 = 0: הוא לא תפס אף הונאה. לכן Accuracy לבד מטעה."><span dir="ltr">Accuracy = 0.99, Recall = 0</span></button></li>
+        <li><button data-feedback="Recall שואל כמה מהחיוביים האמיתיים תפסנו. המודל לא אמר &quot;הונאה&quot; אף פעם, אז לא תפס אף אחת מה-10."><span dir="ltr">Accuracy = 0.99, Recall = 0.99</span></button></li>
+        <li><button data-feedback="המודל צודק בכל 990 העסקאות התקינות, ולכן ה-Accuracy שלו דווקא גבוה מאוד. זו בדיוק המלכודת."><span dir="ltr">Accuracy = 0.01, Recall = 0</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">במטריצה <span dir="ltr">TP=42, FN=10, FP=5, TN=20</span>, מה ה-<span dir="ltr">Precision</span>?</p>
+      <p class="quiz-q">מערכת בשדה תעופה מחפשת חומר נפץ במזוודות (חיובי = יש חומר נפץ). פספוס הוא אסון, ואזעקת שווא רק שולחת מזוודה לבדיקה ידנית. איזה מדד הכי חשוב למקסם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.8 הוא 42/52, כלומר Recall. ב-Precision מחלקים ב-TP+FP, לא ב-TP+FN.">0.8</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Precision = TP/(TP+FP) = 42/(42+5) = 42/47 = 0.89.">0.89</button></li>
-        <li><button data-feedback="0.81 הוא ה-Accuracy: (42+20)/77 = 62/77.">0.81</button></li>
-        <li><button data-feedback="0.84 הוא ה-F1 שבשקף, לא ה-Precision.">0.84</button></li>
+        <li><button data-feedback="Precision מעניש על אזעקות שווא (FP), אבל כאן אזעקת שווא זולה. הטעות היקרה היא פספוס."><span dir="ltr">Precision</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הטעות היקרה היא FN, מזוודה מסוכנת שעברה. Recall = TP/(TP + FN) עולה כשיש פחות FN, ולכן אותו רוצים למקסם, כמו הזאב שלא זוהה בסיפור הרועה.">Recall (רגישות)</button></li>
+        <li><button data-feedback="סגוליות מודדת כמה מהמזוודות התקינות יצאו שליליות. היא לא אומרת כמה מזוודות מסוכנות פספסנו.">Specificity (סגוליות)</button></li>
+        <li><button data-feedback="רוב המזוודות תקינות, אז מודל שמפספס את המעטות המסוכנות עדיין יקבל Accuracy גבוה. זה לא המדד לטעות היקרה."><span dir="ltr">Accuracy</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הנוסחה של סגוליות (<span dir="ltr">Specificity</span>)?</p>
+      <p class="quiz-q">בבדיקה אחרת לחולים יש ערכים גבוהים, ותוצאה מעל הסף נחשבת חיובית. מה קורה אם מורידים את הסף?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. החלק מבין הבריאים (כל השליליים האמיתיים, TN+FP) שהבדיקה סימנה כשליליים.">TN / (TN + FP)</button></li>
-        <li><button data-feedback="זו הרגישות (Sensitivity): החלק מבין החולים שיצאו חיוביים.">TP / (TP + FN)</button></li>
-        <li><button data-feedback="זה ה-Precision: מתוך התחזיות החיוביות, כמה נכונות.">TP / (TP + FP)</button></li>
-        <li><button data-feedback="זה מחלק את השליליים הנכונים בכל השליליים שנחזו, וזה לא אחד המדדים שבשקפים. בסגוליות מחלקים בכל מי שבאמת שלילי: TN+FP.">TN / (TN + FN)</button></li>
+        <li><button data-feedback="בדוגמת T4 הכיוון הפוך, כי שם החולים בצד הנמוך. כאן חיובי הוא מעל הסף, אז הורדת הסף מסמנת יותר אנשים כחיוביים.">הרגישות יורדת והסגוליות עולה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סף נמוך יותר מסמן יותר אנשים כחיוביים: תופסים יותר חולים (רגישות עולה), אבל גם יותר בריאים מסומנים בטעות (סגוליות יורדת).">הרגישות עולה והסגוליות יורדת</button></li>
+        <li><button data-feedback="הזזת הסף לא משפרת את הבדיקה עצמה. היא מחליפה סוג אחד של טעות בסוג השני.">שתיהן עולות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מוצג על שני הצירים של עקומת <span dir="ltr">ROC</span>?</p>
+      <p class="quiz-q">עקומת ROC של בדיקה A עוברת בנקודה (0.1, 0.9), ושל בדיקה B בנקודה (0.5, 0.6). ציר x הוא 1 − סגוליות וציר y הוא רגישות. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Precision ו-Recall לא נמצאים על הצירים של ROC בשקפים של המרצה.">Precision מול Recall</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי ההגדרה בשקף: שיעור החיוביים האמיתיים (רגישות) מול שיעור החיוביים השגויים (1 פחות סגוליות), לכל הספים.">רגישות מול 1 פחות סגוליות</button></li>
-        <li><button data-feedback="ציר x הוא 1 פחות סגוליות, לא הסגוליות עצמה. כך הפינה הטובה היא השמאלית העליונה.">רגישות מול סגוליות</button></li>
-        <li><button data-feedback="ערך הבדיקה מופיע בגרף ההתפלגויות (עמ׳ 75), לא בעקומת ROC. בעקומה כל סף הוא נקודה.">ערך הבדיקה מול מספר המטופלים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-A הרגישות 0.9 ושיעור החיוביים השגויים רק 0.1: הרבה פגיעות ומעט אזעקות שווא, קרוב לפינה השמאלית העליונה. B קרובה יותר לאלכסון.">A טובה יותר: יותר פגיעות ופחות אזעקות שווא</button></li>
+        <li><button data-feedback="ציר x הוא שיעור החיוביים השגויים, ולכן x גבוה הוא רע: יותר בריאים שסומנו כחולים.">B טובה יותר, כי ה-x שלה גבוה יותר</button></li>
+        <li><button data-feedback="כאן A טובה בשני הצירים יחד: y גבוה יותר וגם x נמוך יותר. אין כאן החלפה בין סוגי טעויות.">אי אפשר להשוות, כי כל אחת טובה בציר אחר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמת <span dir="ltr">T4</span>, מה קורה כשמזיזים את הסף מ-5 ל-9?</p>
+      <p class="quiz-q">למודל יצא AUC של 0.52. מה המשמעות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="שניהם לא יכולים לעלות יחד בדוגמה הזו: לפי השקף כל עלייה ברגישות באה עם ירידה בסגוליות.">הרגישות והסגוליות עולות</button></li>
-        <li><button data-feedback="הפוך: עם סף 9 יותר חולים נמצאים מתחת לסף, ולכן הרגישות עולה.">הרגישות יורדת והסגוליות עולה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. הרגישות עולה מ-0.56 ל-0.91, והסגוליות יורדת מ-0.99 ל-0.42.">הרגישות עולה מ-0.56 ל-0.91 והסגוליות יורדת מ-0.99 ל-0.42</button></li>
+        <li><button data-feedback="AUC הוא שטח מתחת לעקומת ROC, לא אחוז התחזיות הנכונות. אלה שני מדדים שונים.">המודל צודק ב-52% מהמקרים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. העקומה כמעט צמודה לאלכסון, שהוא מסווג אקראי (שטח 0.5). בסולם של המרצה, מתחת ל-0.6 זה &quot;נכשל&quot;.">המודל כמעט לא טוב יותר מניחוש אקראי</button></li>
+        <li><button data-feedback="מעל 0.5 זה לא מספיק. 0.5 הוא ניחוש אקראי, ו-0.52 רק בקושי מעליו; בסולם הוא בטווח של &quot;נכשל&quot;.">המודל טוב, כי הוא מעל 0.5</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לבדיקה יש <span dir="ltr">AUC = 0.85</span>. איך מדרגים אותה לפי הסולם של המרצה?</p>
+      <p class="quiz-q">מסנן דואר זבל (חיובי = זבל) העביר מייל עבודה חשוב לתיקיית הזבל. באיזו משבצת של מטריצת הבלבול הוא נספר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="מצוין (A) הוא מ-0.90 עד 1.">מצוין (A)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 0.80 עד 0.90 הוא טוב (B).">טוב (B)</button></li>
-        <li><button data-feedback="סביר (C) הוא 0.70 עד 0.80.">סביר (C)</button></li>
-        <li><button data-feedback="נכשל (F) הוא 0.50 עד 0.60.">נכשל (F)</button></li>
+        <li><button data-feedback="המייל הוא באמת לא-זבל, אבל FN פירושו שהמודל אמר שלילי. כאן המודל אמר &quot;זבל&quot;, כלומר חיובי.">FN, כי המייל הוא בעצם לא זבל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המילה השנייה היא מה שהמודל אמר: חיובי (זבל). המילה הראשונה אומרת אם צדק: לא. לכן False Positive, כמו הרועה שצעק זאב כשלא היה זאב."><span dir="ltr">FP</span></button></li>
+        <li><button data-feedback="TP הוא זבל אמיתי שזוהה כזבל. כאן המודל טעה."><span dir="ltr">TP</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מאיפה הגיע השם <span dir="ltr">Receiver Operating Characteristic</span>?</p>
+      <p class="quiz-q">לבדיקה יש סגוליות 0.95. מה זה אומר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="השימוש ברפואה הגיע מאוחר יותר: רק בשנות ה-70 הבינו שהשיטה מתאימה לבדיקות רפואיות.">מבדיקות דם לבלוטת התריס בשנות ה-70</button></li>
-        <li><button data-correct="true" data-feedback="נכון. מתורת גילוי האותות (Signal Detection Theory), שפותחה במלחמת העולם השנייה כדי לנתח את היכולת של מפעילי מכ״ם להבחין בין אויב, ספינה ידידותית ורעש.">ממפעילי מכ״ם במלחמת העולם השנייה</button></li>
-        <li><button data-feedback="SVM מופיע בהרצאה רק כדוגמה למסווג. השם ROC בא מתחום אחר לגמרי.">מאלגוריתם SVM</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סגוליות = TN/(TN + FP): מתוך מי שבאמת בריא, כמה יצאו שליליים.">מתוך 100 אנשים בריאים, בערך 95 יקבלו תוצאה שלילית</button></li>
+        <li><button data-feedback="זו ההגדרה של Precision: מתוך התחזיות החיוביות, כמה נכונות. סגוליות מסתכלת על הבריאים.">מתוך 100 תוצאות חיוביות, בערך 95 שייכות לחולים באמת</button></li>
+        <li><button data-feedback="זו הרגישות: החלק מהחולים שיצא חיובי. סגוליות היא הצד של הבריאים.">95% מהחולים יזוהו</button></li>
+        <li><button data-feedback="זה Accuracy, על כל האנשים יחד. סגוליות מסתכלת רק על הבריאים.">הבדיקה צודקת ב-95% מהמקרים</button></li>
       </ul>
     </div>
-
   </section>
 
 </main>
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/07-t4-roc.js" defer></script>
 </body>
 </html>

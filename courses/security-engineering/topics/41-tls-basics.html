@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>יסודות TLS ולחיצת היד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="41-tls-basics">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שכבה אחת שמגינה על הכול</h2>
+    <p>
+      בפרק הקודם ראינו איך הדפדפן מוודא שהמפתח שייך לאתר הנכון. עכשיו נראה את הפרוטוקול שמשתמש בכל זה:
+      <span class="term" data-term="tls">TLS</span> (<span dir="ltr">Transport Layer Security</span>). לפי השקף, זה פרוטוקול המפתח לתקשורת מאובטחת:
+      <span dir="ltr">HTTPS</span>, רשתות <span dir="ltr">VPN</span>, וכל תקשורת מאובטחת שמבוססת על <span class="term" data-term="certificate">תעודות</span>.
+    </p>
+    <ul>
+      <li><strong>רץ מעל <span dir="ltr">TCP</span></strong>, מטעמי אמינות: <span dir="ltr">TCP</span> כבר דואג שהנתונים יגיעו בשלמותם ובסדר.</li>
+      <li>מאוחר יותר הותאם גם לפרוטוקולי דאטגרם כמו <span dir="ltr">UDP</span>. הגרסה הזו נקראת <span class="term" data-term="dtls">DTLS</span> (<span dir="ltr">Datagram Transport Layer Security</span>, <span dir="ltr">RFC 6347</span>).</li>
+      <li>הוא התחיל אצל <span dir="ltr">Netscape</span> בשנות ה-90 בשם <span class="term" data-term="ssl">SSL</span> (<span dir="ltr">Secure Sockets Layer</span>). מאוחר יותר <span dir="ltr">IETF</span> הפכה אותו לתקן ושינתה את שמו ל-<span dir="ltr">TLS</span>.</li>
+    </ul>
+    <p>
+      לכן שומעים את שני השמות לסירוגין: <span dir="ltr">SSL</span> הוא השם הישן, ו-<span dir="ltr">TLS</span> הוא הגרסה התקנית שלו.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">TLS</span> הוא שכבה שיושבת מעל <span dir="ltr">TCP</span> ומתחת לאפליקציה, ונותנת לכל אפליקציה ערוץ מאובטח. <span dir="ltr">SSL</span> הוא השם הקודם שלו.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        נשאל במבחן התרגול לדוגמה: "הסבר מהו פרוטוקול ה-TLS. תאר אותו בקצרה. רשום מתקפות העבר הידועות בפרוטוקול ה-TLS".
+        גם השאלה הראשונה ברשימת שאלות התרגול מבקשת לרשום טעויות ובאגים ידועים ב-TLS.
+        הפתרון המקוצר שבקובץ המבחן פותח כך: TLS הוא פרוטוקול להגנה בשכבת ה-<span dir="ltr">transport</span>, הוא מתחיל בהעברת <span dir="ltr">certificate</span> מצד השרת ובהחלפת יכולות,
+        ומסתיים בסיכום על מפתח משותף, על פרוטוקול הצפנה סימטרית ועל פונקציית חתימה. הבלוקים 4 ו-6 בפרק עונים על שני חלקי השאלה.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הגרסאות: מ-SSL 2.0 עד TLS 1.3</h2>
+    <p>שני שקפים בהרצאה מספרים את ההיסטוריה. יחד הם נותנים את הטבלה הזו:</p>
+    <table>
+      <thead><tr><th>שנה</th><th>גרסה</th><th>תקן</th><th>מה כדאי לזכור</th></tr></thead>
+      <tbody>
+        <tr><td>1995</td><td><span dir="ltr">SSL 2.0</span></td><td>קנייני</td><td>פגמי אבטחה קריטיים זמן קצר אחרי השחרור; השימוש בו נאסר ב-2011 (<span dir="ltr">RFC 6176</span>)</td></tr>
+        <tr><td>1996</td><td><span dir="ltr">SSL 3.0</span></td><td><span dir="ltr">RFC 6101</span></td><td>הוצא משימוש ביוני 2015 (<span dir="ltr">RFC 7568</span>)</td></tr>
+        <tr><td>1999</td><td><span dir="ltr">TLS 1.0</span></td><td><span dir="ltr">RFC 2246</span></td><td>בלי "שינויים דרמטיים", אבל כבר לא מדבר ישירות עם <span dir="ltr">SSL 3.0</span>; כולל אפשרות לרדת ל-<span dir="ltr">SSL 3.0</span>, וזה מחליש את האבטחה</td></tr>
+        <tr><td>2006</td><td><span dir="ltr">TLS 1.1</span></td><td><span dir="ltr">RFC 4346</span></td><td><span dir="ltr">TLS 1.0</span> ועוד תיקונים קטנים</td></tr>
+        <tr><td>2008</td><td><span dir="ltr">TLS 1.2</span></td><td><span dir="ltr">RFC 5246</span></td><td>הסיר צפנים ישנים, תיקוני באגים</td></tr>
+        <tr><td>2018</td><td><span dir="ltr">TLS 1.3</span></td><td><span dir="ltr">RFC 8446</span></td><td>"תקן מוצע" (<span dir="ltr">Proposed Standard</span>); הוציא צפנים חלשים, "שינויים גדולים"</td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה האפשרות לרדת לגרסה ישנה מחלישה את האבטחה? כי חיבור שיכול לרדת ל-<span dir="ltr">SSL 3.0</span> מקבל, ברגע שהוא יורד, את רמת האבטחה של הגרסה הישנה.
+      הגרסה החדשה לא עוזרת אם אפשר לעקוף אותה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        השקף בעמ׳ 15 בא מהרצאה אחרת מזו של עמ׳ 11, ובשניהם יש ניסוחים שנשמעים סותרים. בעמ׳ 15 כתוב ש-<span dir="ltr">SSLv3</span> "עדיין נתמך באופן רחב",
+        ובעמ׳ 11 כתוב שהוא הוצא משימוש ביוני 2015. כמו כן, בעמ׳ 15 כתוב ש-<span dir="ltr">TLS 1.0</span> הוא <span dir="ltr">SSLv3</span> "עם שינויים קטנים",
+        ובעמ׳ 11 כתוב שאין ביניהם תאימות. שני הדברים נכונים יחד: התוכן כמעט זהה, אבל שתי הגרסאות לא יכולות לדבר זו עם זו ישירות.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הסדר שכדאי לזכור: <span dir="ltr">SSL 2.0</span> (1995), <span dir="ltr">SSL 3.0</span> (1996), <span dir="ltr">TLS 1.0</span> (1999), 1.1 (2006), 1.2 (2008), 1.3 (2018). כל גרסה של <span dir="ltr">TLS</span> היא הגרסה הקודמת ועוד תיקונים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 11, 15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שלושת השירותים של TLS</h2>
+    <p>
+      לפי השקף, כל אפליקציה שרצה מעל <span dir="ltr">TLS</span> מקבלת שלושה שירותים בסיסיים. השקף מצייר את זה כמחסנית:
+      <span dir="ltr">HTTPS</span>, <span dir="ltr">FTPS</span>, <span dir="ltr">SMTPS</span> ועוד, כולן מעל <span dir="ltr">TLS</span>, שמעל <span dir="ltr">TCP</span>, שמעל <span dir="ltr">IP</span>.
+    </p>
+    <table>
+      <thead><tr><th>שירות</th><th>מה הוא נותן</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="authentication">אימות</span> (<span dir="ltr">Authentication</span>)</td><td>וידוא הזהות של הלקוח ושל השרת</td></tr>
+        <tr><td><span class="term" data-term="integrity">שלמות נתונים</span> (<span dir="ltr">Data Integrity</span>)</td><td>גילוי של שינוי וזיוף הודעות, למשל בידי אדם-שבאמצע זדוני</td></tr>
+        <tr><td>הצפנה (<span dir="ltr">Encryption</span>)</td><td>שמירה על <span class="term" data-term="confidentiality">הסודיות</span> של התקשורת</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/41-tls-basics/tls-services.png" alt="מחסנית: HTTPS, FTPS, SMTPS מעל TLS, מעל TCP, מעל IP, ולידה שלושת השירותים Authentication, Data Integrity ו-Encryption" loading="lazy">
+      <figcaption>שלושת השירותים ש-<span dir="ltr">TLS</span> נותן לכל אפליקציה · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        הערה בשקף: מבחינה טכנית לא חייבים להשתמש בכל שלושת השירותים, וזה יכול להגדיל את הסיכון לבעיות אבטחה.
+        למשל, הצפנה בלי אימות מחזירה אותנו לבעיה מהפרק הקודם: אפשר להצפין בצורה מושלמת מול התוקף שבאמצע.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. לחיצת היד של TLS 1.2</h2>
+    <p>
+      לפני שעובר אפילו בית אחד של נתוני האפליקציה, הלקוח והשרת מבצעים <span class="term" data-term="tls-handshake">לחיצת יד</span> (<span dir="ltr">Handshake</span>).
+      הכותרת בשקף אומרת מה המטרה שלה: לקבוע את הפרמטרים לערוץ נתונים מאובטח מבחינה קריפטוגרפית. השקף מציג את התרחיש המלא (<span dir="ltr">Full handshake</span>) לפי <span dir="ltr">RFC 5246</span>, בארבעה סבבים:
+    </p>
+<pre><code>Client                                Server
+  (1) ClientHello            ------->
+                                        ServerHello
+                                        Certificate
+                                        ServerKeyExchange
+                                        [CertificateRequest]
+                             &lt;-------   ServerHelloDone      (2)
+  (3) [Certificate]
+      ClientKeyExchange
+      [CertificateVerify]
+      ChangeCipherSpec
+      Finished               ------->
+                                        ChangeCipherSpec
+                             &lt;-------   Finished             (4)
+      Application Data       &lt;------>   Application Data</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/41-tls-basics/tls12-handshake.png" alt="תרשים זרימה בין לקוח לשרת עם ארבעה סבבים ממוספרים: ClientHello; ServerHello, Certificate, ServerKeyExchange, CertificateRequest, ServerHelloDone; Certificate, ClientKeyExchange, CertificateVerify, ChangeCipherSpec, Finished; ChangeCipherSpec, Finished; ואז Application Data" loading="lazy">
+      <figcaption>לחיצת היד המלאה של <span dir="ltr">TLS 1.2</span>; באדום ההודעות האופציונליות · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p>
+      ההודעות בסוגריים מרובעים (באדום בשקף) הן אופציונליות: לפי השקף הן מופיעות רק כשגם הלקוח מציג תעודה (<span dir="ltr">Client TLS</span>).
+      במצב הרגיל רק השרת מציג תעודה.
+    </p>
+    <p>השקף לא מפרט מה כל הודעה עושה, אבל אפשר לחבר כמה מהן למה שכבר למדנו:</p>
+    <ul>
+      <li><strong><span dir="ltr">Certificate</span></strong> מהשרת: התעודה מהפרק הקודם. הדפדפן בודק אותה דרך שרשרת האמון. בחפיסה על חתימות דיגיטליות, "<span dir="ltr">TLS handshake, certificates</span>" הם הדוגמה הראשונה לשימוש בחתימות.</li>
+      <li><strong><span dir="ltr">ServerKeyExchange</span> ו-<span dir="ltr">ClientKeyExchange</span></strong>: לפי החפיסה על הצפנה אסימטרית, החלפת מפתחות משמשת כדי להסכים על מפתח מושב לערוץ מוגן בהצפנה <span class="term" data-term="symmetric-encryption">סימטרית</span>, ו-<span dir="ltr">TLS</span> הוא הדוגמה הראשונה שם.</li>
+      <li><strong><span dir="ltr">Application Data</span></strong>: רק אחרי ארבעת הסבבים עוברים נתוני האפליקציה, למשל בקשות ה-<span dir="ltr">HTTP</span>.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>
+        את אותן הודעות ראינו כבר בהקלטת <span dir="ltr">Wireshark</span> של התחברות לפייסבוק ביחידה על תקיפות רשת:
+        <span dir="ltr">Client Hello</span>, <span dir="ltr">Server Hello</span>, <span dir="ltr">Certificate</span>, <span dir="ltr">Client Key Exchange</span>, <span dir="ltr">Change Cipher Spec</span>, ואז <span dir="ltr">Application Data</span>.
+      </p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="41-tls12-handshake"></div>
+      <figcaption>לחצו "הסבב הבא" ועקבו אחרי ארבעת הסבבים עד שנתוני האפליקציה עוברים; הפעילו "גם הלקוח מציג תעודה" כדי לראות את ההודעות האופציונליות (באדום). המנעול מסמן הודעה שנשלחת אחרי <span dir="ltr">ChangeCipherSpec</span>, כלומר מוצפנת · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>לחיצת היד קודמת לכל נתון: השרת מציג תעודה, שני הצדדים מחליפים חומר למפתח משותף, וכל אחד מסיים ב-<span dir="ltr">ChangeCipherSpec</span> ו-<span dir="ltr">Finished</span>. רק אז עוברים נתונים מוצפנים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 13; <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 5–6; <span dir="ltr">n1-network.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. TLS – היסטוריה של מתקפות</h2>
+    <p>
+      מכאן ההרצאה עוברת לחלק שנלקח מהרצאה חיצונית על <span dir="ltr">TLS</span>. תוכן העניינים שלו: מבוא ל-<span dir="ltr">SSL</span> ו-<span dir="ltr">TLS</span>,
+      מתקפות <span dir="ltr">CRIME</span> ו-<span dir="ltr">BEAST</span>, <span dir="ltr">Lucky 13</span> ו-<span dir="ltr">RC4</span>, ולבסוף <span dir="ltr">TLS 1.3</span>.
+    </p>
+    <p>
+      לפני שנכנסים לכל מתקפה, שקף אחד מראה עד כמה הרשימה ארוכה: איור של <span dir="ltr">Douglas Stebila</span> בשם "<span dir="ltr">TLS – A History of Attacks</span>".
+      המתקפות מסודרות לפי המקום שבו הן פוגעות: אבני הבניין הקריפטוגרפיות, פרטי ערכות הצפנה, הפרוטוקול עצמו, הספריות והאפליקציות.
+      בין השמות שאפשר לקרוא בו: <span dir="ltr">BEAST</span>, <span dir="ltr">CRIME</span>, <span dir="ltr">BREACH</span>, <span dir="ltr">Lucky13</span>, <span dir="ltr">POODLE</span>, <span dir="ltr">Heartbleed</span>, <span dir="ltr">FREAK</span>, <span dir="ltr">Logjam</span>, <span dir="ltr">Sweet32</span>, <span dir="ltr">DROWN</span>, <span dir="ltr">SLOTH</span>, <span dir="ltr">Bleichenbacher</span>, <span dir="ltr">SSL stripping</span>, <span dir="ltr">goto fail</span>, ובאג האנטרופיה של <span dir="ltr">OpenSSL</span> ב-<span dir="ltr">Debian</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/41-tls-basics/attacks-history.png" alt="איור צפוף של חצים אדומים עם שמות מתקפות על TLS, מסודרות לפי קטגוריות כמו פרימיטיבים, ערכות הצפנה, ספריות ואפליקציות" loading="lazy">
+      <figcaption>היסטוריה של מתקפות על <span dir="ltr">TLS</span> (איור של <span dir="ltr">Douglas Stebila</span>; השקף עצמו ברזולוציה נמוכה) · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <p>ההרצאה בוחרת מתוך הרשימה כמה מתקפות ומסבירה אותן לעומק. כל אחת בפרק משלה:</p>
+    <table>
+      <thead><tr><th>מתקפה</th><th>על מה היא נשענת</th><th>פרק</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">BEAST</span></td><td><span class="term" data-term="iv">IV</span> צפוי במצב <span class="term" data-term="cbc">CBC</span></td><td>התקפות BEAST ו-CRIME</td></tr>
+        <tr><td><span dir="ltr">CRIME</span></td><td>דחיסה אופציונלית ב-<span dir="ltr">TLS</span></td><td>התקפות BEAST ו-CRIME</td></tr>
+        <tr><td><span dir="ltr">Padding oracle</span>, <span dir="ltr">Lucky 13</span></td><td>הבדלי זמן בבדיקת הריפוד וה-<span dir="ltr">MAC</span></td><td>אורקל ריפוד ו-Lucky 13</td></tr>
+        <tr><td>מתקפות <span dir="ltr">RC4</span></td><td>הטיות סטטיסטיות בזרם המפתח של <span class="term" data-term="rc4">RC4</span></td><td>התקפות על RC4 ב-TLS</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>
+        "רשום מתקפות העבר הידועות" (מבחן התרגול לדוגמה) ו"רשום טעויות ובאגים ידועים... בפרוטרוט" (רשימת שאלות התרגול): אלה ארבע המתקפות שההרצאה מסבירה לעומק,
+        ולכן הן הרשימה שכדאי להכיר היטב. בפתרון שבקובץ מבחן התרגול לדוגמה מופיעות בדיוק אלה: <span dir="ltr">BEAST</span>, <span dir="ltr">padding oracle</span>, מתקפת התזמון, <span dir="ltr">CRIME</span> ו-<span dir="ltr">RC4</span>.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 14, 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציית שיחות וידאו שולחת את הקול מעל <span dir="ltr">UDP</span>, שבו חבילות יכולות ללכת לאיבוד או להגיע בסדר אחר. למה אי אפשר פשוט להריץ עליה <span dir="ltr">TLS</span> רגיל, והיה צריך גרסה מותאמת (<span class="term" data-term="dtls">DTLS</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מהירות היא לא הסיבה. הבעיה היא ש-TLS מניח משהו ש-UDP לא נותן: מסירה שלמה ובסדר.">כי UDP מהיר מדי בשביל ההצפנה של TLS</button></li>
+        <li><button data-correct="true" data-feedback="נכון. TLS תוכנן לרוץ מעל TCP מטעמי אמינות: הוא סומך על כך ש-TCP כבר דואג שהנתונים יגיעו בשלמותם ובסדר. מעל דאטגרמים ההנחה הזו לא מתקיימת, ולכן הותאמה לו גרסה נפרדת.">כי <span dir="ltr">TLS</span> מניח שהנתונים מגיעים בשלמותם ובסדר, ו-<span dir="ltr">UDP</span> לא מבטיח את זה</button></li>
+        <li><button data-feedback="לא. העובדה שחבילות הולכות לאיבוד לא הופכת הצפנה לבלתי אפשרית; היא דורשת גרסה שלא מניחה מסירה אמינה. בשביל זה בדיוק קיים DTLS.">כי אי אפשר להצפין נתונים שחלק מהם הולך לאיבוד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באפליקציה מסוימת בודקים את תעודת השרת ומצפינים את התעבורה, אבל בגלל באג לא נבדקת <span class="term" data-term="integrity">שלמות הנתונים</span>. תוקף שבאמצע לא מצליח לקרוא דבר. מה הוא עדיין יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הצפנה שומרת על סודיות: היא מונעת קריאה, אבל לא מגלה שינוי. גילוי של שינוי וזיוף הוא בדיוק השירות שחסר כאן.">כלום, ההצפנה כבר מגינה על ההודעות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שלמות נתונים היא השירות שמגלה שינוי וזיוף של הודעות בידי אדם-שבאמצע. בלעדיה התוקף יכול לשנות הודעות בדרך, גם בלי לדעת מה כתוב בהן, ואף אחד לא יגלה.">לשנות הודעות בדרך בלי שהצד השני יגלה, גם בלי לקרוא אותן</button></li>
+        <li><button data-feedback="לא. זהות השרת נבדקת (יש אימות), ולכן התוקף לא יכול להציג את עצמו כשרת. השירות שחסר הוא שלמות, לא אימות.">להתחזות לשרת ולקבל את הנתונים ישירות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת אומר: ״החיבור מוצפן במפתח חזק שסוכם בלחיצת היד, אז לא משנה אם בדקתי את התעודה של השרת.״ מה הטעות שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההצפנה יכולה להיות מושלמת ועדיין לא לעזור, אם המפתח סוכם עם הצד הלא נכון. זה בדיוק מה שהשקף מזהיר ממנו: לא להשתמש בכל שלושת השירותים מגדיל את הסיכון.">אין טעות: הצפנה חזקה מספיקה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בלי אימות, ייתכן שהמפתח סוכם עם תוקף שבאמצע שהציג את עצמו כשרת. ההצפנה עובדת מצוין, אבל ישר אל התוקף.">ייתכן שהמפתח החזק סוכם עם תוקף שבאמצע, ואז מצפינים ישר אליו</button></li>
+        <li><button data-feedback="לא. הבעיה לא באורך המפתח. גם מפתח ארוך מאוד לא עוזר אם הוא משותף עם התוקף.">הטעות היא שהמפתח קצר מדי</button></li>
+        <li><button data-feedback="לא. TCP דואג למסירה אמינה, וזה לא קשור לשאלה עם מי סיכמנו מפתח.">הטעות היא ש-TCP לא מבטיח שהנתונים יגיעו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת תומך ב-<span dir="ltr">TLS 1.2</span>, אבל כדי לא לאבד לקוחות ישנים הוא מרשה גם ירידה ל-<span dir="ltr">SSL 3.0</span>. מתגלה חולשה ב-<span dir="ltr">SSL 3.0</span>. האם לקוח חדש, שתומך ב-<span dir="ltr">TLS 1.2</span>, בסיכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא בהכרח. אם אפשר לגרום לחיבור לרדת, הוא רץ בגרסה הישנה עם החולשות שלה. התמיכה של שני הצדדים בגרסה החדשה לא עוזרת אם אפשר לעקוף אותה.">לא, שני הצדדים תומכים ב-1.2 ולכן תמיד ישתמשו בו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה הנימוק שבגללו השקף אומר שאפשרות הירידה מחלישה את האבטחה: חיבור שיורד ל-SSL 3.0 מקבל את רמת האבטחה שלו, גם כשהלקוח חדש.">כן, כל עוד אפשר להוריד את החיבור ל-<span dir="ltr">SSL 3.0</span>, הוא מקבל את רמת האבטחה שלו</button></li>
+        <li><button data-feedback="לא. החולשה היא בגרסת הפרוטוקול שבה רץ החיבור, לא בגיל של הלקוח. לקוח חדש שהחיבור שלו ירד נמצא באותו מצב כמו לקוח ישן.">לא, החולשה פוגעת רק בלקוחות ישנים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה הדפדפן לא שולח את בקשת ה-<span dir="ltr">HTTP</span> (עם הסיסמה) כבר בהודעה הראשונה, <span dir="ltr">ClientHello</span>, כדי לחסוך זמן?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפני שהשרת הציג תעודה והצדדים החליפו חומר למפתח משותף, אין עם מה להצפין ואין ודאות עם מי מדברים. לכן נתוני האפליקציה עוברים רק אחרי ChangeCipherSpec ו-Finished.">כי עוד לא נבדקה תעודת השרת ועוד לא סוכם מפתח, אז הבקשה הייתה יוצאת בלי הגנה</button></li>
+        <li><button data-feedback="לא. TLS רץ מעל TCP, ולכן חיבור ה-TCP כבר קיים כשנשלח ClientHello. הסיבה היא שעוד אין מפתח ואין אימות.">כי חיבור ה-TCP עוד לא נפתח</button></li>
+        <li><button data-feedback="לא. הודעות CertificateRequest הן אופציונליות, ורק כשגם הלקוח מציג תעודה. הסיבה הכללית היא שעוד אין מפתח משותף ואין אימות של השרת.">כי השרת חייב קודם לבקש מהלקוח תעודה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה רוצה ששרת פנימי יקבל חיבורים רק ממחשבים של עובדים, שעל כל אחד מהם יש תעודה של החברה. איזה חלק בלחיצת היד של <span dir="ltr">TLS 1.2</span> עושה את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. התעודה שהשרת שולח מוכיחה ללקוח מי השרת. כאן צריך את הכיוון ההפוך: שהשרת יוודא מי הלקוח.">הודעת <span dir="ltr">Certificate</span> שהשרת שולח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אלה ההודעות האופציונליות (באדום בשקף), שמופיעות רק כשגם הלקוח מציג תעודה: השרת מבקש, והלקוח שולח תעודה ומוכיח שהיא שלו.">ההודעות האופציונליות: השרת שולח <span dir="ltr">CertificateRequest</span>, והלקוח עונה ב-<span dir="ltr">Certificate</span> וב-<span dir="ltr">CertificateVerify</span></button></li>
+        <li><button data-feedback="לא. ChangeCipherSpec מעביר את הצד ששולח אותו להצפנה. הוא לא אומר כלום על הזהות של הלקוח.">הודעת <span dir="ltr">ChangeCipherSpec</span> של הלקוח</button></li>
+        <li><button data-feedback="לא. ClientKeyExchange מעביר חומר למפתח משותף, ושולח אותו כל לקוח, גם אנונימי. הוא לא מוכיח זהות.">הודעת <span dir="ltr">ClientKeyExchange</span> לבדה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל שרת מכבה את הדחיסה ב-<span dir="ltr">TLS</span>, ומשאיר רק ערכות הצפנה עם <span class="term" data-term="rc4">RC4</span>, בלי שום ערכה במצב <span dir="ltr">CBC</span>. לפי הטבלה של המתקפות שההרצאה מסבירה לעומק, איזו מהן עדיין רלוונטית לשרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. BEAST נשענת על IV צפוי במצב CBC. בלי ערכות CBC אין לה על מה לעבוד."><span dir="ltr">BEAST</span></button></li>
+        <li><button data-feedback="לא. CRIME נשענת על הדחיסה האופציונלית, והיא כבויה."><span dir="ltr">CRIME</span></button></li>
+        <li><button data-feedback="לא. Lucky 13 נשענת על הבדלי זמן בבדיקת הריפוד וה-MAC, וזה ריפוד של CBC. בלי CBC אין ריפוד כזה."><span dir="ltr">Lucky 13</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל מתקפה בטבלה נשענת על רכיב אחר. המנהל הוציא את CBC ואת הדחיסה, אבל השאיר בדיוק את הרכיב שהמתקפות על RC4 נשענות עליו: הטיות בזרם המפתח שלו.">המתקפות על <span dir="ltr">RC4</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/41-tls12-handshake.js" defer></script>
+</body>
+</html>

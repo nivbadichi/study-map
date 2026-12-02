@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התקפות תזמון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="66-timing-attacks">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הזמן מספר יותר ממה שהתשובה אומרת</h2>
+    <p>
+      תוכנית שבודקת סיסמה עונה רק "נכון" או "לא נכון". נראה שאין כאן שום דליפה: התוקף לא יודע <em>למה</em> התשובה שגויה.
+      אבל יש עוד משהו שהתוקף רואה: <strong>כמה זמן</strong> לקח לקבל את התשובה.
+    </p>
+    <p>
+      <span class="term" data-term="timing-attack">התקפת תזמון</span> (<span dir="ltr">Timing Attack</span>) משתמשת בזמן התגובה כמקור מידע.
+      אם הבדיקה עובדת מהר יותר כשהטעות מוקדמת, ולאט יותר כשהטעות מאוחרת, הזמן מגלה לתוקף כמה מהתווים הראשונים כבר נכונים.
+      במקום לנחש את כל הסיסמה בבת אחת, אפשר לנחש אותה מקום אחרי מקום.
+    </p>
+    <aside class="callout callout-key">
+      <p>הבאג כאן הוא לא גלישה ולא דריסה של זיכרון. הקוד נכון מבחינת התוצאה; הבעיה היא שזמן הריצה שלו תלוי בסוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 68–70</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ניחוש מקום אחרי מקום</h2>
+    <p>
+      השקף "Enter Password" מציג חמש תיבות של סיסמה. בשלוש הראשונות כבר יש ספרות (<span dir="ltr">1 4 6</span>), ושתי האחרונות עדיין מוסתרות (<span dir="ltr">* *</span>).
+      זו התמונה של מה שהתוקף מנסה להשיג: לגלות את הסיסמה <strong>תו אחרי תו</strong>, ולא את כולה ביחד.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/66-timing-attacks/guess-positions.png" alt="שקף Enter Password: חמש תיבות כחולות, בשלוש הראשונות הספרות 1, 4 ו-6, ובשתיים האחרונות כוכביות" loading="lazy">
+      <figcaption>שלושה מקומות כבר ידועים, שניים עוד לא · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 69</figcaption>
+    </figure>
+    <p>
+      למה זה כל כך משנה? כשמנחשים סיסמה שלמה, כל ניסיון שגוי לא מלמד כלום, וצריך לעבור על כל הצירופים.
+      כשאפשר לדעת שהמקום הראשון נכון, אפשר "לנעול" אותו ולעבור לבא אחריו. המשימה הגדולה מתפרקת להרבה משימות קטנות.
+    </p>
+    <aside class="callout callout-key">
+      <p>הסכנה בהתקפת תזמון היא שהיא מפרקת את הניחוש: במקום לנחש סיסמה שלמה, התוקף מנחש כל מקום בנפרד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 69</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ההשוואה שמדליפה</h2>
+    <p>זו פונקציית ההשוואה מהשקף:</p>
+<pre><code>bool password_compare(char* real, char* submitted) {
+    for (int i = 0; i &lt; 10; i++)
+        if (*real++ != *submitted++)
+            return false;
+    return true;
+}</code></pre>
+    <p>
+      הפונקציה עוברת על עשרה תווים, ומשווה את הסיסמה האמיתית (<span dir="ltr">real</span>) לסיסמה שנשלחה (<span dir="ltr">submitted</span>) תו מול תו.
+      ברגע שהיא מוצאת תו שונה, היא חוזרת מיד עם <span dir="ltr">false</span>. זו "יציאה מוקדמת" (<span dir="ltr">early return</span>).
+    </p>
+    <p>עכשיו נסתכל על הזמן:</p>
+    <table>
+      <thead><tr><th>מה נשלח</th><th>כמה השוואות הפונקציה עושה עד שהיא חוזרת</th></tr></thead>
+      <tbody>
+        <tr><td>התו הראשון שגוי</td><td>השוואה אחת</td></tr>
+        <tr><td>שלושה תווים ראשונים נכונים, הרביעי שגוי</td><td>ארבע השוואות</td></tr>
+        <tr><td>כל עשרת התווים נכונים</td><td>עשר השוואות, ואז <span dir="ltr">true</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      ככל שיותר תווים בהתחלה נכונים, הפונקציה רצה יותר זמן. לכן מי שמודד את זמן התגובה יודע כמה תווים ראשונים הוא כבר ניחש נכון,
+      למרות שהתשובה עצמה היא תמיד רק <span dir="ltr">false</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>יציאה מוקדמת מהלולאה = זמן ריצה שתלוי במספר התווים הנכונים = דליפה של הסוד דרך הזמן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 70</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. התיקון: תמיד לעבור על כל התווים</h2>
+    <p>
+      התיקון בשקף "mitigation" קטן מאוד: במקום לחזור ברגע שנמצא תו שונה, הפונקציה רק <strong>זוכרת</strong> שהייתה טעות, וממשיכה עד הסוף.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/66-timing-attacks/compare-mitigation.png" alt="שקף mitigation: הפונקציה password_compare עם המשתנה bool auth = true, לולאה של 10 סיבובים שבה תו שונה מציב auth = false, ובסוף return auth" loading="lazy">
+      <figcaption>ההשוואה המתוקנת: בלי יציאה מוקדמת · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 71</figcaption>
+    </figure>
+<pre><code>bool password_compare(char* real, char* submitted) {
+    bool auth = true;
+    for (int i = 0; i &lt; 10; i++)
+        if (*real++ != *submitted++)
+            auth = false;
+    return auth;
+}</code></pre>
+    <p>
+      עכשיו הלולאה תמיד רצה עשרה סיבובים, לא משנה איפה הטעות הראשונה. סיסמה שגויה מהתו הראשון וסיסמה שגויה רק בתו האחרון
+      לוקחות אותו מספר השוואות, ולכן הזמן כבר לא מספר כמה תווים נכונים.
+    </p>
+    <aside class="callout callout-warn">
+      <p>הקוד בשני השקפים קורא תמיד בדיוק עשרה תווים משתי המחרוזות, ולא בודק את האורך שלהן. נראה שהוא מניח ששתי הסיסמאות באורך עשרה תווים לפחות; זה מספיק כדי להמחיש את הרעיון, אבל זו לא פונקציה מוכנה לשימוש.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — למה "אותו מספר השוואות" זה עוד לא הסוף</summary>
+      <p>גם בגרסה המתוקנת יש <span dir="ltr">if</span>, והצבה של <span dir="ltr">auth = false</span> קורית רק כשיש טעות. בתוכנה שבאמת צריכה להיות חסינה, מקובל לכתוב השוואה בלי שום הסתעפות שתלויה בתווים (למשל לצבור את ההבדלים עם <span dir="ltr">XOR</span> ו-<span dir="ltr">OR</span> ולבדוק רק בסוף), כדי שגם הבדלים קטנים מאוד בזמן לא יגלו מידע.</p>
+    </details>
+    <aside class="callout callout-note">
+      <p>התקפות תזמון מופיעות בקורס גם בהקשר אחר: ביחידה על שלמות ואימות יש פרק על התקפת תזמון על אימות <span dir="ltr">MAC</span>. כדאי לקרוא את שניהם יחד.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>השוואה של סוד צריכה לקחת אותו זמן בכל מקרה: לעבור על כל התווים, ורק בסוף להחליט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 70–71</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. תרגיל הבית של המצגת</h2>
+    <p>
+      המצגת נגמרת בתרגיל הבית הראשון. הוא נוגע בכל היחידה "קוד מאובטח", ולכן מופיע כאן, בפרק האחרון שלה.
+      זה תיאור של המשימה בלבד, בלי פתרון.
+    </p>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (<span dir="ltr">HW assignment1 – buffer overflow</span>):</p>
+      <ol>
+        <li>לכתוב שרת <span dir="ltr">HTTP</span> קטן שבו משתמש נרשם עם שם משתמש וסיסמה, ואחר כך נכנס לדף האישי שלו עם הסיסמה שבחר. סיסמה שגויה מעבירה ל"דף סיסמה שגויה". (<span dir="ltr">Write a small HTTP server where the user can register with a user name and password and then enter his own page using the password he gave. When the password is incorrect you are passed to a "wrong password page".</span>)</li>
+        <li>להוסיף לשרת פונקציית דיבאג שמציגה את כל שמות המשתמשים והסיסמאות. את בקשות ה-<span dir="ltr">GET</span>/<span dir="ltr">POST</span> שולחים לשרת עם הפקודה <span dir="ltr">curl</span>, בלי הלקוח. (<span dir="ltr">Add a debug function to show all user names and passwords. We will use the curl command to send GET/POST commands to the server without using the client.</span>)</li>
+        <li>לצלם סרטון שבו מבצעים התקפת גלישת משתנה (<span dir="ltr">variable overflow</span>) שעוקפת את בדיקת הסיסמה ונכנסת לדף של המשתמש בלי לדעת את הסיסמה, ולהסביר את ההתקפה בעזרת הדיבאגר. (<span dir="ltr">Film yourselves performing a variable overflow attack to circumvent the password check... Use the debugger to explain this attack.</span>)</li>
+        <li>לצלם סרטון שבו יוצרים התקפת גלישת חוצץ שקוראת לפונקציה שמציגה את כל הסיסמאות ומדפיסה את שמות המשתמשים והסיסמאות. כל קומפילציה בכל מחשב שונה, ולכן צריך להכיר את <span dir="ltr">gdb</span> ואת כלי הדיבאג (פירוק לאסמבלי ומבנה הזיכרון), ולהסביר איך הגעתם למסקנה איך לתקוף. (<span dir="ltr">Film yourselves creating a buffer overflow attack to call the show all passwords function... you must familiarize yourselves with gdb and the debugger tools to perform disassembly and memory layout and explain how you have arrived at the conclusion.</span>)</li>
+        <li>לצלם סרטון שבו מבצעים התקפת תזמון: לכתוב תוכנית (סקריפט <span dir="ltr">bash</span> או אחר) שמנסה צירופים שונים לכל אחת מאותיות הסיסמה, ומוצאת את הסיסמה הנכונה לפי זמן התגובה. התרגיל מציע להוסיף בצד השרת פקודה כמו <span dir="ltr">sleep(1)</span> לכל השוואה מוצלחת של ספרה. את הקבצים ואת הקישור לסרטון מגישים בתיבת ההגשה. (<span dir="ltr">Film yourselves performing a timing attack. Write a program (bash script or other) that tries different combinations on each of the password letters and finds the correct password by the response time.</span>)</li>
+      </ol>
+      <p>מה עוזר לכל חלק באתר: סעיפים 1–2 הם השרת עצמו. סעיף 3: הפרק "גלישת חוצץ וגלישת משתנה". סעיף 4: הפרקים "המחסנית וקריאה לפונקציה ב-x86" ו"דריסת כתובת החזרה". סעיף 5: סעיפים 2–3 בפרק הזה.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>התרגיל מבקש לבצע את ההתקפות על שרת שכתבתם בעצמכם, במחשב שלכם. אל תנסו אותן על מערכת של מישהו אחר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 72–75</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת "תיקן" את ההשוואה: הוא הוסיף משתנה <span dir="ltr">auth</span>, וכשתו שונה הוא כותב <span dir="ltr">auth = false; break;</span> (<span dir="ltr">break</span> יוצא מהלולאה). האם הדליפה נסגרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מתי מחזירים את התשובה לא משנה; משנה כמה זמן רצה הלולאה. עם break היא עדיין נעצרת בתו השגוי הראשון.">כן, כי ערך החזרה נקבע עכשיו רק בסוף הפונקציה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מה שחשוב בתיקון של השקף הוא לא המשתנה auth, אלא שהלולאה תמיד ממשיכה עד הסוף. break הוא יציאה מוקדמת בדיוק כמו return false.">לא. <span dir="ltr">break</span> יוצא מהלולאה בתו השגוי הראשון, כך שמספר ההשוואות עדיין תלוי בכמה תווים נכונים</button></li>
+        <li><button data-feedback="המשתנה לבדו לא סוגר כלום. בתיקון בשקף אין שום יציאה מהלולאה.">כן, כי עכשיו יש משתנה <span dir="ltr">auth</span> כמו בתיקון בשקף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קוד PIN של 4 ספרות (כל ספרה 0 עד 9) נבדק בהשוואה עם יציאה מוקדמת, והתוקף מודד זמנים. כמה ניסיונות הוא צריך לכל היותר, לעומת ניחוש של ה-PIN השלם בלי מדידת זמן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה נכון רק בלי הדליפה. הדליפה מפרקת את הניחוש: כל מקום מנוחש לבד, ולכן מספרי הניסיונות מתחברים במקום להיכפל.">10,000 בשני המקרים</button></li>
+        <li><button data-feedback="הזמן מגלה אם הניחוש נכון עד מקום מסוים, לא איזו ספרה נכונה. לכל מקום עדיין צריך לנסות עד 10 ספרות.">4, ספרה אחת בכל ניסיון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשהזמן מגלה שמקום נכון, נועלים אותו ועוברים לבא: 4 משימות קטנות של עד 10 ניסיונות. בלי הדליפה צריך לעבור על כל הצירופים, 10 בחזקת 4.">עד 40 (10 לכל מקום, 4 מקומות), לעומת <span dir="ltr">10<sup>4</sup> = 10,000</span></button></li>
+        <li><button data-feedback="חזקה מתאימה לניחוש שלם: 10 אפשרויות בכל אחד מ-4 המקומות נותנות 10 בחזקת 4. עם הדליפה מחברים: 10 + 10 + 10 + 10."><span dir="ltr">4<sup>10</sup></span>, לעומת <span dir="ltr">10<sup>4</sup></span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: מתכנת כתב השוואה שמתחילה <strong>מהתו האחרון</strong> והולכת אחורה, ועדיין יוצאת מיד בתו השגוי הראשון שהיא פוגשת. האם זה מתקן את הדליפה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכיוון לא משנה את העיקרון: עדיין יש יציאה מוקדמת, והזמן עדיין תלוי בכמה תווים נכונים יש ברצף.">כן, כי התוקף מנחש מההתחלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עכשיו הזמן מגלה כמה תווים נכונים יש בסוף הסיסמה, והתוקף פשוט ינחש מהסוף להתחלה. מה שמתקן הוא לבטל את היציאה המוקדמת.">לא. הזמן עדיין מגלה כמה תווים נכונים יש, רק מהצד השני</button></li>
+        <li><button data-feedback="ההשוואה עדיין עוצרת בטעות הראשונה, ולכן מספר ההשוואות משתנה.">כן, כי עכשיו מספר ההשוואות קבוע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: שרת אחר בודק קודם אם שם המשתמש קיים, ורק אם כן בודק את הסיסמה (בהשוואה המתוקנת). לשם משתמש שלא קיים הוא עונה מהר יותר. מה זה מדליף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסיסמה נבדקת בהשוואה המתוקנת, ולכן הזמן לא מגלה ממנה כלום.">את התווים הנכונים בסיסמה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אותו עיקרון: הזמן תלוי בסוד, הפעם בשאלה אם המשתמש קיים. התוקף יכול לגלות אילו שמות משתמש רשומים.">אם שם המשתמש קיים במערכת</button></li>
+        <li><button data-feedback="כל עוד הזמן שונה בין שני המקרים, משהו דולף; כאן זה קיום המשתמש.">כלום, כי הסיסמה נבדקת נכון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות אומר: "קימפלנו עם קנריות והפעלנו <span dir="ltr">ASLR</span>, אז בדיקת הסיסמה שלנו מוגנת גם מהתקפת תזמון". מה הפגם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ASLR משנה מיקומים בזיכרון, לא את מספר ההשוואות שהלולאה עושה. הפער בין ניחוש קרוב לניחוש רחוק נשאר.">אין פגם: <span dir="ltr">ASLR</span> משנה את זמני הריצה באקראי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. קנרית מגלה גלישה, ו-ASLR מסתיר כתובות. השוואה עם יציאה מוקדמת לא גולשת ולא קופצת לשום מקום, ולכן אף אחת מהן לא רואה כלום.">ההגנות האלה עוצרות דריסת זיכרון, ובהתקפת תזמון שום דבר לא נדרס: הקוד מחזיר תשובה נכונה, והסוד דולף דרך משך הריצה</button></li>
+        <li><button data-feedback="גם אם הן מוסיפות זמן, הן מוסיפות אותו לכל ניחוש באותה מידה. ההבדל בין ניחושים, שממנו התוקף לומד, נשאר.">הפגם הוא שקנריות מאטות את הבדיקה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת מקבל בכל בקשה "אסימון גישה" (<span dir="ltr">token</span>) סודי באורך קבוע, ומשווה אותו לאסימון השמור בהשוואה עם יציאה מוקדמת. אף אדם לא מקליד את האסימון. האם הוא חשוף להתקפת תזמון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מי שמודד הוא שולח הבקשות, לא המשתמש. מה שקובע הוא איך ההשוואה בנויה, לא מי יצר את הסוד.">לא, התקפת תזמון עובדת רק על סיסמאות שמשתמש מקליד</button></li>
+        <li><button data-feedback="גם בקוד של השקף האורך קבוע (עשרה תווים), והוא עדיין דולף. מה שדולף הוא איפה הטעות הראשונה, לא האורך.">לא, כי האורך קבוע</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה איננה שזו &quot;סיסמה&quot;, אלא שזמן הריצה תלוי בסוד. מי ששולח בקשות ומודד זמנים יכול לנעול תו אחרי תו.">כן. כל סוד שמושווה עם יציאה מוקדמת מדליף דרך הזמן כמה תווים ראשונים נכונים, ואפשר לנחש אותו מקום אחרי מקום</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

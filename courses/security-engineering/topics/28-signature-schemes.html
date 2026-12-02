@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שיטות חתימה: RSA, DSA, ECDSA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="28-signature-schemes">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: חתימה היא "MAC" שכל אחד יכול לבדוק</h2>
+    <p>
+      בתחילת החלק על אימות הודעות, השקפים משווים שלוש שיטות שכולן מחשבות תג קצר <span dir="ltr">T</span> באורך קבוע מתוך ההודעה <span dir="ltr">M</span>, ולפעמים גם ממפתח <span dir="ltr">K</span>:
+    </p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מפתח</th><th>מי יכול לחשב את התג</th><th>מי יכול לבדוק אותו</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="hash-function">פונקציית גיבוב</span> (<span dir="ltr">Hash Function</span>)</td><td>בלי מפתח</td><td>כל אחד</td><td>כל אחד</td></tr>
+        <tr><td><span class="term" data-term="mac">MAC</span></td><td>מפתח סימטרי <span dir="ltr">K<sub>AB</sub></span></td><td><span dir="ltr">A</span> ו-<span dir="ltr">B</span></td><td><span dir="ltr">A</span> ו-<span dir="ltr">B</span></td></tr>
+        <tr><td><span class="term" data-term="digital-signature">חתימה</span> (<span dir="ltr">Signature</span>)</td><td>מפתח אסימטרי <span dir="ltr">K<sub>A</sub></span></td><td>רק <span dir="ltr">A</span></td><td>כל אחד</td></tr>
+      </tbody>
+    </table>
+    <p>
+      כלומר חתימה דיגיטלית היא כמו <span dir="ltr">MAC</span>, רק שהמפתח מתפצל לשניים: <span class="term" data-term="private-key">מפתח פרטי</span> שרק החותם מחזיק ומשמש לחתימה,
+      ו<span class="term" data-term="public-key">מפתח ציבורי</span> שכולם מכירים ומשמש לבדיקה.
+    </p>
+    <p>
+      בפרק הזה נראה את שלוש השיטות שבשקפים: <span dir="ltr">RSA</span>, <span dir="ltr">DSA</span> ו-<span dir="ltr">ECDSA</span>.
+      בכל השלוש הצעד הראשון זהה: מגבבים את ההודעה <span dir="ltr">m</span> לערך <span dir="ltr">h</span>, ואת <span dir="ltr">h</span> חותמים.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה: רק בעל המפתח הפרטי יכול לחתום, וכל מי שיש לו את המפתח הציבורי יכול לבדוק. בכל שלוש השיטות חותמים על הגיבוב של ההודעה, לא על ההודעה עצמה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>"<span dir="ltr">Digital Signature</span>" היה אחד המושגים בחלק ב׳ של מבחן התרגול לדוגמה של הקורס, והוא מופיע גם ברשימת שאלות התרגול (שאלה 25). התשובה המקוצרת בקובץ המבחן: חתימה משמשת לאימות מקור ושלמות של הודעות, בעזרת דחיסה בפונקציית גיבוב ואחריה חתימה במפתח הפרטי, שאפשר לבדוק בעזרת המפתח הציבורי.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקפים לא מסבירים למה חותמים על הגיבוב. סיבה מוכרת אחת: הגיבוב קצר ובאורך קבוע, ולכן פעולת חתימה אחת מספיקה להודעה בכל אורך.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 22, 41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חתימת RSA</h2>
+    <p>
+      <span class="term" data-term="rsa">RSA</span> מוכר לנו כבר מהצפנה. בחתימה משתמשים באותם מפתחות, רק בכיוון ההפוך: חותמים עם <span dir="ltr">d</span> ובודקים עם <span dir="ltr">e</span>.
+    </p>
+    <p><strong>יצירת המפתחות <span dir="ltr">G()</span>:</strong></p>
+    <ul>
+      <li>בוחרים ראשוניים אקראיים <span dir="ltr">p, q</span> בגודל של כ-1024 ביטים, ומגדירים <span dir="ltr">N = pq</span>.</li>
+      <li>בוחרים מספרים שלמים <span dir="ltr">e, d</span> כך ש-<span dir="ltr">e·d = 1 (mod φ(N))</span>.</li>
+      <li>הפלט: מפתח ציבורי <span dir="ltr">pk = (N, e)</span>, מפתח פרטי <span dir="ltr">sk = (N, d)</span>.</li>
+    </ul>
+    <table>
+      <thead><tr><th>חתימה: <span dir="ltr">sign(d, m)</span></th><th>אימות: <span dir="ltr">verify(e, s)</span></th></tr></thead>
+      <tbody>
+        <tr><td>מגבבים את <span dir="ltr">m</span> לערך <span dir="ltr">h</span> וממפים אותו למספר שלם</td><td>מגבבים את <span dir="ltr">m</span> לערך <span dir="ltr">h</span> וממפים אותו למספר שלם</td></tr>
+        <tr><td><span dir="ltr">s = sign(h) = h<sup>d</sup></span></td><td>בודקים ש-<span dir="ltr">s<sup>e</sup> = h (mod n)</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/28-signature-schemes/rsa-signature.png" alt="שקף חתימת RSA: יצירת מפתחות עם p, q ו-N=pq, וחלונות sign(d,m) ו-verify(e,s)" loading="lazy">
+      <figcaption>חתימת <span dir="ltr">RSA</span>: יצירת מפתחות, חתימה ואימות · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 42</figcaption>
+    </figure>
+    <p>
+      למה האימות עובד? <span dir="ltr">s<sup>e</sup> = (h<sup>d</sup>)<sup>e</sup> = h<sup>de</sup></span>, ומכיוון ש-<span dir="ltr">e·d = 1 (mod φ(N))</span>, החזקה מחזירה בדיוק את <span dir="ltr">h</span> מודולו <span dir="ltr">N</span>.
+      רק מי שיודע את <span dir="ltr">d</span> יכול לייצר <span dir="ltr">s</span> כזה, אבל כל מי שיודע את <span dir="ltr">e</span> יכול לבדוק.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף יש כמה אי-דיוקים בכתיבה: בחתימה כתוב <span dir="ltr">s = h<sup>d</sup></span> בלי <span dir="ltr">mod N</span>; באימות כתוב <span dir="ltr">mod n</span> באות קטנה, אבל הכוונה ל-<span dir="ltr">N</span> מיצירת המפתחות; ו-<span dir="ltr">verify(e, s)</span> לא מקבלת את <span dir="ltr">m</span> כפרמטר, למרות שהצעד הראשון שלה הוא לגבב את <span dir="ltr">m</span>. החישובים כולם מודולו <span dir="ltr">N</span>, והבודק צריך גם את ההודעה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>חתימת <span dir="ltr">RSA</span>: ‏<span dir="ltr">s = h<sup>d</sup> mod N</span> עם המפתח הפרטי; אימות: בודקים ש-<span dir="ltr">s<sup>e</sup> = h (mod N)</span> עם המפתח הציבורי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. DSA</h2>
+    <p>
+      <span class="term" data-term="dsa">DSA</span> בנוי אחרת: הוא עובד בחבורה ציקלית, ובכל חתימה יש ערך אקראי חדש. ההגדרות בשקף:
+    </p>
+    <ul>
+      <li><span dir="ltr">G</span>: חבורה ציקלית סופית מסדר <span dir="ltr">n</span>.</li>
+      <li><span dir="ltr">g</span>: יוצר של החבורה.</li>
+      <li><span dir="ltr">x</span>: המפתח הפרטי.</li>
+      <li><span dir="ltr">y</span>: המפתח הציבורי, <span dir="ltr">y = g<sup>x</sup></span>.</li>
+    </ul>
+    <table>
+      <thead><tr><th>חתימה: <span dir="ltr">sign(x, m)</span></th><th>אימות: <span dir="ltr">verify(y, (r, s))</span></th></tr></thead>
+      <tbody>
+        <tr><td>מגבבים את <span dir="ltr">m</span> לערך <span dir="ltr">h</span> וממפים אותו למספר שלם</td><td>מגבבים את <span dir="ltr">m</span> לערך <span dir="ltr">h</span> וממפים אותו למספר שלם</td></tr>
+        <tr><td>בוחרים ערך אקראי <span dir="ltr">k</span> זר ל-<span dir="ltr">p−1</span></td><td>מחשבים <span dir="ltr">u<sub>1</sub> = s<sup>−1</sup>h</span></td></tr>
+        <tr><td>מחשבים <span dir="ltr">r = g<sup>k</sup> mod p</span></td><td>מחשבים <span dir="ltr">u<sub>2</sub> = s<sup>−1</sup>r</span></td></tr>
+        <tr><td>מחשבים <span dir="ltr">s = (h + xr) / k</span></td><td>בודקים ש-<span dir="ltr">g<sup>u<sub>1</sub></sup> · y<sup>u<sub>2</sub></sup> == r</span></td></tr>
+        <tr><td>החתימה היא הזוג <span dir="ltr">(r, s)</span></td><td></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/28-signature-schemes/dsa.png" alt="שקף DSA: הגדרת החבורה, היוצר g, המפתח הפרטי x והציבורי y=g^x, וחלונות sign(x,m) ו-verify(y,(r,s))" loading="lazy">
+      <figcaption><span dir="ltr">DSA</span>: הגדרות, חתימה ואימות · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 43</figcaption>
+    </figure>
+    <p>למה האימות עובד? אפשר לבדוק את זה מהנוסחאות שבשקף עצמו:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת החישוב">הצגת החישוב</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> מציבים <span dir="ltr">y = g<sup>x</sup></span>: ‏<span dir="ltr">g<sup>u<sub>1</sub></sup> · y<sup>u<sub>2</sub></sup> = g<sup>s<sup>−1</sup>h</sup> · g<sup>x·s<sup>−1</sup>r</sup> = g<sup>s<sup>−1</sup>(h + xr)</sup></span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> מהחתימה, <span dir="ltr">s = (h + xr) / k</span>, ולכן <span dir="ltr">s<sup>−1</sup>(h + xr) = k</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> לכן <span dir="ltr">g<sup>u<sub>1</sub></sup> · y<sup>u<sub>2</sub></sup> = g<sup>k</sup> = r</span>, וזה בדיוק מה שהבודק משווה.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>השקף לא מלא: החבורה מוגדרת "מסדר <span dir="ltr">n</span>", אבל בחתימה מופיע <span dir="ltr">p</span> שלא הוגדר; החילוק ב-<span dir="ltr">k</span> והחישובים באימות נכתבו בלי מודולוס; והאותיות מתחלפות בין <span dir="ltr">X</span> ל-<span dir="ltr">x</span> ובין <span dir="ltr">Y</span> ל-<span dir="ltr">y</span>. הקשרים בין הנוסחאות נכונים, אבל אל תסיקו מהשקף את המודולוס המדויק של כל צעד.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">DSA</span>: מפתח פרטי <span dir="ltr">x</span>, ציבורי <span dir="ltr">y = g<sup>x</sup></span>. בכל חתימה בוחרים <span dir="ltr">k</span> אקראי חדש, והחתימה היא זוג <span dir="ltr">(r, s)</span>. הבודק בודק ש-<span dir="ltr">g<sup>u<sub>1</sub></sup>y<sup>u<sub>2</sub></sup> = r</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>ידוע שאסור להשתמש באותו <span dir="ltr">k</span> בשתי חתימות שונות: משתי חתימות עם אותו <span dir="ltr">k</span> אפשר לחשב את המפתח הפרטי <span dir="ltr">x</span>. לכן השקף מדגיש שה-<span dir="ltr">k</span> נבחר אקראית.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ECDSA</h2>
+    <p>
+      <span class="term" data-term="ecdsa">ECDSA</span> הוא אותו רעיון כמו <span dir="ltr">DSA</span>, אבל על עקומה אליפטית: במקום חזקות של <span dir="ltr">g</span> יש כפל של נקודה על העקומה <span dir="ltr">G</span> במספר.
+      השקף הוא צילום של דף הסבר, שבו אליס חותמת ובוב בודק.
+    </p>
+    <p><strong>אליס חותמת על הודעה <span dir="ltr">m</span>:</strong></p>
+    <ol>
+      <li>מחשבת <span dir="ltr">e = HASH(m)</span>, כש-<span dir="ltr">HASH</span> היא פונקציית גיבוב קריפטוגרפית (למשל <span dir="ltr">SHA-2</span>) והפלט מומר למספר שלם.</li>
+      <li><span dir="ltr">z</span> = ‏<span dir="ltr">L<sub>n</sub></span> הביטים השמאליים של <span dir="ltr">e</span>, כש-<span dir="ltr">L<sub>n</sub></span> הוא אורך הביטים של סדר החבורה <span dir="ltr">n</span>.</li>
+      <li>בוחרת מספר שלם <span dir="ltr">k</span> מתוך <span dir="ltr">[1, n−1]</span>, אקראי ברמה קריפטוגרפית (<span dir="ltr">cryptographically secure random</span>).</li>
+      <li>מחשבת את נקודת העקומה <span dir="ltr">(x<sub>1</sub>, y<sub>1</sub>) = k × G</span>.</li>
+      <li>מחשבת <span dir="ltr">r = x<sub>1</sub> mod n</span>. אם <span dir="ltr">r = 0</span>, חוזרת לצעד 3.</li>
+      <li>מחשבת <span dir="ltr">s = k<sup>−1</sup>(z + r·d<sub>A</sub>) mod n</span>. אם <span dir="ltr">s = 0</span>, חוזרת לצעד 3.</li>
+      <li>החתימה היא הזוג <span dir="ltr">(r, s)</span>. גם <span dir="ltr">(r, −s mod n)</span> היא חתימה תקפה.</li>
+    </ol>
+    <p><strong>בוב בודק:</strong></p>
+    <ol>
+      <li>בודק ש-<span dir="ltr">r</span> ו-<span dir="ltr">s</span> הם מספרים שלמים בתחום <span dir="ltr">[1, n−1]</span>. אם לא, החתימה פסולה.</li>
+      <li>מחשב <span dir="ltr">e = HASH(m)</span> עם אותה פונקציית גיבוב.</li>
+      <li><span dir="ltr">z</span> = ‏<span dir="ltr">L<sub>n</sub></span> הביטים השמאליים של <span dir="ltr">e</span>.</li>
+      <li>מחשב <span dir="ltr">u<sub>1</sub> = z·s<sup>−1</sup> mod n</span> ו-<span dir="ltr">u<sub>2</sub> = r·s<sup>−1</sup> mod n</span>.</li>
+      <li>מחשב את נקודת העקומה <span dir="ltr">(x<sub>1</sub>, y<sub>1</sub>) = u<sub>1</sub> × G + u<sub>2</sub> × Q<sub>A</sub></span>. אם יצאה הנקודה <span dir="ltr">O</span>, החתימה פסולה.</li>
+      <li>החתימה תקפה אם <span dir="ltr">r ≡ x<sub>1</sub> (mod n)</span>, ופסולה אחרת.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/28-signature-schemes/ecdsa.png" alt="שקף ECDSA: צילום של דף הסבר עם שבעת צעדי החתימה של אליס וששת צעדי האימות של בוב; השורה האחרונה חתוכה בתחתית" loading="lazy">
+      <figcaption><span dir="ltr">ECDSA</span>: צעדי החתימה והאימות · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 44</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>השקף הוא צילום חתוך של דף חיצוני: השורה האחרונה של האימות (צעד 6) חתוכה בתחתית. גם הסימונים לא מוסברים בשקף: כאן <span dir="ltr">G</span> היא נקודה על העקומה, לא חבורה כמו בשקף של <span dir="ltr">DSA</span>, ו-<span dir="ltr">d<sub>A</sub></span>, <span dir="ltr">Q<sub>A</sub></span> לא מוגדרים. מההקשר נראה ש-<span dir="ltr">d<sub>A</sub></span> הוא המפתח הפרטי של אליס (משמש בחתימה) ו-<span dir="ltr">Q<sub>A</sub></span> המפתח הציבורי שלה (משמש באימות).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ECDSA</span> בנוי כמו <span dir="ltr">DSA</span>: גיבוב, <span dir="ltr">k</span> אקראי, ‏<span dir="ltr">r</span> מתוך הנקודה <span dir="ltr">k × G</span>, ו-<span dir="ltr">s = k<sup>−1</sup>(z + r·d<sub>A</sub>) mod n</span>. האימות בודק ש-<span dir="ltr">r ≡ x<sub>1</sub> (mod n)</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 44</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. סיכום: שלוש השיטות זו מול זו</h2>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">RSA</span></th><th><span dir="ltr">DSA</span></th><th><span dir="ltr">ECDSA</span></th></tr></thead>
+      <tbody>
+        <tr><td>מפתח פרטי</td><td><span dir="ltr">(N, d)</span></td><td><span dir="ltr">x</span></td><td><span dir="ltr">d<sub>A</sub></span></td></tr>
+        <tr><td>מפתח ציבורי</td><td><span dir="ltr">(N, e)</span></td><td><span dir="ltr">y = g<sup>x</sup></span></td><td><span dir="ltr">Q<sub>A</sub></span></td></tr>
+        <tr><td>צעד ראשון</td><td>גיבוב <span dir="ltr">m</span> ל-<span dir="ltr">h</span></td><td>גיבוב <span dir="ltr">m</span> ל-<span dir="ltr">h</span></td><td><span dir="ltr">e = HASH(m)</span>, ואז <span dir="ltr">z</span></td></tr>
+        <tr><td>ערך אקראי בכל חתימה</td><td>אין בשקף</td><td><span dir="ltr">k</span> זר ל-<span dir="ltr">p−1</span></td><td><span dir="ltr">k</span> מתוך <span dir="ltr">[1, n−1]</span></td></tr>
+        <tr><td>החתימה</td><td><span dir="ltr">s = h<sup>d</sup></span></td><td><span dir="ltr">(r, s)</span></td><td><span dir="ltr">(r, s)</span></td></tr>
+        <tr><td>מה הבודק משווה</td><td><span dir="ltr">s<sup>e</sup> = h (mod N)</span></td><td><span dir="ltr">g<sup>u<sub>1</sub></sup> · y<sup>u<sub>2</sub></sup> == r</span></td><td><span dir="ltr">r ≡ x<sub>1</sub> (mod n)</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>בשלוש השיטות: מגבבים את ההודעה, חותמים במפתח הפרטי ובודקים במפתח הציבורי. ב-<span dir="ltr">RSA</span> החתימה היא מספר אחד; ב-<span dir="ltr">DSA</span> וב-<span dir="ltr">ECDSA</span> היא זוג <span dir="ltr">(r, s)</span> ובכל חתימה יש <span dir="ltr">k</span> אקראי חדש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 42–44</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס חותמת ב-<span dir="ltr">DSA</span> פעמיים על אותה הודעה בדיוק, ובוב רואה שתי חתימות <span dir="ltr">(r, s)</span> שונות. מה המסקנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה נכון לחתימת RSA כמו בשקף, שבה s = h^d נקבע לגמרי מההודעה. ב-DSA יש k אקראי בכל חתימה.">אחת מהן מזויפת, כי לאותה הודעה יש רק חתימה תקפה אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-DSA ה-k האקראי הוא חלק מהחתימה, ולכן אותה הודעה מקבלת חתימות שונות. האימות עובר לשתיהן, כי g^u1 · y^u2 מחזיר בכל אחת את ה-r שלה.">זה צפוי: בכל חתימה נבחר <span dir="ltr">k</span> אקראי חדש, ושתיהן תקפות</button></li>
+        <li><button data-feedback="המפתח הפרטי x נשאר אותו דבר. ההבדל נובע מה-k האקראי שנבחר מחדש בכל חתימה.">אליס החליפה מפתח פרטי בין שתי החתימות</button></li>
+        <li><button data-feedback="h אכן נכנס לחתימה, אבל גם k האקראי. עם אותה הודעה ו-k אחר יוצאת חתימה אחרת.">ההודעה שונתה בין החתימות, כי <span dir="ltr">h</span> קובע את החתימה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">המפתח הציבורי של אליס הוא <span dir="ltr">(N, e) = (51, 3)</span>. בוב מגבב את ההודעה שקיבל וממפה את הגיבוב למספר <span dir="ltr">h = 5</span>. איזו מהחתימות הבאות תקפה להודעה הזו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בודקים ש-s^e ≡ h (mod N): ‏11³ = 1331 = 26 · 51 + 5. יצא בדיוק h = 5."><span dir="ltr">s = 11</span></button></li>
+        <li><button data-feedback="23 הוא 5³ mod 51, כלומר העלאה של h בחזקת e. זה הכיוון של האימות, לא של החתימה. ובבדיקה: 23³ mod 51 = 29, לא 5."><span dir="ltr">s = 23</span></button></li>
+        <li><button data-feedback="15 = 5 · 3, כפל ב-e במקום חזקה. ובבדיקה: 15³ = 3375 ≡ 9 (mod 51), לא 5."><span dir="ltr">s = 15</span></button></li>
+        <li><button data-feedback="אם s = h, האימות נותן 5³ = 125 ≡ 23 (mod 51), לא 5. החתימה היא h^d, לא h עצמו."><span dir="ltr">s = 5</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איב משנה בדרך הודעה שאליס חתמה ב-<span dir="ltr">DSA</span>, ומשאירה את <span dir="ltr">(r, s)</span>. בוב מגבב את ההודעה ששונתה ומקבל <span dir="ltr">h′ ≠ h</span>. מה יקרה בבדיקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון ש-r = g^k לא תלוי בהודעה, אבל הבודק משווה אליו ערך שמחושב מ-h′. השינוי בהודעה מופיע שם.">החתימה תעבור, כי <span dir="ltr">r</span> לא תלוי בהודעה</button></li>
+        <li><button data-feedback="בוב לא צריך את k: הבדיקה g^u1 · y^u2 == r בודקת אותו בעקיפין. עם h′ ההשוואה נכשלת.">החתימה תעבור, כי לבוב אין את <span dir="ltr">k</span> ולכן הוא לא בודק אותו</button></li>
+        <li><button data-feedback="s = (h + xr)/k דורש את x הפרטי ואת k. y הציבורי משמש רק לבדיקה.">איב תחשב <span dir="ltr">s</span> חדש בעזרת <span dir="ltr">y</span>, והחתימה תעבור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החישוב בשקף מחזיר g^k רק כש-u1 מחושב מאותו h שעליו חתמו. עם h′ יוצא g בחזקת s⁻¹(h′ + xr), וזה כבר לא k."><span dir="ltr">u<sub>1</sub> = s<sup>−1</sup>h′</span> ישתנה, ולכן <span dir="ltr">g<sup>u<sub>1</sub></sup> · y<sup>u<sub>2</sub></sup></span> כבר לא ייצא <span dir="ltr">g<sup>k</sup> = r</span>, והחתימה תידחה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ספרייה מממשת אימות RSA כך: היא מחשבת <span dir="ltr">s<sup>e</sup> mod N</span> ומקבלת את החתימה אם התוצאה באורך של ערך גיבוב, בלי לגבב את ההודעה שהתקבלה ולהשוות. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רק בעל d יכול לייצר s שמתאים לגיבוב מסוים. כל אחד יכול לבחור s ולחשב s^e, ואם לא משווים להודעה, זה מספיק.">אין בעיה: רק מי שמחזיק את <span dir="ltr">d</span> יכול לייצר <span dir="ltr">s</span> כזה</button></li>
+        <li><button data-feedback="הגיבוב הוא מה שקושר את החתימה להודעה. בלעדיו הבדיקה לא אומרת כלום על ההודעה שהתקבלה.">הבעיה היא רק בביצועים, כי הגיבוב מיותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. חתימה מוכיחה משהו רק אם בודקים ש-s^e שווה לגיבוב של ההודעה הזו. בשקף ה-verify לא מקבלת את m כפרמטר, אבל הצעד הראשון שלה הוא לגבב את m, ובלעדיו אין לא שלמות ולא אימות.">הבדיקה לא קשורה להודעה, ולכן <span dir="ltr">s</span> אחד יעבור עם כל הודעה</button></li>
+        <li><button data-feedback="הבודק לא מחזיק את d, וזה בכוונה: האימות נעשה עם המפתח הציבורי. מה שחסר הוא ההשוואה לגיבוב של ההודעה.">הבעיה היא שצריך לבדוק גם עם <span dir="ltr">d</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">DSA</span> בוב לא יודע לא את <span dir="ltr">x</span> ולא את <span dir="ltr">k</span>. איך הבדיקה <span dir="ltr">g<sup>u<sub>1</sub></sup> · y<sup>u<sub>2</sub></sup> == r</span> בכל זאת מוודאת שהחותם הכיר את <span dir="ltr">x</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="r = g^k mod p תלוי רק ב-k, לא ב-x. x משפיע דרך s, והבודק מגיע אליו דרך y.">כי <span dir="ltr">r</span> מכיל את <span dir="ltr">x</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. y מאפשר לבוב לחשב עם x בחזקה בלי לדעת את x. אם s חושב בלי x הנכון, החזקה לא תצא k, וההשוואה ל-r תיכשל.">כי <span dir="ltr">y = g<sup>x</sup></span> מאפשר לחשב עם <span dir="ltr">x</span> בלי לדעת אותו</button></li>
+        <li><button data-feedback="הבדיקה לא צריכה את k ולא מחשבת אותו. היא מחשבת את g^k בדרך עקיפה, דרך u1, u2 ו-y, ומשווה ל-r.">כי בוב מחשב את <span dir="ltr">k</span> מתוך <span dir="ltr">r</span></button></li>
+        <li><button data-feedback="הבדיקה תלויה ב-s דרך u1 = s⁻¹h ו-u2 = s⁻¹r. s שגוי נותן חזקה אחרת, והשוויון ל-r נכשל.">היא לא מוודאת: כל <span dir="ltr">s</span> עובר, והבדיקה רק מאמתת את <span dir="ltr">r</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שתוקף מצליח לחשב את <span dir="ltr">x</span> מתוך המפתח הציבורי <span dir="ltr">y = g<sup>x</sup></span> של אליס. מה הוא יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לאמת אפשר גם בלי x, עם y בלבד. x הוא המפתח הפרטי, ומי שמחזיק אותו יכול גם לחתום.">רק לאמת חתימות, כמו כל אחד</button></li>
+        <li><button data-feedback="ההודעות גלויות בכל מקרה, כי חתימה לא מסתירה אותן. הנזק הוא שהתוקף יכול לחתום.">לקרוא את ההודעות שאליס חותמת</button></li>
+        <li><button data-feedback="את k החותם בוחר בעצמו בכל חתימה. תוקף שיודע את x בוחר k משלו וחותם כרגיל.">כלום, כי בכל חתימה יש <span dir="ltr">k</span> אקראי שהוא לא יודע</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בחתימה, x הוא הסוד היחיד של אליס; את k כל חותם בוחר בעצמו בכל חתימה. מי שיודע את x חותם בדיוק כמו אליס, והבודקים לא יבחינו בהבדל.">לחתום בשם אליס על כל הודעה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">ECDSA</span>, אם יוצא <span dir="ltr">s = 0</span>, אליס חוזרת ובוחרת <span dir="ltr">k</span> חדש. נניח שהקוד שלה פשוט שולח את החתימה <span dir="ltr">(r, 0)</span>. מה יקרה אצל בוב?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כל האימות נשען על s⁻¹. ל-0 אין הופכי, ולכן בוב פוסל חתימה כזו כבר בבדיקת התחום. לכן אליס בוחרת k חדש במקום לשלוח אותה.">החתימה תיפסל: <span dir="ltr">s</span> מחוץ לתחום, ול-0 אין הופכי</button></li>
+        <li><button data-feedback="r לבדו לא מספיק. בוב בודק קודם ש-s בתחום [1, n−1], ו-0 לא בתחום.">החתימה תעבור, כי <span dir="ltr">r</span> תקין</button></li>
+        <li><button data-feedback="u1 ו-u2 מחושבים בעזרת s⁻¹, לא בכפל ב-s. ל-0 אין הופכי, ולכן החישוב לא מתחיל בכלל.">בוב יחשב <span dir="ltr">u<sub>1</sub> = u<sub>2</sub> = 0</span>, והחתימה תעבור</button></li>
+        <li><button data-feedback="העובדה ש-(r, −s mod n) תקפה נכונה רק לחתימה שהייתה תקפה מלכתחילה. s = 0 לא עובר את בדיקת התחום ואין לו הופכי.">אין בעיה, כי גם <span dir="ltr">(r, −s mod n)</span> היא חתימה תקפה, ו-<span dir="ltr">−0 = 0</span></button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 22, 42–44</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

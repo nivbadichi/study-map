@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merkle-Damgård ו-SHA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="24-merkle-damgard">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מהודעה קצרה להודעה ארוכה</h2>
+    <p>
+      תזכורת מהפרק <a href="23-collision-resistance-birthday.html">עמידות להתנגשויות</a>: התנגשות של <span dir="ltr">H: M → T</span> היא זוג <span dir="ltr">m<sub>0</sub> ≠ m<sub>1</sub></span> עם <span dir="ltr">H(m<sub>0</sub>) = H(m<sub>1</sub>)</span>,
+      והמטרה היא <span class="term" data-term="hash-function">פונקציית גיבוב</span> עמידה להתנגשויות (<span dir="ltr">C.R.</span>).
+    </p>
+    <p>
+      הבעיה: הודעות יכולות להיות ארוכות מאוד, וקשה לתכנן ישר פונקציה שמקבלת כל אורך. לכן השקף מפרק את המשימה.
+      <strong>שלב 1</strong>: נניח שיש לנו פונקציה עמידה להתנגשויות להודעות <strong>קצרות</strong>, ונבנה ממנה פונקציה עמידה להתנגשויות להודעות <strong>ארוכות</strong>.
+    </p>
+    <p>
+      הבנייה שעושה את זה נקראת <span class="term" data-term="merkle-damgard">בניית Merkle-Damgård</span> (<span dir="ltr">The Merkle-Damgard Paradigm</span>).
+      הרעיון דומה לקריאת ספר עמוד אחרי עמוד: מחזיקים "סיכום עד כאן", ובכל צעד מעדכנים אותו בעזרת הבלוק הבא.
+    </p>
+    <aside class="callout callout-key">
+      <p>בניית <span dir="ltr">Merkle-Damgård</span> הופכת פונקציה עמידה להתנגשויות על קלט קצר לפונקציה עמידה להתנגשויות על הודעות ארוכות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 14–15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הבנייה האיטרטיבית</h2>
+    <p>
+      נתונה <span class="term" data-term="compression-function">פונקציית דחיסה</span> (<span dir="ltr">compression function</span>) <span dir="ltr">h: T × X → T</span>:
+      היא מקבלת ערך באורך של תג ובלוק הודעה אחד, ומחזירה ערך באורך של תג. ממנה מקבלים <span dir="ltr">H: X<sup>≤L</sup> → T</span>, שמקבלת הודעה של עד <span dir="ltr">L</span> בלוקים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/24-merkle-damgard/md-construction.png" alt="ההודעה מחולקת לבלוקים m[0] עד m[3] כשבסוף הבלוק האחרון מצורף PB. IV קבוע נכנס בתור H0 לפונקציית הדחיסה h הראשונה יחד עם m[0]; הפלט H1 נכנס ל-h הבאה עם m[1], וכן הלאה עד H4, שהוא H(m). למטה: PB הוא 1000…0 ואחריו אורך ההודעה ב-64 ביט, ואם אין מקום מוסיפים בלוק" loading="lazy">
+      <figcaption>בניית <span dir="ltr">Merkle-Damgård</span>: שרשרת של פונקציות דחיסה · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <p>איך זה רץ, לפי הציור:</p>
+<pre><code>H_0 = IV                      (fixed)
+H_1 = h(H_0, m[0])
+H_2 = h(H_1, m[1])
+H_3 = h(H_2, m[2])
+H_4 = h(H_3, m[3] || PB)
+H(m) = H_4</code></pre>
+    <ul>
+      <li><strong><span dir="ltr">IV</span> קבוע</strong>: נקודת ההתחלה של השרשרת, זהה תמיד. הוא לא סודי ולא אקראי.</li>
+      <li><strong><span class="term" data-term="chaining-variable">משתני שרשור</span></strong> (<span dir="ltr">chaining variables</span>): הערכים <span dir="ltr">H<sub>i</sub></span> שעוברים מצעד לצעד. האחרון הוא הגיבוב.</li>
+      <li><strong><span class="term" data-term="padding-block">בלוק ריפוד</span></strong> (<span dir="ltr">PB, padding block</span>): מצרפים לסוף ההודעה <span dir="ltr">1000…0</span> ואחריו <strong>אורך ההודעה</strong> ב-64 ביט. אם בבלוק האחרון אין מקום ל-<span dir="ltr">PB</span>, מוסיפים בלוק נוסף.</li>
+    </ul>
+    <p>
+      בהמשך המצגת (עמ׳ 36) מופיע המשפט שמצדיק את כל הבנייה: אם <span dir="ltr">h</span> עמידה להתנגשויות, אז גם <span dir="ltr">H</span> עמידה להתנגשויות. השקף לא מביא הוכחה.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="24-merkle-damgard"></div>
+      <figcaption>לחצו "צעד" כדי להריץ את השרשרת, ואז שנו בלוק אחד וראו אילו משתני שרשור משתנים ואילו לא · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">H<sub>i+1</sub> = h(H<sub>i</sub>, m[i])</span>, מתחילים מ-<span dir="ltr">IV</span> קבוע, ובסוף ההודעה יש בלוק ריפוד שמכיל את אורך ההודעה. אם <span dir="ltr">h</span> עמידה להתנגשויות, גם <span dir="ltr">H</span> עמידה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס מופיע "<span dir="ltr">Merkle-Damgard construction (MD5)</span>". תשובה טובה מציירת את השרשרת, מגדירה את <span dir="ltr">h</span>, את <span dir="ltr">IV</span>, את משתני השרשור ואת בלוק הריפוד, ומזכירה את המשפט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 16, 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מקרה בוחן: SHA-256</h2>
+    <p>השקף מתאר את <span dir="ltr">SHA-256</span> בשלוש שכבות:</p>
+    <ul>
+      <li>המבנה הכללי: פונקציית <span dir="ltr">Merkle-Damgård</span>, בדיוק כמו בבלוק 2.</li>
+      <li>פונקציית הדחיסה: <span class="term" data-term="davies-meyer"><span dir="ltr">Davies-Meyer</span></span>, פונקציית דחיסה שבנויה מצופן בלוקים.</li>
+      <li>צופן הבלוקים שבפנים: <span dir="ltr">SHACAL-2</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/24-merkle-damgard/sha256-shacal.png" alt="צופן הבלוקים SHACAL-2: נכנסים אליו מפתח של 512 ביט ובלוק של 256 ביט, ויוצא בלוק של 256 ביט" loading="lazy">
+      <figcaption><span dir="ltr">SHA-256</span>: <span dir="ltr">Merkle-Damgård</span>, דחיסת <span dir="ltr">Davies-Meyer</span> וצופן <span dir="ltr">SHACAL-2</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 17</figcaption>
+    </figure>
+    <p>
+      לפי הציור, ל-<span dir="ltr">SHACAL-2</span> נכנסים <strong>מפתח של 512 ביט</strong> ו<strong>בלוק של 256 ביט</strong>, ויוצא <strong>בלוק של 256 ביט</strong>.
+      שימו לב שהפלט באורך 256 ביט, אורך הגיבוב של <span dir="ltr">SHA-256</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף רק נותן את השם <span dir="ltr">Davies-Meyer</span> ולא מגדיר אותו, ולא מסביר מה בדיוק נכנס בתור המפתח ומה בתור הבלוק.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        בבניית <span dir="ltr">Davies-Meyer</span> המוכרת, בלוק ההודעה משמש כמפתח של הצופן, משתנה השרשור נכנס כבלוק, ובסוף מחברים את הפלט עם משתנה השרשור:
+        <span dir="ltr">h(H, m) = E(m, H) ⊕ H</span>. זה מסביר את הגדלים בציור: בלוק הודעה של 512 ביט נכנס כמפתח, ומשתנה שרשור של 256 ביט נכנס ויוצא.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. עץ מרקל</h2>
+    <p>
+      השקף הבא מציג <span class="term" data-term="merkle-tree">עץ מרקל</span> (<span dir="ltr">Merkle tree</span>), דרך אחרת לגבב הרבה בלוקים: במקום שרשרת, עץ.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/24-merkle-damgard/merkle-tree.png" alt="עץ מרקל: ארבעה בלוקי נתונים L1 עד L4 בתחתית; מעל כל אחד Hash 0-0 עד Hash 1-1 שהם hash(L1) עד hash(L4); מעליהם Hash 0 = hash של Hash 0-0 ו-Hash 0-1, ו-Hash 1 = hash של Hash 1-0 ו-Hash 1-1; ובראש Top Hash = hash של Hash 0 ו-Hash 1" loading="lazy">
+      <figcaption>עץ מרקל עם ארבעה בלוקי נתונים · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p>מה רואים בציור, מלמטה למעלה:</p>
+    <ol>
+      <li>ארבעה בלוקי נתונים <span dir="ltr">L1, L2, L3, L4</span>.</li>
+      <li>לכל בלוק מחשבים גיבוב: <span dir="ltr">Hash 0-0 = hash(L1)</span>, <span dir="ltr">Hash 0-1 = hash(L2)</span>, <span dir="ltr">Hash 1-0 = hash(L3)</span>, <span dir="ltr">Hash 1-1 = hash(L4)</span>.</li>
+      <li>כל שני גיבובים שכנים מחברים ומגבבים שוב: <span dir="ltr">Hash 0</span> מ-<span dir="ltr">Hash 0-0</span> ו-<span dir="ltr">Hash 0-1</span>, ו-<span dir="ltr">Hash 1</span> מ-<span dir="ltr">Hash 1-0</span> ו-<span dir="ltr">Hash 1-1</span>.</li>
+      <li>בראש: <span dir="ltr">Top Hash</span>, הגיבוב של <span dir="ltr">Hash 0</span> ו-<span dir="ltr">Hash 1</span>. הוא תלוי בכל הבלוקים.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>בשקף יש רק ציור, בלי הסבר בטקסט ובלי קשר מפורש לשקפים שלפניו או אחריו. מה שבטוח מהציור: שינוי בבלוק אחד משנה את הגיבוב שלו, את כל הגיבובים שמעליו בדרך לראש, ולכן גם את <span dir="ltr">Top Hash</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מבפנים: סבב אחד של SHA-1</h2>
+    <p>
+      השקף האחרון בחלק הזה מראה איטרציה אחת בתוך פונקציית הדחיסה של <span class="term" data-term="sha-1"><span dir="ltr">SHA-1</span></span>.
+      המצב (<span dir="ltr">state</span>) הוא חמש מילים <span dir="ltr">A, B, C, D, E</span>, כל אחת של 32 ביט.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/24-merkle-damgard/sha1-round.png" alt="סבב של SHA-1: חמש מילים A עד E למעלה. B, C, D נכנסים לפונקציה F. E, הפלט של F, A מסובב שמאלה ב-5, Wt ו-Kt מחוברים בשרשרת של חיבורים והתוצאה הופכת ל-A החדש. A הישן עובר ל-B, B מסובב ב-30 עובר ל-C, C עובר ל-D, ו-D עובר ל-E" loading="lazy">
+      <figcaption>איטרציה אחת בפונקציית הדחיסה של <span dir="ltr">SHA-1</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 19</figcaption>
+    </figure>
+    <p>המקרא בשקף:</p>
+    <table>
+      <thead><tr><th>סימן</th><th>משמעות</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">A, B, C, D, E</span></td><td>מילים של 32 ביט, המצב של הפונקציה</td></tr>
+        <tr><td><span dir="ltr">F</span></td><td>פונקציה לא לינארית שמשתנה</td></tr>
+        <tr><td><span dir="ltr">&lt;&lt;&lt;</span></td><td>סיבוב ביטים שמאלה (<span dir="ltr">left bit rotation</span>) ב-<span dir="ltr">n</span> מקומות; <span dir="ltr">n</span> משתנה בכל פעולה</td></tr>
+        <tr><td><span dir="ltr">W<sub>t</sub></span></td><td>מילת ההודעה המורחבת של סבב <span dir="ltr">t</span></td></tr>
+        <tr><td><span dir="ltr">K<sub>t</sub></span></td><td>הקבוע של סבב <span dir="ltr">t</span></td></tr>
+        <tr><td>הריבוע האדום עם הצלב</td><td>חיבור מודולו <span dir="ltr">2<sup>32</sup></span></td></tr>
+      </tbody>
+    </table>
+    <p>מה קורה בסבב, לפי הציור:</p>
+    <ul>
+      <li><span dir="ltr">B, C, D</span> נכנסים ל-<span dir="ltr">F</span>.</li>
+      <li>מחברים (מודולו <span dir="ltr">2<sup>32</sup></span>) את <span dir="ltr">E</span>, את הפלט של <span dir="ltr">F</span>, את <span dir="ltr">A</span> מסובב שמאלה ב-5, את <span dir="ltr">W<sub>t</sub></span> ואת <span dir="ltr">K<sub>t</sub></span>. התוצאה היא ה-<span dir="ltr">A</span> החדש.</li>
+      <li>השאר זזים מקום אחד: <span dir="ltr">A</span> הופך ל-<span dir="ltr">B</span>, <span dir="ltr">B</span> מסובב ב-30 הופך ל-<span dir="ltr">C</span>, <span dir="ltr">C</span> הופך ל-<span dir="ltr">D</span>, ו-<span dir="ltr">D</span> הופך ל-<span dir="ltr">E</span>.</li>
+    </ul>
+    <p>
+      שימו לב לחשבון: חמש מילים של 32 ביט הן <span dir="ltr">5 × 32 = 160</span> ביט, בדיוק אורך הגיבוב של <span dir="ltr">SHA-1</span> בטבלאות של הפרקים הקודמים.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בטקסט של השקף כתוב "<span dir="ltr">&lt;&lt;</span>" לסיבוב, אבל בציור מופיע "<span dir="ltr">&lt;&lt;&lt;</span>" (עם 5 ו-30). הכוונה בשניהם לסיבוב ולא להזזה: הביטים שיוצאים משמאל חוזרים מימין.
+        בנוסף, בטקסט חסר הסימן של החיבור מודולו <span dir="ltr">2<sup>32</sup></span>; בציור זה הריבוע האדום. הכותרת "<span dir="ltr">constraction</span>" היא טעות הקלדה של <span dir="ltr">construction</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס מופיע המושג "<span dir="ltr">SHA1</span>". כדאי לדעת: 160 ביט, בנויה לפי <span dir="ltr">Merkle-Damgård</span>, המצב הוא 5 מילים של 32 ביט, ולפי השקפים היא נחשבת שבורה (התקפה ב-<span dir="ltr">2<sup>51</sup></span> במקום <span dir="ltr">2<sup>80</sup></span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 19 (וגם עמ׳ 7, 13)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שתי הודעות באורך ארבעה בלוקים זהות בשלושת הבלוקים הראשונים, ושונות רק בבלוק האחרון. בבניית <span dir="ltr">Merkle-Damgård</span>, אילו משתני שרשור בהכרח שווים בשתי ההודעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם H1 עד H3 מחושבים רק מבלוקים זהים ומאותו IV, ולכן הם זהים. השרשרת מתפצלת רק בבלוק שבו ההודעות נבדלות.">רק <span dir="ltr">H<sub>0</sub> = IV</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל H_i תלוי רק ב-IV ובבלוקים שעובדו עד אליו. עד הבלוק האחרון שתי ההודעות זהות, ולכן גם המצבים זהים. רק H_4, שמחושב מהבלוק השונה, יכול להיות שונה."><span dir="ltr">H<sub>1</sub>, H<sub>2</sub>, H<sub>3</sub></span></button></li>
+        <li><button data-feedback="שינוי משפיע רק קדימה, על המצבים שאחריו. השרשרת לא חוזרת אחורה, כי H_(i+1) מחושב מ-H_i ומהבלוק m[i] בלבד.">אף אחד: שינוי בבלוק כלשהו משנה את כל השרשרת</button></li>
+        <li><button data-feedback="אורך זהה אומר שהריפוד זהה, אבל H4 מחושב גם מהבלוק האחרון של ההודעה, והוא שונה. אם H4 היה שווה, זו הייתה התנגשות.">כולם, כולל <span dir="ltr">H<sub>4</sub></span>, כי האורך זהה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שמישהו מצא שני בלוקים שונים <span dir="ltr">a</span> ו-<span dir="ltr">a′</span> כך ש-<span dir="ltr">h(IV, a) = h(IV, a′)</span>. מה זה אומר על <span dir="ltr">H</span> שבנויה מ-<span dir="ltr">h</span> בשיטת <span dir="ltr">Merkle-Damgård</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שהמשפט מדבר על הכיוון הזה, אבל כאן אפשר לבנות התנגשות ב-H ישירות: מהמצב המשותף אחרי הבלוק הראשון השרשרת ממשיכה זהה.">כלום: המשפט אומר רק שאם <span dir="ltr">h</span> עמידה, גם <span dir="ltr">H</span> עמידה</button></li>
+        <li><button data-feedback="הבלוקים הבאים לא יודעים מאיזה בלוק ראשון הגיע המצב. הם מקבלים רק את H1, והוא שווה בשתי ההודעות.">יש התנגשות רק בהודעות של בלוק אחד, כי הבלוקים הבאים "מתקנים" את ההבדל</button></li>
+        <li><button data-feedback="ה-IV קבוע וידוע לכולם, וזה לא משנה את התמונה. ההתנגשות נובעת מכך שהמצב אחרי הבלוק הראשון זהה.">זה משנה רק אם ה-<span dir="ltr">IV</span> סודי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי הבלוק הראשון שתי השרשראות באותו מצב, ומשם הן מעבדות אותם בלוקים ואותו ריפוד, כי האורך זהה. לכן התוצאה שווה. בגלל זה הביטחון של H נשען על h, כמו שאומר המשפט.">שיש ל-<span dir="ltr">H</span> התנגשות: הודעה שמתחילה ב-<span dir="ltr">a</span>, ואותה הודעה כשבמקום <span dir="ltr">a</span> עומד <span dir="ltr">a′</span>, מקבלות אותו גיבוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח בלוקים של 512 ביט, ובלוק ריפוד כמו בשקף: ביט 1, אפסים, ו-64 ביט של אורך ההודעה, כלומר לפחות 65 ביט. כמה פעמים תופעל <span dir="ltr">h</span> על הודעה באורך 1000 ביט?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. 512 ביט בבלוק הראשון, 488 בשני, ונשארים 24 ביט פנויים. הריפוד צריך לפחות 65, ולכן לפי השקף מוסיפים בלוק נוסף. שלושה בלוקים, שלוש הפעלות של h.">3</button></li>
+        <li><button data-feedback="ההודעה תופסת שני בלוקים, אבל בבלוק השני נשארים רק 24 ביט פנויים (512 − 488), פחות מ-65 שהריפוד צריך. לכן מוסיפים בלוק.">2</button></li>
+        <li><button data-feedback="יש שני בלוקים של הודעה ועוד בלוק אחד לריפוד, כלומר שלושה. ה-IV אינו הפעלה של h; הוא נקודת ההתחלה של השרשרת.">4</button></li>
+        <li><button data-feedback="הריפוד קיים בדיוק בשביל זה: הוא משלים כל הודעה למספר שלם של בלוקים.">אי אפשר: 1000 לא מתחלק ב-512, ולכן הבנייה לא עובדת על הודעה כזו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהנדס מציע: "בכל חישוב גיבוב נבחר <span dir="ltr">IV</span> אקראי חדש במקום <span dir="ltr">IV</span> קבוע, כדי שיהיה קשה יותר לתוקף". מה יקרה כשבוב ירצה לחשב בעצמו את הגיבוב של הודעה שקיבל ולהשוות לתג שאליס שלחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-IV הוא H0, נקודת ההתחלה של השרשרת. כל משתנה שרשור נגזר ממנו, ולכן IV אחר נותן גיבוב אחר.">שום דבר לא ישתנה, כי ה-<span dir="ltr">IV</span> לא משפיע על הגיבוב</button></li>
+        <li><button data-feedback="בוב לא יודע איזה IV אליס בחרה, ולכן לא יקבל את אותו ערך. וגיבוב בכל מקרה לא נועד לסודיות.">הבדיקה תעבוד, והגיבוב גם יהיה סודי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הגיבוב חייב לצאת אותו ערך לאותה הודעה אצל כל מי שמחשב אותו. לכן ה-IV קבוע וידוע; הוא לא סוד ולא אקראי.">הבדיקה תיכשל גם כשההודעה לא שונתה: בוב יתחיל מ-<span dir="ltr">IV</span> אחר ויקבל גיבוב אחר</button></li>
+        <li><button data-feedback="כבר בבלוק הראשון h מקבלת את ה-IV, ולכן גם הודעה קצרה תקבל גיבוב אחר. הבעיה קיימת בכל אורך.">הבדיקה תעבוד רק להודעות של בלוק אחד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עץ מרקל כמו בשקף, אבל עם שמונה בלוקי נתונים: שמונה גיבובים של בלוקים, ומעליהם ארבעה, שניים, ו-<span dir="ltr">Top Hash</span>. משנים ביט אחד בבלוק החמישי. כמה גיבובים בעץ משתנים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הגיבוב של הבלוק הוא קלט לגיבוב שמעליו, ולכן השינוי ממשיך למעלה עד Top Hash.">1: רק הגיבוב של הבלוק החמישי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השינוי עולה רק במסלול מהבלוק לראש: כל צומת בדרך מחושב מצומת שהשתנה. הענפים האחרים לא נוגעים בבלוק החמישי ונשארים כמו שהם.">4: הבלוק והמסלול ממנו עד הראש</button></li>
+        <li><button data-feedback="גם בחצי הזה יש ענפים שלא כוללים את הבלוק החמישי, והם לא משתנים. רק המסלול הישיר לראש משתנה.">8: כל חצי העץ שבו נמצא הבלוק</button></li>
+        <li><button data-feedback="גיבוב של צומת תלוי רק בבלוקים שמתחתיו. צמתים שהבלוק החמישי לא נמצא מתחתם לא משתנים.">15: כל הגיבובים בעץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשרשרת <span dir="ltr">Merkle-Damgård</span> ובעץ מרקל יש אותם ארבעה בלוקים, ושומרים את כל ערכי הביניים. הבלוק <strong>הראשון</strong> משתנה. באיזה מבנה צריך לחשב מחדש פחות, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בשרשרת H_(i+1) = h(H_i, m[i]), ולכן שינוי בתחילה עובר דרך כל השרשרת. בעץ, ענף שלא כולל את הבלוק נשאר כמו שהוא.">בעץ: רק המסלול מהבלוק לראש, ובשרשרת כל מה שאחרי הבלוק</button></li>
+        <li><button data-feedback="נכון שכל בלוק עובר את h פעם אחת, אבל אחרי שינוי בבלוק הראשון כל המצבים שאחריו משתנים, ולכן צריך לחשב שוב את כולם.">בשרשרת, כי היא מעבדת כל בלוק פעם אחת בלבד</button></li>
+        <li><button data-feedback="בעץ זה לא נכון: הגיבובים של ענפים שלא כוללים את הבלוק לא משתנים, ואפשר להשתמש בהם כמו שהם.">אותו דבר בשניהם: שינוי בבלוק כלשהו מחייב לחשב הכול מחדש</button></li>
+        <li><button data-feedback="בשרשרת שינוי בבלוק הראשון הוא דווקא המקרה הגרוע ביותר, כי הוא משפיע על כל המצבים שאחריו. בעץ המיקום לא משנה: תמיד רק המסלול לראש.">בשרשרת, כי הבלוק הראשון הוא המקרה הקל שלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט מממש את הסבב של <span dir="ltr">SHA-1</span>, אבל במקום סיבוב שמאלה ב-5 של <span dir="ltr">A</span> הוא מבצע הזזה שמאלה ב-5: הביטים שיוצאים משמאל נעלמים, ונכנסים אפסים מימין. מה השתנה לעומת הסבב שבשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הם נבדלים בדיוק בביטים שיוצאים מהקצה. בסיבוב הם חוזרים מהצד השני; בהזזה הם נעלמים.">שום דבר: הזזה וסיבוב נותנים אותה תוצאה במילים של 32 ביט</button></li>
+        <li><button data-feedback="הבעיה היא לא המהירות אלא התוצאה. בהזזה חלק מהביטים של A נזרקים, ולכן הפלט שונה מהגיבוב שבשקף.">רק המהירות: הזזה מהירה יותר</button></li>
+        <li><button data-feedback="רק חמשת הביטים הימניים של A המוזז הם אפסים, ובנוסף מחברים אליו את E, את הפלט של F, את W_t ואת K_t. ה-A החדש לא יהיה אפס, אבל גם לא הערך הנכון.">ה-<span dir="ltr">A</span> החדש יהיה תמיד אפס</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בסיבוב הביטים שיוצאים משמאל חוזרים מימין, כך שכל ביט של A ממשיך להשפיע. בהזזה המידע של הביטים האלה אובד בצעד הזה, וזו כבר פונקציה אחרת.">הביטים העליונים של <span dir="ltr">A</span> נזרקים במקום לחזור מימין</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/24-merkle-damgard.js" defer></script>
+</body>
+</html>

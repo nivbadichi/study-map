@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול 2024, מועד ב׳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="80-exam-2024-b">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. איך בנוי מבחן התרגול, ואיך לעבוד עם הדף</h2>
+    <p>
+      זה מבחן תרגול מלא של הקורס, מועד ב׳ 2024, באותו מבנה כמו <a href="79-exam-2024-a.html">מועד א׳</a>: שלוש שעות, חומר סגור, מותר מחשבון, ועונים במחברות בחינה.
+      הנושאים אחרים לגמרי, ולכן שני המבחנים יחד מכסים חלק גדול מהקורס. פתרו קודם לבד, ורק אחר כך פתחו את התשובה.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th><th>ניקוד</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>עונים על 3 מתוך 4 השאלות</td><td>20 נקודות לכל שאלה</td></tr>
+        <tr><td>חלק ב׳: מושגים</td><td>בוחרים 4 מתוך 6 מושגים, ומסבירים לאיזה נושא כל אחד שייך, מה פשרו ומה הקשר שלו לאבטחת מידע</td><td>10 נקודות לכל מושג</td></tr>
+      </tbody>
+    </table>
+    <p>ארבע השאלות של חלק א׳, והפרקים באתר שמלמדים כל אחת:</p>
+    <table>
+      <thead><tr><th>שאלה</th><th>הנושא</th><th>איפה לומדים</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>שתי השיטות של הצפנה סימטרית: צופני זרם וצופני בלוקים, אופני הפעלה וחולשות</td><td><a href="06-prg-stream-ciphers.html">צופני זרם</a>, <a href="09-block-cipher-basics.html">צופן בלוקים: מבוא</a>, <a href="15-nonce-cbc-ctr-gcm.html">אופני הפעלה</a></td></tr>
+        <tr><td>2</td><td>הפוזיציות של התוקף ברשת, ארבע דרכים להפוך לאדם שבתווך, וההגנה</td><td><a href="33-network-attack-landscape.html">מפת התקיפות ברשת</a>, <a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a>, <a href="40-https-certificates.html">תעודות ו-HTTPS</a></td></tr>
+        <tr><td>3</td><td>סוגי נוזקות, ודרכי הפעולה של אנטי-וירוסים</td><td><a href="74-malware-types.html">סוגי נוזקות</a> עד <a href="78-rootkits.html">רוטקיטים</a></td></tr>
+        <tr><td>4</td><td>XSS: שלושת הסוגים ודרכי ההגנה</td><td><a href="50-xss-types.html">סוגי XSS</a>, <a href="51-xss-defenses-csp.html">הגנות מפני XSS ו-CSP</a></td></tr>
+      </tbody>
+    </table>
+    <p>
+      בקובץ המבחן יש תשובה לכל שאלה. היא מופיעה כאן מאחורי כפתור, בשם "התשובה שבקובץ". איפה שיש בה טעויות יש לידה אזהרה, ואיפה שהיא קצרה מדי, תוספת קצרה מהשקפים.
+    </p>
+    <aside class="callout callout-key">
+      <p>שלוש מארבע השאלות כאן (הצפנה סימטרית, האדם שבתווך, XSS) חוזרות גם בקבצי התרגול האחרים של הקורס. כדאי לדעת לענות עליהן היטב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, הכותרת וההוראות</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שאלה 1: צופני זרם וצופני בלוקים</h2>
+    <p>"להצפנה סימטרית יש שתי מתודולוגיות הצפנה: הצפנות זרם והצפנות בלוקים."</p>
+    <ol>
+      <li>הסבירו את עקרון הפעולה של <span class="term" data-term="stream-cipher">הצפנת זרם</span> (השתמשו במושגים <span class="term" data-term="prg"><span dir="ltr">PRNG</span></span> ו-<span class="term" data-term="xor"><span dir="ltr">XOR</span></span>). מנו שמות של כמה מהפרוטוקולים, ואת החולשות שלהם.</li>
+      <li>הסבירו את עקרון הפעולה של <span class="term" data-term="block-cipher">הצפנת בלוקים</span> (השתמשו במושגים <span dir="ltr">PBOX</span> ו-<span class="term" data-term="s-box"><span dir="ltr">SBOX</span></span>). כיצד משרשרים את הצפנים (<span class="term" data-term="mode-of-operation">אופני הפעלה</span>)? מהו <span class="term" data-term="iv">וקטור אתחול</span>? ומה קורה כשההודעה לא מתאימה לגודל הבלוק? מנו שמות של כמה מהפרוטוקולים, ואת החולשות שלהם או של האופנים.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף 1:</strong> בהצפנת זרם מזינים את המפתח ל-<span dir="ltr">PRNG</span>, שמייצר רצף אקראי של תווים, ועושים איתו <span dir="ltr">XOR</span> עם ההודעה. כך גם מפענחים (<span dir="ltr">XOR</span> מבטל את עצמו).
+          יש להזכיר את "<span dir="ltr">A5.1/2</span>" להצפנת סלולר, מבוסס <span class="term" data-term="lfsr"><span dir="ltr">LFSR</span></span> ומנגנוני שעון, וגם <span class="term" data-term="rc4"><span dir="ltr">RC4</span></span> ו-<span class="term" data-term="salsa20"><span dir="ltr">Salsa</span></span>.
+          חולשות: <span dir="ltr">weak prng</span>; <span dir="ltr">two time pad or Reused key attack</span>; <span dir="ltr">bit flipping attack</span>; <span dir="ltr">Chosen-IV attack</span>.</div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף 2:</strong> הצפנת בלוקים בנויה מצופן בגודל מסוים שמערבל את הבלוק ("<span dir="ltr">prnp</span>").
+          הוא בנוי משלושה שלבים שחוזרים על עצמם (<span dir="ltr">rounds</span>): "הכפלה במפתח"; שימוש ב-<span dir="ltr">pbox</span> להחלפה בין ביטים (עקרון <span class="term" data-term="diffusion">הפיזור</span> של שאנון); והחלפת ביטים (עקרון <span class="term" data-term="confusion">הבלבול</span>).
+          הוא מצריך אתחול ב-IV מסוג <span class="term" data-term="nonce"><span dir="ltr">nonce</span></span> או <span dir="ltr">counter</span>.
+          יש כמה אופני הפעלה לשרשור: <span dir="ltr">cbc, ctr, ecb, cfb</span> (הרחבה בשקפים).
+          הוא מצריך <span class="term" data-term="padding">ריפוד</span> מסוג <span dir="ltr">pkcs7</span> (הרחבה בשקפים).
+          צפנים מפורסמים: <span class="term" data-term="aes"><span dir="ltr">AES</span></span>, <span class="term" data-term="des"><span dir="ltr">DES</span></span>.
+          חולשות: שימוש ב-<span class="term" data-term="ecb"><span dir="ltr">ECB mode</span></span>; וקטור אתחול ידוע; <span class="term" data-term="padding-oracle"><span dir="ltr">Padding oracle</span></span>.</div>
+        <aside class="callout callout-warn">
+          <p>כמה מילים בתשובה שבקובץ לא מדויקות לפי השקפים:</p>
+          <ul>
+            <li>"<span dir="ltr">A5.1/2</span>" הם שני צופנים: <span dir="ltr">A5/1</span> ו-<span dir="ltr">A5/2</span> של הסלולר (<span dir="ltr">GSM</span>).</li>
+            <li>"<span dir="ltr">prnp</span>" הוא כנראה <span dir="ltr">PRP</span>, תמורה פסאודו-אקראית: פונקציה עם מפתח שהיא גם הפיכה, כמו צופן בלוקים.</li>
+            <li>"הכפלה במפתח": בסבב של רשת החלפה-תמורה (<span dir="ltr">SPN</span>) בשקף, מפתח הסבב נכנס ב-<span dir="ltr">XOR</span>, לא בכפל.</li>
+            <li>ה-<span dir="ltr">SBOX</span> הוא שכבת ההחלפה, הלא לינארית, שנותנת בלבול. ה-<span dir="ltr">PBOX</span> הוא שכבת התמורה של הביטים, שנותנת פיזור. זה מה שהקובץ מתכוון אליו ב"החלפה בין ביטים" מול "החלפת ביטים".</li>
+            <li>"IV מסוג <span dir="ltr">nonce</span> או <span dir="ltr">counter</span>": לפי השקפים, ב-<span class="term" data-term="cbc"><span dir="ltr">CBC</span></span> ה-IV חייב להיות בלתי צפוי, ולכן מונה לא משמש שם ישירות אלא מוצפן קודם. מונה כ-<span dir="ltr">nonce</span> מתאים ל<span class="term" data-term="ctr-mode">מצב מונה</span>.</li>
+            <li><span dir="ltr">CFB</span> לא מופיע בשקפים. האופנים שבשקפים הם <span dir="ltr">ECB</span>, <span dir="ltr">CBC</span>, <span dir="ltr">CTR</span> ו-<span dir="ltr">GCM</span>.</li>
+          </ul>
+        </aside>
+        <aside class="callout callout-note">
+          <p>איפה לקרוא את מה שהתשובה רק מונה: עקרון צופן הזרם בפרק <a href="06-prg-stream-ciphers.html">צופני זרם</a>; <span dir="ltr">LFSR</span> ו-<span dir="ltr">A5/1</span> בפרק <a href="07-lfsr-and-estream.html">LFSR ו-eStream</a>; החולשות של צופני זרם בפרק <a href="08-stream-cipher-attacks.html">התקפות על צופני זרם</a>; <span dir="ltr">SBOX</span>, בלבול ופיזור בפרק <a href="09-block-cipher-basics.html">צופן בלוקים: מבוא</a>, בלוקים 4–5; <span dir="ltr">ECB</span> ומצב מונה בפרק <a href="13-ecb-and-det-ctr.html">ECB ומצב מונה</a>; IV צפוי ב-<a href="14-cbc-and-beast.html">CBC ו-BEAST</a>; ריפוד ואופני ההפעלה בפרק <a href="15-nonce-cbc-ctr-gcm.html">אופני הפעלה עם nonce</a>; ו-<span dir="ltr">padding oracle</span> בפרק <a href="31-padding-oracle.html">Padding oracle</a>.</p>
+        </aside>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>צופן זרם: <span dir="ltr">c = m ⊕ PRG(k)</span>, ומפענחים באותו <span dir="ltr">XOR</span>. צופן בלוקים: סבבים חוזרים של <span dir="ltr">XOR</span> עם מפתח הסבב, <span dir="ltr">SBOX</span> (בלבול) ותמורה (פיזור), ואופן הפעלה שמשרשר את הבלוקים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, שאלה 1 ופתרונה; <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 24–34, 37–43; <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 7–8, 15, 35–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שאלה 2: איפה התוקף יושב, ואיך הופכים לאדם שבתווך</h2>
+    <p>
+      "מהן הפוזיציות שבהן התוקף יכול למקם את עצמו ברשת, וכיצד? בכל אחד מהמיקומים הללו, מהן היכולות שלו, מהן מתקפות הרשת שהוא יכול ליישם, ובמה הוא יכול לפגוע?
+      מנו 4 דרכים שונות להפוך ל׳אדם שבתווך׳, ופרטו והסבירו כל אחד מהפרוטוקולים שציינתם. מהי המגננה כנגד האדם שבתווך?"
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, הפוזיציות:</strong> תוקף יכול לשים את עצמו באחת משלוש פוזיציות:
+          <ul>
+            <li><span class="term" data-term="eavesdropping">מאזין</span>.</li>
+            <li><span class="term" data-term="packet-injection">מחדיר חבילות</span>: יכול לבצע <span class="term" data-term="ddos"><span dir="ltr">DDoS</span></span>, כמו "<span dir="ltr">smarf attacks</span>".</li>
+            <li><span class="term" data-term="mitm">אדם באמצע</span>: התקפת "האדם באמצע" מאפשרת לעקוף פרוטוקולים להחלפת מפתחות ולהתחזות לאתר מסוים.</li>
+          </ul>
+        </div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, ארבע הדרכים:</strong> אפשר להפוך ל"אדם באמצע" באמצעות <span class="term" data-term="arp-poisoning"><span dir="ltr">ARP poisoning</span></span>, <span class="term" data-term="dhcp-poisoning"><span dir="ltr">DHCP poisoning</span></span>, <span class="term" data-term="dns-poisoning"><span dir="ltr">DNS poisoning</span></span> ו-"<span dir="ltr">BGP poising</span>".</div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, ההגנה:</strong> אמצעי ההגנה כנגד התקפה זו הוא שימוש ב<span class="term" data-term="certificate">תעודות</span> (<span dir="ltr">certificates</span>) וב<span class="term" data-term="chain-of-trust">שרשרת אמון</span> (<span dir="ltr">chain of trust</span>).</div>
+        <aside class="callout callout-warn">
+          <p>שתי שגיאות כתיב בקובץ: "<span dir="ltr">smarf</span>" הוא <span class="term" data-term="smurf-attack"><span dir="ltr">Smurf attack</span></span>, ו-"<span dir="ltr">BGP poising</span>" הוא הרעלה (<span dir="ltr">poisoning</span>) של <span dir="ltr">BGP</span>, שבשקפים נקראת גם <span class="term" data-term="bgp-hijacking">חטיפת BGP</span>.</p>
+        </aside>
+        <div class="reveal-step"><strong>תוספת שלנו, מהשקפים: במה פוגע כל אחד.</strong> בשקף מודל האיום של יחידת הרשת יש ארבע יכולות, וכל אחת פוגעת במטרה אחרת:
+          <table>
+            <thead><tr><th>היכולת</th><th>מה התוקף עושה</th><th>במה הוא פוגע</th></tr></thead>
+            <tbody>
+              <tr><td>האזנה (<span dir="ltr">Eavesdropping</span>)</td><td>רק מקשיב ורושם</td><td>סודיות</td></tr>
+              <tr><td>הזרקת חבילות (<span dir="ltr">Packet injection</span>)</td><td>שולח חבילות משלו, למשל כאלה שנראות כאילו באו ממישהו אחר</td><td>שלמות, ולפעמים זמינות</td></tr>
+              <tr><td>אדם שבתווך (<span dir="ltr">MitM</span>)</td><td>כל התעבורה עוברת דרכו: קורא, משנה, מוסיף או זורק</td><td>סודיות ושלמות</td></tr>
+              <tr><td>מניעת שירות (<span dir="ltr">D.O.S</span>)</td><td>מונע מהשירות לענות למשתמשים אמיתיים</td><td>זמינות</td></tr>
+            </tbody>
+          </table>
+          ולמה דווקא תעודות: לפי השקפים, ההגנה מפני האדם שבאמצע היא לא עוד הצפנה, אלא דרך לוודא שהמפתח הציבורי שייך באמת לאתר שאליו התכוונו להגיע. תעודה קושרת שם למפתח ציבורי, והקשר אמין בזכות חתימה של רשות אישורים, וכך הלאה בשרשרת עד רשות שורש שהדפדפן סומך עליה.
+          <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 3; <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 4–7</p>
+        </div>
+        <aside class="callout callout-note">
+          <p>איפה לקרוא את ההסבר על כל פרוטוקול שהשאלה מבקשת: הרעלת ARP בפרק <a href="34-link-layer-attacks.html">תקיפות בשכבת הקו</a>; הרעלת DHCP, BGP ו-DNS בפרק <a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a> (בלוק 8 מסכם את ארבע הדרכים); <span dir="ltr">Smurf</span> ו-<span dir="ltr">DDoS</span> בפרק <a href="35-ip-spoofing-dos.html">זיוף IP ומניעת שירות</a>; ותעודות ושרשרת אמון בפרק <a href="40-https-certificates.html">תעודות ו-HTTPS</a>.</p>
+        </aside>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>כמעט כל תקיפה ברשת המקומית נועדה להפוך את התוקף לאדם שבתווך; ההבדל הוא רק באיזה פרוטוקול הוא משקר. ההגנה היא לוודא עם מי מדברים: תעודה ושרשרת אמון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, שאלה 2 ופתרונה; <span dir="ltr">n1-network.pdf</span>, עמ׳ 3, 10, 19, 26, 29–36; <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 4–7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שאלה 3: סוגי נוזקות ודרכי הפעולה של אנטי-וירוסים</h2>
+    <ol>
+      <li>פרטו את סוגי ה<span class="term" data-term="malware">נוזקות</span>, וחלקו אותן לפי דרכי התפשטות, מטרות ודרכי הסתתרות.</li>
+      <li>פרטו על דרכי הפעולה השונות של אנטי-וירוסים.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>
+        השאלה הזו כמעט זהה לתרגיל הבית המדורג של מצגת הנוזקות (לסכם את סוגי הנוזקות, לסווג אותן לפי מטרות, דרכי התפשטות ודרכי הסתרה, ולסכם את דרכי ההגנה של האנטי-וירוסים).
+        התשובה שבקובץ המבחן היא קטעים מתוך ערך הוויקיפדיה שהתרגיל מבקש לסכם, ובקובץ כתוב שזה "המאמר אותו הייתם אמורים לסכם בשיעורי הבית". לכן היא לא מובאת כאן, וגם לא פתרון שלנו. מה שכן: איפה באתר נמצא החומר מהשקפים.
+      </p>
+    </aside>
+    <table>
+      <thead><tr><th>חלק בשאלה</th><th>איפה לומדים</th></tr></thead>
+      <tbody>
+        <tr><td>דרכי התפשטות</td><td><a href="74-malware-types.html">סוגי נוזקות: וירוס, תולעת, סוס טרויאני</a></td></tr>
+        <tr><td>מטרות</td><td><a href="75-malware-purposes.html">למה כותבים נוזקות</a></td></tr>
+        <tr><td>דרכי הסתתרות</td><td><a href="76-antivirus-signatures.html">אנטי-וירוס וחתימות</a> (בלוקים 5–7), <a href="77-polymorphic-metamorphic.html">וירוסים פולימורפיים ומטמורפיים</a>, <a href="78-rootkits.html">רוטקיטים</a></td></tr>
+        <tr><td>דרכי הפעולה של אנטי-וירוסים</td><td><a href="76-antivirus-signatures.html">אנטי-וירוס וחתימות</a> (בלוקים 1–4), <a href="77-polymorphic-metamorphic.html">וירוסים פולימורפיים ומטמורפיים</a> (חתימות בזיכרון וחתימות דינמיות)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>נוזקה מתוארת בשני צירים נפרדים: איך היא מתפשטת, ומה היא רוצה. ולצדם ציר שלישי: איך היא מסתתרת מפני האנטי-וירוס.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, שאלה 3; <span dir="ltr">malware.pdf</span>, עמ׳ 48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שאלה 4: XSS, שלושת הסוגים וההגנות</h2>
+    <p>"הסבירו מהי התקפת ה-<span class="term" data-term="xss"><span dir="ltr">cross site scripting (XSS)</span></span>, מה ההבדל בין 3 הסוגים, והדגימו את דרך הפעולה. מהן הדרכים השונות להתגוננות מפניה?"</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p>התשובה בקובץ היא קטעים ארוכים באנגלית מתוך ערך הוויקיפדיה על <span dir="ltr">Cross-site scripting</span>. הנה תמציתה בעברית, באותו סדר:</p>
+        <div class="reveal-step"><strong>התשובה שבקובץ, הסוגים:</strong>
+          <ul>
+            <li><span class="term" data-term="reflected-xss">לא מתמיד, או משתקף</span> (<span dir="ltr">Non-persistent, reflected</span>): נתון שהלקוח שלח, בדרך כלל בפרמטרים של הבקשה, מוצג מיד בדף התוצאה בלי ניקוי. דוגמה: מנוע חיפוש של אתר שמציג את מחרוזת החיפוש כמו שהיא. ההתקפה מגיעה בדרך כלל בקישור במייל, שמצביע לאתר אמין אבל מכיל את הקוד.</li>
+            <li><span class="term" data-term="stored-xss">מתמיד, או מאוחסן</span> (<span dir="ltr">Persistent, stored</span>): השרת שומר את מה שהתוקף כתב ומציג אותו למשתמשים אחרים. הדוגמה בקובץ: באתר היכרויות, מלורי (<span dir="ltr">Mallory</span>) מוסיפה לתשובה בפרופיל שלה סקריפט, וכשבוב (<span dir="ltr">Bob</span>) צופה בפרופיל, הסקריפט רץ אצלו וגונב את שמו האמיתי ואת המייל שלו. זה הסוג החמור יותר, כי הוא רץ אצל כל מבקר בלי לפתות כל קורבן בנפרד.</li>
+            <li><span class="term" data-term="dom-based-xss">מבוסס DOM</span> (<span dir="ltr">DOM-based</span>): הנתון הזדוני לא מגיע בכלל לשרת; קוד JavaScript בצד הלקוח הוא שמכניס אותו לדף.</li>
+          </ul>
+        </div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, ההגנות:</strong>
+          <ul>
+            <li><span class="term" data-term="output-encoding">קידוד פלט לפי ההקשר</span> (<span dir="ltr">Contextual output encoding/escaping</span>): קידוד ישויות HTML, קידוד JavaScript, CSS וכתובות.</li>
+            <li>אימות בטוח של קלט HTML לא אמין (<span dir="ltr">Safely validating untrusted HTML input</span>): להעביר אותו דרך מנוע ניקוי, כי רשימה שחורה של תגיות אפשר לעקוף.</li>
+            <li>אבטחת עוגיות (<span dir="ltr">Cookie security</span>): לקשור את עוגיית המושב לכתובת ה-IP של מי שהתחבר. לא עובד כשהתוקף והקורבן מאחורי אותה כתובת.</li>
+            <li>עוגיית <span class="term" data-term="httponly"><span dir="ltr">HttpOnly</span></span>: עוגייה שסקריפטים בצד הלקוח לא יכולים לקרוא. עוזרת, אבל לא מונעת לגמרי גניבת עוגיות ולא התקפות בתוך הדפדפן.</li>
+            <li>ביטול סקריפטים (<span dir="ltr">Disabling scripts</span>), באתרים שעובדים גם בלי JavaScript.</li>
+            <li><span class="term" data-term="csp">מדיניות אבטחת תוכן</span> (<span dir="ltr">Content Security Policy</span>): הדפדפן בודק כל סקריפט מול מדיניות ומריץ רק סקריפטים אמינים, למשל כאלה שמסומנים ב-<span dir="ltr">nonce</span>.</li>
+          </ul>
+        </div>
+        <aside class="callout callout-note">
+          <p>השקפים מלמדים את אותם שלושה סוגים, עם דוגמאות משלהם. ההגנות שבשקף הן שלוש: ניקוי הקלט (קידוד בפלט ואימות קלט), עוגיות <span dir="ltr">HttpOnly</span> ו-<span dir="ltr">CSP</span>. קשירת העוגייה לכתובת IP וביטול סקריפטים מופיעים רק בתשובה שבקובץ, לא בשקפים. במבחן, כתבו קודם את מה שבשקפים. הפרטים בפרקים <a href="50-xss-types.html">סוגי XSS</a> ו-<a href="51-xss-defenses-csp.html">הגנות מפני XSS ו-CSP</a>.</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, שאלה 4 ופתרונה; <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 54–60, 65</p>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>ב-XSS הקוד של התוקף רץ בתוך הדף של האתר עצמו, ולכן מקבל את כל ההרשאות של האתר. מאוחסן: הקוד נשמר בשרת. משתקף: הקוד בבקשה, והשרת מחזיר אותו. מבוסס DOM: השרת לא רואה אותו בכלל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, שאלה 4; <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 51–54, 60</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: ששת המושגים</h2>
+    <p>בחרו ארבעה, וכתבו על כל אחד: לאיזה נושא הוא שייך, מה הוא, ומה הקשר שלו לאבטחת מידע. מאחורי כל כפתור: ההגדרה שבקובץ (באנגלית, כמו שהיא כתובה), ותוספת קצרה מהשקפים.</p>
+
+    <p><strong>1. <span dir="ltr">LFSR</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">type of PRNG, by shifting and xor data</span>.</p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: הצפנה סימטרית, צופני זרם. אוגר הזזה עם משוב לינארי: בכל צעד האוגר זז מקום אחד והביט שבקצה יוצא כפלט, וה-<span dir="ltr">XOR</span> של כמה תאים נבחרים נכנס חזרה לתחילתו. הזרע הוא הערך ההתחלתי של התאים. הקשר לאבטחה: מחולל זול ומהיר בחומרה, אבל כל המערכות שבשקף שנבנו עליו נשברו: <span dir="ltr">CSS</span> של DVD, <span class="term" data-term="a5-1"><span dir="ltr">A5/1</span></span> ו-<span dir="ltr">A5/2</span> של הסלולר, ו-<span dir="ltr">E0</span> של <span dir="ltr">Bluetooth</span>. בפרק <a href="07-lfsr-and-estream.html">LFSR ו-eStream</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 29</p>
+      </div>
+    </div>
+
+    <p><strong>2. <span dir="ltr">CTR mode</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">mode of block cipher which encrypts a running counter</span>.</p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: צופני בלוקים, אופני הפעלה. במצב מונה <span dir="ltr">c[i] = m[i] ⊕ F(k, IV + i)</span>: מצפינים מונה רץ ועושים <span dir="ltr">XOR</span> עם ההודעה, כך שצופן הבלוקים הופך לצופן זרם. הקשר לאבטחה: כל בלוק מקבל ערך מונה אחר, ולכן בלוקים גלויים זהים לא נותנים בלוקים מוצפנים זהים כמו ב-<span dir="ltr">ECB</span>; אסור שערך מונה יחזור באותו מפתח. יתרון לפי השקף: אפשר להצפין את כל הבלוקים במקביל. בפרקים <a href="13-ecb-and-det-ctr.html">ECB ומצב מונה</a> ו-<a href="15-nonce-cbc-ctr-gcm.html">אופני הפעלה עם nonce</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 37, 49–50</p>
+      </div>
+    </div>
+
+    <p><strong>3. <span dir="ltr">MAC (message authentication code)</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">symmetric cipher based authentication of a message</span>.</p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: שלמות ואימות. <span class="term" data-term="mac"><span dir="ltr">MAC</span></span> הוא זוג אלגוריתמים: <span dir="ltr">S(k, m)</span> מייצר תג, ו-<span dir="ltr">V(k, m, t)</span> אומר "כן" או "לא". שני הצדדים חולקים את אותו מפתח סודי. הקשר לאבטחה: מגן על שלמות ועל אותנטיות, גם בלי סודיות. בניגוד לסכום ביקורת כמו <span dir="ltr">CRC</span>, תוקף בלי המפתח לא יכול לחשב תג חדש להודעה ששינה. בפרק <a href="25-mac-definition.html">הגדרת MAC</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 20–22, 25–26</p>
+      </div>
+    </div>
+
+    <p><strong>4. <span dir="ltr">promiscuous mode</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a mode of the MAC allowing packages to enter the CPU even though it is not their MAC address.</span></p>
+        <aside class="callout callout-warn">
+          <p>"<span dir="ltr">a mode of the MAC</span>" מתכוון לכרטיס הרשת, לא לכתובת ה-MAC, ו-"<span dir="ltr">packages</span>" הן חבילות, או ליתר דיוק מסגרות (<span dir="ltr">frames</span>).</p>
+        </aside>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: תקיפות רשת, שכבת הקו. <span class="term" data-term="promiscuous-mode">מצב מתירני</span> הוא מצב של כרטיס הרשת שבו הוא מעביר למחשב גם מסגרות שלא נשלחו לכתובת ה-MAC שלו. הקשר לאבטחה: כך מאזינים לתעבורה של אחרים ברשת מקומית. הוא לא שולח ולא משנה כלום, ולכן הוא כלי של מאזין ולא של אדם שבתווך. בפרק <a href="34-link-layer-attacks.html">תקיפות בשכבת הקו</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 13–15</p>
+      </div>
+    </div>
+
+    <p><strong>5. <span dir="ltr">NAT</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">Network address translation from private to public IP serves as a firewall</span>.</p>
+        <aside class="callout callout-warn">
+          <p>"<span dir="ltr">serves as a firewall</span>" חזק ממה שהשקפים אומרים. לפי השקפים <span dir="ltr">NAT</span> "משפר את האבטחה" כי הוא מסתיר את הרשת, ולא שהוא חומת אש. חומת אש היא נושא נפרד, ביחידת מנגנוני ההגנה.</p>
+        </aside>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: רשת. <span class="term" data-term="nat">תרגום כתובות</span>: קופסה שמחזיקה טבלת תרגום בין כתובת פרטית ופורט לבין פורט על הכתובת הציבורית שלה, וכך רשת שלמה יוצאת לאינטרנט מכתובת אחת. הקשר לאבטחה: מבחוץ רואים כתובת אחת בלבד, ולכן קשה לכוון התקפה אל מכשיר מסוים מאחורי הקופסה. בפרק <a href="37-nat.html">תרגום כתובות (NAT)</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 39–45</p>
+      </div>
+    </div>
+
+    <p><strong>6. <span dir="ltr">Canaries</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a sort of defense against stack overflow attacks.</span></p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: קוד מאובטח. <span class="term" data-term="stack-canary">קנרית</span> היא ערך ידוע שהקומפיילר שם בין החוצץ לכתובת החזרה, ובודק אותו ממש לפני שהפונקציה חוזרת. הקשר לאבטחה: היא לא מונעת את הגלישה, אבל גלישה שהגיעה לכתובת החזרה דרסה גם את הקנרית, ולכן מתגלה והתוכנית נעצרת. החולשה שלה: היא בטוחה רק כל עוד הערך שלה סודי. בפרק <a href="64-stack-canary-safe-stack.html">קנרית מחסנית ומחסנית בטוחה</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 44–51</p>
+      </div>
+    </div>
+
+    <aside class="callout callout-key">
+      <p>הגדרה של שורה אחת, כמו בקובץ, לא מספיקה ל-10 נקודות. השאלה מבקשת שלושה דברים: הנושא, מה המושג, והקשר שלו לאבטחה. תשובה טובה עונה על שלושתם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-b.docx</span>, חלק ב׳</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בצופן זרם, הטקסט הגלוי הוא <span dir="ltr">1011</span> וזרם המפתח מה-PRNG הוא <span dir="ltr">0110</span>. מה הטקסט המוצפן?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. XOR ביט אחרי ביט: 1⊕0=1, 0⊕1=1, 1⊕1=0, 1⊕0=1. ו-1101 ⊕ 0110 מחזיר את 1011.">1101</button></li>
+        <li><button data-feedback="לא. זה AND ביט אחרי ביט, לא XOR.">0010</button></li>
+        <li><button data-feedback="לא. זה OR ביט אחרי ביט; ב-XOR שני ביטים של 1 נותנים 0.">1111</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן מוריד מהסבב של צופן הבלוקים את שכבת ה-<span dir="ltr">SBOX</span>, ומשאיר רק <span dir="ltr">XOR</span> עם מפתח הסבב ותמורה של הביטים. מה הצופן מאבד?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ה-SBOX היא השכבה הלא לינארית, והיא שנותנת בלבול. בלעדיה כל הסבב לינארי, והקשר בין המפתח לטקסט המוצפן נשאר פשוט, גם אחרי הרבה סבבים.">את הבלבול: בלי החלק הלא לינארי, הקשר בין המפתח לטקסט המוצפן נשאר פשוט</button></li>
+        <li><button data-feedback="לא. הפיזור מגיע מהתמורה של הביטים, והיא נשארה. מה שחסר הוא החלק הלא לינארי.">את הפיזור: ביט אחד כבר לא ישפיע על הרבה ביטים</button></li>
+        <li><button data-feedback="לא. XOR עם מפתח הסבב ותמורה הם פעולות הפיכות, ולכן אפשר עדיין לפענח. הבעיה היא ביטחון, לא הפיכות.">את היכולת לפענח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">גודל הבלוק הוא 16 בתים, וההודעה באורך 13 בתים. לפי כלל הריפוד שבשקף, מה מוסיפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ערך הבתים הוא מספר הבתים החסרים, לא אפס.">שלושה בתים של 00</button></li>
+        <li><button data-correct="true" data-feedback="נכון. חסרים 3 בתים, ולכן מוסיפים 3 בתים שערך כל אחד מהם 3.">שלושה בתים של 03</button></li>
+        <li><button data-feedback="לא. בלוק דמה שלם מוסיפים רק כשההודעה כבר מתחלקת בדיוק לבלוקים.">בלוק שלם של 16 בתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מצפינים באותו מפתח טבלה ארוכה שבה הרבה שורות זהות, כל שורה בגודל בלוק אחד. מה רואה מאזין אם ההצפנה ב-<span dir="ltr">ECB</span>, ומה אם היא במצב מונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ב-ECB כל בלוק מוצפן לבד, ולכן בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים. במצב מונה כל בלוק עובר XOR עם ערך מונה אחר, ולכן גם בלוקים זהים יוצאים שונים.">ב-<span dir="ltr">ECB</span> הוא רואה אילו שורות זהות; במצב מונה לא</button></li>
+        <li><button data-feedback="לא. אותו מפתח לא מספיק כדי שמצב מונה יחשוף חזרות: הוא מוסיף לכל בלוק ערך מונה אחר.">בשני האופנים הוא רואה אילו שורות זהות</button></li>
+        <li><button data-feedback="לא. ב-ECB בדיוק אין שום ערך שמשתנה בין בלוקים, ולכן התבנית של הטבלה נשארת גלויה.">בשני האופנים הוא לא רואה כלום, כי AES בטוח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף ברשת אלחוטית מעביר את הכרטיס שלו למצב מתירני. מה הוא השיג?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מצב מתירני לא שולח שום דבר, ולכן לא מסיט תעבורה. בשביל זה צריך למשל הרעלת ARP.">הוא הפך לאדם שבתווך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הכרטיס מקבל גם מסגרות שלא נשלחו אליו. זו האזנה: פגיעה בסודיות, בלי יכולת לשנות.">הוא יכול להאזין למסגרות של אחרים</button></li>
+        <li><button data-feedback="לא. מניעת שירות דורשת לשלוח הרבה תעבורה; מצב מתירני רק מקבל.">הוא יכול לבצע מניעת שירות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף הרעיל את ה-DNS, והקורבן מגיע לשרת של התוקף כשהוא מנסה להיכנס לבנק ב-HTTPS. מה אמור לעצור אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לתוקף אין תעודה חתומה על שם הבנק שמתאמתת בשרשרת עד רשות שורש שהדפדפן סומך עליה, ולכן הדפדפן אמור לדחות אותו.">בדיקת התעודה ושרשרת האמון בדפדפן</button></li>
+        <li><button data-feedback="לא. ההצפנה תעבוד מצוין, רק מול התוקף. הבעיה היא לא אם מצפינים, אלא עם מי.">ההצפנה הסימטרית של החיבור</button></li>
+        <li><button data-feedback="לא. NAT מסתיר את הרשת הפנימית; הוא לא בודק את זהות השרת שאליו פונים.">ה-NAT של הרשת הביתית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באתר יש קוד JavaScript שלוקח חלק מהכתובת וכותב אותו לתוך הדף. השרת מקודד היטב כל פלט שהוא שולח. האם זה מגן על האתר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. קידוד בשרת מגן רק על מה שהשרת כותב לדף. כאן הנתון לא עובר דרך הקוד של השרת בכלל.">כן, כי כל פלט עובר קידוד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה XSS מבוסס DOM: קוד צד הלקוח הוא שכותב את הנתון לדף, והשרת לא רואה ולא משנה כלום. ההגנה צריכה להיות בקוד הלקוח עצמו (או CSP).">לא, כי הנתון נכתב לדף בצד הלקוח, והשרת לא נוגע בו</button></li>
+        <li><button data-feedback="לא. ב-XSS מאוחסן הקוד נשמר בשרת, ושם קידוד בפלט כן היה עוזר. כאן הנתון מגיע מהכתובת וחי רק בדפדפן.">לא, כי זה XSS מאוחסן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר הגדיר את עוגיית המושב כ-<span dir="ltr">HttpOnly</span>, ובכל זאת יש בו XSS. מה עדיין אפשרי לתוקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה בדיוק מה ש-HttpOnly חוסם: סקריפט לא יכול לקרוא את העוגייה.">לקרוא את עוגיית המושב ולשלוח אותה לשרת שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. HttpOnly מגן רק על העוגייה. הסקריפט עדיין רץ, ויכול לרשום הקשות או לשנות את הדף לפישינג.">לרשום הקשות או להציג טופס מזויף בדף</button></li>
+        <li><button data-feedback="לא. HttpOnly לא משפיע על הרצת הסקריפט. כדי למנוע הרצה צריך ניקוי קלט או CSP.">שום דבר, HttpOnly מונע XSS</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

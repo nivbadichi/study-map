@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הגנות מפני XSS ומדיניות אבטחת תוכן (CSP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="51-xss-defenses-csp">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שלוש שכבות הגנה</h2>
+    <p>
+      <a href="50-xss-types.html">בפרק הקודם</a> ראינו שכל סוגי ה-<span class="term" data-term="xss">XSS</span> מתחילים באותו מקום: נתון שהגיע ממשתמש נכנס לדף ומתפרש כקוד.
+      אז איך מגינים? שקף ההגנות (<span dir="ltr">mitigation</span>) מונה שלוש:
+    </p>
+    <ol>
+      <li><strong><span class="term" data-term="sanitizing">ניקוי קלט</span> (<span dir="ltr">Sanitizing</span>)</strong>: לטפל בנתון של המשתמש כך שלא יוכל להפוך לקוד. בשקף זה מודגש.</li>
+      <li><strong>עוגיות <span class="term" data-term="httponly">HttpOnly</span></strong> (<span dir="ltr">HTTP only cookies</span>): גם אם קוד זר רץ, שלא יוכל לקרוא את העוגייה.</li>
+      <li><strong><span class="term" data-term="csp">מדיניות אבטחת תוכן</span></strong> (<span dir="ltr">Content Security Policy, CSP</span>): הדפדפן עצמו מסרב להריץ קוד שלא הגיע ממקור מורשה.</li>
+    </ol>
+    <p>
+      הפרק עובר על השלוש לפי הסדר. קודם נראה למה "לנקות" קלט קשה יותר ממה שנשמע, ואיך השקפים מציעים לעשות את זה נכון: <strong>קידוד בפלט</strong> ו<strong>אימות בקלט</strong>.
+    </p>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול 2024, מועד ב׳ (שאלה 4), בחלק השני של שאלת ה-XSS: "מהן הדרכים השונות להתגוננות מפניה?" וגם ברשימת שאלות התרגול (שאלה 6: "מהי התקפת ה-XSS ומהן הדרכים להתגוננות מפניה?"). בפתרון שבקובץ המבחן מופיעים, בין השאר, קידוד פלט לפי הקשר (<span dir="ltr">Contextual output encoding</span>), אימות קלט, עוגיות <span dir="ltr">Http-only</span> ו-<span dir="ltr">CSP</span>, כלומר בדיוק הנושאים של הפרק הזה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שלוש ההגנות מהשקף: ניקוי הקלט (קידוד ואימות), עוגיות <span dir="ltr">HttpOnly</span> ו-<span dir="ltr">CSP</span>. הראשונה מונעת את ההזרקה, השתיים האחרות מצמצמות את הנזק אם היא בכל זאת קרתה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 60, 65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. למה לנקות קלט קשה</h2>
+    <p>
+      הרעיון הראשון שעולה בראש: לעבור על הקלט ולמחוק ממנו את מה שמסוכן. השקפים מראים, צעד אחר צעד, איך כל ניסיון כזה נופל:
+    </p>
+    <table>
+      <thead><tr><th>מה המגן מנסה</th><th>איך התוקף עוקף (לפי השקף, במילים)</th></tr></thead>
+      <tbody>
+        <tr><td>למחוק מהקלט כל מופע של <span dir="ltr">"&lt;script"</span></td><td>מסתיר את המילה בתוך עצמה. אחרי שהמסנן מוחק את המופע הפנימי, החלקים שנשארו מתחברים לתגית שלמה, "שוב מההתחלה".</td></tr>
+        <tr><td>למחוק את המילה <span dir="ltr">alert</span></td><td>בונה את המילה משני חלקים בזמן ריצה ומריץ את המחרוזת כקוד עם <span dir="ltr">eval</span>.</td></tr>
+        <tr><td>לאסור <span dir="ltr">eval</span></td><td>משתמש ב-<span dir="ltr">Function</span>: מגדיר פונקציה שקוד המקור שלה הוא המחרוזת ומריץ אותה מיד, "כמו <span dir="ltr">eval</span>".</td></tr>
+        <tr><td>לאסור מחרוזות</td><td>בונה את אותה מחרוזת מהקודים המספריים של התווים, עם <span dir="ltr">String.fromCharCode</span>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      השקף מסכם: אפשר להמשיך להילחם גם בזה, "אבל הבנתם את הרעיון: לנקות קוד זה קשה". הסיבה, לפי השקף, היא ש-<span dir="ltr">JavaScript</span> גמישה ודינמית מספיק כדי להריץ מחרוזת כקוד.
+      למגן יש רשימה סגורה של דברים שהוא מוחק; לתוקף יש אינסוף דרכים לכתוב את אותו הקוד.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקפים כתוב <span dir="ltr">"Sanatizing"</span>; המילה הנכונה היא <span dir="ltr">Sanitizing</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מסנן שמחפש ומוחק "דברים רעים" תמיד מפסיד: יש יותר מדי דרכים לכתוב אותו קוד. לכן ההגנות הבאות לא מנסות לזהות קוד רע, אלא לוודא שהקלט לעולם לא יתפרש כקוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 60–62</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. קידוד בפלט, לפי ההקשר</h2>
+    <p>
+      במקום למחוק, <span class="term" data-term="output-encoding">מקודדים</span> (<span dir="ltr">Encode data on output</span>): ממירים את התווים המיוחדים לצורה שהדפדפן מציג כטקסט ולא מפרש כקוד.
+      לפי השקף, את הקידוד עושים <strong>ממש לפני</strong> שכותבים לדף נתון שהמשתמש שולט בו, כי <strong>ההקשר</strong> שאליו כותבים קובע איזה קידוד צריך.
+      ערך בתוך מחרוזת <span dir="ltr">JavaScript</span> דורש קידוד אחר מערך בתוך <span dir="ltr">HTML</span>.
+    </p>
+    <table>
+      <thead><tr><th>ההקשר</th><th>מה עושים (לפי השקף)</th><th>&lt;</th><th>&gt;</th></tr></thead>
+      <tbody>
+        <tr><td>תוכן <span dir="ltr">HTML</span></td><td>ממירים ערכים שאינם ברשימה המותרת לישויות <span dir="ltr">HTML</span> (<span dir="ltr">HTML entities</span>)</td><td dir="ltr">&amp;lt;</td><td dir="ltr">&amp;gt;</td></tr>
+        <tr><td>מחרוזת <span dir="ltr">JavaScript</span></td><td>תווים שאינם אותיות או ספרות עוברים <span dir="ltr">Unicode-escape</span></td><td dir="ltr"><</td><td dir="ltr">></td></tr>
+      </tbody>
+    </table>
+    <p>
+      לפעמים צריך כמה שכבות קידוד, ובסדר הנכון. הדוגמה בשקף: קלט של משתמש שנכנס לתוך מטפל אירוע (<span dir="ltr">event handler</span>), כמו <span dir="ltr">onclick</span>.
+      הוא נמצא גם בהקשר של <span dir="ltr">JavaScript</span> (מחרוזת בתוך הקוד של המטפל) וגם בהקשר של <span dir="ltr">HTML</span> (ערך של מאפיין בתגית). לכן קודם עושים <span dir="ltr">Unicode-escape</span>, ואחר כך מקודדים ל-<span dir="ltr">HTML</span>:
+    </p>
+<pre><code>&lt;a href="#" onclick="x='This string needs two layers of escaping'"&gt;test&lt;/a&gt;</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/51-xss-defenses-csp/encode-output.png" alt="שקף Encode data on output: מקודדים ממש לפני שכותבים לדף נתון שהמשתמש שולט בו, כי ההקשר קובע את סוג הקידוד; בהקשר HTML התו &lt; הופך ל-&amp;lt; והתו &gt; ל-&amp;gt;; במחרוזת JavaScript התו &lt; הופך ל-< והתו &gt; ל->; בתוך event handler צריך שתי שכבות: קודם Unicode-escape ואחר כך קידוד HTML" loading="lazy">
+      <figcaption>קידוד בפלט לפי ההקשר · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 63</figcaption>
+    </figure>
+    <p>
+      <strong>דוגמה קטנה שלנו:</strong> משתמש נרשם בשם <span dir="ltr">&lt;b&gt;Dan&lt;/b&gt;</span>, והאתר מציג את השם בתוך <span dir="ltr">HTML</span>.
+      בלי קידוד, הדפדפן רואה תגית ומציג "Dan" מודגש: הקלט שינה את מבנה הדף. עם קידוד, הדף מקבל <span dir="ltr">&amp;lt;b&amp;gt;Dan&amp;lt;/b&amp;gt;</span>, והמשתמשים רואים על המסך את הטקסט המדויק שהוקלד, עם הסוגריים. אותו עיקרון מנטרל כל תגית אחרת.
+    </p>
+    <aside class="callout callout-key">
+      <p>מקודדים ברגע הכתיבה לדף, ולפי ההקשר: ב-<span dir="ltr">HTML</span> לישויות (<span dir="ltr">&amp;lt; &amp;gt;</span>), במחרוזת <span dir="ltr">JavaScript</span> ל-<span dir="ltr">< ></span>, ובמטפל אירוע שתי שכבות: קודם <span dir="ltr">Unicode</span>, אחר כך <span dir="ltr">HTML</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 63</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. אימות קלט ברגע שהוא מגיע</h2>
+    <p>
+      לפי השקף, הקידוד הוא כנראה קו ההגנה החשוב ביותר מפני XSS, אבל הוא לא מספיק בכל הקשר. לכן גם <span class="term" data-term="input-validation">מאמתים את הקלט</span> (<span dir="ltr">Validate input on arrival</span>),
+      בצורה הכי קפדנית שאפשר, ברגע שהוא מתקבל לראשונה מהמשתמש. הדוגמאות בשקף:
+    </p>
+    <ul>
+      <li>משתמש שולח כתובת (<span dir="ltr">URL</span>) שתוחזר בתשובות: לוודא שהיא מתחילה בפרוטוקול בטוח, כמו <span dir="ltr">HTTP</span> או <span dir="ltr">HTTPS</span>. אחרת מישהו ינצל את האתר עם פרוטוקול מזיק כמו <span dir="ltr">javascript</span> או <span dir="ltr">data</span>.</li>
+      <li>ערך שאמור להיות מספרי: לוודא שהוא באמת מכיל מספר שלם.</li>
+      <li>לוודא שהקלט מכיל רק את קבוצת התווים הצפויה.</li>
+    </ul>
+    <p>
+      והכלל החשוב: אימות טוב <strong>חוסם</strong> קלט לא תקין. הדרך האחרת, לנסות "לתקן" קלט לא תקין עד שיהיה תקין, מועדת יותר לטעויות, וכדאי להימנע ממנה איפה שאפשר.
+      זה אותו לקח מהבלוק על הניקוי: מי שמתקן קלט נכנס למשחק החתול והעכבר שהשקפים הראו.
+    </p>
+    <aside class="callout callout-key">
+      <p>מאמתים מוקדם, ברגע שהקלט מגיע, ובודקים שהוא נראה בדיוק כמו שמצפים (פרוטוקול בטוח, מספר שלם, תווים מותרים). קלט לא תקין חוסמים, לא מתקנים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 64</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. עוגיות HttpOnly: להגביל את הנזק</h2>
+    <p>
+      ההגנה השנייה ברשימה לא מונעת את ההזרקה. היא מניחה שהקוד של התוקף כבר רץ, ושואלת: מה הוא יכול לקחת?
+      <span class="term" data-term="cookie">עוגייה</span> עם הדגל <span dir="ltr">HttpOnly</span> נשלחת רק בבקשות <span dir="ltr">HTTP</span>, ואין אליה גישה מממשקים אחרים, כמו <span dir="ltr">JavaScript</span>.
+      (את הדגלים של העוגייה ראינו <a href="48-cookies.html">בפרק על העוגיות</a>.) בשקף על מבנה העוגייה: סקריפטים לא יכולים לקרוא אותה, ו-<span dir="ltr">alert(document.cookie)</span> נכשל.
+    </p>
+    <p>
+      זוכרים את צעד 4 בתרשים ה-XSS? הסקריפט קרא את <span dir="ltr">document.cookie</span> ושלח אותה לשרת של התוקף. עם <span dir="ltr">HttpOnly</span> הקריאה הזו לא מחזירה את העוגייה, ומזהה ה<span class="term" data-term="session">מושב</span> לא דולף.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף על מבנה העוגייה כתוב ש-<span dir="ltr">HttpOnly</span> <span dir="ltr">"Prevents XSS attacks!"</span>, אבל הוא מונע רק אחת משלוש ההשלכות: את גניבת העוגייה. רישום הקשות ופישינג (שתי ההשלכות האחרות בשקף של XSS) לא צריכים לקרוא את העוגייה, ולכן <span dir="ltr">HttpOnly</span> לא עוצר אותם.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>"<span dir="ltr">HTTP only cookies</span>" מופיע ברשימת המושגים של שאלות התרגול. כדאי לדעת להסביר מה הדגל עושה, ממה הוא מגן ומה הוא לא עוצר.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">HttpOnly</span> מסתיר את העוגייה מ-<span dir="ltr">JavaScript</span>. כך XSS לא יכולה לגנוב את מזהה המושב, אבל היא עדיין יכולה לרשום הקשות ולשנות את הדף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 35, 48, 52, 60</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מדיניות אבטחת תוכן (CSP)</h2>
+    <p>
+      לפי השקף, <span dir="ltr">CSP</span> היא שכבת אבטחה נוספת שעוזרת לזהות ולצמצם סוגים מסוימים של מתקפות, כולל XSS ומתקפות הזרקת נתונים.
+      האתר שולח אותה כ<strong>כותרת <span dir="ltr">HTTP</span></strong> (<span dir="ltr">HTTP Header</span>), והדפדפן אוכף אותה: הוא טוען ומריץ רק תוכן ממקורות שהמדיניות מתירה.
+    </p>
+    <p>הדוגמה הראשונה בשקף: מנהל אתר רוצה שכל התוכן יגיע רק מהמקור של האתר עצמו (וזה <strong>לא</strong> כולל תת-דומיינים):</p>
+<pre><code>Content-Security-Policy: default-src 'self'</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/51-xss-defenses-csp/csp-header.png" alt="שקף Content Security Policy (CSP): שכבת אבטחה נוספת שעוזרת לזהות ולצמצם מתקפות כמו XSS והזרקת נתונים, נשלחת ככותרת HTTP; דוגמה: מנהל אתר שרוצה שכל התוכן יגיע מהמקור של האתר עצמו, לא כולל תת-דומיינים, שולח Content-Security-Policy: default-src 'self'" loading="lazy">
+      <figcaption><span dir="ltr">CSP</span> נשלחת ככותרת <span dir="ltr">HTTP</span> · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 66</figcaption>
+    </figure>
+    <p>השקף הבא אומר מה מדיניות חייבת לכלול כדי שתעזור:</p>
+    <ul>
+      <li>הנחיה <span class="term" data-term="default-src"><span dir="ltr">default-src</span></span> או <span dir="ltr">script-src</span>, כדי <strong>למנוע הרצה של סקריפטים מוטמעים</strong> (<span dir="ltr">inline scripts</span>) <strong>ולחסום את <span dir="ltr">eval()</span></strong>.</li>
+      <li>הנחיה <span dir="ltr">default-src</span> או <span dir="ltr">style-src</span>, כדי למנוע עיצוב מוטמע מאלמנט <span dir="ltr">&lt;style&gt;</span> או ממאפיין <span dir="ltr">style</span>.</li>
+    </ul>
+    <p>
+      למה זה עוצר XSS? חשבו על מה שראינו: בכל ההדגמות התוקף הכניס קוד <strong>לתוך הדף עצמו</strong>, תגית סקריפט או מאפיין שמריץ קוד. זה בדיוק "סקריפט מוטמע".
+      כשהמדיניות אוסרת סקריפטים מוטמעים, הדפדפן מסרב להריץ אותם, גם אם ההזרקה הצליחה. וחסימת <span dir="ltr">eval()</span> סוגרת גם את הדרך להריץ מחרוזת כקוד, שראינו בבלוק על הניקוי.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">CSP</span> היא כותרת <span dir="ltr">HTTP</span> שאומרת לדפדפן מאיפה מותר לטעון תוכן. עם <span dir="ltr">default-src</span> או <span dir="ltr">script-src</span> הדפדפן לא מריץ סקריפטים מוטמעים ולא <span dir="ltr">eval()</span>, ולכן קוד שהוזרק לדף לא רץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 65–67</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. ארבע מדיניות לדוגמה</h2>
+    <p>השקפים מביאים ארבע דוגמאות. כדאי לקרוא כל אחת ולנסות להגיד מה מותר לפני שמסתכלים על העמודה השמאלית:</p>
+    <table>
+      <thead><tr><th>#</th><th>מה מנהל האתר רוצה</th><th>הכותרת</th><th>מה יוצא</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td><td>כל התוכן רק מהמקור של האתר עצמו</td>
+          <td dir="ltr">default-src 'self'</td>
+          <td>רק מאותו מקור. תת-דומיינים לא כלולים.</td>
+        </tr>
+        <tr>
+          <td>2</td><td>תוכן מדומיין אמין ומכל תת-הדומיינים שלו (לא חייב להיות הדומיין שעליו מוגדרת המדיניות)</td>
+          <td dir="ltr">default-src 'self' *.trusted.com</td>
+          <td>מהאתר עצמו, ומ-<span dir="ltr">trusted.com</span> ותת-הדומיינים שלו.</td>
+        </tr>
+        <tr>
+          <td>3</td><td>משתמשים יכולים לשלב תמונות מכל מקור, מדיה (אודיו, וידאו) רק מספקים אמינים, וסקריפטים רק משרת אחד של קוד אמין</td>
+          <td dir="ltr">default-src 'self'; img-src *; media-src media1.com media2.com; script-src userscripts.example.com</td>
+          <td>ברירת המחדל: רק מהאתר עצמו. תמונות מכל מקום (התו <span dir="ltr">*</span>). מדיה רק מ-<span dir="ltr">media1.com</span> ו-<span dir="ltr">media2.com</span>, <strong>לא</strong> מתת-הדומיינים שלהם. סקריפטים רק מ-<span dir="ltr">userscripts.example.com</span>.</td>
+        </tr>
+        <tr>
+          <td>4</td><td>אתר בנקאות מקוונת רוצה שכל התוכן ייטען ב-<span dir="ltr">TLS</span>, כדי שתוקף לא יוכל לצותת לבקשות</td>
+          <td dir="ltr">default-src https://onlinebanking.jumbobank.com</td>
+          <td>רק מסמכים שנטענים ב-<span dir="ltr">HTTPS</span>, ורק מהמקור היחיד <span dir="ltr">onlinebanking.jumbobank.com</span>.</td>
+        </tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/51-xss-defenses-csp/csp-example3.png" alt="שקף Example #3: מנהל אתר רוצה לאפשר תמונות מכל מקור, מדיה רק מספקים אמינים וסקריפטים רק משרת אחד; הכותרת Content-Security-Policy: default-src 'self'; img-src *; media-src media1.com media2.com; script-src userscripts.example.com; תמונות מכל מקום, מדיה רק מ-media1.com ו-media2.com ולא מתת-הדומיינים שלהם, סקריפטים רק מ-userscripts.example.com" loading="lazy">
+      <figcaption>דוגמה 3: הנחיה נפרדת לכל סוג תוכן · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 69</figcaption>
+    </figure>
+    <p>
+      שימו לב לדוגמה 3: <span dir="ltr">default-src</span> הוא ברירת המחדל, וכל הנחיה ספציפית (<span dir="ltr">img-src</span>, <span dir="ltr">media-src</span>, <span dir="ltr">script-src</span>) מחליפה אותו לסוג התוכן שלה.
+      בגלל זה בדוגמה 3 סקריפטים מותרים <strong>רק</strong> מ-<span dir="ltr">userscripts.example.com</span>, ולא מהאתר עצמו, אף ש-<span dir="ltr">'self'</span> מופיע ב-<span dir="ltr">default-src</span>.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="51-csp-policy"></div>
+      <figcaption>בחרו כל אחת מארבע המדיניות שבשקפים ובדקו מה הדף מצליח לטעון. שימו לב למדיניות 3: סקריפט מהאתר עצמו נחסם · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 66, 68–70</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הנחיה ספציפית גוברת על <span dir="ltr">default-src</span> לסוג התוכן שלה. כוכבית (<span dir="ltr">*</span>) מתירה כל מקור; <span dir="ltr">*.trusted.com</span> מתיר תת-דומיינים; שם דומיין לבד (כמו <span dir="ltr">media1.com</span>) לא כולל תת-דומיינים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 66, 68–70</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתחת מוסיפה מסנן שדוחה כל קלט שמופיעה בו המילה <span dir="ltr">script</span>, בכל צירוף של אותיות גדולות וקטנות. לפי הלקח של הפרק, מה צפוי לקרות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו ההנחה שהשקפים מפריכים. בפרק הקודם ראינו שגם מאפיין בתגית יכול להריץ קוד, וכל איסור נוסף נעקף בדרך אחרת לכתוב את אותו הקוד.">האתר מוגן, כי בלי תגית סקריפט אין דרך להריץ קוד בדף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. למסנן יש רשימה סגורה של דברים שהוא מחפש, ולתוקף יש אינסוף דרכים לכתוב את אותו הקוד. לכן הפרק עובר מזיהוי קוד רע לקידוד בפלט, כך שהקלט לעולם לא יתפרש כקוד.">התוקף ימצא דרך אחרת לכתוב קוד שרץ; עדיף לדאוג שהקלט לא יתפרש כקוד בכלל, בקידוד בפלט</button></li>
+        <li><button data-feedback="הוספת עוד מילים לרשימה היא בדיוק משחק החתול והעכבר מהשקפים: בכל שלב התוקף עבר לבנות את אותו הקוד אחרת, עד שהשקף סיכם שלנקות קוד זה קשה.">האתר יהיה מוגן אם יוסיפו לרשימה גם את <span dir="ltr">eval</span> ואת <span dir="ltr">alert</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר שומר את שם העיר של המשתמש. ברגע ההרשמה הוא ממיר בה את <span dir="ltr">&lt;</span> ו-<span dir="ltr">&gt;</span> לישויות <span dir="ltr">HTML</span> ושומר במסד הנתונים. אחר כך הוא מציג את העיר גם בטקסט הדף וגם בתוך מחרוזת בקוד <span dir="ltr">JavaScript</span>. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההמרה לישויות HTML מתאימה רק להקשר אחד. השקף אומר שערך בתוך מחרוזת JavaScript צריך קידוד אחר, Unicode-escape.">אין בעיה: הקידוד כבר נעשה, ותקף בכל מקום שבו הערך מוצג</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השקף אומר לקודד ממש לפני הכתיבה לדף, כי ההקשר קובע את סוג הקידוד. כאן יש שני הקשרים: טקסט HTML צריך ישויות, ומחרוזת JavaScript צריכה Unicode-escape. קידוד אחד בזמן הקלט לא מתאים לשניהם.">הקידוד נעשה מוקדם ובצורה אחת; צריך לקודד ברגע הכתיבה, ולפי ההקשר של כל מקום</button></li>
+        <li><button data-feedback="מחיקת התווים היא ניקוי, והשקפים הראו שהיא נעקפת. וגם אחרי מחיקה הבעיה נשארת: בכל הקשר צריך קידוד משלו.">צריך למחוק את <span dir="ltr">&lt;</span> ו-<span dir="ltr">&gt;</span> במקום לקודד אותם</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קלט של משתמש נכנס לתוך מטפל אירוע (<span dir="ltr">onclick</span>) של כפתור. למה הסדר הוא קודם <span dir="ltr">Unicode-escape</span> ובסוף קידוד <span dir="ltr">HTML</span>, ולא להפך?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הערך הוא מחרוזת JavaScript שיושבת בתוך מאפיין של תגית HTML. הדפדפן קורא קודם את התגית, כלומר את השכבה החיצונית, ורק אחר כך מריץ את הקוד שבתוכה. לכן השכבה שמקודדים אחרונה, החיצונית, היא HTML.">כי הדפדפן קורא קודם את התגית כ-<span dir="ltr">HTML</span>, ורק אחר כך מריץ את מה שבתוכה כ-<span dir="ltr">JavaScript</span>; השכבה החיצונית צריכה להיות <span dir="ltr">HTML</span></button></li>
+        <li><button data-feedback="הסדר לא קשור לחשיבות. הוא נובע מהקינון: מחרוזת JavaScript בתוך מאפיין HTML. מה שהדפדפן פותח ראשון צריך להיות מקודד אחרון.">כי <span dir="ltr">Unicode-escape</span> חשוב יותר, ולכן הוא בא ראשון</button></li>
+        <li><button data-feedback="ערך בתוך מטפל אירוע נמצא בשני הקשרים בבת אחת, ולכן השקף דורש שתי שכבות. כל שכבה לבדה משאירה הקשר אחד בלי הגנה.">הסדר לא משנה, וגם שכבה אחת מספיקה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בטופס יש שדה "גיל". משתמש שולח בו ערך שיש בו גם ספרות וגם אותיות. מה הטיפול שמתאים לשקף על אימות קלט?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה ניסיון לתקן קלט לא תקין. השקף אומר שתיקון מועד יותר לטעויות, וכדאי להימנע ממנו; אימות טוב חוסם.">להוריד מהערך את האותיות ולשמור את הספרות שנשארו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מאמתים ברגע שהקלט מגיע, בודקים שהוא נראה בדיוק כמו שמצפים (כאן מספר שלם), וקלט לא תקין חוסמים ולא מתקנים.">לבדוק מיד שהערך הוא מספר שלם, ולדחות אותו כי הוא לא</button></li>
+        <li><button data-feedback="דחיית הבדיקה לרגע ההצגה מפספסת את העיקרון: אימות נעשה מוקדם, בכניסה. קידוד בפלט הוא שכבה נוספת, לא תחליף לאימות.">לשמור את הערך כמו שהוא, ולקודד אותו רק כשמציגים אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות מגלה XSS מאוחסן באתר ואומר: "הפעלנו <span dir="ltr">HttpOnly</span> על כל העוגיות, אז התיקון יכול לחכות". מה הבעיה בטיעון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="דווקא יש ל-HttpOnly תפקיד: הוא מסתיר את העוגייה מ-JavaScript, ולכן מזהה המושב לא דולף. הבעיה בטיעון היא במה שהדגל לא עוצר.">הדגל לא עושה כלום מול XSS, ולכן הוא לא רלוונטי לטיעון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. HttpOnly רק מגביל את הנזק: הוא מונע את גניבת העוגייה, אבל לא את ההזרקה. הקוד של התוקף עדיין רץ בדף, יכול לרשום הקשות ולשנות את הדף, למשל להציג טופס כניסה מזויף.">הקוד של התוקף עדיין רץ בדף: הוא לא יקרא את העוגייה, אבל יכול לרשום הקשות ולשנות את הדף</button></li>
+        <li><button data-feedback="עוגיית HttpOnly כן נשלחת בבקשות HTTP; היא רק מוסתרת מממשקים אחרים כמו JavaScript. הבעיה היא שהקוד המוזרק יכול לעשות דברים שלא דורשים את העוגייה.">הבעיה היא ש-<span dir="ltr">HttpOnly</span> מונע מהעוגייה להישלח לשרת, והאתר יפסיק לעבוד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באתר יש תפריט שעובד בעזרת סקריפט שכתוב ישירות בתוך הדף. מוסיפים כותרת <span dir="ltr">Content-Security-Policy: default-src 'self'</span>, והתפריט מפסיק לעבוד. למה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="'self' כן מתיר את המקור של האתר עצמו. הבעיה היא לא המקור אלא הצורה: הסקריפט מוטמע בדף.">כי <span dir="ltr">'self'</span> חוסם גם קבצים מהאתר עצמו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, default-src או script-src מונעים הרצה של סקריפטים מוטמעים. הדפדפן לא יודע להבחין בין סקריפט מוטמע של האתר לבין סקריפט שתוקף הזריק, ולכן חוסם את שניהם. את קוד התפריט צריך להעביר לקובץ שנטען ממקור מותר.">כי המדיניות אוסרת סקריפטים מוטמעים, גם את אלה של האתר עצמו; את הקוד צריך להעביר לקובץ ממקור מותר</button></li>
+        <li><button data-feedback="CSP היא כותרת HTTP שהדפדפן אוכף. היא לא משנה ולא מוחקת את תוכן הדף; היא רק קובעת מה הדפדפן מוכן להריץ.">כי השרת מוחק מהדף כל קוד כשהוא שולח את הכותרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר שולח <span dir="ltr">Content-Security-Policy: default-src 'self'; script-src cdn.good.com</span>. הדף טוען קובץ סקריפט מהאתר עצמו וגם קובץ עיצוב מהאתר עצמו. מה ייטען?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="'self' ב-default-src חל רק על סוגי תוכן שאין להם הנחיה משלהם. לסקריפטים יש כאן script-src, והיא מחליפה את ברירת המחדל.">שניהם, כי <span dir="ltr">'self'</span> מופיע ב-<span dir="ltr">default-src</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. script-src מחליפה את default-src לסקריפטים, ומתירה רק את cdn.good.com, כמו בדוגמה 3. לעיצוב אין הנחיה משלו, ולכן הוא נופל ל-default-src 'self' ונטען.">רק קובץ העיצוב; הסקריפט נחסם כי <span dir="ltr">script-src</span> מתירה רק את <span dir="ltr">cdn.good.com</span></button></li>
+        <li><button data-feedback="default-src הוא ברירת המחדל לכל סוג תוכן שאין לו הנחיה משלו, כולל עיצוב. כאן הוא מתיר את האתר עצמו.">רק הסקריפט, כי לעיצוב אין הנחיה במדיניות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל אתר רוצה שתמונות ייטענו מהאתר עצמו ומכל תת-דומיין של <span dir="ltr">pics.net</span>, ומשום מקום אחר. איזו הנחיה עושה את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שם דומיין לבד, כמו media1.com בדוגמה 3, לא כולל תת-דומיינים. כך תמונות מתת-דומיין של pics.net ייחסמו, וגם האתר עצמו לא מופיע בהנחיה.">
+          <span dir="ltr">img-src pics.net</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. 'self' מתיר את האתר עצמו, והכוכבית בתחילת השם מתירה את תת-הדומיינים, כמו *.trusted.com בדוגמה 2.">
+          <span dir="ltr">img-src 'self' *.pics.net</span></button></li>
+        <li><button data-feedback="כוכבית לבד מתירה כל מקור, כמו img-src * בדוגמה 3. זה הרבה יותר ממה שהמנהל ביקש.">
+          <span dir="ltr">img-src *</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/51-csp-policy.js" defer></script>
+</body>
+</html>

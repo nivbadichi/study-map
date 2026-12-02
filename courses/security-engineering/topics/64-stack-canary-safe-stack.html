@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קנרית מחסנית ומחסנית בטוחה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="64-stack-canary-safe-stack">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לשים שומר לפני כתובת החזרה</h2>
+    <p>
+      בפרקים הקודמים ראינו את הבעיה: <span class="term" data-term="buffer-overflow">גלישת חוצץ</span> (<span dir="ltr">Buffer Overflow</span>)
+      במחסנית. קלט ארוך מדי ממלא את החוצץ, ממשיך הלאה, ובסוף דורס את
+      <span class="term" data-term="return-address">כתובת החזרה</span> (<span dir="ltr">Return Address</span>).
+      כשהפונקציה חוזרת, המעבד קופץ לאן שהתוקף כתב.
+    </p>
+    <p>
+      בפרק הקודם ראינו גם שתיקון באג אחד אחרי השני לא מספיק. עדיף הגנה שסוגרת מחלקה שלמה של באגים.
+      הפרק הזה מציג שתי הגנות כאלה, שתיהן נגד גלישה במחסנית:
+    </p>
+    <ul>
+      <li><strong>קנרית מחסנית</strong> (<span dir="ltr">Stack Canary</span>): ערך שמירה שיושב בין החוצץ לכתובת החזרה. גלישה חייבת לדרוס אותו קודם, ולכן אפשר לגלות אותה לפני שהנזק קורה.</li>
+      <li><strong>מחסנית בטוחה</strong> (<span dir="ltr">Safe Stack</span>): מפרידים את המחסנית לשתיים, כך שהחוצצים בכלל לא יושבים ליד כתובות החזרה.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>הקנרית <strong>מגלה</strong> גלישה אחרי שקרתה ועוצרת את התוכנית. המחסנית הבטוחה <strong>מונעת</strong> מהגלישה להגיע לכתובת החזרה מלכתחילה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 44, 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הקנרית: ערך ידוע בין החוצץ לכתובת החזרה</h2>
+    <p>השקף מציג את הרעיון בחמש שורות:</p>
+    <ol>
+      <li>הרעיון הפשוט: שמים ערך ידוע (אקראי) בין החוצץ לבין כתובת החזרה השמורה.</li>
+      <li>לערך הזה קוראים <span class="term" data-term="stack-canary">קנרית</span> (<span dir="ltr">canary</span>), "כן, כמו הציפור הצהובה".</li>
+      <li>גלישה מהחוצץ דורסת קודם כל את הקנרית, כי היא הדבר הראשון אחרי החוצץ.</li>
+      <li>רגע לפני שהפונקציה חוזרת, בודקים אם לקנרית עדיין יש את הערך הנכון.</li>
+      <li>אם לא, זו גלישת חוצץ, ו"הורגים" את התוכנית.</li>
+    </ol>
+    <p>
+      למה זה עובד? כי כדי להגיע לכתובת החזרה, הגלישה חייבת לעבור דרך הקנרית. התוקף לא יודע מה הערך שלה,
+      ולכן הוא דורס אותה בערך אחר. הבדיקה לפני החזרה תופסת את זה, והקפיצה לכתובת של התוקף לא קורה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/64-stack-canary-safe-stack/canary-idea.png" alt="שורת תאי זיכרון: שבעה תאים מסומנים ALLOCATABLE BUFFERS, אחריהם תא עם ציפור קנרית בכלוב, ואחריו תא RETURN ADDRESS" loading="lazy">
+      <figcaption>הקנרית יושבת בדיוק בין החוצצים לכתובת החזרה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 45</figcaption>
+    </figure>
+    <p>
+      בעמוד שאחריו, באותו סרטון, זכוכית מגדלת מראה את הציפור מתה: הקנרית השתנתה, ולכן זוהתה גלישה.
+    </p>
+    <aside class="callout callout-key">
+      <p>הקנרית לא מונעת את הדריסה עצמה. היא מבטיחה שדריסה שמגיעה לכתובת החזרה תתגלה <strong>לפני</strong> שהפונקציה חוזרת.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — למה דווקא קנרית</summary>
+      <p>השם מגיע מהכורים, שהיו מורידים קנרית בכלוב למכרות פחם. הציפור רגישה לגזים רעילים יותר מבני אדם, ולכן אם היא מתה, ידעו שיש סכנה וברחו. גם כאן: "הציפור" מתה ראשונה, ומזה יודעים שמשהו לא בסדר.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 44–46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הקנרית בפעולה: אותה פונקציה עם קלט ארוך</h2>
+    <p>
+      ההרצאה חוזרת לפונקציה <span dir="ltr">readPIN()</span> מהפרק על דריסת כתובת החזרה. יש בה חוצץ של 16 תווים,
+      והקלט נקרא עם <span dir="ltr">gets</span>, שלא בודקת אורך:
+    </p>
+<pre><code>uint32_t readPIN() {
+    char buffer[16];
+    printf("Enter PIN:\n");
+    gets(buffer);
+    if (getenv("DEBUG")) printf(buffer);
+    return atoi(buffer);
+}</code></pre>
+    <p>
+      הפעם הקומפיילר הוסיף קנרית. בציור המחסנית בשקף (כתובות גבוהות למעלה) רואים מלמטה למעלה: את החוצץ,
+      מעליו את הקנרית, מעליה את <span dir="ltr">BP</span> השמור (מצביע הבסיס), ומעליו את <span dir="ltr">IP</span> השמור, כלומר כתובת החזרה.
+      קלט ארוך של ספרות ממלא את החוצץ וממשיך למעלה, ולכן הקנרית נדרסת לפני ש-<span dir="ltr">BP</span> ו-<span dir="ltr">IP</span> נדרסים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/64-stack-canary-safe-stack/canary-check.png" alt="שקף Overwriting the Stack (Canary): הקוד של readPIN משמאל, ומימין ציור מחסנית: buffer בתחתית, מעליו שורת Canary עם הערך המקורי 0x01002236 והערך שנכתב 0x37363534, ומעליה BP ו-IP. למטה: Before return, check canary, 0x01002236 שונה מ-0x37363534, exit" loading="lazy">
+      <figcaption>לפני החזרה בודקים את הקנרית, והערך לא תואם · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 47</figcaption>
+    </figure>
+    <p>
+      הערך המקורי של הקנרית בשקף הוא <span dir="ltr">0x01002236</span>. אחרי הגלישה יש במקומו <span dir="ltr">0x37363534</span>,
+      ארבעה בתים שהגיעו מהספרות שהמשתמש הקליד. לפני החזרה הפונקציה משווה:
+      <span dir="ltr">0x01002236 ≠ 0x37363534</span>, ולכן התוכנית יוצאת (<span dir="ltr">exit</span>) ולא קופצת לכתובת הדרוסה.
+    </p>
+    <aside class="callout callout-note">
+      <p>עמוד 48 בקובץ הוא העתק מדויק של עמוד 47, ולכן אין לו מקור נפרד כאן.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הבדיקה קורית ברגע אחד: <strong>לפני ה-<span dir="ltr">return</span></strong>. ערך הקנרית השמור מושווה לערך שנמצא עכשיו במחסנית. שונה? הגלישה נתפסה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 47–48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. קנריות בקומפיילר gcc</h2>
+    <p>השקף "Trigger the Bug with Stack Canary" אומר שלושה דברים:</p>
+    <ul>
+      <li>קנריות מחסנית הן <strong>ברירת המחדל</strong> ב-<span dir="ltr">gcc</span>.</li>
+      <li>אבל רק חוצצים <strong>גדולים מ-8 בתים</strong> מוגנים.</li>
+      <li>אפשר להוסיף את הדגל <span dir="ltr"><code>-fstack-protector-all</code></span> כדי להגן על כל החוצצים.</li>
+    </ul>
+<pre><code>gcc pwdman.c -fstack-protector-all -o pwdman</code></pre>
+    <p>
+      בהדגמה בשקף, תוכנית מנהל הסיסמאות קומפלה עם הדגל הזה. מקלידים PIN ארוך בהרבה מ-16 תווים, והתוכנית לא קופצת לשום מקום:
+      היא מדפיסה <span dir="ltr"><code>*** stack smashing detected ***</code></span> ומסתיימת ב-<span dir="ltr">abort</span>.
+      הגלישה עדיין קרתה, אבל במקום שהתוקף ישתלט על התוכנית, היא נעצרת.
+    </p>
+    <aside class="callout callout-warn">
+      <p>"רק חוצצים גדולים מ-8 בתים" זו ההתנהגות של ברירת המחדל כפי שהיא מופיעה בשקף. נראה שזה תלוי בגרסת הקומפיילר ובהגדרות של המערכת, ולכן במבחן כדאי לצטט את זה כ"לפי השקף".</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הקנרית היא הגנה של הקומפיילר: הוא מכניס את הערך ואת הבדיקה לכל פונקציה מוגנת. הקוד שלנו לא משתנה, רק הדגלים בקומפילציה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. האם תיקנו מחלקה שלמה של באגים?</h2>
+    <p>
+      ההרצאה שואלת: תיקנו את כל מחלקת הבאגים של גלישה במחסנית? הקנרית מגינה על כל חוצץ במחסנית מלשמש כדרך להיכנס
+      ל<span class="term" data-term="weird-state">"מצב מוזר"</span> (<span dir="ltr">weird state</span>), כלומר מצב שבו המעבד מריץ משהו שהמתכנת לא תכנן.
+      התשובה בשקף, בתמונה גדולה: <strong>לא נכון</strong> (<span dir="ltr">WRONG</span>).
+    </p>
+    <p>השקף שאחריו מסביר למה:</p>
+    <ul>
+      <li>גלישת חוצץ <strong>פשוטה</strong> במחסנית כבר לא מגיעה למצב מוזר שאפשר לנצל. זה ההישג.</li>
+      <li>אבל תוקף יכול <strong>להדליף את הקנרית</strong> בתרגיל אחר, למשל באג ב-<span dir="ltr">printf</span>, או קריאה מחוץ לגבולות (<span dir="ltr">out-of-bounds read</span>). אם הוא יודע את הערך, הוא יכול לכתוב בדיוק אותו ערך במקום הקנרית, והבדיקה תעבור.</li>
+      <li>לכן מנענו רק <strong>חלק ממחלקה</strong> של באגים. עדיין יש דרכים אחרות להגיע למצב מוזר.</li>
+      <li>המסקנה: אנחנו רוצים משהו <strong>כללי יותר</strong>, גם אם הוא פחות חזק.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בקוד של <span dir="ltr">readPIN</span> יש את השורה <span dir="ltr"><code>printf(buffer)</code></span>, והשקפים מסמנים אותה כמסוכנת, אבל לא מסבירים במה. זה "באג ה-<span dir="ltr">printf</span>" שמוזכר כאן כדרך להדליף את הקנרית.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — מהו באג ה-printf בקצרה</summary>
+      <p>
+        <span dir="ltr"><code>printf(buffer)</code></span> משתמשת בקלט של המשתמש בתור
+        <span class="term" data-term="format-string">מחרוזת הפורמט</span> (<span dir="ltr">Format String</span>).
+        אם הקלט מכיל סימני פורמט, <span dir="ltr">printf</span> מדפיסה ערכים שהיא קוראת מהמחסנית, למרות שאף אחד לא העביר לה אותם,
+        וכך אפשר לראות ערכים מהמחסנית, וביניהם הקנרית. הכתיבה הבטוחה היא <span dir="ltr"><code>printf("%s", buffer)</code></span>.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>הקנרית בטוחה רק כל עוד הערך שלה סודי. מי שמדליף אותה יכול לעבור את הבדיקה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 50–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מחסנית בטוחה: שתי מחסניות במקום אחת</h2>
+    <p>
+      החלופה בהרצאה היא <span class="term" data-term="safe-stack">מחסנית בטוחה</span> (<span dir="ltr">Safe Stack</span>). הרעיון:
+    </p>
+    <ul>
+      <li>שתי מחסניות נפרדות: מחסנית בטוחה (<span dir="ltr">safe stack</span>) ומחסנית לא בטוחה (<span dir="ltr">unsafe stack</span>).</li>
+      <li>משתנים פשוטים ו"ערכי חזרה" על המחסנית הבטוחה.</li>
+      <li>חוצצים על המחסנית הלא בטוחה.</li>
+      <li>גלישת חוצץ כבר <strong>לא יכולה</strong> לדרוס את כתובת החזרה.</li>
+    </ul>
+    <p>
+      למה? גלישה כותבת ברצף, מהחוצץ והלאה. במחסנית רגילה, מה שבא "והלאה" בתוך
+      <span class="term" data-term="stack-frame">מסגרת המחסנית</span> (<span dir="ltr">Stack Frame</span>) הוא מצביע הבסיס השמור וכתובת החזרה.
+      במחסנית הבטוחה הם פשוט לא שם: החוצץ יושב באזור אחר בזיכרון, ומעליו יש רק עוד משתנים מקומיים של פונקציות אחרות.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/64-stack-canary-safe-stack/safe-stack.png" alt="שקף Safe Stack: משמאל Safe Stack עם saved return address ו-saved base pointer לכל מסגרת, ומתחתיה Unsafe Stack עם local variables לכל מסגרת. מימין Normal Stack שבה כל מסגרת מכילה saved return address, saved base pointer ו-local variables יחד. הכתובות 0x7FF למעלה ו-0x000 למטה" loading="lazy">
+      <figcaption>מחסנית רגילה מול מחסנית בטוחה ומחסנית לא בטוחה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 53</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>מחסנית</th><th>מה יש בה לכל מסגרת (לפי התרשים)</th></tr></thead>
+      <tbody>
+        <tr><td>מחסנית רגילה (<span dir="ltr">Normal Stack</span>)</td><td>כתובת חזרה שמורה, מצביע בסיס שמור ומשתנים מקומיים, הכול יחד</td></tr>
+        <tr><td>מחסנית בטוחה (<span dir="ltr">Safe Stack</span>)</td><td>כתובת חזרה שמורה ומצביע בסיס שמור</td></tr>
+        <tr><td>מחסנית לא בטוחה (<span dir="ltr">Unsafe Stack</span>)</td><td>משתנים מקומיים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף בעמוד 52 כתוב שעל המחסנית הבטוחה יש "<span dir="ltr">return values</span>" (ערכי חזרה), אבל בתרשים בעמוד 53 רואים שמה ששמור שם הוא <strong>כתובות החזרה</strong> (<span dir="ltr">saved return address</span>). נראה שהכוונה היא לכתובות החזרה, וזה גם מה שהופך את ההגנה להגיונית.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>במחסנית בטוחה החוצצים וכתובות החזרה גרים בשני מקומות שונים. גלישה מהחוצץ דורסת רק משתנים מקומיים, ולא את מה שקובע לאן המעבד חוזר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 52–53</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מחסנית בטוחה בקומפיילר clang, והשוואה לקנרית</h2>
+    <p>
+      לפי השקף, <span dir="ltr">clang</span> תומך במחסנית בטוחה עם דגל קומפילציה, ו"זה עוד לא מומש ב-<span dir="ltr">gcc</span>":
+    </p>
+<pre><code>clang pwdman.c -fsanitize=safe-stack -o pwdman</code></pre>
+    <p>
+      בהדגמה מריצים את אותה תוכנית פעמיים. עם PIN קצר ושגוי היא עונה <span dir="ltr">Wrong PIN!</span> ומבקשת שוב.
+      עם PIN ארוך מאוד, שבלי הגנה היה דורס את כתובת החזרה, היא עונה <strong>בדיוק אותו דבר</strong>: <span dir="ltr">Wrong PIN!</span>, ומבקשת שוב.
+      אין קריסה ואין קפיצה: הגלישה פגעה רק במחסנית הלא בטוחה.
+    </p>
+    <table>
+      <thead><tr><th></th><th>קנרית מחסנית</th><th>מחסנית בטוחה</th></tr></thead>
+      <tbody>
+        <tr><td>מה ההגנה עושה</td><td>מגלה שהגלישה הגיעה לקנרית</td><td>מרחיקה את כתובות החזרה מהחוצצים</td></tr>
+        <tr><td>מה קורה בקלט ארוך בהדגמה</td><td>הודעת <span dir="ltr">stack smashing detected</span> ו-<span dir="ltr">abort</span></td><td>"<span dir="ltr">Wrong PIN!</span>" והתוכנית ממשיכה</td></tr>
+        <tr><td>הדגל בשקפים</td><td dir="ltr">gcc -fstack-protector-all</td><td dir="ltr">clang -fsanitize=safe-stack</td></tr>
+        <tr><td>החולשה שהשקפים מציינים</td><td>אפשר להדליף את הקנרית בתרגיל אחר</td><td>(השקפים לא מציינים)</td></tr>
+      </tbody>
+    </table>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="64-overflow-guard"></div>
+      <figcaption>בחרו סוג מחסנית, שנו את אורך הקלט ולחצו "חזרה מהפונקציה": מתי הקנרית תופסת את הגלישה, מה משתנה כשהיא דלפה, ולמה במחסנית הבטוחה הגלישה לא מגיעה לכתובת החזרה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 47, 51, 53–54</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>"עוד לא מומש ב-<span dir="ltr">gcc</span>" נכון לזמן שבו השקף נכתב. במבחן כדאי לכתוב "לפי השקפים".</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המושג <strong>Canaries</strong> נשאל בחלק המושגים במבחן התרגול מועד ב 2024 (ובפתרון: "סוג של הגנה מפני התקפות גלישת מחסנית"), ומופיע גם ברשימת המושגים של רשימת שאלות התרגול. במבחן התרגול לדוגמה, שאלה 4 שואלת "מהן אמצעי המגננה של הקומפיילר" נגד <span dir="ltr">return to libc</span>, ובפתרון מופיעות ביניהן קנריות ו-"<span dir="ltr">Secure stack</span>", שהוא השם שהפתרון נותן למחסנית הבטוחה. אותה שאלה מופיעה ברשימת שאלות התרגול (שאלה 7). כדאי לדעת להסביר: איפה הקנרית יושבת, מתי בודקים אותה, ומה קורה אם היא השתנתה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 49, 54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו מציע לשים את הקנרית <strong>אחרי</strong> כתובת החזרה, כך שגלישה תגיע קודם לכתובת החזרה ורק אחר כך לקנרית, "כדי שתשמור עליה מבחוץ". מה ייצא מזה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הבדיקה רצה, אבל על ערך שהתוקף לא היה חייב לגעת בו. מה שקובע הוא הסדר בזיכרון, לא רק מתי בודקים.">זה יעבוד באותה מידה, כי הבדיקה עדיין רצה לפני החזרה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקנרית עובדת רק כי הגלישה חייבת לעבור דרכה בדרך לכתובת החזרה. אם היא אחרי כתובת החזרה, אפשר לדרוס את מה שחשוב בלי לגעת בה.">תוקף יכול לדרוס את כתובת החזרה ולעצור לפני הקנרית, והבדיקה תעבור</button></li>
+        <li><button data-feedback="גלישה ארוכה במיוחד אכן תגיע אליה, אבל את אורך הקלט בוחר התוקף. הוא יעצור בדיוק אחרי כתובת החזרה.">זה יעבוד טוב יותר, כי הקנרית תתפוס גלישות ארוכות במיוחד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בפונקציה מוגנת בקנרית יש חוצץ, ומיד אחריו, לפני הקנרית, משתנה מקומי <span dir="ltr">isAdmin</span>. גלישה קצרה דורסת רק את החוצץ ואת <span dir="ltr">isAdmin</span>, והפונקציה בודקת את <span dir="ltr">isAdmin</span> לפני שהיא חוזרת. מה הקנרית עושה כאן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקנרית לא מגלה גלישה באופן כללי; היא מגלה שהערך שלה עצמה השתנה. גלישה שלא הגיעה אליה לא משאירה שום סימן.">היא עוצרת את התוכנית, כי כל גלישה מהחוצץ נתפסת</button></li>
+        <li><button data-feedback="הקנרית לא מונעת שום דריסה. היא רק בודקת, ברגע החזרה, אם הערך שלה השתנה.">היא מונעת את הדריסה של <span dir="ltr">isAdmin</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקנרית שומרת על מה שאחריה (BP השמור וכתובת החזרה), ורק ברגע החזרה. גלישה שנעצרת לפניה עוברת בלי שום סימן.">כלום: הקנרית לא נדרסה, והיא נבדקת רק בחזרה, אחרי שהערך הדרוס כבר שימש את הפונקציה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קומפיילר מסוים שם בכל התוכניות את אותו ערך קנרית קבוע, והערך כתוב בתיעוד שלו. מה זה אומר לתוקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הקנרית עובדת רק כל עוד התוקף לא יודע את הערך שלה. ערך שכתוב בתיעוד הוא כמו קנרית שכבר דלפה.">הוא יכול לכתוב בגלישה בדיוק את הערך הידוע במקום הקנרית, והבדיקה תעבור</button></li>
+        <li><button data-feedback="הבדיקה רק משווה ערכים. אם התוקף כותב בדיוק את אותו ערך, אין לה מה לגלות.">כלום, כי הבדיקה עדיין רצה לפני כל חזרה</button></li>
+        <li><button data-feedback="היא נדרסת, אבל באותו ערך בדיוק. הבדיקה רואה את הערך הנכון ומאשרת.">התוכנית תיעצר תמיד, כי הקנרית תמיד נדרסת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתוכנית יש גלישת חוצץ במחסנית, וגם באג <span dir="ltr">printf</span> שמאפשר לתוקף לראות ערכים מהמחסנית. איזו מההגנות בפרק עדיין עוצרת את דריסת כתובת החזרה, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הבדיקה רצה, אבל התוקף ראה את ערך הקנרית דרך באג ה-printf ויכול לכתוב אותו בחזרה במקומו. אז הבדיקה עוברת.">קנרית, כי הבדיקה לפני החזרה רצה בכל מקרה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקנרית חזקה רק כל עוד הערך שלה סודי, ולכן דליפה שוברת אותה. המחסנית הבטוחה מגינה בהפרדה: מה שהתוקף רואה לא עוזר לו להגיע לאזור אחר בזיכרון.">מחסנית בטוחה, כי היא לא נשענת על ערך סודי: כתובת החזרה פשוט לא נמצאת ברצף שהגלישה כותבת</button></li>
+        <li><button data-feedback="דליפה שוברת הגנה שתלויה בסוד, כמו הקנרית. מחסנית בטוחה לא תלויה בסוד אלא במיקום, ולכן היא לא נשברת מזה.">אף אחת, כי דליפה שוברת כל הגנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית קומפלה עם מחסנית בטוחה. מה גלישה מחוצץ עדיין <strong>יכולה</strong> לדרוס?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כתובות החזרה יושבות במחסנית הבטוחה, באזור אחר בזיכרון. אורך הקלט לא משנה, כי הכתיבה הרציפה לא מגיעה לשם.">את כתובת החזרה, אם הקלט ארוך מספיק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הגלישה כותבת ברצף בתוך המחסנית הלא בטוחה, ושם יש רק משתנים מקומיים. כתובות החזרה במקום אחר, אבל משתנים שכנים עדיין חשופים.">משתנים מקומיים אחרים, שגם הם יושבים במחסנית הלא בטוחה</button></li>
+        <li><button data-feedback="מחסנית בטוחה לא מונעת את הגלישה עצמה; היא רק מרחיקה ממנה את כתובות החזרה. בהדגמה הקלט הארוך עדיין נכתב, רק בלי לפגוע בזרימה.">כלום, כי מחסנית בטוחה מונעת כל גלישה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת צריך להמשיך לענות ללקוחות גם כשמישהו שולח לו שוב ושוב קלטים ארוכים מדי. איזו הגנה מהפרק מתאימה לו יותר, לפי מה שקרה בהדגמות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="היא אכן עוצרת, אבל העצירה היא abort של כל התוכנית. לשרת שצריך להמשיך לענות זה בדיוק מה שלא רוצים.">קנרית, כי היא תופסת כל גלישה ועוצרת אותה</button></li>
+        <li><button data-feedback="רק בקנרית. במחסנית הבטוחה כתובת החזרה לא נפגעת, ואין שום בדיקה שעוצרת את התוכנית.">אין הבדל, כי בשתיהן התוכנית מסתיימת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהדגמה התוכנית ענתה Wrong PIN! והמשיכה. קנרית עוצרת את כל התוכנית בכל גלישה שהיא תופסת, כך שכל קלט ארוך מפיל את השרת.">מחסנית בטוחה, כי הגלישה פוגעת רק במחסנית הלא בטוחה והתוכנית ממשיכה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית עם קנרית מדפיסה <span dir="ltr">*** stack smashing detected ***</span> ונעצרת. ברגע ההודעה, מה מצב כתובת החזרה במחסנית?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הקנרית לא מונעת את הדריסה; היא מגלה אותה רגע לפני החזרה. הגלישה כבר קרתה, ומה שנמנע הוא הקפיצה.">ייתכן שהיא כבר דרוסה, אבל המעבד לא קפץ אליה</button></li>
+        <li><button data-feedback="הקנרית לא עוצרת כתיבה. gets ממשיכה לכתוב גם אחרי שהקנרית נדרסה, והבדיקה מגיעה רק בסוף הפונקציה.">היא בטוח שלמה, כי הקנרית עצרה את הגלישה לפני שהגיעה אליה</button></li>
+        <li><button data-feedback="זה הרעיון של מחסנית בטוחה, מנגנון אחר. הקנרית לא מזיזה שום דבר בזיכרון.">היא הועברה בזמן למחסנית בטוחה</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/64-overflow-guard.js" defer></script>
+</body>
+</html>

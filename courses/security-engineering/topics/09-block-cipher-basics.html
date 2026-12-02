@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>צופן בלוקים: מבוא</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="09-block-cipher-basics">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מצפינים בלוק שלם בבת אחת</h2>
+    <p>
+      ב<span class="term" data-term="symmetric-encryption">הצפנה סימטרית</span> יש לשולח ולמקבל אותו מפתח סודי.
+      ביחידה הקודמת ראינו את <span class="term" data-term="stream-cipher">צופני הזרם</span>: הם מייצרים זרם ארוך של ביטים ומצפינים את ההודעה ביט אחרי ביט.
+      ביחידה הזו עוברים לשיטה השנייה, <span class="term" data-term="block-cipher">צופן בלוקים</span> (<span dir="ltr">Block cipher</span>).
+    </p>
+    <p>
+      הרעיון פשוט: הצופן לוקח <strong>בלוק</strong> של טקסט גלוי (<span dir="ltr">PT block</span>, <span dir="ltr">plaintext</span>) באורך קבוע של <span dir="ltr">n</span> ביטים,
+      ויחד עם מפתח באורך <span dir="ltr">k</span> ביטים הופך אותו לבלוק של טקסט מוצפן (<span dir="ltr">CT block</span>, <span dir="ltr">ciphertext</span>) <strong>באותו אורך בדיוק</strong>.
+      יש שתי פונקציות: <span dir="ltr">E</span> מצפינה ו-<span dir="ltr">D</span> מפענחת. השקף קורא לצופן הבלוקים "סוס העבודה של הקריפטוגרפיה" (<span dir="ltr">crypto work horse</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-block-cipher-basics/block-cipher.png" alt="תרשים: בלוק טקסט גלוי באורך n ביטים נכנס לתיבה E, D, מפתח באורך k ביטים נכנס מלמטה, ויוצא בלוק טקסט מוצפן באורך n ביטים. מתחת: 3DES עם n=64 ו-k=168, ו-AES עם n=128 ו-k=128, 192 או 256" loading="lazy">
+      <figcaption>צופן בלוקים: בלוק של <span dir="ltr">n</span> ביטים נכנס, בלוק של <span dir="ltr">n</span> ביטים יוצא · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <p>שתי הדוגמאות הקנוניות מהשקף:</p>
+    <table>
+      <thead><tr><th>צופן</th><th>גודל בלוק <span dir="ltr">n</span></th><th>גודל מפתח <span dir="ltr">k</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="triple-des"><span dir="ltr">3DES</span></span></td><td>64 ביטים</td><td>168 ביטים</td></tr>
+        <tr><td><span class="term" data-term="aes"><span dir="ltr">AES</span></span></td><td>128 ביטים</td><td>128, 192 או 256 ביטים</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>צופן בלוקים הופך בלוק באורך קבוע של <span dir="ltr">n</span> ביטים לבלוק מוצפן באותו אורך, בעזרת מפתח של <span dir="ltr">k</span> ביטים. אפשר להפוך אותו: <span dir="ltr">D</span> מחזירה את הבלוק המקורי.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">3DES</span> מופיע ברשימת המושגים של הקורס (״שאלות באבטחת מידע״). מהשקפים צריך לדעת את הגדלים שלו: בלוק של 64 ביטים, מפתח של 168 ביטים, 48 סבבים (בלוק 2 כאן), והוא האיטי בטבלת המהירויות (בלוק 3).</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקפים לא מראים איך <span dir="ltr">3DES</span> בנוי. באופן כללי, השם בא מכך שהוא מפעיל את <span dir="ltr">DES</span> שלוש פעמים ברצף, עם שלושה מפתחות של 56 ביטים, ומכאן <span dir="ltr">3 × 56 = 168</span> ביטי מפתח.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 1–3, 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. בונים צופן מסבבים חוזרים</h2>
+    <p>
+      איך בונים פונקציה שמערבלת בלוק כל כך טוב שאי אפשר לנחש ממנה כלום? לא בצעד אחד גדול, אלא בהרבה צעדים קטנים.
+      צופני בלוקים נבנים ב<strong>חזרה</strong> (<span dir="ltr">iteration</span>): מפעילים שוב ושוב אותה פונקציה פשוטה, וכל פעם עם מפתח אחר.
+    </p>
+    <ol>
+      <li><strong>הרחבת מפתח</strong>: המפתח <span dir="ltr">k</span> עובר <span class="term" data-term="key-expansion">הרחבת מפתח</span> (<span dir="ltr">key expansion</span>), ויוצאים ממנו מפתחות סבב <span dir="ltr">k<sub>1</sub>, k<sub>2</sub>, …</span>, אחד לכל סבב.</li>
+      <li><strong>סבבים</strong>: ההודעה <span dir="ltr">m</span> עוברת דרך <span dir="ltr">R(k<sub>1</sub>, ·)</span>, התוצאה עוברת דרך <span dir="ltr">R(k<sub>2</sub>, ·)</span>, וכך הלאה עד הסבב האחרון, ומה שיוצא הוא הטקסט המוצפן <span dir="ltr">c</span>.</li>
+    </ol>
+    <p>הפונקציה <span dir="ltr">R(k, m)</span> נקראת <span class="term" data-term="round-function">פונקציית סבב</span> (<span dir="ltr">round function</span>). מספר הסבבים לפי השקף:</p>
+    <table>
+      <thead><tr><th>צופן</th><th>מספר סבבים</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">3DES</span></td><td>48</td></tr>
+        <tr><td><span dir="ltr">AES-128</span></td><td>10</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/09-block-cipher-basics/rounds.png" alt="תרשים: המפתח k נכנס להרחבת מפתח שמוציאה k1, k2, k3 עד kn; ההודעה m עוברת ברצף דרך R(k1,·), R(k2,·), R(k3,·) עד R(kn,·) ויוצא c. מתחת: R(k,m) is called a round function, for 3DES (n=48), for AES-128 (n=10)" loading="lazy">
+      <figcaption>צופן בלוקים בנוי מסבבים: מפתח סבב אחר לכל סבב · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 4</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף הזה <span dir="ltr">n</span> הוא <strong>מספר הסבבים</strong> (<span dir="ltr">n=48</span>, <span dir="ltr">n=10</span>), אבל בשקף הקודם אותה אות <span dir="ltr">n</span> סימנה את <strong>גודל הבלוק</strong>. אל תתבלבלו: ל-<span dir="ltr">AES-128</span> יש בלוק של 128 ביטים ו-10 סבבים.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>צופן בלוקים = פונקציית סבב פשוטה שחוזרת הרבה פעמים, וכל סבב מקבל מפתח סבב משלו שנגזר מהמפתח הראשי בהרחבת מפתח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מהירות: צופני בלוקים מול צופני זרם</h2>
+    <p>
+      השקף משווה מהירויות של צפנים שנמדדו בספרייה <span dir="ltr">Crypto++ 5.6.0</span> (של <span dir="ltr">Wei Dai</span>), על מעבד <span dir="ltr">AMD Opteron</span> של <span dir="ltr">2.2 GHz</span> עם <span dir="ltr">Linux</span>:
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>צופן</th><th>בלוק/מפתח (ביטים)</th><th>מהירות (<span dir="ltr">MB/sec</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>זרם</td><td><span dir="ltr">RC4</span></td><td>—</td><td>126</td></tr>
+        <tr><td>זרם</td><td><span dir="ltr">Salsa20/12</span></td><td>—</td><td>643</td></tr>
+        <tr><td>זרם</td><td><span dir="ltr">Sosemanuk</span></td><td>—</td><td>727</td></tr>
+        <tr><td>בלוקים</td><td><span dir="ltr">3DES</span></td><td><span dir="ltr">64/168</span></td><td>13</td></tr>
+        <tr><td>בלוקים</td><td><span dir="ltr">AES-128</span></td><td><span dir="ltr">128/128</span></td><td>109</td></tr>
+      </tbody>
+    </table>
+    <p>
+      מה רואים? בטבלה הזו צופני הבלוקים איטיים יותר מצופני הזרם המודרניים: <span dir="ltr">AES-128</span> מגיע ל-109, ואילו <span dir="ltr">Salsa20/12</span> ל-643.
+      ו-<span dir="ltr">3DES</span> איטי במיוחד, 13 בלבד. זה מתאים למה שראינו בבלוק הקודם: יש לו 48 סבבים, לעומת 10 של <span dir="ltr">AES-128</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>לפי הטבלה: צופני זרם כמו <span dir="ltr">Salsa20/12</span> ו-<span dir="ltr">Sosemanuk</span> מהירים בהרבה, <span dir="ltr">AES-128</span> באמצע, ו-<span dir="ltr">3DES</span> הכי איטי (13 <span dir="ltr">MB/sec</span>).</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>השוואה בין שתי המתודולוגיות של הצפנה סימטרית, צופני זרם וצופני בלוקים, ויתרונות וחסרונות של כל אחת, נשאלה במבחן התרגול לדוגמה (שאלה 2), במבחן התרגול מועד ב 2024 (שאלה 1) וברשימת השאלות של הקורס (שאלה 4). המהירות היא אחד ההבדלים שהשקפים מראים במספרים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. עקרונות שאנון: בלבול ופיזור</h2>
+    <p>
+      מה צריכה פונקציית הסבב להשיג? השקף מביא את העיקרון של שאנון (<span dir="ltr">Shannon's Principle</span>):
+      כל ביט של הקלט וכל ביט של המפתח צריך להשפיע על <strong>כל</strong> ביט של הפלט, <strong>בדרך מסובכת</strong>.
+      בתוך המשפט הזה מסתתרים שני מושגים:
+    </p>
+    <table>
+      <thead><tr><th>חלק המשפט</th><th>המושג</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td>"משפיע על כל" (<span dir="ltr">influence each</span>)</td><td><span class="term" data-term="diffusion">פיזור</span> (<span dir="ltr">diffusion</span>)</td><td>שינוי בביט אחד מתפשט ומשנה ביטים רבים בפלט</td></tr>
+        <tr><td>"בדרך מסובכת" (<span dir="ltr">complicated</span>)</td><td><span class="term" data-term="confusion">בלבול</span> (<span dir="ltr">confusion</span>)</td><td>הקשר בין הקלט והמפתח לפלט לא פשוט, ולכן קשה לחזור ממנו אחורה</td></tr>
+      </tbody>
+    </table>
+    <p>ואיך משיגים את זה? לפי השקף:</p>
+    <ul>
+      <li><strong>חוזרים על פונקציית סבב פשוטה</strong> <span dir="ltr">r</span> פעמים (<span dir="ltr">Repeat simple round function r times</span>).</li>
+      <li><strong><span class="term" data-term="product-cipher">צופן מכפלה</span></strong> (<span dir="ltr">Product cipher</span>): משלבים כמה צעדים כך שהתוצאה בטוחה יותר מכל אחד מהרכיבים שלה. הצעדים:
+        <ul>
+          <li>עושים <span class="term" data-term="xor"><span dir="ltr">XOR</span></span> עם מפתח סבב (<span dir="ltr">round key</span>) לפני כל סבב.</li>
+          <li><strong>החלפה</strong> (<span dir="ltr">Substitution</span>): פונקציה קטנה אבל חזקה ו<strong>לא לינארית</strong>, בשביל <strong>בלבול</strong>.</li>
+          <li><strong>תמורה</strong> (<span dir="ltr">Permutation</span>): תמורה של הביטים (או ערבוב לינארי, <span dir="ltr">linear mixing</span>), בשביל <strong>פיזור</strong>.</li>
+        </ul>
+      </li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/09-block-cipher-basics/shannon.png" alt="שקף Recap: Shannon's Design Principles and SPNs. משמאל: המפתח K נכנס ל-Key Schedule שמזין בכל סבב XOR של מפתח סבב, ההודעה M עוברת סבבים ויוצא C. מימין: Each input and key bit must influence each output bit in a complicated way, עם החיצים diffusion ו-confusion; Repeat simple round function r times; Product cipher עם XOR a round key, Substitution לבלבול ו-Permutation לפיזור" loading="lazy">
+      <figcaption>עקרון שאנון ואיך צופן מכפלה משיג בלבול ופיזור · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בלבול (<span dir="ltr">confusion</span>) = קשר מסובך, מושג בהחלפה לא לינארית. פיזור (<span dir="ltr">diffusion</span>) = כל ביט משפיע על כל הביטים, מושג בתמורה של ביטים או בערבוב לינארי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. סבב הפיך: רשת החלפה-תמורה (SPN)</h2>
+    <p>
+      יש עוד דרישה: את הצופן צריך גם לפענח, ולכן כל סבב חייב להיות <strong>הפיך</strong>. השקף מציג דרך פופולרית לבנות סבב כזה:
+      <span class="term" data-term="spn">רשת החלפה-תמורה</span> (<span dir="ltr">Substitution-Permutation Network, SPN</span>).
+      בסבב שלה יש, אחרי ה-<span dir="ltr">XOR</span> עם מפתח הסבב, שני חלקים:
+    </p>
+    <table>
+      <thead><tr><th>שכבה</th><th>מה היא עושה</th><th>איזה עיקרון היא משרתת</th></tr></thead>
+      <tbody>
+        <tr><td>שכבת <span class="term" data-term="s-box"><span dir="ltr">S-box</span></span> (<span dir="ltr">𝒮</span>)</td><td>מפרקת את המצב לחתיכות קטנות, וכל חתיכה מוחלפת בעזרת טבלת חיפוש קטנה (<span dir="ltr">lookup table</span>), שהיא ה-<span dir="ltr">S-box</span></td><td>בלבול (החלפה לא לינארית)</td></tr>
+        <tr><td>שכבה לינארית (<span dir="ltr">𝒫</span>)</td><td>מפעילה פונקציה לינארית הפיכה, בעזרת תמורת ביטים ו/או פעולות <span dir="ltr">XOR</span></td><td>פיזור</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/09-block-cipher-basics/spn-round.png" alt="שקף How to Build an Invertible Round Function: סבב SPN כולל XOR עם המפתח, שורה של שש תיבות S ומתחתן שכבה P; מתחת כתוב Decryption requires inverses of S-box and permutation circuit. מימין: S-box layer מפרק את המצב לחתיכות קטנות שכל אחת מוחלפת בטבלת חיפוש, Linear layer מפעיל פונקציה לינארית הפיכה עם תמורת ביטים ו-XOR" loading="lazy">
+      <figcaption>סבב של רשת החלפה-תמורה: <span dir="ltr">XOR</span> עם מפתח, שכבת <span dir="ltr">S-box</span>, שכבה לינארית · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <p>
+      ומה עם הפענוח? כמו שכתוב בתרשים, הפענוח דורש את <strong>ההופכיים</strong> של ה-<span dir="ltr">S-box</span> ושל מעגל התמורה. כלומר, ב-<span dir="ltr">SPN</span> כל רכיב בעצמו חייב להיות הפיך.
+    </p>
+    <p>
+      בפרקים הבאים נראה שתי דרכים לבנות צופן בלוקים: <a href="10-feistel-network.html">רשת פייסטל</a>, שעליה בנוי <a href="11-des-internals.html"><span dir="ltr">DES</span></a> ושבה הפונקציה הפנימית לא חייבת להיות הפיכה,
+      ו-<a href="12-aes.html"><span dir="ltr">AES</span></a>, שהוא רשת החלפה-תמורה ולא רשת פייסטל.
+    </p>
+    <aside class="callout callout-key">
+      <p>סבב של <span dir="ltr">SPN</span>: <span dir="ltr">XOR</span> עם מפתח הסבב, אחר כך שכבת <span dir="ltr">S-box</span> (בלבול), אחר כך שכבה לינארית (פיזור). כדי לפענח צריך את ההופכי של כל שכבה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול מועד ב 2024 (שאלה 1, סעיף 2) התבקשתם להסביר את עקרון הפעולה של הצפנת בלוקים "השתמש במושגים <span dir="ltr">PBOX</span> ו-<span dir="ltr">SBOX</span>". ה-<span dir="ltr">PBOX</span> הוא שכבת התמורה (<span dir="ltr">𝒫</span>) וה-<span dir="ltr">SBOX</span> הוא שכבת ההחלפה (<span dir="ltr">𝒮</span>) שבבלוק הזה, יחד עם הסבבים החוזרים ועקרונות שאנון מהבלוק הקודם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 8, 14, 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו מציע צופן בלוקים "חסכוני" שמקבל בלוק של 128 ביטים ומוציא בלוק מוצפן של 96 ביטים בלבד. למה זה לא יכול לעבוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הבעיה לא בביטחון אלא בפענוח: גם לבעל המפתח לא תהיה דרך לחזור להודעה.">כי בלוק קצר קל יותר לנחש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. יש 2^128 בלוקים גלויים ורק 2^96 בלוקים מוצפנים, ולכן תחת אותו מפתח בהכרח שני בלוקים גלויים יקבלו אותו בלוק מוצפן. אז D לא יכולה לדעת לאיזה מהם לחזור. לכן הבלוק המוצפן באורך n בדיוק, וההצפנה הפיכה.">כי בהכרח שני בלוקים גלויים יוצפנו לאותו בלוק, ואי אפשר יהיה לפענח</button></li>
+        <li><button data-feedback="לא. אורך המפתח לא קשור לאורך הפלט: ב-AES יש שלושה אורכי מפתח, וכולם עם בלוק של 128 ביטים. הבעיה היא בהפיכות.">כי צריך מפתח של 96 ביטים בדיוק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בודקים צופן בלוקים חדש: הופכים ביט אחד בבלוק הגלוי (אותו מפתח), ורק ביט אחד בבלוק המוצפן משתנה. איזה עיקרון של שאנון כנראה לא מתקיים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. פיזור אומר שכל ביט של הקלט משפיע על כל ביט של הפלט. אם שינוי ביט אחד משנה רק ביט אחד, ההשפעה לא התפשטה.">פיזור: שינוי בביט אחד צריך להתפשט לביטים רבים</button></li>
+        <li><button data-feedback="לא בדיוק. בלבול עוסק בכך שהקשר מסובך ולא לינארי. כאן הבעיה היא שההשפעה לא מתפשטת בכלל, וזה פיזור.">בלבול: הקשר לפלט צריך להיות מסובך</button></li>
+        <li><button data-feedback="לא. הצופן עדיין יכול להיות הפיך לגמרי. הבעיה היא שביט אחד משפיע רק על ביט אחד.">הפיכות: אי אפשר לפענח אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כדי לחסוך זמן, מישהו מוריד צופן בסגנון <span dir="ltr">AES</span> מ-10 סבבים ל-2. פונקציית הסבב עצמה לא משתנה. מה הסיכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. גם עם 2 סבבים כל סבב הפיך, ולכן גם הצופן כולו הפיך. הבעיה היא בביטחון, לא בפענוח.">שאי אפשר יהיה לפענח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פונקציית הסבב פשוטה בכוונה; הכוח מגיע מהחזרה עליה הרבה פעמים. אחרי 2 סבבים ביטים רבים עדיין לא הספיקו להשפיע על כל ביטי הפלט, והקשר לפלט פשוט מספיק כדי לחזור אחורה.">שהערבוב לא יספיק: סבב אחד פשוט, ורק הרבה סבבים נותנים בלבול ופיזור מלאים</button></li>
+        <li><button data-feedback="לא. מספר הסבבים לא משנה את גודל הבלוק; הבלוק נשאר 128 ביטים.">שהבלוק המוצפן יהיה קצר יותר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צופן מכיל רק <span dir="ltr">XOR</span> עם מפתח סבב ותמורות של ביטים, חוזרים 20 פעמים. מה החולשה העיקרית שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. תמורות ביטים החוזרות הרבה פעמים יכולות לתת פיזור טוב. מה שחסר זה הרכיב שנותן קשר מסובך.">אין בו פיזור, כי תמורה לא מזיזה ביטים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. XOR ותמורה הן פעולות לינאריות, ולכן גם הרכבה של 20 כאלה נשארת לינארית: הקשר בין הקלט והמפתח לפלט פשוט, וקל לחזור אחורה. בלבול מגיע מהחלק הלא לינארי, ה-S-box.">אין בו בלבול: כל הפעולות לינאריות, וחזרה עליהן לא הופכת את הקשר למסובך</button></li>
+        <li><button data-feedback="לא. 20 סבבים הם יותר מ-10 של AES-128. מספר הסבבים לא מפצה על כך שכל סבב לינארי.">יש בו מעט מדי סבבים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בצופן <span dir="ltr">SPN</span>, השכבה הלינארית <span dir="ltr">𝒫</span> מעתיקה את ביט 1 גם למקום 1 וגם למקום 2, ומשמיטה את ביט 2 של הקלט. ה-<span dir="ltr">S-box</span>ים תקינים. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ב-SPN הפענוח דורש את ההופכי של כל שכבה. שכבה שמשמיטה ביט מאבדת מידע: שני קלטים שנבדלים רק בביט 2 נותנים אותו פלט. אז השכבה לא הפיכה, ואי אפשר לפענח.">השכבה לא הפיכה, כי המידע של ביט 2 אבד, ולכן אי אפשר לפענח</button></li>
+        <li><button data-feedback="לא. כאן ה-S-box תקין. הבעיה בשכבה הלינארית, וגם היא חייבת להיות הפיכה ב-SPN.">אין בעיה, כי רק ה-S-box צריך להיות הפיך</button></li>
+        <li><button data-feedback="לא. הבעיה היא לא חוסר בלבול: בלבול מגיע מה-S-box, והוא תקין. הבעיה היא שהשכבה הלינארית מאבדת מידע.">חסר בלבול, כי השכבה הלינארית לא מסובכת מספיק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לשני צופני בלוקים יש פונקציית סבב שלוקחת אותו זמן. לצופן א׳ 12 סבבים ולצופן ב׳ 36. מה סביר לצפות, ומה הדף מראה שקורה כשמוסיפים סבבים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מספר הסבבים לא משנה את גודל הבלוק. כל סבב לוקח זמן, ולכן יותר סבבים אומר הצפנה איטית יותר.">ב׳ יהיה מהיר יותר, כי הוא מעבד בלוקים גדולים יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל בלוק עובר את כל הסבבים, אז פי 3 סבבים הם בערך פי 3 זמן. כך מוסבר גם בדף ש-3DES (48 סבבים) איטי בהרבה מ-AES-128 (10 סבבים). יותר סבבים קונים ערבוב, ומשלמים עליו במהירות.">ב׳ יהיה איטי בערך פי 3; יותר סבבים נותנים ערבוב ועולים במהירות</button></li>
+        <li><button data-feedback="לא. כל בלוק עובר את כל הסבבים ברצף, ולכן הזמן גדל עם מספר הסבבים.">אותה מהירות, כי מספר הסבבים לא משפיע על הזמן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מחליפים את המפתח של <span dir="ltr">AES</span> ממפתח של 128 ביטים למפתח של 256 ביטים. מה קורה לגודל הבלוק המוצפן של הודעה של 128 ביטים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המפתח לא נכנס לפלט; הוא רק קובע איזו תמורה של בלוקים מופעלת. גודל הבלוק נשאר n.">הוא גדל ל-256 ביטים, כמו המפתח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. גודל הבלוק n וגודל המפתח k הם שני דברים נפרדים. ל-AES יש בלוק של 128 ביטים בכל שלושת אורכי המפתח: מפתח ארוך יותר אומר יותר מפתחות אפשריים, לא בלוק ארוך יותר.">הוא נשאר 128 ביטים; גודל המפתח וגודל הבלוק נפרדים</button></li>
+        <li><button data-feedback="לא. ההודעה היא בלוק אחד של 128 ביטים, והיא מוצפנת לבלוק אחד באותו גודל, עם כל אורך מפתח.">ההודעה תתפצל לשני בלוקים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

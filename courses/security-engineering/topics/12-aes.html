@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>צופן AES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="12-aes">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מחליף של DES, בנוי אחרת</h2>
+    <p>
+      <a href="11-des-internals.html"><span dir="ltr">DES</span></a> נשבר בגלל המפתח הקצר שלו, והיה צריך מחליף. המחליף הוא <span class="term" data-term="aes"><span dir="ltr">AES</span></span> (<span dir="ltr">Advanced Encryption Standard</span>).
+      ההבדל הגדול במבנה: <span dir="ltr">AES</span> <strong>אינו</strong> <span class="term" data-term="feistel-network">רשת פייסטל</span>. הוא <span class="term" data-term="spn">רשת החלפה-תמורה</span> (<span dir="ltr">SPN</span>), כמו שראינו ב<a href="09-block-cipher-basics.html">מבוא</a>.
+    </p>
+    <p>
+      במקום לחצות את הבלוק לשני חצאים, <span dir="ltr">AES</span> מסדר את 16 הבתים של הבלוק בריבוע של 4 × 4, ובכל סבב מפעיל עליו ארבעה שלבים פשוטים.
+      כל שלב הפיך בעצמו, ולכן כל הצופן הפיך.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">AES</span> הוא רשת החלפה-תמורה ולא פייסטל: הוא עובד על מצב של 4 × 4 בתים, וכל שלב בסבב שלו הפיך.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 22–25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. התחרות שבחרה את AES</h2>
+    <p>השקף מתאר את התהליך (<span dir="ltr">The AES process</span>):</p>
+    <table>
+      <thead><tr><th>שנה</th><th>מה קרה</th></tr></thead>
+      <tbody>
+        <tr><td>1997</td><td><span dir="ltr">NIST</span> מפרסם בקשה להצעות (<span dir="ltr">request for proposal</span>)</td></tr>
+        <tr><td>1998</td><td>15 הצעות הוגשו. חמש מתקפות נטענו (<span dir="ltr">Five claimed attacks</span>)</td></tr>
+        <tr><td>1999</td><td><span dir="ltr">NIST</span> בוחר 5 מועמדים לגמר</td></tr>
+        <tr><td>2000</td><td><span dir="ltr">NIST</span> בוחר ב-<span dir="ltr">Rijndael</span> בתור <span dir="ltr">AES</span> (תוכנן בבלגיה)</td></tr>
+      </tbody>
+    </table>
+    <p>גדלים: מפתח של <strong>128, 192 או 256 ביטים</strong>, ובלוק של <strong>128 ביטים</strong>.</p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">AES</span> = <span dir="ltr">Rijndael</span>, נבחר ב-2000 מתוך 15 הצעות. בלוק 128 ביטים, מפתח 128, 192 או 256 ביטים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. רשת החלפה-תמורה, ולא פייסטל</h2>
+    <p>
+      השקף "<span dir="ltr">AES is a Subs-Perm network (not Feistel)</span>" מצייר את המבנה הכללי: הקלט עובר <span class="term" data-term="xor"><span dir="ltr">XOR</span></span> עם מפתח <span dir="ltr">k<sub>1</sub></span>,
+      אחר כך שכבת החלפה (<span dir="ltr">subs. layer</span>) של תיבות <span class="term" data-term="s-box"><span dir="ltr">S-box</span></span>, אחר כך שכבת תמורה (<span dir="ltr">perm. layer</span>), ושוב <span dir="ltr">XOR</span> עם <span dir="ltr">k<sub>2</sub></span>, וכך הלאה עד <span dir="ltr">k<sub>n</sub></span> והפלט.
+    </p>
+    <p>
+      בתחתית התרשים יש חץ "<span dir="ltr">inversion</span>" שהולך מהפלט אחורה. זה ההבדל מפייסטל: כאן אין טריק שחוסך את ההופכי. כדי לפענח עוברים את השכבות מהסוף להתחלה,
+      ולכן כל שכבה חייבת להיות הפיכה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בתרשים הכללי יש 8 תיבות, <span dir="ltr">S<sub>1</sub></span> עד <span dir="ltr">S<sub>8</sub></span>, בכל שכבה. זה ציור כללי של רשת החלפה-תמורה, לא מספר אמיתי של <span dir="ltr">AES</span>: ב-<span dir="ltr">AES</span> כל אחד מ-<strong>16</strong> הבתים של המצב עובר החלפה (בלוק 4 בהמשך).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 24, 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. המבנה של AES-128</h2>
+    <p>השקף מראה את <span dir="ltr">AES</span> עם מפתח של 128 ביטים:</p>
+    <ul>
+      <li><strong>המצב</strong>: הקלט מסודר כמטריצה של <span dir="ltr">4 × 4</span> בתים, כלומר 16 בתים = 128 ביטים.</li>
+      <li><strong>לפני הסבבים</strong>: <span dir="ltr">XOR</span> עם מפתח הסבב <span dir="ltr">k<sub>0</sub></span>.</li>
+      <li><strong>10 סבבים</strong>. בכל סבב שלושה שלבים, כולם הפיכים (<span dir="ltr">invertible</span>): (1) <span dir="ltr">SubBytes</span>, (2) <span dir="ltr">ShiftRows</span>, (3) <span dir="ltr">MixColumns</span>, ואחריהם <span dir="ltr">XOR</span> עם מפתח הסבב הבא, <span dir="ltr">k<sub>1</sub></span> עד <span dir="ltr">k<sub>9</sub></span>.</li>
+      <li><strong>הסבב האחרון שונה</strong>: יש בו רק <span dir="ltr">SubBytes</span> ו-<span dir="ltr">ShiftRows</span>, בלי <span dir="ltr">MixColumns</span>, ואחריו <span dir="ltr">XOR</span> עם <span dir="ltr">k<sub>10</sub></span>. התוצאה היא הפלט, שוב <span dir="ltr">4 × 4</span>.</li>
+      <li><strong>המפתח</strong>: 16 בתים. <span class="term" data-term="key-expansion">הרחבת המפתח</span> מנפחת אותו מ-16 בתים ל-<strong>176 בתים</strong>.</li>
+    </ul>
+    <p>
+      למה דווקא 176? ספרו את מפתחות הסבב בתרשים: <span dir="ltr">k<sub>0</sub></span> עד <span dir="ltr">k<sub>10</sub></span> הם 11 מפתחות, כל אחד בגודל המצב, 16 בתים. <span dir="ltr">11 × 16 = 176</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/12-aes/aes128.png" alt="תרשים AES-128: קלט 4 על 4 עובר XOR עם k0, ואז 10 rounds: כל סבב (1) ByteSub (2) ShiftRow (3) MixColumn ואחריו XOR עם k1, k2 עד k9; הסבב האחרון רק ByteSub ו-ShiftRow, ואז XOR עם k10 ופלט 4 על 4. המפתח של 16 bytes עובר key expansion מ-16 bytes ל-176 bytes" loading="lazy">
+      <figcaption>מבנה <span dir="ltr">AES-128</span>: <span dir="ltr">k<sub>0</sub></span>, עשרה סבבים, והסבב האחרון בלי <span dir="ltr">MixColumn</span> · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        השקפים משתמשים בשני סטים של שמות לאותם שלבים: בעמ׳ 25–26 <span dir="ltr">ByteSub</span>, <span dir="ltr">ShiftRow</span>, <span dir="ltr">MixColumn</span>, ובעמ׳ 27–32 <span dir="ltr">SubBytes</span>, <span dir="ltr">ShiftRows</span>, <span dir="ltr">MixColumns</span>.
+        כאן נשתמש בשמות השניים. בתמונות של עמ׳ 25–26 המילה מופיעה כ-<span dir="ltr">"ShinRow"</span> או <span dir="ltr">"ShiORows"</span>: זו תקלה בגופן, והכוונה ל-<span dir="ltr">ShiftRow(s)</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">AES-128</span>: <span dir="ltr">XOR k<sub>0</sub></span>, ואז 10 סבבים של <span dir="ltr">SubBytes</span> ← <span dir="ltr">ShiftRows</span> ← <span dir="ltr">MixColumns</span> ← <span dir="ltr">XOR</span> מפתח. בסבב האחרון אין <span dir="ltr">MixColumns</span>. מפתח של 16 בתים מורחב ל-176.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ארבעת השלבים במבט אחד</h2>
+    <p>השקף "<span dir="ltr">AES Round Function – Overview</span>" מסכם את ארבעת השלבים. בכל אחד מהם <span dir="ltr">a<sub>ij</sub></span> הוא בית במצב לפני השלב, ו-<span dir="ltr">b<sub>ij</sub></span> הבית אחריו:</p>
+    <table>
+      <thead><tr><th>שלב</th><th>מה הוא עושה</th><th>על מה הוא פועל</th></tr></thead>
+      <tbody>
+        <tr><td>1. <span class="term" data-term="subbytes"><span dir="ltr">SubBytes (SB)</span></span></td><td>מחליף כל בית לפי טבלת <span dir="ltr">S-box</span> <span dir="ltr">𝒮</span></td><td>כל בית לבד</td></tr>
+        <tr><td>2. <span class="term" data-term="shiftrows"><span dir="ltr">ShiftRows (SR)</span></span></td><td>מסובב כל שורה שמאלה</td><td>כל שורה</td></tr>
+        <tr><td>3. <span class="term" data-term="mixcolumns"><span dir="ltr">MixColumns (MC)</span></span></td><td>כופל כל עמודה במטריצה קבועה</td><td>כל עמודה</td></tr>
+        <tr><td>4. <span class="term" data-term="addroundkey"><span dir="ltr">AddRoundKey (AK)</span></span></td><td>מוסיף את מפתח הסבב</td><td>כל בית מול הבית המתאים במפתח</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/12-aes/round-overview.png" alt="שקף AES Round Function – Overview בארבעה חלקים: 1 SubBytes, בית aij עובר דרך S ונהיה bij; 2 ShiftRows, חצים שמזיזים את השורות; 3 MixColumns, עמודה a0j עד a3j מוכפלת במטריצה 2 3 1 1 / 1 2 3 1 / 1 1 2 3 / 3 1 1 2 ונותנת b0j עד b3j; 4 AddRoundKey, מטריצת המצב ועוד מטריצת המפתח k שווה b" loading="lazy">
+      <figcaption>ארבעת השלבים של סבב <span dir="ltr">AES</span> · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 27</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בשלב 4 בתרשים מופיע סימן <span dir="ltr">+</span> בין המצב למפתח. בשקף המפורט של השלב (עמ׳ 32) כתוב במפורש שזה <span dir="ltr">XOR</span>: <span dir="ltr">b<sub>ij</sub> = a<sub>ij</sub> ⊕ k<sub>ij</sub><sup>(r)</sup></span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 26–27, 32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. SubBytes: החלפה לפי טבלה</h2>
+    <p>
+      זו שכבת ה-<span dir="ltr">S-box</span> של <span dir="ltr">AES</span> (<span dir="ltr">S-box layer</span>): <span dir="ltr">b<sub>ij</sub> = 𝒮[a<sub>ij</sub>]</span>.
+      כל אחד מ-16 בתי המצב מוחלף בעזרת טבלת חיפוש של 8 ביטים. השקף הקודם מתאר את זה כ-<span dir="ltr">S-box</span> של בית אחד, טבלה של 256 בתים, "שקל לחשב" (<span dir="ltr">easily computable</span>).
+    </p>
+    <p>דוגמאות מהשקף: <span dir="ltr">𝒮[0x00] = 0x63</span>, <span dir="ltr">𝒮[0x01] = 0x7C</span>, <span dir="ltr">𝒮[0x02] = 0x77</span>, …, <span dir="ltr">𝒮[0xFF] = 0x16</span>.</p>
+    <p>
+      הטבלה המלאה מופיעה בשקף נפרד. קוראים אותה כך: הספרה ההקסדצימלית <strong>השמאלית</strong> של הבית בוחרת <strong>שורה</strong>, והספרה <strong>הימנית</strong> בוחרת <strong>עמודה</strong>.
+      למשל <span dir="ltr">0x01</span>: שורה 0, עמודה 1, ושם כתוב <span dir="ltr">7C</span>. ו-<span dir="ltr">0xFF</span>: שורה <span dir="ltr">F</span>, עמודה <span dir="ltr">F</span>, ושם <span dir="ltr">16</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/12-aes/sbox-table.png" alt="שקף AES encryption table: טבלה של 16 על 16 בהקסדצימלי, השורות 0 עד F והעמודות 0 עד F. השורה הראשונה מתחילה ב-63 7C 77 7B F2 6B 6F C5, והתא האחרון בשורה F ובעמודה F הוא 16" loading="lazy">
+      <figcaption>טבלת ה-<span dir="ltr">S-box</span> של <span dir="ltr">AES</span>: שורה לפי הספרה השמאלית, עמודה לפי הימנית · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 29</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>השקף נקרא "<span dir="ltr">AES encryption table</span>", אבל זו לא טבלה של כל ההצפנה. זו טבלת ה-<span dir="ltr">S-box</span> של שלב <span dir="ltr">SubBytes</span>: הערכים שלה זהים לדוגמאות שבעמ׳ 28 (<span dir="ltr">63, 7C, 77</span> … <span dir="ltr">16</span>).</p>
+    </aside>
+    <p>
+      לפי השקף, ל-<span dir="ltr">S-box</span> הזה יש תכונות קריפטואנליטיות חזקות שמגינות מפני מתקפות. זה בדיוק התפקיד של ההחלפה הלא לינארית לפי עקרון שאנון: <span class="term" data-term="confusion">בלבול</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">SubBytes</span>: כל אחד מ-16 הבתים מוחלף לפי אותה טבלה של 256 ערכים, <span dir="ltr">b<sub>ij</sub> = 𝒮[a<sub>ij</sub>]</span>. זה החלק הלא לינארי של <span dir="ltr">AES</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 7, 26, 28–29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. ShiftRows ו-MixColumns: השכבה הלינארית</h2>
+    <p>שני השלבים הבאים הם, לפי השקפים, חלק מ<strong>השכבה הלינארית</strong> (<span dir="ltr">linear layer</span>). התפקיד שלהם לפזר.</p>
+    <p><strong><span dir="ltr">ShiftRows</span></strong>:</p>
+<pre><code>b_{i,j} = a_{i,(j+i) % 4}</code></pre>
+    <ul>
+      <li>כל שורה <span dir="ltr">i</span> במצב מסתובבת שמאלה ב-<span dir="ltr">i</span> בתים: שורה 0 לא זזה, שורה 1 זזה בבית אחד, שורה 2 בשניים, שורה 3 בשלושה.</li>
+      <li>למשל בשקף, שורה 1 שהייתה <span dir="ltr">s<sub>1,0</sub> s<sub>1,1</sub> s<sub>1,2</sub> s<sub>1,3</sub></span> נהיית <span dir="ltr">s<sub>1,1</sub> s<sub>1,2</sub> s<sub>1,3</sub> s<sub>1,0</sub></span>.</li>
+      <li>התוצאה: הערכים של עמודה אחת מתפזרים <strong>לארבע עמודות שונות</strong>.</li>
+    </ul>
+    <p><strong><span dir="ltr">MixColumns</span></strong>:</p>
+<pre><code>(b0j, b1j, b2j, b3j) = M · (a0j, a1j, a2j, a3j)
+
+      | 2 3 1 1 |
+  M = | 1 2 3 1 |
+      | 1 1 2 3 |
+      | 3 1 1 2 |</code></pre>
+    <ul>
+      <li>כל <strong>עמודה</strong> במצב מתעדכנת בכפל במטריצה <span dir="ltr">M</span>.</li>
+      <li>הכפל הזה הוא מעל "שדה סופי" (<span dir="ltr">finite field</span>), <strong>לא</strong> כפל רגיל של מספרים שלמים. השקפים לא מפרטים איך הוא מחושב.</li>
+      <li>אם בית אחד בקלט משתנה, <strong>כל</strong> בתי הפלט באותה עמודה משתנים.</li>
+      <li>השלב הזה <strong>מושמט בסבב האחרון</strong> (כמו שראינו במבנה של <span dir="ltr">AES-128</span>).</li>
+    </ul>
+    <p>
+      שימו לב איך שני השלבים משלימים זה את זה: <span dir="ltr">ShiftRows</span> מפזר בין עמודות, ו-<span dir="ltr">MixColumns</span> מפזר בתוך עמודה. יחד הם נותנים <span class="term" data-term="diffusion">פיזור</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ShiftRows</span>: שורה <span dir="ltr">i</span> מסתובבת שמאלה ב-<span dir="ltr">i</span> בתים. <span dir="ltr">MixColumns</span>: כל עמודה מוכפלת במטריצה <span dir="ltr">M</span> מעל שדה סופי, ובית אחד ששונה משנה את כל העמודה. שניהם לינאריים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 26, 30–31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. AddRoundKey ומפתחות הסבב</h2>
+<pre><code>b_ij = a_ij ⊕ k_ij^(r)</code></pre>
+    <ul>
+      <li>השקף קורא לזה בנייה "מתחלפת-מפתח" (<span dir="ltr">Key-alternating construction</span>): עושים <span dir="ltr">XOR</span> של מפתח הסבב <span dir="ltr">k<sup>(r)</sup></span> של סבב <span dir="ltr">r</span> עם המצב.</li>
+      <li>מפתחות הסבב נגזרים מהמפתח <span dir="ltr">K</span> בעזרת <strong>תזמון המפתחות</strong> (<span dir="ltr">key schedule</span>), שהוא הרחבת המפתח שראינו קודם. הפרטים מושמטים בשקף; כתוב רק שהוא משתמש בפעולות דומות לאלה של פונקציית הסבב.</li>
+      <li>יש עוד <span dir="ltr">AddRoundKey</span> אחד <strong>לפני הסבב הראשון</strong>. זה ה-<span dir="ltr">XOR</span> עם <span dir="ltr">k<sub>0</sub></span> שראינו במבנה.</li>
+    </ul>
+    <p>
+      זה השלב היחיד שבו המפתח נכנס לצופן. בלעדיו כל שאר השלבים קבועים וידועים לכולם, וכל אחד היה יכול להפוך אותם.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">AddRoundKey</span> = <span dir="ltr">XOR</span> של המצב עם מפתח הסבב. הוא מופיע פעם אחת לפני הסבב הראשון ובסוף כל סבב, ורק דרכו המפתח משפיע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 25, 32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. דוגמת פיזור: בית אחד מגיע לכל המצב</h2>
+    <p>השקף האחרון בנושא מראה מה קורה כשמשנים <strong>בית אחד</strong> בהודעה <span dir="ltr">M</span>:</p>
+    <ol>
+      <li><strong>סבב 1</strong>: אחרי <span dir="ltr">XOR</span> עם <span dir="ltr">K<sub>0</sub></span>, <span dir="ltr">SB</span> ו-<span dir="ltr">SR</span>, השינוי עדיין בבית אחד. ואז <span dir="ltr">MC</span> מפזר אותו על <strong>עמודה שלמה</strong>: 4 בתים.</li>
+      <li><strong>סבב 2</strong>: אחרי <span dir="ltr">XOR</span> עם <span dir="ltr">K<sub>1</sub></span> ו-<span dir="ltr">SB</span>, יש עמודה אחת שהשתנתה. <span dir="ltr">SR</span> מזיז את ארבעת הבתים שלה לארבע עמודות שונות (באלכסון), ואז <span dir="ltr">MC</span> מפזר כל אחד מהם על העמודה שלו. התוצאה: <strong>כל 16 הבתים</strong> של המצב השתנו.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/12-aes/diffusion.png" alt="שקף Diffusion example: מצב M עם בית אחד צבוע, XOR עם K0, SB, SR, MC שאחריו עמודה שלמה צבועה (Round 1); אחר כך XOR עם K1, SB, SR שמפזר את העמודה לאלכסון, ו-MC שאחריו כל 16 הבתים צבועים (Round 2)" loading="lazy">
+      <figcaption>אחרי שני סבבים, שינוי של בית אחד מגיע לכל 16 הבתים · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 33</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">AES</span>, בית אחד ששונה משפיע על עמודה שלמה אחרי סבב אחד, ועל כל המצב אחרי שני סבבים. זה עקרון הפיזור של שאנון בפעולה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">AES</span> מופיע ברשימת המושגים של הקורס (״שאלות באבטחת מידע״). ובמבחן התרגול מועד ב 2024 (שאלה 1, סעיף 2) התבקשתם להסביר הצפנת בלוקים "בעזרת המושגים <span dir="ltr">PBOX</span> ו-<span dir="ltr">SBOX</span>". ב-<span dir="ltr">AES</span>: ה-<span dir="ltr">SBOX</span> הוא <span dir="ltr">SubBytes</span>, והשכבה הלינארית היא <span dir="ltr">ShiftRows</span> ו-<span dir="ltr">MixColumns</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט רוצה לפענח <span dir="ltr">AES</span> כמו שמפענחים <span dir="ltr">DES</span>: להריץ את אותם סבבים בדיוק, רק עם מפתחות הסבב בסדר הפוך. למה זה לא יעבוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="העובדה שכל שלב הפיך אומרת שאפשר לבנות פענוח, לא שהפענוח הוא אותו מעגל. הרצה קדימה של SubBytes מחליפה את הבתים שוב, במקום להחזיר אותם.">זה כן יעבוד, כי כל השלבים של AES הפיכים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הטריק של סדר מפתחות הפוך שייך למבנה פייסטל, שבו לא צריך להפוך את F. ב-AES, רשת החלפה-תמורה, צריך לבטל כל שכבה בתורה, ולכן כל שכבה חייבת להיות הפיכה.">כי AES אינו רשת פייסטל: מפענחים בהפעלת ההופכי של כל שכבה, מהסוף להתחלה</button></li>
+        <li><button data-feedback="ב-AES כל שלב חייב להיות הפיך, כולל SubBytes, אחרת לא היה אפשר לחזור אחורה. מה שחסר בהצעה הוא שימוש בהופכיים, לא תיבה הפיכה.">כי ה-S-box של AES אינה הפיכה, כמו ב-DES</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן בונה רשת החלפה-תמורה כמו <span dir="ltr">AES</span>, אבל עם תיבת החלפה שמקבלת 8 ביטים ומוציאה 6, ״כמו ב-<span dir="ltr">DES</span>, ששם התיבות מצמצמות״. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-DES זה עובד בזכות מבנה פייסטל, שבו הפונקציה הפנימית לא צריכה להיות הפיכה. ברשת החלפה-תמורה אין את ההקלה הזו.">אין בעיה, הרי ב-DES זה עובד</button></li>
+        <li><button data-feedback="הצמצום לא הופך את התיבה ללינארית. הבעיה היא שהפענוח צריך להפוך את השכבה, ותיבה שמצמצמת אי אפשר להפוך.">הבעיה היחידה היא שהצופן יהיה לינארי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ברשת החלפה-תמורה אין טריק שחוסך את ההופכי: כדי לחזור צריך להפוך כל שכבה. בתיבה שמצמצמת יש קלטים שונים שנותנים אותו פלט, ואין דרך לדעת מאיזה מהם הגיע הפלט.">אי אפשר לפענח: ברשת החלפה-תמורה הפענוח עובר אחורה דרך כל שכבה, ותיבה שמצמצמת אינה הפיכה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: גרסה של <span dir="ltr">AES</span> עם 14 סבבים ובאותו מבנה: <span dir="ltr">XOR</span> עם מפתח סבב לפני הסבב הראשון ובסוף כל סבב, וכל מפתח סבב בגודל המצב. כמה בתים צריכה הרחבת המפתח לייצר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="14 × 16 שוכח את מפתח הסבב שלפני הסבב הראשון, k0. יש מפתח סבב אחד יותר ממספר הסבבים.">224</button></li>
+        <li><button data-feedback="כאן כל מפתח סבב נחשב 32 בתים. מפתח סבב הוא בגודל המצב, 16 בתים, כי הוא נכנס ב-XOR בית מול בית עם המצב.">480</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 14 סבבים ועוד המפתח שלפני הסבב הראשון נותנים 15 מפתחות סבב, כל אחד 16 בתים כמו המצב: 15 × 16 = 240. אותו חשבון נותן 11 × 16 = 176 ב-AES-128.">240</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: לפני <span dir="ltr">ShiftRows</span> השתנו ארבעת הבתים של עמודה 0: <span dir="ltr">s<sub>0,0</sub>, s<sub>1,0</sub>, s<sub>2,0</sub>, s<sub>3,0</sub></span>. באילו עמודות הם יושבים אחרי <span dir="ltr">ShiftRows</span>, לפי סדר השורות 0, 1, 2, 3?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי b(i,j) = a(i,(j+i)%4), הבית שהיה בעמודה 0 בשורה i עובר לעמודה j שבה (j+i)%4 = 0. שורה 1 מסתובבת שמאלה בבית אחד, אז הבית מעמודה 0 עובר לסוף, לעמודה 3; שורה 2 לעמודה 2; שורה 3 לעמודה 1. כל בית בעמודה אחרת.">0, 3, 2, 1</button></li>
+        <li><button data-feedback="זה מה שהיה קורה בסיבוב ימינה. ShiftRows מסובב שמאלה, ולכן הבית מעמודה 0 בשורה 1 עובר לעמודה 3.">0, 1, 2, 3</button></li>
+        <li><button data-feedback="רק שורה 0 לא זזה. שאר השורות מסתובבות, ולכן ארבעת הבתים של עמודה אחת מתפזרים לארבע עמודות שונות.">כולם נשארים בעמודה 0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן מוחק את <span dir="ltr">SubBytes</span> מכל הסבבים ומשאיר את <span dir="ltr">ShiftRows</span>, <span dir="ltr">MixColumns</span> ו-<span dir="ltr">AddRoundKey</span>. מה נכון לגבי הצופן שנשאר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כפל במטריצה הוא פעולה לינארית. הוא מפזר שינויים, אבל לא מוסיף אי-לינאריות; את זה נתן רק SubBytes.">לא קרה כלום חשוב: MixColumns כופל במטריצה, וזה מספיק כדי לערבב</button></li>
+        <li><button data-feedback="כל השלבים שנשארו הפיכים, ולכן גם הצופן כולו. הבעיה היא לא בפענוח אלא בביטחון.">הצופן הפסיק להיות הפיך</button></li>
+        <li><button data-feedback="SubBytes פועל על כל בית לבד ולא מעביר שינוי לבתים אחרים. השלבים שמעבירים שינוי בין בתים, ShiftRows ו-MixColumns, נשארו.">שינוי של בית אחד כבר לא יגיע לשאר המצב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ShiftRows ו-MixColumns הם השכבה הלינארית, ו-AddRoundKey הוא XOR. SubBytes היה החלק הלא לינארי היחיד. צופן לינארי לגמרי נופל כמו DES עם תיבות לינאריות מהפרק הקודם.">כל השלבים שנשארו לינאריים, ולכן כל הצופן לינארי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באג בספרייה גורם לכך שכל שלבי <span dir="ltr">AddRoundKey</span> מדולגים, וכל השאר רץ כרגיל. מה תוקף שמחזיק טקסט מוצפן יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הערבוב אמנם חזק, אבל הוא ידוע לכולם והפיך. בלי מפתח, להפוך אותו זה חישוב שכל אחד יכול לעשות.">כלום: עשרה סבבים של ערבוב עדיין מגינים על ההודעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. AddRoundKey הוא השלב היחיד שבו המפתח נכנס לצופן. בלעדיו כל השלבים קבועים וידועים, וכל אחד יכול להפוך אותם.">לפענח בלי שום מפתח: להפעיל את ההופכי של כל שלב, מהסוף להתחלה</button></li>
+        <li><button data-feedback="הרחבת המפתח מייצרת מפתחות סבב, אבל אם הם לא נכנסים למצב ב-XOR, הם לא משפיעים על הפלט בכלל.">רק לדעת אילו בתים השתנו, כי הרחבת המפתח עדיין רצה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה היה קורה לשינוי של בית אחד בקלט אם היו מוחקים רק את <span dir="ltr">ShiftRows</span> ומשאירים את <span dir="ltr">MixColumns</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בסבב השני ShiftRows הוא שמפזר את העמודה ששונתה לארבע עמודות. בלעדיו MixColumns מערבב שוב ושוב את אותה עמודה.">הוא עדיין היה מגיע לכל 16 הבתים אחרי שני סבבים</button></li>
+        <li><button data-feedback="אין שלב שמעביר בית מעמודה לעמודה חוץ מ-ShiftRows. MixColumns פועל על כל עמודה בנפרד.">הוא היה עובר לעמודה חדשה בכל סבב, ומגיע לכל המצב אחרי ארבעה סבבים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. MixColumns מפזר רק בתוך עמודה, ו-SubBytes ו-AddRoundKey פועלים על כל בית לבד. רק ShiftRows מעביר בתים בין עמודות, ובלעדיו השינוי נשאר כלוא ב-4 בתים, בכל מספר של סבבים.">הוא היה מתפשט לכל העמודה שלו, אבל לעולם לא יוצא ממנה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

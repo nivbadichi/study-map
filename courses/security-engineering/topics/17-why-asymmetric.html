@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>למה צריך הצפנה אסימטרית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="17-why-asymmetric">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מפתח אחד לא מספיק לכל העולם</h2>
+    <p>
+      עד עכשיו עבדנו עם <span class="term" data-term="symmetric-encryption">הצפנה סימטרית</span>: לשני הצדדים יש אותו מפתח סודי,
+      ובו גם מצפינים וגם מפענחים. זה עובד מצוין, ומהר, אבל רק אחרי שהמפתח המשותף כבר הגיע בבטחה לשני הצדדים.
+    </p>
+    <p>
+      השאלה שהפרק הזה פותח: איך שני אנשים שמעולם לא נפגשו, למשל הדפדפן שלכם ושרת שאתם פוגשים בפעם הראשונה, מגיעים למפתח משותף?
+      ומה עושים כשרוצים שאדם אחד יחתום, וכל העולם יוכל לבדוק את החתימה?
+    </p>
+    <p>
+      התשובה היא <span class="term" data-term="asymmetric-encryption">קריפטוגרפיה אסימטרית</span> (<span dir="ltr">Asymmetric cryptography</span>):
+      לכל משתתף יש זוג מפתחות (<span dir="ltr">keypair</span>) עם תפקידים שונים, ולא סוד אחד שמתחלקים בו.
+      בפרק הזה נראה למה צריך אותה, ומה שלושת הדברים שעושים איתה.
+    </p>
+    <aside class="callout callout-key">
+      <p>הצפנה סימטרית מניחה שכבר יש סוד משותף. הצפנה אסימטרית באה לפתור בדיוק את מה שהסימטרית מניחה מראש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 1–2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. המגבלות של הצפנה סימטרית</h2>
+    <p>השקף מונה שתי בעיות גדולות.</p>
+    <p>
+      <strong>הבעיה הראשונה: הפצת מפתחות</strong> (<span class="term" data-term="key-distribution"><span dir="ltr">Key Distribution</span></span>).
+      אם כל שני משתמשים צריכים מפתח סודי משלהם, מערכת עם <span dir="ltr">n</span> משתמשים צריכה
+      <span dir="ltr">C(n,2) = n·(n−1)/2</span> מפתחות. המספר גדל בערך כמו ריבוע מספר המשתמשים.
+    </p>
+    <table>
+      <thead><tr><th>משתמשים (כמו בציור בשקף)</th><th>מפתחות לפי הנוסחה <span dir="ltr">n·(n−1)/2</span></th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td><span dir="ltr">2·1/2 = 1</span></td></tr>
+        <tr><td>5</td><td><span dir="ltr">5·4/2 = 10</span></td></tr>
+        <tr><td>10</td><td><span dir="ltr">10·9/2 = 45</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      לפי השקף, הוספת משתמש חדש יקרה ומסובכת: הוא צריך מפתח חדש מול כל מי שכבר במערכת.
+      והשקף שואל: איך זה אמור לעבוד כדי לאבטח את כל האינטרנט?
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-why-asymmetric/key-distribution.png" alt="שלושה ציורי רשת: 2, 5 ו-10 משתמשים שכל זוג ביניהם מחובר בקו, ולצידם רשימת המגבלות של הצפנה סימטרית" loading="lazy">
+      <figcaption>כל קו הוא מפתח סודי משותף, ומספר הקווים גדל מהר · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="17-keys"></div>
+      <figcaption>הוסיפו משתמשים ושימו לב לקווים המודגשים: כל מצטרף חדש צריך מפתח מול כל מי שכבר ברשת, ואילו זוגות המפתחות האסימטריים גדלים רק באחד · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <p>
+      <strong>הבעיה השנייה: יחסי אמון סימטריים</strong> (<span dir="ltr">Symmetric Trust Relationships</span>). לפי השקף, הצפנה סימטרית:
+    </p>
+    <ul>
+      <li>מניחה שהמשתמשים סומכים זה על זה באותה מידה, כי לשניהם יש בדיוק אותו מפתח;</li>
+      <li>לא תומכת ביצירת קשרים חדשים, כי צריך סוד משותף מראש;</li>
+      <li>לא תומכת בתכונות כמו <span class="term" data-term="non-repudiation">אי-התכחשות</span> (<span dir="ltr">non-repudiation</span>): אי אפשר להוכיח לצד שלישי מי משניהם כתב הודעה, כי שניהם יכלו לייצר אותה.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב <span dir="ltr">key-pairs</span>, אבל הכוונה למפתחות סימטריים משותפים, אחד לכל זוג משתמשים. זה לא אותו דבר כמו "זוג מפתחות" אסימטרי (<span dir="ltr">keypair</span>) שמופיע בעמ׳ 4.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>עם סימטרית בלבד, <span dir="ltr">n</span> משתמשים צריכים <span dir="ltr">n·(n−1)/2</span> מפתחות סודיים, אין דרך להתחיל קשר עם זר, ואין אי-התכחשות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. סימטרי מול אסימטרי, בתמונה אחת</h2>
+    <p>השקף מסדר את ההבדל בטבלה של שתיים על שתיים: עמודה לסימטרי ועמודה לאסימטרי, שורה להצפנה ושורה לאימות.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-why-asymmetric/symmetric-vs-asymmetric.png" alt="טבלה של ארבעה ציורים: בהצפנה ובאימות סימטריים לשני הצדדים יש מפתח; בהצפנה אסימטרית כמה שולחים שולחים מכתבים לאדם אחד שמחזיק מפתח; בחתימה אסימטרית אדם אחד עם מפתח חותם ושלושה אנשים מקבלים" loading="lazy">
+      <figcaption>המסגרת הצהובה מקיפה את מי שמחזיק סוד · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th></th><th>סימטרי</th><th>אסימטרי</th></tr></thead>
+      <tbody>
+        <tr><td>הצפנה</td><td>שני הצדדים מחזיקים את אותו מפתח, ושניהם בתוך המסגרת</td><td>רק המקבל מחזיק מפתח סודי; הרבה שולחים יכולים לשלוח לו הודעות מוצפנות</td></tr>
+        <tr><td>אימות</td><td>שני הצדדים מחזיקים את אותו מפתח</td><td>רק החותם מחזיק מפתח סודי; הרבה אנשים מקבלים את החתימה ובודקים אותה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>בסימטרי הסוד אצל שניים. באסימטרי הסוד אצל אחד בלבד, וכל השאר משתמשים בחלק הגלוי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שלוש הסכמות האסימטריות</h2>
+    <p>כל מה שנלמד ביחידה הזו נכנס לאחת משלוש משבצות:</p>
+    <table>
+      <thead><tr><th>סכמה</th><th>מפתחות</th><th>מה קורה</th><th>מי יכול מה</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="term" data-term="key-exchange">החלפת מפתחות</span> (<span dir="ltr">Key Exchange</span>)</td>
+          <td>שני זוגות מפתחות, <span dir="ltr">K<sub>A</sub>, K<sub>B</sub></span></td>
+          <td><span dir="ltr">A</span> ו-<span dir="ltr">B</span> מתקשרים כדי להסכים על מפתח סימטרי חדש</td>
+          <td>שניהם משפיעים על המפתח, ושניהם יכולים לחשב אותו</td>
+        </tr>
+        <tr>
+          <td>הצפנה (<span dir="ltr">Encryption</span>)</td>
+          <td>זוג מפתחות אחד, <span dir="ltr">K<sub>A</sub></span></td>
+          <td><span dir="ltr">A</span> מקבל הודעות חסויות, בדרך כלל מפתח "עטוף" (<span dir="ltr">encapsulated key</span>)</td>
+          <td>כל אחד יכול להצפין; רק <span dir="ltr">A</span> יכול לפענח</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="digital-signature">חתימה</span> (<span dir="ltr">Signature</span>)</td>
+          <td>זוג מפתחות אחד, <span dir="ltr">K<sub>A</sub></span></td>
+          <td><span dir="ltr">A</span> יוצר חתימה כדי לאמת הודעות</td>
+          <td>רק <span dir="ltr">A</span> יכול לחתום; כל אחד יכול לבדוק</td>
+        </tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/17-why-asymmetric/three-schemes.png" alt="שלוש עמודות: החלפת מפתחות עם שני זוגות מפתחות, הצפנה עם זוג מפתחות אחד, וחתימה עם זוג מפתחות אחד, ומתחת לכל אחת מי יכול לעשות מה" loading="lazy">
+      <figcaption>שלוש הסכמות האסימטריות · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 4</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בפרקים הבאים כל משבצת מקבלת דוגמה: דיפי-הלמן להחלפת מפתחות, <span dir="ltr">RSA</span> להצפנה, וחתימת <span dir="ltr">RSA</span> לחתימה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>החלפת מפתחות: שניים בונים סוד יחד. הצפנה: כולם שולחים, אחד קורא. חתימה: אחד חותם, כולם בודקים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איפה זה בשימוש</h2>
+    <p><strong>חתימות דיגיטליות.</strong> השקף מראה חמש דוגמאות:</p>
+    <ul>
+      <li>לחיצת היד של <span dir="ltr">TLS</span> ותעודות (המנעול בדפדפן ליד <span dir="ltr">https</span>);</li>
+      <li>דואר אלקטרוני חתום;</li>
+      <li>חתימה אלקטרונית על מסמכים;</li>
+      <li>חתימה על תוכנה (הסמלים של <span dir="ltr">Android</span>, <span dir="ltr">Windows</span>, <span dir="ltr">Linux</span> ו-<span dir="ltr">Apple</span>);</li>
+      <li>מטבעות דיגיטליים (סמל ה-<span dir="ltr">Bitcoin</span>).</li>
+    </ul>
+    <p>
+      <strong>החלפת מפתחות</strong> משמשת כדי להסכים על <span class="term" data-term="session-key">מפתח שיחה</span> (<span dir="ltr">session key</span>),
+      שבו מגינים אחר כך באופן סימטרי על ערוץ התקשורת. דוגמאות מהשקף: תקשורת מאובטחת ב-<span dir="ltr">TLS</span>,
+      <span dir="ltr">IPsec</span> להגנה על <span dir="ltr">VPN</span>, ו-<span dir="ltr">SSH</span>.
+    </p>
+    <p>
+      <strong>הצפנה אסימטרית</strong> משמשת בעיקר כדי <em>לשלוח</em> מפתח שיחה, ואת ההודעה עצמה מצפינים סימטרית.
+      לזה קוראים <span class="term" data-term="key-encapsulation">עטיפת מפתח</span> (<span dir="ltr">key encapsulation</span>).
+      דוגמאות מהשקף: <span dir="ltr">SSH</span>, והצפנת דואר עם <span dir="ltr">PGP</span> או <span dir="ltr">S/MIME</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>בשני המקרים התפקיד של האסימטרית הוא להשיג מפתח סימטרי משותף. את רוב המידע עדיין מצפינים בהצפנה סימטרית.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס (שאלה 22) מופיעה השאלה "למה צריך הצפנה לא סימטרית", ובאותה רשימה מופיע המושג "דיפי-הלמן / <span dir="ltr">RSA</span>". הבלוקים 2 עד 5 בפרק הזה הם התשובה לחלק הראשון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 5–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: ברשת של 100 משתמשים, אם כל זוג צריך מפתח סימטרי משלו, כמה מפתחות סודיים צריך? ואם לכל משתמש יש זוג מפתחות אסימטרי, כמה זוגות מפתחות צריך?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="100·99 סופר כל זוג פעמיים, גם A מול B וגם B מול A. מפתח משותף אחד משרת את שני הצדדים, ולכן מחלקים ב-2.">9,900 מפתחות סימטריים, לעומת 100 זוגות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 100·99/2 = 4,950, מפתח אחד לכל זוג משתמשים. באסימטרי כל משתמש מחזיק זוג מפתחות אחד, וכל השאר משתמשים בחלק הגלוי שלו.">4,950 מפתחות סימטריים, לעומת 100 זוגות מפתחות</button></li>
+        <li><button data-feedback="מפתח סימטרי שייך לזוג משתמשים, לא למשתמש אחד. כל משתמש צריך מפתח נפרד מול כל אחד מ-99 האחרים.">100 מפתחות סימטריים, לעומת 100 זוגות</button></li>
+        <li><button data-feedback="באסימטרי לא צריך זוג מפתחות לכל שני משתמשים. כל אחד מפרסם את המפתח הציבורי שלו, וכולם משתמשים בו.">4,950 מפתחות סימטריים, וגם 4,950 זוגות אסימטריים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: במערכת סימטרית יש כבר 50 משתמשים, ולכל זוג מפתח משלו. מצטרף משתמש חדש. כמה מפתחות חדשים צריך להפיץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מפתח אחד היה מספיק רק אילו המשתמש החדש היה מדבר עם משתמש אחד. כאן כל זוג צריך מפתח משלו.">1</button></li>
+        <li><button data-feedback="זה מספר כל המפתחות במערכת אחרי ההצטרפות, לא מספר המפתחות החדשים. 1,225 מהם כבר היו קיימים.">1,275</button></li>
+        <li><button data-feedback="המשתמש החדש לא צריך מפתח מול עצמו. יש 50 אחרים, ולכן 50 מפתחות.">51</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המשתמש החדש צריך מפתח מול כל אחד מ-50 הקיימים. בדיקה בנוסחה: 51·50/2 − 50·49/2 = 1,275 − 1,225 = 50. לכן השקף קורא להוספת משתמש יקרה.">50</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס ובוב חולקים מפתח סימטרי ומאמתים בו הודעות. בוב מציג לשופט הודעה שמאומתת במפתח הזה וטוען שאליס שלחה אותה. האם זה משכנע?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זו הסיבה שסימטרית לא נותנת אי-התכחשות: שני הצדדים יכולים לייצר את אותו אימות, ולכן אי אפשר להוכיח לצד שלישי מי מהם כתב.">לא: גם לבוב יש את המפתח, אז ייתכן שהוא יצר את ההודעה בעצמו</button></li>
+        <li><button data-feedback="בדיוק בגלל זה זה לא משכנע: אחד מהשניים הוא בוב עצמו. השופט לא יכול להבחין בין הודעה של אליס לבין הודעה שבוב ייצר.">כן, כי רק לאליס ולבוב יש את המפתח</button></li>
+        <li><button data-feedback="אורך המפתח מגן מפני צד שלישי. הוא לא משנה את זה ששני בעלי המפתח יכולים לייצר את אותה הודעה.">כן, אם המפתח ארוך מספיק</button></li>
+        <li><button data-feedback="גם אם המפתח לא דלף, הבעיה נשארת: לבוב עצמו יש את המפתח. זה מה שמונע אי-התכחשות.">לא, כי ייתכן שתוקף מבחוץ גנב את המפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברת תוכנה רוצה שמיליוני משתמשים יוכלו לוודא שעדכון באמת הגיע ממנה. איזה פתרון מתאים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בהצפנה הכיוון הפוך: כל אחד יכול להצפין, ורק החברה קוראת. זה לא עוזר למשתמשים לוודא שמשהו הגיע מהחברה.">הצפנה אסימטרית בזוג המפתחות של החברה</button></li>
+        <li><button data-feedback="כל מי שמחזיק עותק מחזיק גם את המפתח, ויכול לייצר בעצמו ״עדכון מאומת״. בסימטרי, מי שיכול לבדוק יכול גם לייצר.">מפתח סימטרי אחד שמוטמע בכל עותק של התוכנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בחתימה רק מי שמחזיק את המפתח הפרטי חותם, וכל אחד בודק. זה בדיוק הכיוון שצריך: אחד מאשר, כולם מוודאים.">חתימה בזוג המפתחות של החברה</button></li>
+        <li><button data-feedback="החלפת מפתחות בונה סוד משותף לשניים. היא לא מוכיחה לכולם מי כתב את העדכון, והיא דורשת שיחה עם כל משתמש.">החלפת מפתחות נפרדת עם כל משתמש</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לקוח ושרת רוצים מפתח שיחה ששניהם משפיעים עליו, כך שאף צד לא קובע אותו לבד. איזו סכמה מתאימה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בעטיפת מפתח צד אחד בוחר את מפתח השיחה ושולח אותו מוצפן. הצד השני רק מקבל אותו, ולא משפיע עליו.">הצפנה אסימטרית של מפתח שיחה (עטיפת מפתח)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהחלפת מפתחות לכל צד יש זוג מפתחות, שניהם משפיעים על המפתח ושניהם יכולים לחשב אותו.">החלפת מפתחות</button></li>
+        <li><button data-feedback="חתימה מאמתת מי כתב הודעה; היא לא יוצרת מפתח סודי משותף.">חתימה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס שולחת מייל מוצפן לשלושה נמענים בשיטת עטיפת מפתח. מה הדרך הנכונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="את מה שמוצפן בזוג המפתחות של אליס רק אליס יכולה לפענח. הנמענים לא יגיעו למפתח השיחה.">להצפין את מפתח השיחה פעם אחת, בזוג המפתחות של אליס</button></li>
+        <li><button data-feedback="חתימה מאמתת, אבל לא מסתירה. מפתח חתום עדיין גלוי לכל מי שמאזין.">לחתום על מפתח השיחה ולשלוח אותו לכולם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההודעה הארוכה מוצפנת סימטרית פעם אחת, והאסימטרית רק מעבירה את מפתח השיחה. בהצפנה אסימטרית רק בעל זוג המפתחות מפענח, ולכן כל נמען צריך עותק של מפתח השיחה שעטוף בשבילו.">להצפין את המייל פעם אחת סימטרית במפתח שיחה, ואת מפתח השיחה להצפין לכל נמען במפתח הציבורי שלו</button></li>
+        <li><button data-feedback="לפי השקף, הצפנה אסימטרית משמשת בעיקר להעברת מפתח שיחה, ואת ההודעה עצמה מצפינים סימטרית.">להצפין את כל המייל אסימטרית, בנפרד לכל נמען</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">דפדפן פונה בפעם הראשונה לאתר שמעולם לא דיבר איתו. למה הוא לא יכול פשוט להתחיל בהצפנה סימטרית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הצפנה סימטרית חזקה ומהירה, ובה מצפינים את רוב המידע. הבעיה היא רק איך להשיג את המפתח.">כי הצפנה סימטרית חלשה מדי לאינטרנט</button></li>
+        <li><button data-feedback="מספר המשתמשים מגדיל את בעיית הפצת המפתחות, אבל גם עם שני צדדים בלבד אין מפתח משותף בפגישה הראשונה.">כי לאתר יש יותר מדי משתמשים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצפנה סימטרית מניחה שהמפתח כבר אצל שני הצדדים. זה בדיוק מה שאסימטרית פותרת: להגיע למפתח משותף בלי סוד מראש.">כי אין להם עדיין סוד משותף, ושליחת מפתח בערוץ פתוח הייתה חושפת אותו</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/17-keys.js" defer></script>
+</body>
+</html>

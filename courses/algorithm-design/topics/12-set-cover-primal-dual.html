@@ -227,71 +227,71 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">אילו ערכים של <span dir="ltr">α</span> ו-<span dir="ltr">β</span> בוחרים לכיסוי קבוצות בסכמת הפרימל-דואל?</p>
+      <p class="quiz-q"><span dir="ltr">X = {a, b, c}</span>. <span dir="ltr">S<sub>1</sub> = {a, b, c}</span> במחיר 3, ו-<span dir="ltr">S<sub>2</sub> = {a}</span>, <span dir="ltr">S<sub>3</sub> = {b}</span>, <span dir="ltr">S<sub>4</sub> = {c}</span> במחיר 1 כל אחת. האלגוריתם בוחר את האיברים בסדר <span dir="ltr">a, b, c</span>. מה הוא מחזיר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הפוך. התנאי הפרימלי (בחירת קבוצות הדוקות בלבד) נשמר בדיוק, ולכן α = 1; הריכוך הוא בצד הדואלי.">
-          <span dir="ltr">α = f</span>, <span dir="ltr">β = 1</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי שקף 42: α = 1 ו-β = f, ולכן היחס הוא αβ = f.">
-          <span dir="ltr">α = 1</span>, <span dir="ltr">β = f</span></button></li>
-        <li><button data-feedback="אז היחס היה 1, כלומר פתרון מדויק לבעיה קשה. השקף בוחר α = 1 ו-β = f.">
-          <span dir="ltr">α = 1</span>, <span dir="ltr">β = 1</span></button></li>
+        <li><button data-feedback="לא. כשמעלים את y_c, הסכום ב-S1 הוא 1 + 1 + y_c ומגיע ל-3 בדיוק כש-y_c = 1, באותו רגע ש-S4 מתמלאת. האלגוריתם לוקח כל קבוצה הדוקה, גם כשהיא מיותרת.">
+          <span dir="ltr">{S<sub>2</sub>, S<sub>3</sub>, S<sub>4</sub>}</span> בעלות 3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. y_a = 1 (S2 הדוקה), y_b = 1 (S3 הדוקה, ב-S1 הסכום 2), y_c = 1: גם S4 וגם S1 (סכום 3) הדוקות יחד. העלות 6, OPT = 3 ו-f = 2, אז 6 = f · OPT: החסם מושג בדיוק.">
+          <span dir="ltr">{S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>, S<sub>4</sub>}</span> בעלות 6</button></li>
+        <li><button data-feedback="לא. האלגוריתם לא בוחר קבוצה כי היא מכסה הרבה; הוא לוקח קבוצה רק כשהיא הדוקה. כשמעלים את y_a, הקבוצה S2 (מחיר 1) מתמלאת לפני S1 (מחיר 3).">
+          <span dir="ltr">{S<sub>1</sub>}</span> בעלות 3</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מתי קבוצה <span dir="ltr">S</span> נקראת הדוקה (<span dir="ltr">tight</span>)?</p>
+      <p class="quiz-q">למה בשורה 6 בוחרים איבר מתוך <span dir="ltr">U</span> (שעוד לא מכוסה), ולא איבר כלשהו של <span dir="ltr">X</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו קבוצה ארוזה יתר, מצב שהאלגוריתם לא מרשה אף פעם.">כש-<span dir="ltr">Σ<sub>x∈S</sub> y<sub>x</sub> &gt; c(S)</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, קבוצה הדוקה מקיימת Σ_{x∈S} y_x = c(S).">כש-<span dir="ltr">Σ<sub>x∈S</sub> y<sub>x</sub> = c(S)</span></button></li>
-        <li><button data-feedback="לא. הדוקות מוגדרת לפי ערכי y של האיברים מול המחיר, לא לפי כמה איברים מכוסים.">כשכל האיברים שלה כבר מכוסים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. איבר מכוסה שייך לקבוצה שכבר הדוקה, זו שכיסתה אותו. העלאת y_x שלו הייתה מעבירה את הסכום בה מעל המחיר: קבוצה ארוזה יתר, ו-y כבר לא אפשרי לדואלי.">כי איבר מכוסה נמצא בקבוצה הדוקה, והעלאת ה-<span dir="ltr">y</span> שלו הייתה הופכת אותה לארוזה יתר</button></li>
+        <li><button data-feedback="לא רק יעילות. העלאת y של איבר מכוסה מפרה את השמורה: הקבוצה ההדוקה שמכילה אותו עוברת את המחיר שלה, ו-y לא אפשרי.">רק בשביל יעילות; הנכונות לא נפגעת</button></li>
+        <li><button data-feedback="לא בהכרח. האיבר שה-y שלו הועלה כדי למלא קבוצה מכוסה בעצמו, וה-y שלו חיובי. ובכל מקרה, העלאה נוספת היא שהייתה שוברת את האפשריות של הדואלי.">כי לאיבר מכוסה תמיד <span dir="ltr">y<sub>x</sub> = 0</span>, אז אין מה להעלות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">קבוצות: <span dir="ltr">S<sub>1</sub> = {a, b}</span> במחיר 4, <span dir="ltr">S<sub>2</sub> = {a, c}</span> במחיר 1, וכל <span dir="ltr">y = 0</span>. בוחרים את <span dir="ltr">a</span>. עד כמה עולה <span dir="ltr">y<sub>a</sub></span>, ואיזו קבוצה נבחרת?</p>
+      <p class="quiz-q">באוסף קבוצות, איבר אחד נמצא ב-5 קבוצות, וכל שאר האיברים בלכל היותר 2. איזה יחס קירוב המשפט מבטיח לאלגוריתם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. ב-y_a = 1 הקבוצה S2 כבר הדוקה, והאלגוריתם עוצר שם; להמשיך היה הופך את S2 לארוזה יתר.">עד 4, ונבחרת <span dir="ltr">S<sub>1</sub></span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. a נמצא בשתי הקבוצות, והסכום בשתיהן הוא y_a. S2 מגיעה למחירה ראשונה, ב-y_a = 1, ורק היא הדוקה.">עד 1, ונבחרת <span dir="ltr">S<sub>2</sub></span></button></li>
-        <li><button data-feedback="לא. ב-y_a = 1 רק S2 הדוקה: הסכום ב-S1 הוא 1 והמחיר שלה 4.">עד 1, ונבחרות שתיהן</button></li>
+        <li><button data-feedback="לא. f הוא המקסימום על כל האיברים, לא מה שקורה לרובם. איבר אחד עם תדירות 5 מספיק כדי ש-f = 5.">2, כי כמעט כל האיברים בלכל היותר 2 קבוצות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. f = max על התדירויות = 5, והמשפט נותן יחס f = 5. התנאי הדואלי עם β = f חייב להתקיים לכל איבר, גם לזה שב-5 קבוצות.">5</button></li>
+        <li><button data-feedback="לא. היחס לא תלוי בסדר הבחירה; המשפט נותן f לכל סדר, ו-f נקבע לפי האיבר הנפוץ ביותר.">תלוי באיזה איבר בוחרים ראשון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה האלגוריתם מעלה את <span dir="ltr">y<sub>x</sub></span> רק עד שקבוצה <strong>ראשונה</strong> נעשית הדוקה?</p>
+      <p class="quiz-q">באמצע ריצה כבר <span dir="ltr">y<sub>b</sub> = 2</span> (ו-<span dir="ltr">b</span> מכוסה). <span dir="ltr">S<sub>1</sub> = {a, b}</span> במחיר 5, <span dir="ltr">S<sub>2</sub> = {a, d}</span> במחיר 4, ו-<span dir="ltr">y<sub>a</sub> = y<sub>d</sub> = 0</span>. בוחרים את <span dir="ltr">a</span>. עד כמה עולה <span dir="ltr">y<sub>a</sub></span>, ואיזו קבוצה נבחרת?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי ההערה בשקף 47, הערך המינימלי שומר על השמורה שאין קבוצה ארוזה יתר, כלומר y נשאר אפשרי לדואלי.">כדי שאף קבוצה לא תהיה ארוזה יתר, כך ש-<span dir="ltr">y</span> נשאר אפשרי לדואלי</button></li>
-        <li><button data-feedback="לא. העלאה איטית לא מבטיחה כיסוי; הכיסוי מובטח מהלולאה שרצה עד U = ∅.">כדי שכל האיברים יכוסו</button></li>
-        <li><button data-feedback="לא. האלגוריתם דווקא לוקח את כל הקבוצות ההדוקות, גם כמה בבת אחת, כמו בדוגמאות.">כדי שתיבחר בכל איטרציה בדיוק קבוצה אחת</button></li>
+        <li><button data-feedback="לא. הסכום ב-S1 כולל גם את y_b = 2 שכבר יש בה, ולכן היא מתמלאת קודם: 2 + y_a = 5 ב-y_a = 3.">עד 4, ונבחרת <span dir="ltr">S<sub>2</sub></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-S1 הסכום 2 + y_a, מגיע ל-5 ב-y_a = 3. ב-S2 הסכום y_a, מגיע ל-4 רק ב-y_a = 4. S1 הדוקה ראשונה, עוצרים ב-3, ו-S2 עם סכום 3 לא הדוקה.">עד 3, ונבחרת <span dir="ltr">S<sub>1</sub></span></button></li>
+        <li><button data-feedback="לא. ב-y_a = 3 הסכום ב-S2 הוא 3 והמחיר שלה 4, אז היא לא הדוקה ולא נבחרת.">עד 3, ונבחרות שתיהן</button></li>
+        <li><button data-feedback="לא. y_a עולה רק עד שהסכום הכולל בקבוצה מגיע למחיר, וב-S1 כבר יש 2. בנוסף, עוצרים בקבוצה הראשונה שמתמלאת.">עד 5, ונבחרת <span dir="ltr">S<sub>1</sub></span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה 1 (המשולש, כל קבוצה במחיר 1), מה האלגוריתם מחזיר?</p>
+      <p class="quiz-q">קבוצה <span dir="ltr">S</span> נעשתה הדוקה ונבחרה באיטרציה השנייה. האם בסוף הריצה הסכום <span dir="ltr">Σ<sub>x∈S</sub> y<sub>x</sub></span> יכול להיות שונה מ-<span dir="ltr">c(S)</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. אחרי שבוחרים את e ומעלים את y_e ל-1, גם S1 וגם S3 הדוקות, ושתיהן נלקחות.">
-          <span dir="ltr">C = {S<sub>1</sub>}</span> בעלות 1</button></li>
-        <li><button data-correct="true" data-feedback="נכון. S1 ו-S3 נעשות הדוקות יחד, ו-U מתרוקנת. העלות 2 שווה ל-OPT.">
-          <span dir="ltr">C = {S<sub>1</sub>, S<sub>3</sub>}</span> בעלות 2</button></li>
-        <li><button data-feedback="לא. S2 לא מכילה את e, ולכן הסכום בה נשאר 0; היא לא הדוקה ולא נבחרת.">
-          <span dir="ltr">C = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>}</span> בעלות 3</button></li>
+        <li><button data-feedback="לא. כל האיברים של S יצאו מ-U ברגע שנבחרה, ולכן אף אחד מהם לא ייבחר שוב בשורה 6, וה-y שלהם לא יעלה.">כן, הוא יכול לגדול כשמעלים אחר כך ערכי <span dir="ltr">y</span> של איברים ב-<span dir="ltr">S</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה ה&quot;הקפאה&quot; של שורה 9: האיברים של S יוצאים מ-U, ה-y שלהם לא עולה יותר, וערכי y אף פעם לא יורדים. לכן S נשארת הדוקה עד הסוף, והתנאי הפרימלי (α = 1) מתקיים עבורה.">לא, הסכום קפוא: האיברים של <span dir="ltr">S</span> יצאו מ-<span dir="ltr">U</span>, וערכי <span dir="ltr">y</span> לא יורדים</button></li>
+        <li><button data-feedback="לא. האלגוריתם רק מעלה ערכי y, אף פעם לא מוריד. והאיברים של S כבר לא ב-U, אז גם לא יעלו.">כן, הוא יכול לרדת כשקבוצות אחרות מתמלאות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה 2 (נוספה <span dir="ltr">S<sub>4</sub> = {e, h, g}</span> במחיר 1) האלגוריתם משלם 3. מה נכון לגבי התוצאה?</p>
+      <p class="quiz-q">גרסה אחרת של האלגוריתם מפסיקה להעלות את <span dir="ltr">y<sub>x</sub></span> ולוקחת קבוצה כבר כשהסכום בה מגיע ל<strong>חצי</strong> מהמחיר שלה (בלי לעבור את המחיר). לפי למת המשלימות, איזה יחס היא מבטיחה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. S4 לבדה מכסה את כל האיברים במחיר 1, ולכן OPT = 1.">התוצאה אופטימלית, כי <span dir="ltr">OPT = 3</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. OPT = 1 (S4 לבדה), ו-f = 3, אז 3 = f · OPT: החסם מושג בדיוק. השקף כותב רק 3 ≤ 3·OPT; ההבחנה שלנו.">העלות היא בדיוק <span dir="ltr">f · OPT</span>, כי <span dir="ltr">OPT = 1</span></button></li>
-        <li><button data-feedback="לא. המשפט מבטיח לכל היותר f · OPT = 3, והאלגוריתם משלם 3: החסם מתקיים, בדיוק על הגבול.">התוצאה מפרה את חסם הקירוב</button></li>
+        <li><button data-feedback="לא. הצד הפרימלי כבר לא מדויק: קבוצה נלקחת כש-c(S)/2 ≤ Σ y ≤ c(S), וזה התנאי המרוכך עם α = 2. היחס הוא αβ, לא רק β.">f, כי הצד הדואלי לא השתנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לקחת קבוצה כשהיא מלאה לפחות עד חצי מהמחיר זה בדיוק התנאי הפרימלי המרוכך עם α = 2. הצד הדואלי נשאר β = f, והיחס αβ = 2f.">
+          <span dir="ltr">2f</span></button></li>
+        <li><button data-feedback="לא. לקחת קבוצות מוקדם יותר לא מוזיל את הפתרון: כל קבוצה עולה את כל c(S) גם אם רק חצי ממנה &quot;שולם&quot;. הריכוך הזה מחליש את החסם ל-2f.">
+          <span dir="ltr">f/2</span>, כי קבוצות נלקחות כשהן עולות חצי</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהוכחת המשפט, מאיפה בא שהפתרון הדואלי <span dir="ltr">y</span> אפשרי בסוף?</p>
+      <p class="quiz-q">באוסף מסוים כל איבר שייך לקבוצה <strong>אחת</strong> בדיוק (<span dir="ltr">f = 1</span>). מה עושה האלגוריתם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. הלולאה עד U = ∅ מבטיחה שהפרימלי אפשרי (כל איבר מכוסה), לא את הדואלי.">מכך שהלולאה רצה עד <span dir="ltr">U = ∅</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. מתחילים מ-y = 0 בלי קבוצות ארוזות יתר, ובכל העלאה עוצרים ברגע שקבוצה הדוקה. לכן בסוף אין קבוצה ארוזה יתר.">מהשמורה: אין אף פעם קבוצה ארוזה יתר</button></li>
-        <li><button data-feedback="לא. האלגוריתם לא פותר את ה-LP; הוא בונה את y בעצמו.">מכך ש-<span dir="ltr">y</span> הוא פתרון אופטימלי של הדואלי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשמעלים y של איבר, הקבוצה היחידה שלו מתמלאת ונבחרת. כל קבוצה שנבחרה היא היחידה שמכסה איבר כלשהו, אז כל כיסוי חייב לכלול אותה. הפתרון אופטימלי, בהתאם ליחס f = 1.">מחזיר פתרון אופטימלי: כל קבוצה שהוא לוקח היא היחידה שמכסה איבר מסוים</button></li>
+        <li><button data-feedback="לא. קבוצה נבחרת רק כשהיא הדוקה, וזה קורה רק כשמעלים y של איבר שלה. כל קבוצה כזו חיונית, כי היא היחידה שמכילה את האיבר הזה.">עלול לקחת קבוצה מיותרת, כמו בדוגמה עם <span dir="ltr">S<sub>4</sub></span></button></li>
+        <li><button data-feedback="לא. היחס שהמשפט נותן הוא f, וכאן f = 1. בלי איברים משותפים לקבוצות, אף קבוצה לא מכסה שוב איבר שכבר מכוסה, ולכן אין קבוצה מיותרת.">מבטיח רק יחס 2, כמו במשולש</button></li>
       </ul>
     </div>
   </section>

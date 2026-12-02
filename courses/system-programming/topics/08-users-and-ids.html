@@ -194,80 +194,74 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <h2>7. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">לפי מה הקרנל אוכף הרשאות?</p>
+      <p class="quiz-q">יצחק משנה ב-<span dir="ltr">/etc/passwd</span> את שם המשתמש שלו מ-<span dir="ltr">itzhak</span> ל-<span dir="ltr">izzy</span>, וה-UID נשאר 1000. מה קורה לבעלות על הקבצים הישנים שלו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="שם המשתמש הוא רק כינוי קריא במרחב המשתמש. הקרנל לא עובד איתו.">לפי שם המשתמש, למשל <span dir="ltr">"itzhak"</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון: הקרנל עובד רק עם מספרים שלמים של 32 ביט, UID ו-GID.">לפי מספרים שלמים של 32 ביט: UID ו-GID</button></li>
-        <li><button data-feedback="הגיבוב משמש לאימות הסיסמה בזמן ההתחברות, לא לבדיקת הרשאות של כל פעולה.">לפי גיבוב הסיסמה ב-<span dir="ltr">/etc/shadow</span></button></li>
-        <li><button data-feedback="תיקיית הבית היא חלק מהגדרת החשבון, אבל ההרשאות נבדקות לפי המספרים.">לפי תיקיית הבית של המשתמש</button></li>
+        <li><button data-feedback="ב-inode לא כתוב שם של בעלים, ולכן אין מה שיתנתק. נשמר שם המספר 1000, והוא לא השתנה.">הם מאבדים בעלים, כי ב-inodes כתוב <span dir="ltr">itzhak</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-i_uid של כל קובץ שמור המספר 1000, והקרנל בודק הרשאות לפי המספר. השם הוא רק כינוי במרחב המשתמש, ולכן החשבון בשמו החדש ממשיך להחזיק בכל הקבצים.">הם עדיין שלו: ב-inode שמור המספר 1000, והשם הוא רק כינוי שמוצג לבני אדם</button></li>
+        <li><button data-feedback="הקרנל לא עובר על הקבצים ומעדכן שמות, כי אין בהם שמות. הבעלות קשורה למספר, ולכן לא צריך לעדכן כלום.">הקרנל צריך לעבור על כל ה-inodes ולעדכן בהם את השם החדש</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">יצחק יוצר קובץ חדש בתיקיית הבית שלו. מה ייכתב בשדה <span dir="ltr">i_uid</span> של ה-inode של הקובץ?</p>
+      <p class="quiz-q">בטעות נוצר חשבון חדש בשם <span dir="ltr">dana</span> עם אותו UID של יצחק, 1000. מה הקרנל יאפשר לדנה בתיקייה <span dir="ltr">/home/itzhak</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ב-inode אין שמות בכלל: לא של הקובץ ולא של הבעלים.">המחרוזת <span dir="ltr">"itzhak"</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון: i_uid הוא מספר של 32 ביט, וה-UID של יצחק הוא 1000.">המספר 1000</button></li>
-        <li><button data-feedback="0 הוא ה-UID של root. הקובץ שייך ליצחק.">המספר 0</button></li>
-        <li><button data-feedback="כל inode חייב להיות שייך ל-UID ול-GID תקפים.">כלום, כי בעלות נשמרת רק ב-<span dir="ltr">/etc/passwd</span></button></li>
+        <li><button data-feedback="הקרנל לא רואה את השם dana. מבחינתו התהליכים של דנה רצים בתור 1000, בדיוק כמו של יצחק.">כלום, כי השם <span dir="ltr">dana</span> שונה מ-<span dir="ltr">itzhak</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקרנל בודק הרשאות רק לפי מספרים. תהליך של דנה רץ בתור UID 1000, והקבצים של יצחק שייכים ל-1000, ולכן מבחינת הקרנל היא הבעלים שלהם.">שליטה מלאה, בדיוק כמו ליצחק, כי הקרנל רואה את אותו מספר</button></li>
+        <li><button data-feedback="הסיסמה נבדקת רק בזמן ההתחברות, כדי לדעת מי מתחבר. אחרי שדנה מחוברת, ההרשאות נקבעות לפי ה-UID שלה, 1000.">רק קריאה, כי הסיסמה שלה שונה מזו של יצחק</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזה טווח נמצא ה-UID של שירות הרקע <span dir="ltr">www-data</span>?</p>
+      <p class="quiz-q">למה אפשר להשאיר את <span dir="ltr">/etc/passwd</span> פתוח לקריאה לכולם (<span dir="ltr">0644</span>), אבל את <span dir="ltr">/etc/shadow</span> צריך לסגור (<span dir="ltr">0640</span>)?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="UID 0 שמור ל-root בלבד.">0</button></li>
-        <li><button data-correct="true" data-feedback="נכון: www-data הוא אחת הדוגמאות בשקף לחשבונות מערכת, UID 1 עד 999.">1 עד 999</button></li>
-        <li><button data-feedback="מ-1000 ומעלה אלה משתמשים אנושיים שמתחברים, כמו itzhak.">1000 ומעלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. passwd ממפה שמות למספרים ושומר תיקיית בית ומעטפת, מידע שתוכנות רבות צריכות. גיבובי הסיסמאות לא נמצאים בו אלא ב-shadow, ולכן את shadow מגבילים ל-root.">ב-<span dir="ltr">passwd</span> יש רק מיפוי של שמות למספרים ופרטי חשבון; גיבובי הסיסמאות נמצאים ב-<span dir="ltr">shadow</span></button></li>
+        <li><button data-feedback="אם הסיסמאות היו ב-passwd, הוא לא היה יכול להיות פתוח לכולם. השקף מדגיש שסיסמאות לא נשמרות כטקסט גלוי, ושהגיבובים נמצאים ב-shadow.">ב-<span dir="ltr">passwd</span> הסיסמאות מוצפנות, וב-<span dir="ltr">shadow</span> הן גלויות</button></li>
+        <li><button data-feedback="הקרנל לא קורא את passwd כדי לבדוק הרשאות: הוא עובד עם המספרים שכבר יש לתהליכים ול-inodes. ההבדל בין הקבצים הוא מה שכתוב בהם.">כי הקרנל צריך לקרוא את <span dir="ltr">passwd</span> בכל בדיקת הרשאות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">שירות רקע שרץ בתור <span dir="ltr">www-data</span> נפרץ. למה התוקף עדיין לא יכול לשנות את <span dir="ltr">/home/itzhak</span>?</p>
+      <p class="quiz-q">מנהל מערכת עצלן מריץ את שירות הרשת בתור <span dir="ltr">root</span> במקום בתור <span dir="ltr">www-data</span>. אם השירות נפרץ, מה ההבדל?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון: לשירות יש UID משלו בטווח המערכת, והקרנל בודק הרשאות לפי המספר. www-data הוא לא יצחק.">כי השירות רץ עם UID משלו, והקרנל בודק הרשאות לפי המספר</button></li>
-        <li><button data-feedback="בהתקנה של יצחק /home נמצאת באותה מחיצת EXT4. ההגנה באה מה-UID הנפרד.">כי <span dir="ltr">/home</span> נמצאת במחיצה אחרת</button></li>
-        <li><button data-feedback="אם זה היה נכון, השירות היה עוקף את כל הבדיקות. חשבונות מערכת הם בטווח 1 עד 999.">כי ל-<span dir="ltr">www-data</span> יש <span dir="ltr">UID 0</span></button></li>
-        <li><button data-feedback="הגיבובים מגנים על הסיסמאות, לא על הקבצים בתיקיית הבית.">כי הסיסמה של יצחק שמורה כגיבוב</button></li>
+        <li><button data-feedback="ההבדל גדול: ההגנה של חשבון מערכת נובעת מכך שהקרנל בודק את המספר. UID 0 עוקף את הבדיקות האלה.">אין הבדל, כי בשני המקרים זה אותו שירות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. www-data הוא UID בטווח המערכת שמוגבל בבדיקות DAC, ולכן לא יכול לשנות את /home/itzhak. root (UID 0) עוקף את בדיקות ה-rwx ומחזיק בכל היכולות, כך שהתוקף מקבל שליטה מלאה.">בתור <span dir="ltr">root</span> התוקף עוקף את בדיקות ההרשאות ויכול לשנות גם את <span dir="ltr">/home/itzhak</span>; בתור <span dir="ltr">www-data</span> הקרנל היה חוסם אותו</button></li>
+        <li><button data-feedback="ההפך הוא הנכון: root עוקף את בדיקות ההרשאות. זה בדיוק מה שהופך אותו למסוכן לשירות שנפרץ.">בתור <span dir="ltr">root</span> השירות מוגבל יותר, כי root לא מתחבר באופן אינטראקטיבי</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה המצב של <span dir="ltr">/etc/passwd</span>, ומי יכול לקרוא אותו?</p>
+      <p class="quiz-q">יצחק מריץ <span dir="ltr">sudo cat /etc/shadow</span> בהצלחה, ומיד אחר כך <span dir="ltr">cat /etc/shadow</span> בלי <span dir="ltr">sudo</span>. מה יקרה בפעם השנייה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון: 0644, World-readable. הסיסמאות עצמן שמורות בקובץ אחר, /etc/shadow.">0644, כל אחד</button></li>
-        <li><button data-feedback="0640 הוא המצב של /etc/shadow, שמוגבל ל-root.">0640, root בלבד</button></li>
-        <li><button data-feedback="0755 הוא המצב של תיקיית השורש בפרק הקודם.">0755, כל אחד, וגם להריץ</button></li>
-        <li><button data-feedback="1777 הוא המצב של /tmp, עם ה-sticky bit.">1777, כל אחד יכול גם לכתוב</button></li>
+        <li><button data-feedback="sudo לא משנה את החשבון של יצחק. הוא מריץ פקודה אחת זמנית בתור UID 0, והפקודה הבאה רצה שוב בתור 1000.">היא תצליח, כי יצחק כבר קיבל הרשאות root</button></li>
+        <li><button data-correct="true" data-feedback="נכון. sudo הריץ את הפקודה הראשונה זמנית בתור UID 0. הפקודה השנייה רצה בתור UID 1000, ו-/etc/shadow במצב 0640, root בלבד, ולכן הקרנל מסרב.">היא תיכשל: הפקודה הזו רצה שוב בתור <span dir="ltr">UID 1000</span>, והקובץ סגור למשתמשים רגילים</button></li>
+        <li><button data-feedback="הקובץ לא השתנה בפקודה הראשונה: cat רק קורא. הכישלון נובע מה-UID שהפקודה השנייה רצה בו.">היא תיכשל, כי הקריאה הראשונה נעלה את הקובץ</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה נשמר ב-<span dir="ltr">/etc/shadow</span> עבור יצחק?</p>
+      <p class="quiz-q">יצחק מריץ <span dir="ltr">sudo touch /home/itzhak/notes.txt</span>, והקובץ נוצר. מה יהיה כתוב ב-<span dir="ltr">i_uid</span> שלו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="השקף מדגיש: סיסמאות אף פעם לא נשמרות כטקסט גלוי.">הסיסמה שלו כטקסט גלוי</button></li>
-        <li><button data-feedback="את המיפוי משם ל-UID ו-GID שומר /etc/passwd.">ה-UID וה-GID שלו</button></li>
-        <li><button data-correct="true" data-feedback="נכון: גיבוב קריפטוגרפי עם מלח (yescrypt / SHA-512), ש-PAM מאמת בזמן ההתחברות.">גיבוב קריפטוגרפי של הסיסמה, עם מלח</button></li>
-        <li><button data-feedback="תיקיית הבית והמעטפת כתובות ב-/etc/passwd.">תיקיית הבית והמעטפת שלו</button></li>
+        <li><button data-feedback="המיקום של הקובץ לא קובע את הבעלים. מה שקובע הוא ה-UID של התהליך שיצר אותו, וכאן הוא רץ דרך sudo.">1000, כי הקובץ נמצא בתיקייה של יצחק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. sudo הריץ את touch זמנית בתור UID 0, ולכן התהליך שיצר את הקובץ היה של root. בגלל זה כדאי להשתמש ב-sudo רק לפקודות ניהול: קבצים שנוצרים כך שייכים ל-root.">0, כי התהליך שיצר אותו רץ זמנית בתור <span dir="ltr">root</span></button></li>
+        <li><button data-feedback="ב-inode אין שמות, לא של הקובץ ולא של הבעלים. נשמר שם מספר.">המחרוזת <span dir="ltr">"root"</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">יצחק צריך להריץ פקודת ניהול. מה הדרך שהשקף מתאר?</p>
+      <p class="quiz-q">תוקף השיג עותק של <span dir="ltr">/etc/shadow</span>. האם הוא רואה בו את הסיסמה של יצחק?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="השקף לא מציע לשנות את החשבון. יצחק נשאר UID 1000 ומקבל UID 0 רק זמנית.">לשנות את ה-UID שלו ב-<span dir="ltr">/etc/passwd</span> ל-0</button></li>
-        <li><button data-correct="true" data-feedback="נכון: sudo היא תוכנת setuid-root שמריצה את הפקודה זמנית בתור UID 0.">להפעיל <span dir="ltr">sudo</span>, שמריץ את הפקודה זמנית בתור <span dir="ltr">UID 0</span></button></li>
-        <li><button data-feedback="השקף מתאר עבודה רגילה כ-UID 1000, ומעבר ל-UID 0 רק זמנית, לפקודה אחת.">לעבוד מעכשיו כל הזמן בתור root</button></li>
-        <li><button data-feedback="יש דרך: sudo. בדיוק לזה הוא נועד.">אין דרך, משתמש רגיל לא יכול להריץ פקודות ניהול</button></li>
+        <li><button data-feedback="השקף מדגיש שסיסמאות אף פעם לא נשמרות כטקסט גלוי. גם ב-shadow יש רק גיבוב.">כן, כי זה בדיוק הקובץ שבו שמורות הסיסמאות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-shadow שמור גיבוב קריפטוגרפי עם מלח (yescrypt או SHA-512). בהתחברות PAM מאמת את הסיסמה שהוקלדה מול הגיבוב, כך שהמערכת לא צריכה לשמור את הסיסמה עצמה.">לא: יש בו רק גיבוב עם מלח, ובהתחברות מאמתים את הסיסמה מולו</button></li>
+        <li><button data-feedback="ב-passwd אין סיסמה בכלל; הוא ממפה שמות למספרים. את הגיבוב שומר shadow.">לא, הסיסמה עצמה נמצאת ב-<span dir="ltr">/etc/passwd</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה תיקיית הבית של root היא <span dir="ltr">/root</span> ולא תיקייה בתוך <span dir="ltr">/home</span>?</p>
+      <p class="quiz-q">בשרת, <span dir="ltr">/home</span> נמצאת במחיצה נפרדת שלא הצליחה להתחבר בהדלקה. גם יצחק וגם root מנסים להתחבר. מה צפוי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ל-root מותר הכול, אז אין צורך להסתיר ממנו דבר. הסיבה בשקף אחרת.">כדי להסתיר את <span dir="ltr">/home</span> מ-root</button></li>
-        <li><button data-correct="true" data-feedback="נכון: אם /home במחיצה נפרדת שלא הצליחה להתחבר, root עדיין יכול להתחבר ולתקן.">כדי ש-root יוכל להתחבר גם אם <span dir="ltr">/home</span> במחיצה נפרדת שלא התחברה</button></li>
-        <li><button data-feedback="ל-UID 0 אין הגבלה על אורך שם. הסיבה בשקף היא התחברות כש-/home לא זמינה.">כי ל-UID 0 אסור שם תיקייה ארוך</button></li>
+        <li><button data-feedback="root לא תלוי ב-/home: תיקיית הבית שלו היא /root, ששמה בכוונה מחוץ ל-/home.">שניהם לא יוכלו להתחבר, כי <span dir="ltr">/home</span> חסרה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תיקיית הבית של יצחק נמצאת בתוך /home, ולכן היא לא זמינה. התיקייה של root היא /root, נפרדת מ-/home בדיוק בשביל מצב כזה, כדי ש-root יוכל להתחבר ולתקן.">root יוכל להתחבר ולתקן, כי תיקיית הבית שלו היא <span dir="ltr">/root</span>; התיקייה של יצחק לא זמינה</button></li>
+        <li><button data-feedback="ל-UID 1000 אין יתרון כאן: תיקיית הבית שלו, /home/itzhak, היא בדיוק החלק שחסר.">יצחק יתחבר כרגיל, ו-root לא, כי ל-root אין תיקייה ב-<span dir="ltr">/home</span></button></li>
       </ul>
     </div>
   </section>

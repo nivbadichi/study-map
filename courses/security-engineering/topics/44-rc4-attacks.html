@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התקפות על RC4 ב-TLS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="44-rc4-attacks">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: בורחים מ-CBC, נופלים בסטטיסטיקה</h2>
+    <p>
+      אחרי <span dir="ltr">BEAST</span> ואחרי <a href="43-padding-oracle-lucky13.html"><span dir="ltr">Lucky 13</span></a>, שתיהן התקפות על הצפנת <span dir="ltr">CBC</span> ב-<span class="term" data-term="tls"><span dir="ltr">TLS</span></span>,
+      העצה הנפוצה הייתה פשוטה: "פשוט תעברו ל-<span class="term" data-term="rc4"><span dir="ltr">RC4</span></span>".
+      <span dir="ltr">RC4</span> הוא <span class="term" data-term="stream-cipher">צופן זרם</span> (<span dir="ltr">Stream Cipher</span>): הוא מייצר מהמפתח רצף בתים,
+      <span class="term" data-term="keystream">זרם מפתח</span> (<span dir="ltr">keystream</span>), ומצפין בעזרת <span class="term" data-term="xor"><span dir="ltr">XOR</span></span> של כל בית טקסט עם בית מהזרם.
+    </p>
+    <p>
+      צופן זרם טוב צריך זרם שנראה אקראי לגמרי: כל ערך מ-0 עד 255 מופיע בכל מקום בהסתברות שווה, 1/256.
+      הבעיה של <span dir="ltr">RC4</span> היא שהזרם שלו <strong>לא</strong> אחיד. ערכים מסוימים, במקומות מסוימים, מופיעים קצת יותר או קצת פחות ממה שצריך.
+      אם אותו טקסט גלוי מוצפן שוב ושוב במפתחות שונים, ההטיות האלה מצטברות, והטקסט מתחיל "לבלוט" מתוך הסטטיסטיקה.
+    </p>
+    <aside class="callout callout-key">
+      <p>המעבר ל-<span dir="ltr">RC4</span> פתר את בעיית הריפוד של <span dir="ltr">CBC</span>, אבל החליף אותה בבעיה אחרת: <span class="term" data-term="keystream-bias">הטיות בזרם המפתח</span>, שמהן אפשר לשחזר טקסט גלוי שחוזר הרבה פעמים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 36–38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. RC4 בתוך רשומת TLS, ולמה כולם עברו אליו</h2>
+    <p>
+      ברשומת TLS עם <span dir="ltr">RC4-128</span> המבנה זהה ל-<span dir="ltr">MAC-Encode-Encrypt</span> שראינו בפרק הקודם:
+      <span dir="ltr">MAC</span> על <span dir="ltr">SQN || HDR || Payload</span>, ואז הצפנה של <span dir="ltr">Payload || MAC tag</span>.
+      ההבדל מסומן בשקף בעיגול ריק: <strong>אין ריפוד</strong>. צופן זרם לא צריך בלוקים שלמים, ולכן אין גם ריפוד שאפשר להפוך לאורקל.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/44-rc4-attacks/rc4-record.png" alt="שקף TLS Record Protocol: RC4-128 (Stream Cipher). SQN || HDR ו-Payload נכנסים ל-MAC; Payload ו-MAC tag נכנסים ל-Encrypt, ובמקום הריפוד יש עיגול אדום ריק; בסוף HDR ו-Ciphertext. ברשימת ההצפנות RC4-128 מוקף באדום" loading="lazy">
+      <figcaption>רשומת TLS עם <span dir="ltr">RC4-128</span>: העיגול הריק הוא המקום שבו היה הריפוד ב-<span dir="ltr">CBC</span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 37</figcaption>
+    </figure>
+    <p>למה <span dir="ltr">RC4</span> נראה כמו פתרון טוב, לפי השקף:</p>
+    <ul>
+      <li>התקפות <span dir="ltr">BEAST</span> ו-<span dir="ltr">Lucky 13</span> פגעו בחבילות הצפנה מבוססות <span dir="ltr">CBC</span>, אז "פשוט תעברו ל-<span dir="ltr">RC4</span>".</li>
+      <li><span dir="ltr">RC4</span> מהיר בתוכנה, כשאין במעבד תמיכה ייעודית ב-<span dir="ltr">AES</span> (<span dir="ltr">AES-NI</span>).</li>
+      <li>בפועל, ב-2013 בערך <strong>50% מחיבורי ה-TLS</strong> היו מוגנים ב-<span dir="ltr">RC4</span>.</li>
+    </ul>
+    <p>והבעיה, באותו שקף: ידוע ש-<span dir="ltr">RC4</span> סובל מחולשות סטטיסטיות.</p>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">RC4</span> אין ריפוד, ולכן אין אורקל ריפוד. אבל ב-2013 כמחצית מחיבורי ה-TLS השתמשו בו, וכל חולשה בו הייתה חולשה של חצי מהרשת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 37–38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הטיות של בית בודד בזרם המפתח</h2>
+    <p>
+      בשקף, <span dir="ltr">Z<sub>i</sub></span> הוא הערך של הבית ה-<span dir="ltr">i</span> בזרם המפתח.
+      בזרם אחיד, <span dir="ltr">Pr[Z<sub>i</sub> = v] = 1/256</span> לכל ערך <span dir="ltr">v</span>. ארבע תוצאות ידועות הראו שב-<span dir="ltr">RC4</span> זה לא כך:
+    </p>
+    <table>
+      <thead><tr><th>מי ומתי</th><th>מה נמצא</th><th>במילים</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span dir="ltr">Mantin, Shamir (2001)</span></td>
+          <td><span dir="ltr">Pr[Z<sub>2</sub> = 0] ≈ 1/128</span></td>
+          <td>הבית השני הוא 0 בערך <strong>פי שניים</strong> יותר מהצפוי</td>
+        </tr>
+        <tr>
+          <td><span dir="ltr">Mironov (2002)</span></td>
+          <td>תיאר את ההתפלגות של <span dir="ltr">Z<sub>1</sub></span></td>
+          <td>הטיה הרחק מ-0, בצורה שדומה לגל סינוס</td>
+        </tr>
+        <tr>
+          <td><span dir="ltr">Maitra, Paul, Sen Gupta (2011)</span></td>
+          <td><span dir="ltr">∀r ∈ [3, 255]: Pr[Z<sub>r</sub> = 0] = 1/256 + c<sub>r</sub>/256<sup>2</sup></span>, כאשר <span dir="ltr">0.242811 ≤ c<sub>r</sub> ≤ 1.337057</span></td>
+          <td>בכל המקומות מ-3 עד 255, הערך 0 מופיע קצת יותר מ-1/256</td>
+        </tr>
+        <tr>
+          <td><span dir="ltr">Sen Gupta, Maitra, Paul, Sarkar (2011)</span></td>
+          <td><span dir="ltr">Pr[Z<sub>l</sub> = 256 − l] ≥ 1/256 + 1/256<sup>2</sup></span>, כאשר <span dir="ltr">l</span> הוא אורך המפתח</td>
+          <td>במקום שמספרו שווה לאורך המפתח, הבית נוטה לערך <span dir="ltr">256 − l</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לגודל: <span dir="ltr">1/256<sup>2</sup></span> היא תוספת זעירה. הטיה אחת כזו לא מגלה כלום בהצפנה בודדת.
+      היא מועילה רק כשאוספים הרבה מאוד הצפנות של אותו דבר, כמו שנראה בבלוק 5.
+    </p>
+    <aside class="callout callout-key">
+      <p>"הטיה" היא הסתברות ששונה מ-1/256. ההטיה הבולטת: <span dir="ltr">Z<sub>2</sub></span> שווה 0 בהסתברות של כ-1/128, פי שניים מהצפוי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. "אבל זה לא ניתן לניצול", ומה התברר</h2>
+    <p>השקף שואל למה אנשים עדיין השתמשו ב-<span dir="ltr">RC4</span> בחצי מחיבורי ה-TLS, כשכבר ידעו שהוא צופן זרם חלש. התשובות ששמעו, בתרגום חופשי:</p>
+    <ul>
+      <li>"ההטיות רק בבתים הראשונים, ושם TLS לא מצפין שום דבר מעניין."</li>
+      <li>"אי אפשר לנצל את ההטיות בשום תרחיש בעל משמעות."</li>
+      <li>"<span dir="ltr">RC4</span> מהיר."</li>
+      <li>"אני חושש מ-<span dir="ltr">BEAST</span> על <span dir="ltr">CBC</span>, ומומחים אומרים להשתמש ב-<span dir="ltr">RC4</span>."</li>
+      <li>"<span dir="ltr">Google</span> משתמשת בו, אז הוא בטח בסדר גם לאתר שלי."</li>
+    </ul>
+    <p>
+      כדי לבדוק את זה, החוקרים במאמר <span dir="ltr">[ABP+13]</span> לקחו את הפלט של <strong><span dir="ltr">2<sup>45</sup></span> מפתחות <span dir="ltr">RC4</span> אקראיים ובלתי תלויים של 128 ביט</strong>,
+      והעריכו מהם את ההתפלגות המלאה של כל אחד מ-<strong>256 הבתים הראשונים</strong> בזרם המפתח.
+      התוצאה: הרבה הטיות חדשות שלא היו ידועות (חלקן התגלו במקביל גם אצל <span dir="ltr">Isobe</span> ועמיתיו).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/44-rc4-attacks/keystream-distributions.png" alt="ארבעה גרפים של הסתברות מול ערך הבית (0 עד 256): Byte Z1 עם צורה גלית ונפילה חדה ליד 128; Byte Z16 עם קפיצה גבוהה ליד 240; Byte Z32 עם קפיצה ליד 224; Byte Z50 עם קפיצות ליד 0 וליד 50 ועלייה הדרגתית" loading="lazy">
+      <figcaption>התפלגות בתי זרם המפתח במקומות 1, 16, 32 ו-50. בזרם אחיד כל גרף היה קו ישר · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 42</figcaption>
+    </figure>
+    <p>
+      אפשר לראות בגרפים את התוצאות מהבלוק הקודם. ב-<span dir="ltr">Z<sub>1</sub></span> יש את הצורה הגלית של <span dir="ltr">Mironov</span>.
+      ב-<span dir="ltr">Z<sub>16</sub></span> יש קפיצה גבוהה ליד 240: מפתח של 128 ביט הוא 16 בתים, אז לפי <span dir="ltr">Sen Gupta</span> ועמיתיו <span dir="ltr">Z<sub>16</sub></span> נוטה ל-<span dir="ltr">256 − 16 = 240</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>מדידה על <span dir="ltr">2<sup>45</sup></span> מפתחות נתנה "מפה" מלאה של ההטיות ב-256 הבתים הראשונים, ומפה כזו היא כל מה שהתוקף צריך כדי לבנות התקפה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 40–42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שחזור טקסט גלוי מההטיות</h2>
+    <p>
+      לפי השקף, עם ההתפלגויות המוטות אפשר לבנות <strong>התקפת שחזור טקסט גלוי</strong> נגד TLS. התנאי:
+      <strong>אותו טקסט גלוי צריך להיות מוצפן תחת הרבה מפתחות שונים</strong>.
+      איך משיגים את זה? כמו ב-<span dir="ltr">BEAST</span>: <span dir="ltr">JavaScript</span> בדפדפן של הקורבן הוא המנגנון ששולח שוב ושוב בקשות,
+      ו<span class="term" data-term="cookie">העוגייה</span> (<span dir="ltr">cookie</span>) שהדפדפן מצרף לכל בקשה היא המטרה.
+    </p>
+    <p>
+      עכשיו החשבון. בכל הצפנה <span dir="ltr">C = P ⊕ Z</span>, ולכן <span dir="ltr">Z = C ⊕ P</span>.
+      נניח שהתוקף אסף <span dir="ltr">n</span> טקסטים מוצפנים, <span dir="ltr">C<sub>1</sub> ... C<sub>n</sub></span>, ובכולם יושב אותו בית טקסט גלוי במקום <span dir="ltr">r</span>.
+      הוא לא יודע מה הבית, אז הוא עובר על כל מועמד <span dir="ltr">p</span> (256 אפשרויות):
+    </p>
+    <ol>
+      <li>מחשבים <span dir="ltr">p ⊕ C<sub>i</sub></span> לכל אחד מהטקסטים. אם <span dir="ltr">p</span> נכון, אלה בדיוק בתי זרם המפתח במקום <span dir="ltr">r</span>.</li>
+      <li>הערכים האלה נותנים התפלגות "מושרית" (<span dir="ltr">induced distribution</span>) על בית זרם המפתח <span dir="ltr">Z</span>.</li>
+      <li>משווים אותה להתפלגות הידועה של <span dir="ltr">Z<sub>r</sub></span> (מהמפה של בלוק 4), ומקבלים כמה סביר ש-<span dir="ltr">p</span> הוא הבית הנכון.</li>
+      <li>בוחרים את המועמד הסביר ביותר.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/44-rc4-attacks/bias-recovery.png" alt="תרשים Plaintext Recovery Using Keystream Biases: שורות C1, C2, C3 עד Cn, הצפנות של אותו טקסט במפתחות שונים, עם המקום r מסומן; לכל אחת p ⊕ (הבית במקום r) נותן התפלגות מושרית על בית זרם המפתח Z; משלבים עם ההתפלגות הידועה (גרף) ומקבלים את הסבירות ש-p הוא הבית הנכון. בתיבה: Recovery algorithm: Compute most likely plaintext byte" loading="lazy">
+      <figcaption>אלגוריתם השחזור: לכל מועמד <span dir="ltr">p</span>, האם <span dir="ltr">p ⊕ C<sub>i</sub></span> נראה כמו ההתפלגות הידועה? · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 44</figcaption>
+    </figure>
+    <p>
+      דוגמה קטנה מההטיה של <span dir="ltr">Mantin–Shamir</span>: במקום 2, בית הזרם הוא 0 פי שניים יותר מהצפוי.
+      כשהוא 0, הטקסט המוצפן במקום 2 שווה בדיוק לטקסט הגלוי. לכן, על פני הרבה הצפנות, הערך שיופיע הכי הרבה במקום 2 של הטקסט המוצפן הוא כנראה הבית הגלוי עצמו.
+    </p>
+    <aside class="callout callout-key">
+      <p>ההתקפה לא שוברת הצפנה אחת. היא אוספת הרבה הצפנות של <strong>אותו</strong> טקסט (עוגייה) במפתחות שונים, ובוחרת את הבית שהופך את <span dir="ltr">p ⊕ C</span> לדומה ביותר להתפלגות המוטה הידועה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה (שאלה 1: "רשום מתקפות העבר הידועות בפרוטוקול ה-TLS") הפתרון המקוצר מונה את המעבר ל-<span dir="ltr">RC4</span> ואת "החולשות הסטטיסטיות המובנות" שלו. גם ברשימת שאלות התרגול: שאלה 1 (טעויות ובאגים ב-TLS), והמושגים <span dir="ltr">RC4</span> ו-<span dir="ltr">Statistical attack</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 43–44; <span dir="ltr">sample-exam.docx</span>, שאלה 1; <span dir="ltr">question-list.docx</span>, שאלה 1 ומושגים</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. המגבלות של ההתקפה הראשונה</h2>
+    <p>ההתקפה שבבלוק 5 עובדת, אבל השקף מונה שלוש מגבלות כבדות:</p>
+    <table>
+      <thead><tr><th>מגבלה</th><th>למה זה מפריע</th></tr></thead>
+      <tbody>
+        <tr><td>צריך <span dir="ltr">2<sup>28</sup></span> עד <span dir="ltr">2<sup>32</sup></span> חיבורי TLS לשחזור אמין</td><td>מאות מיליונים עד מיליארדים של חיבורים</td></tr>
+        <tr><td>התוקף חייב לכפות חידוש מושב (<span dir="ltr">renegotiation/resumption</span>)</td><td>ההטיות הן ב-256 הבתים הראשונים של כל זרם, אז צריך מפתח חדש שוב ושוב. אין מנגנון ידוע לעשות את זה מתוך <span dir="ltr">JavaScript</span></td></tr>
+        <tr><td>אפשר לתקוף רק את 256 הבתים הראשונים</td><td>36 הבתים הראשונים משמשים לפרוטוקול לחיצת היד, ו-220 הבתים הבאים של המידע מכילים בדרך כלל כותרות <span dir="ltr">HTTP</span> לא מעניינות</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>הטיות של בית בודד קיימות רק בתחילת הזרם. לכן ההתקפה הראשונה דורשת מספר עצום של חיבורים חדשים, ומגיעה רק לבתים שבדרך כלל לא מעניינים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. התקפה שנייה: הטיות של זוגות בתים</h2>
+    <p>
+      כבר ב-2000, <span dir="ltr">Fluhrer</span> ו-<span dir="ltr">McGrew</span> (<span dir="ltr">[FM00]</span>) מצאו הטיות של <strong>זוגות</strong> בתים רצופים בזרם המפתח.
+      ההבדל החשוב: ההטיות האלה <strong>נמשכות לאורך כל הזרם</strong>, לא רק בהתחלה. לכן, לפי השקף, אפשר לבנות מהן התקפה ש:
+    </p>
+    <ul>
+      <li>יכולה לתקוף <strong>כל מקום</strong> בטקסט הגלוי;</li>
+      <li><strong>לא</strong> דורשת חידוש מושב.</li>
+    </ul>
+    <p>
+      בזרם אחיד, כל זוג בתים מופיע בהסתברות <span dir="ltr">2<sup>−16</sup></span> (אחד מ-65,536 זוגות). בטבלה, <span dir="ltr">i</span> הוא מקום הבית בזרם מודולו 256:
+    </p>
+    <table>
+      <thead><tr><th>זוג בתים</th><th>תנאי על i</th><th>הסתברות</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">(0, 0)</td><td dir="ltr">i = 1</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−9</sup>)</td></tr>
+        <tr><td dir="ltr">(0, 0)</td><td dir="ltr">i ≠ 1, 255</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(0, 1)</td><td dir="ltr">i ≠ 0, 1</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(i + 1, 255)</td><td dir="ltr">i ≠ 254</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(255, i + 1)</td><td dir="ltr">i ≠ 1, 254</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(255, i + 2)</td><td dir="ltr">i ≠ 0, 253, 254, 255</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(255, 0)</td><td dir="ltr">i = 254</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(255, 1)</td><td dir="ltr">i = 255</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(255, 2)</td><td dir="ltr">i = 0, 1</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(129, 129)</td><td dir="ltr">i = 2</td><td dir="ltr">2<sup>−16</sup>(1 + 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(255, 255)</td><td dir="ltr">i ≠ 254</td><td dir="ltr">2<sup>−16</sup>(1 − 2<sup>−8</sup>)</td></tr>
+        <tr><td dir="ltr">(0, i + 1)</td><td dir="ltr">i ≠ 0, 255</td><td dir="ltr">2<sup>−16</sup>(1 − 2<sup>−8</sup>)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/44-rc4-attacks/fluhrer-mcgrew.png" alt="שקף A second attack: Fluhrer and McGrew identified biases for consecutive keystream bytes in 2000 [FM00], persistent throughout whole keystream; לצד הטקסט טבלה ירוקה של 12 זוגות בתים, התנאי על i (מקום הבית מודולו 256) וההסתברות" loading="lazy">
+      <figcaption>השקף המקורי של ההתקפה השנייה, עם טבלת הזוגות של <span dir="ltr">Fluhrer–McGrew</span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 47</figcaption>
+    </figure>
+    <p>
+      כל שורה עם <span dir="ltr">(1 + ...)</span> היא זוג שמופיע קצת <strong>יותר</strong> מהצפוי, ושתי השורות האחרונות, עם <span dir="ltr">(1 − 2<sup>−8</sup>)</span>, הן זוגות שמופיעים קצת <strong>פחות</strong>.
+      גם זה מידע: אם מועמד גורם לזוג "נדיר" להופיע הרבה, הוא כנראה לא נכון.
+    </p>
+    <aside class="callout callout-key">
+      <p>הטיות של זוגות (<span dir="ltr">Fluhrer–McGrew</span>) קיימות לאורך כל הזרם, ולכן ההתקפה השנייה יכולה לתקוף כל מקום בטקסט ולא צריכה חידוש מושב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. איך התעשייה הגיבה, ואיפה RC4 היום</h2>
+    <p>תגובות היצרנים להתקפות על <span dir="ltr">RC4</span>, לפי השקף:</p>
+    <table>
+      <thead><tr><th>מי</th><th>מה עשו</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Opera</span></td><td>מימשו שילוב של כמה אמצעי הגנה</td></tr>
+        <tr><td><span dir="ltr">Google</span></td><td>התמקדו במימוש <span dir="ltr">TLS 1.2</span> ו-<span dir="ltr">AES-GCM</span> (<span class="term" data-term="gcm"><span dir="ltr">GCM</span></span>) ב-<span dir="ltr">Chrome</span></td></tr>
+        <tr><td><span dir="ltr">Microsoft</span></td><td><span dir="ltr">RC4</span> כבוי כברירת מחדל ל-TLS ב-<span dir="ltr">Windows</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      בהמשך המצגת, בשקף "המצב הנוכחי", כתוב פשוט ש-<span dir="ltr">RC4</span> "די מת" (<span dir="ltr">pretty much dead</span>), וב-<a href="45-tls13.html">TLS 1.3</a> הוא נמצא ברשימת הדברים שהוסרו.
+    </p>
+    <aside class="callout callout-note">
+      <p>במצגת, שקף תגובות היצרנים מופיע באמצע, לפני שקף המגבלות ולפני ההתקפה השנייה (מספרי השקפים המקוריים בפינה מראים שהוא הוזז). כאן הוא בסוף, כי הוא חותם את הסיפור.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>התשובה לשאלה "האם לעבור ל-<span dir="ltr">RC4</span> זה רעיון טוב?" היא לא. הפתרון שנבחר בסוף הוא הצפנה מאומתת כמו <span dir="ltr">AES-GCM</span>, ו-<span dir="ltr">RC4</span> הוצא מ-TLS 1.3.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 45, 49, 51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף הקליט בקשת כניסה <strong>אחת</strong> שהוצפנה ב-<span dir="ltr">RC4</span>. הוא יודע שבזרם המפתח של <span dir="ltr">RC4</span> הבית השני הוא 0 בערך פי שניים יותר מהצפוי. האם הוא יכול לדעת מזה את הבית השני של הבקשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. Z2 הוא 0 בהסתברות של כ-1/128 בלבד. ברוב המקרים הוא לא 0, ולכן בבקשה אחת הבית המוצפן כמעט תמיד שונה מהבית הגלוי.">כן, הבית השני המוצפן שווה לבית הגלוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הטיה רק מזיזה מעט את ההסתברויות. בהצפנה בודדת היא לא אומרת כלום; היא בולטת רק כשאוספים הרבה הצפנות של אותו בית תחת מפתחות שונים.">לא באמת: הטיה מזיזה הסתברויות קצת, והיא בולטת רק על פני הרבה הצפנות של אותו טקסט</button></li>
+        <li><button data-feedback="לא. XOR עם 0 נותן את הבית עצמו, אבל רק כש-Z2 באמת 0, וזה קורה רק בכ-1/128 מהפעמים. בבקשה אחת אין לתוקף דרך לדעת אם זו אחת מהן.">כן, אם יעשה לבית המוצפן XOR עם 0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר עם מיליון משתמשים מצפין ב-<span dir="ltr">RC4</span>. לכל משתמש עוגייה אחרת, וכל עוגייה נשלחה פעם אחת בלבד. האם התקפת ההטיות יכולה לשחזר את העוגיות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מספר ההצפנות לבדו לא מספיק. כל עוגייה כאן מוצפנת פעם אחת, אז אין לכל בית מספיק דגימות כדי שההטיה תבלוט.">כן, מיליון הצפנות הן יותר ממספיק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התנאי בשקף הוא שאותו טקסט גלוי יוצפן תחת הרבה מפתחות שונים. כאן כל טקסט מוצפן פעם אחת. בגלל זה התוקף צריך JavaScript ששולח שוב ושוב בקשות עם אותה עוגייה.">לא, כי ההתקפה צריכה את <strong>אותו</strong> טקסט גלוי מוצפן הרבה פעמים, וכאן כל עוגייה מופיעה פעם אחת</button></li>
+        <li><button data-feedback="לא. גם בלי ריפוד ההתקפה עובדת: היא נשענת על הטיות בזרם, לא על ריפוד. הבעיה כאן היא שאין חזרות של אותו טקסט.">לא, כי ב-RC4 אין ריפוד שאפשר לבדוק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אסימון סודי יושב בבית 400 של כל בקשה. איזו מבין שתי ההתקפות על <span dir="ltr">RC4</span> שבפרק יכולה להגיע אליו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההטיות של בית בודד נמדדו ב-256 הבתים הראשונים של הזרם, ולכן ההתקפה הראשונה מוגבלת אליהם.">רק הראשונה, שמבוססת על הטיות של בית בודד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הטיות הזוגות של Fluhrer ו-McGrew נמשכות לאורך כל הזרם, ולכן ההתקפה השנייה יכולה לתקוף כל מקום בטקסט, גם בית 400.">רק השנייה, שמבוססת על הטיות של זוגות בתים</button></li>
+        <li><button data-feedback="לא. ההתקפה הראשונה לא מגיעה מעבר ל-256 הבתים הראשונים, כי רק שם יש הטיות של בית בודד.">שתיהן</button></li>
+        <li><button data-feedback="לא. הטיות הזוגות קיימות לאורך כל הזרם, ולכן יש התקפה שמגיעה לבית 400.">אף אחת, הטיות יש רק בתחילת הזרם</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ה-<span dir="ltr">JavaScript</span> של התוקף שולח 1,000 בקשות עם העוגייה, כולן <strong>באותו חיבור</strong> <span dir="ltr">TLS</span> (אותו מפתח). כמה מהן עוזרות להתקפה הראשונה, זו של הטיות בית בודד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הצפנה חדשה באותו מפתח היא לא זרם חדש: הזרם ממשיך מאיפה שעצר. הבקשות המאוחרות מוצפנות בבתים רחוקים של הזרם.">כולן, כל בקשה היא הצפנה חדשה של העוגייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. באותו מפתח הזרם ממשיך, ולכן רק תחילת החיבור נופלת ב-256 הבתים הראשונים שבהם יש הטיות של בית בודד. בגלל זה ההתקפה הראשונה צריכה לכפות חידוש מושב, מפתח חדש לכל דגימה.">כמעט אף אחת: באותו מפתח הזרם ממשיך, והבקשות המאוחרות נופלות אחרי 256 הבתים הראשונים</button></li>
+        <li><button data-feedback="לא. הזרם לא מתחיל מחדש עם כל בקשה באותו חיבור. אילו זה היה כך, לא היה צורך לכפות חידוש מושב, והשקף מונה את הצורך הזה כמגבלה.">כולן, כי RC4 מתחיל את הזרם מחדש עם כל בקשה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">משתמשים ב-<span dir="ltr">RC4</span> עם מפתח של 5 בתים (40 ביט). לפי ההטיה שתלויה באורך המפתח, <span dir="ltr">Pr[Z<sub>l</sub> = 256 − l]</span>, איזה בית בזרם נוטה לאיזה ערך?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. l הוא אורך המפתח בבתים, 5. לכן הבית במקום 5 נוטה לערך 256 − 5 = 251."><span dir="ltr">Z<sub>5</sub></span> נוטה ל-251</button></li>
+        <li><button data-feedback="לא. l נמדד בבתים, כמו בדוגמה של מפתח 128 ביט שהוא 16 בתים. כאן l = 5, לא 40."><span dir="ltr">Z<sub>40</sub></span> נוטה ל-216</button></li>
+        <li><button data-feedback="לא. המקום הוא אורך המפתח והערך הוא 256 פחות האורך, לא ההפך."><span dir="ltr">Z<sub>251</sub></span> נוטה ל-5</button></li>
+        <li><button data-feedback="לא. לבית הראשון יש הטיה אחרת, שלא תלויה באורך המפתח. כאן המקום נקבע לפי אורך המפתח."><span dir="ltr">Z<sub>1</sub></span> נוטה ל-251</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שזוג בתים מסוים בזרם המפתח מופיע <strong>קצת פחות</strong> מהצפוי בזרם אחיד. התוקף בודק מועמד <span dir="ltr">p</span> לבתים הגלויים, ומגלה שאם <span dir="ltr">p</span> נכון, הזוג הזה הופיע בזרם הרבה יותר מכל זוג אחר. מה כדאי לו להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אם הזוג אמור להיות נדיר, מועמד שגורם לו להופיע הרבה סותר את ההתפלגות הידועה. זה סימן נגד המועמד, לא בעדו.">שהמועמד כנראה נכון, כי מצא זוג שבולט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההתקפה בוחרת את המועמד שהופך את ההתפלגות המושרית לדומה ביותר להתפלגות הידועה. זוג שאמור להופיע פחות ומופיע הרבה מרחיק את המועמד ממנה. גם הטיה כלפי מטה היא מידע.">שהמועמד כנראה לא נכון, כי הוא גורם לזוג ״נדיר״ להיות נפוץ</button></li>
+        <li><button data-feedback="לא. גם זוג שמופיע פחות מהצפוי שונה מהתפלגות אחידה, ולכן הוא עוזר להבחין בין מועמדים.">כלום, כי רק זוגות שמופיעים יותר מהצפוי עוזרים להתקפה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות כותב: ״ב-<span dir="ltr">RC4</span> אין ריפוד, ולכן אין אורקל ריפוד ואין <span dir="ltr">Lucky 13</span>. מכאן ש-RC4 בטוח ל-<span dir="ltr">TLS</span>.״ מה הפגם בטיעון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="יש פגם. החלק הראשון נכון, אבל הוא סוגר רק סוג אחד של התקפות. השאלה היא אם יש ל-RC4 חולשה אחרת.">אין פגם, זה בדיוק הטיעון שהוביל ל-RC4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מעבר ל-RC4 פתר את בעיית הריפוד של CBC, אבל החליף אותה בבעיה אחרת: זרם מפתח לא אחיד, שממנו אפשר לשחזר טקסט שחוזר הרבה פעמים, כמו עוגייה.">היעדר התקפה אחת לא אומר שאין אחרות: לזרם המפתח של RC4 יש <span class="term" data-term="keystream-bias">הטיות</span> שמהן משחזרים טקסט שחוזר</button></li>
+        <li><button data-feedback="לא. ב-RC4-128 אין ריפוד; זה העיגול הריק בשקף. הבעיה של RC4 נמצאת בזרם המפתח.">הפגם: גם ב-RC4 יש ריפוד, רק שהוא קטן יותר</button></li>
+        <li><button data-feedback="לא. RC4 דווקא מהיר בתוכנה, וזו אחת הסיבות שעברו אליו. הבעיה שלו היא אבטחה, לא מהירות.">הפגם: RC4 איטי מדי בתוכנה</button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 37–47</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

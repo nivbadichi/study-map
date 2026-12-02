@@ -158,6 +158,10 @@
       <img src="../figures/15-minhash-practice/trace-row4.png" alt="השלב האחרון בהרצה: שורה 4 עם h14 = 0 ו-h24 = 3, ומטריצת החתימות הסופית h1 = 1 3 0 1, h2 = 0 2 0 0, לצד הקוד של SIG(M,k)" loading="lazy">
       <figcaption>השלב האחרון, שורה 4, ומטריצת החתימות הסופית · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 30</figcaption>
     </figure>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="15-sig-stepper"></div>
+      <figcaption>לחצו "השורה הבאה": רק עמודות עם 1 בשורה מתעדכנות, וכל תא לוקח את המינימום בין הערך שלו לערך הגיבוב של השורה · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 23–30</figcaption>
+    </figure>
     <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 25–30</p>
   </section>
 
@@ -255,75 +259,82 @@
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">על אותה מטריצה (<span dir="ltr">S<sub>1</sub> = {0, 3}</span>) מוסיפים פונקציה שלישית <span dir="ltr">h<sub>3</sub>(x) = 2x + 1 mod 5</span>. מה יהיה <span dir="ltr">SIG(3, S<sub>1</sub>)</span>?</p>
+      <p class="quiz-q">למטריצה של בלוק 3 מוסיפים עמודה חדשה <span dir="ltr">T = {1, 2, 4}</span>, עם אותן <span dir="ltr">h<sub>1</sub></span> ו-<span dir="ltr">h<sub>2</sub></span>. מה החתימה של <span dir="ltr">T</span>, ומה ההערכה מהחתימות לדמיון שלה עם <span dir="ltr">S<sub>2</sub></span>, שהחתימה שלה <span dir="ltr">(3, 2)</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. h3(0) = 1 ו-h3(3) = 7 mod 5 = 2. המינימום בין השורות של S1 הוא 1.">1</button></li>
-        <li><button data-feedback="2 הוא h3(3), אבל ל-S1 יש גם את שורה 0, שבה h3(0) = 1, וזה קטן יותר.">2</button></li>
-        <li><button data-feedback="0 מתקבל בשורה 2 (h3(2) = 5 mod 5 = 0), אבל ל-S1 אין 1 בשורה 2.">0</button></li>
-        <li><button data-feedback="לא. ל-S1 יש 1 בשורות 0 ו-3, ולכן הערך מתעדכן ולא נשאר ∞.">∞</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לשורות 1, 2, 4 ערכי h1 הם 2, 3, 0, והמינימום 0. ערכי h2 הם 4, 2, 3, והמינימום 2. החתימה (0, 2) שווה ל-(3, 2) רק בשורת h2: הערכה 1/2. (הדמיון האמיתי: {2} מתוך {1, 2, 4}, כלומר 1/3.)">
+          <span dir="ltr">(0, 2)</span>, הערכה <span dir="ltr">1/2</span></button></li>
+        <li><button data-feedback="זה ערכי הגיבוב של שורה 1, השורה הראשונה של T בסדר הרגיל 0…4. אבל הסדר שקובע הוא לפי ערכי h_i: לוקחים את המינימום של h_i על כל השורות של T.">
+          <span dir="ltr">(2, 4)</span>, הערכה 0</button></li>
+        <li><button data-feedback="0 הוא המינימום של כל עמודת h, גם בשורות שבהן ל-T יש 0. ב-h2 הערך 0 שייך לשורה 3, ול-T אין בה 1, אז הוא לא נכנס.">
+          <span dir="ltr">(0, 0)</span>, הערכה 0</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באלגוריתם <span dir="ltr">SIG(M,k)</span>, באיזה ערך מתחיל כל תא במטריצת החתימות?</p>
+      <p class="quiz-q">מישהו מריץ את <span dir="ltr">SIG(M,k)</span> אבל עובר על השורות מהסוף להתחלה, מ-<span dir="ltr">N − 1</span> עד 0. מה יקרה למטריצת החתימות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. אם התא היה מתחיל ב-0, המינימום בשורה 10 של האלגוריתם תמיד היה נשאר 0.">0</button></li>
-        <li><button data-correct="true" data-feedback="נכון. שורה 3 באלגוריתם: SIG(i,c) ⟵ ∞, כך שהערך הראשון שנראה בעמודה תמיד יחליף אותו.">∞</button></li>
-        <li><button data-feedback="לא. ערכי הגיבוב מחושבים רק בלולאה על השורות, אחרי האתחול."><span dir="ltr">h<sub>i</sub>(0)</span></button></li>
+        <li><button data-feedback="לא. התמורה נקבעת לפי ערכי h_i, לא לפי סדר המעבר על השורות. המעבר רק אוסף ערכים.">היא תתאים לתמורה ההפוכה, ולכן תהיה שונה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל תא הוא המינימום של h_i על השורות שבהן לעמודה יש 1. מינימום לא תלוי בסדר שבו רואים את הערכים, אז התוצאה זהה.">היא תצא זהה, כי כל תא הוא מינימום, והמינימום לא תלוי בסדר</button></li>
+        <li><button data-feedback="לא. כל תא מתעדכן בכל שורה שבה לעמודה יש 1, בלי קשר לסדר, ולכן אף תא לא נשאר ∞ אם יש לעמודה 1 כלשהו.">תאים יישארו <span dir="ltr">∞</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהרצה על הדוגמה, למה <span dir="ltr">S<sub>4</sub></span> לא השתנתה בשורה 2, למרות שיש לה שם 1?</p>
+      <p class="quiz-q">באתחול, סטודנט כותב <span dir="ltr">SIG(i,c) ⟵ 0</span> במקום <span dir="ltr">∞</span>. מה ייצא בהערכת הדמיון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. האלגוריתם בודק כל עמודה שיש לה 1 בשורה, כולל S4.">כי האלגוריתם מעדכן כל עמודה רק פעם אחת</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בשורה 0 היא כבר קיבלה 1 ו-1, וערכי שורה 2 הם 3 ו-2. המינימום נשאר 1.">כי הערכים שכבר היו בה (1 ו-1) קטנים מ-3 ו-2</button></li>
-        <li><button data-feedback="לא. h1 ו-h2 מחושבות לכל שורה בשורות 5–6 של האלגוריתם.">כי פונקציות הגיבוב לא מוגדרות על שורה 2</button></li>
+        <li><button data-feedback="לא. ערכי גיבוב אינם שליליים, אז min(0, h_ir) = 0 תמיד. אף תא לא יתעדכן לערך אמיתי.">אותה תוצאה, כי המינימום יתוקן בהמשך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. min(0, h_ir) תמיד 0, אז כל התאים נשארים 0. כל שתי עמודות שוות בכל השורות, וההערכה היא 1 לכל זוג, גם לקבוצות זרות. ∞ הוא הערך שכל ערך אמיתי מחליף.">כל זוג עמודות יקבל הערכה 1</button></li>
+        <li><button data-feedback="לא. אם כל התאים 0, כל העמודות שוות בכל השורות, וההערכה היא 1, לא 0.">כל זוג עמודות יקבל הערכה 0</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי הדוגמה בעמ׳ 31, מה ההערכה מהחתימות לדמיון של <span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>3</sub></span>, ומה הדמיון האמיתי?</p>
+      <p class="quiz-q">במטריצה עם 4 שורות מישהו משתמש ב-<span dir="ltr">h(x) = 2x mod 4</span>, שנותנת לשורות 0, 1, 2, 3 את הערכים 0, 2, 0, 2. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה הזוג S1, S4: הערכה 1 ודמיון אמיתי 2/3.">הערכה 1, אמיתי <span dir="ltr">2/3</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. החתימות (1, 0) ו-(0, 0) שוות בשורה אחת מתוך 2, והדמיון האמיתי הוא חיתוך {3} חלקי איחוד {0, 1, 3, 4}.">הערכה <span dir="ltr">1/2</span>, אמיתי <span dir="ltr">1/4</span></button></li>
-        <li><button data-feedback="זה הזוג S1, S2: שניהם 0.">הערכה 0, אמיתי 0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסדר לפי h אמור לדמות תמורה, אבל כאן שורות 0 ו-2 מקבלות אותו ערך. קבוצה שיש לה רק את שורה 0 וקבוצה שיש לה רק את שורה 2 יקבלו אותו ערך minhash, אף שאין להן איבר משותף. בגלל זה הגיבוב האוניברסלי בוחר p ראשוני ו-a ≠ 0.">שורות שונות מקבלות אותו ערך, אז קבוצות בלי איבר משותף יכולות לקבל ערך <span dir="ltr">minhash</span> שווה</button></li>
+        <li><button data-feedback="לא. הבעיה לא בטווח אלא בהתנגשויות: שתי שורות שונות מקבלות אותו ערך, וזה כבר לא תמורה של השורות.">אין בעיה, כל ערך בטווח 0 עד <span dir="ltr">N − 1</span> מתאים</button></li>
+        <li><button data-feedback="לא. החתימה תהיה מוגדרת, אבל שגויה: שורות 0 ו-2 נראות לה אותה שורה, ולכן קבוצות זרות יכולות &quot;להסכים&quot;.">האלגוריתם לא יעצור</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרסה המהירה, בשורה מסוימת של מטריצת החתימות לשתי עמודות יש <span dir="ltr">∞</span>. מה עושים איתה בחישוב הדמיון?</p>
+      <p class="quiz-q">בגרסה המהירה, החתימות של שתי עמודות בחמש שורות הן: <span dir="ltr">(∞, 3)</span>, <span dir="ltr">(2, 2)</span>, <span dir="ltr">(∞, ∞)</span>, <span dir="ltr">(1, 4)</span>, <span dir="ltr">(5, 5)</span>. מה הערכת הדמיון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. זה היה מנפח את ההערכה: שתי עמודות שלא ראו אף 1 לא באמת 'מסכימות'.">סופרים אותה כשורה שבה הערכים שווים</button></li>
-        <li><button data-feedback="לא. כך עושים כשרק לאחת מהן יש ∞ (מקרה 2).">סופרים אותה כשורה שבה הערכים שונים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. מקרה 3: מתעלמים מהשורה הזאת. השקף כותב 'column', אבל הכוונה לשורה.">מתעלמים מהשורה הזאת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. (∞, 3): ∞ רק באחת, נחשב שונה. (2, 2): שווה. (∞, ∞): מתעלמים. (1, 4): שונה. (5, 5): שווה. 2 שוות מתוך 4 שורות שנספרות: 1/2.">
+          <span dir="ltr">1/2</span></button></li>
+        <li><button data-feedback="2/5 יוצא אם משאירים את השורה (∞, ∞) במכנה. לפי מקרה 3 מתעלמים ממנה לגמרי, כך שנספרות רק 4 שורות.">
+          <span dir="ltr">2/5</span></button></li>
+        <li><button data-feedback="3/5 יוצא אם סופרים את (∞, ∞) כשורה שווה. אבל שתי עמודות שלא ראו אף 1 לא באמת מסכימות, ולכן מתעלמים מהשורה.">
+          <span dir="ltr">3/5</span></button></li>
+        <li><button data-feedback="2/3 יוצא אם מתעלמים גם מ-(∞, 3). אבל כש-∞ רק באחת, השורה נחשבת לערכים שונים (מקרה 2), ונשארת במכנה.">
+          <span dir="ltr">2/3</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בטבלה של <span dir="ltr">m = 2</span> (עמ׳ 34) משתמשים בכל ארבע השורות כדי להעריך את הדמיון של <span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>4</sub></span>. מה יוצא?</p>
+      <p class="quiz-q">למה שורה בחתימה שבה לעמודה אחת יש <span dir="ltr">∞</span> ולשנייה מספר נחשבת לערכים <strong>שונים</strong>, ולא מתעלמים ממנה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון (חישוב שלנו לפי הטבלה). S1 = (1, 1, 4, 0) ו-S4 = (1, 1, 3, 0). אין ∞ באף אחת, והן שוות ב-3 שורות מתוך 4."><span dir="ltr">3/4</span></button></li>
-        <li><button data-feedback="לא. בשורה h1,2 הערכים שונים: 4 מול 3.">1</button></li>
-        <li><button data-feedback="2/3 הוא הדמיון האמיתי, לא ההערכה מהטבלה."><span dir="ltr">2/3</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לעמודה עם המספר יש 1 באחת השורות שנסרקו, ולשנייה אין שם אף 1. השורה הראשונה (לפי h_i) שבה יש 1 שייכת רק לאחת מהן, כמו שורה מסוג Y, ולכן הערכים שלהן בטוח לא שווים.">כי לאחת יש 1 בשורות שנסרקו ולשנייה אין, אז הן בטוח לא מתחילות באותה שורה</button></li>
+        <li><button data-feedback="לא. ∞ לא נחשב למספר גדול שמשווים אליו; הוא סימן שלא נמצא אף 1. הנימוק הוא שבשורות שנסרקו רק לאחת יש 1, ולכן הן בהכרח שונות.">כי <span dir="ltr">∞</span> גדול מכל מספר, ומספרים שונים הם ערכים שונים</button></li>
+        <li><button data-feedback="לא. ההחלטה לא נועדה להקטין את ההערכה אלא לשקף מה שידוע: בשורות שנסרקו רק לאחת יש 1, ולכן הערכים שלהן לא יכולים להיות שווים.">כדי שההערכה תהיה זהירה ונמוכה יותר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגיבוב האוניברסלי <span dir="ltr">h<sub>a,b</sub>(x) = ((a·x + b) mod p) mod N</span>, מה הדרישה על <span dir="ltr">p</span>?</p>
+      <p class="quiz-q">במטריצה דלילה מאוד מריצים את <span dir="ltr">SIG(M,k,m)</span> עם <span dir="ltr">m</span> קטן מאוד, למשל 2. מה הסיכון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. לפי השקף, a ו-b הם האקראיים; p הוא ראשוני."><span dir="ltr">p</span> הוא מספר אקראי כלשהו קטן מ-<span dir="ltr">N</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, p הוא מספר ראשוני ו-p > N."><span dir="ltr">p</span> ראשוני וגדול מ-<span dir="ltr">N</span></button></li>
-        <li><button data-feedback="לא. N הוא מספר השורות (והדליים). השקף דורש ש-p יהיה ראשוני וגדול מ-N."><span dir="ltr">p = N</span></button></li>
+        <li><button data-feedback="לא. עם m קטן יש יותר קבוצות, ולכן יותר שורות בחתימה (N/m לכל פונקציה), לא פחות.">החתימה תהיה קצרה מדי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במטריצה דלילה, ברוב הקבוצות הקטנות לעמודה אין אף 1, אז הרבה ערכים נשארים ∞. הרבה שורות יהיו (∞, ∞) ויידלגו, או (∞, מספר) וייספרו כשונות. השקף אומר שההערכה טובה רק כשמקרה 3 נדיר.">הרבה ערכים יישארו <span dir="ltr">∞</span>, ומקרים 2 ו-3 יפסיקו להיות נדירים, אז ההערכה תיפגע</button></li>
+        <li><button data-feedback="לא. m קובע כמה שורות נסרקות לכל ערך, לא מה הדמיון האמיתי. הדמיון האמיתי לא משתנה; רק ההערכה שלו נפגעת.">דמיון ז׳קאר האמיתי ישתנה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה בכלל משתמשים בפונקציות גיבוב על השורות במקום בתמורות?</p>
+      <p class="quiz-q">בדוגמה עם <span dir="ltr">h<sub>1</sub></span>, <span dir="ltr">h<sub>2</sub></span>, ההערכה ל-<span dir="ltr">S<sub>1</sub>, S<sub>4</sub></span> היא 1 והאמת <span dir="ltr">2/3</span>, ול-<span dir="ltr">S<sub>1</sub>, S<sub>3</sub></span> ההערכה <span dir="ltr">1/2</span> והאמת <span dir="ltr">1/4</span>. סטודנט מסיק שהשיטה תמיד מגזימה. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, אי אפשר לסדר מחדש במפורש מטריצה מאפיינת גדולה. הסדר לפי ערכי h_i מדמה תמורה אקראית.">כי אי אפשר לסדר מחדש במפורש מטריצה ענקית, והסדר לפי <span dir="ltr">h<sub>i</sub></span> מדמה תמורה</button></li>
-        <li><button data-feedback="לא. גם עם גיבוב מקבלים רק הערכה, כמו שראינו בעמ׳ 31.">כי גיבוב נותן את דמיון ז׳קאר המדויק</button></li>
-        <li><button data-feedback="לא. גם בשיטה הזאת יש חתימה עם k ערכים לכל עמודה; ההבדל הוא באיך מחשבים אותה.">כי כך החתימה קצרה יותר</button></li>
+        <li><button data-feedback="לא. שתי דוגמאות עם שתי פונקציות לא מראות נטייה קבועה. בכל שורה ההסתברות לערכים שווים היא בדיוק הדמיון, אז ההערכה לא נוטה למעלה; היא רק רועשת.">הוא צודק; צריך להכפיל כל הערכה בפקטור מתקן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכל שורה ההסתברות לערכים שווים שווה לדמיון ז׳קאר, אז ההערכה מכוונת לערך הנכון. עם 2 פונקציות בלבד היא גסה ויכולה לטעות לשני הכיוונים במקרה. לכן בפועל לוקחים הרבה יותר, כמו 100.">הוא טועה; עם 2 פונקציות ההערכה פשוט גסה, ועם יותר פונקציות היא מתקרבת לאמת</button></li>
+        <li><button data-feedback="לא. גיבוב שורות מדמה תמורה אקראית, ולכן המשפט חל גם כאן. הפער נובע ממספר הפונקציות הקטן, לא מהגיבוב.">הוא צודק, כי גיבוב לא מדמה תמורה באמת</button></li>
       </ul>
     </div>
   </section>
@@ -332,5 +343,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/15-sig-stepper.js" defer></script>
 </body>
 </html>

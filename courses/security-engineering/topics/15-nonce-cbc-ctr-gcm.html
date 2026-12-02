@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBC מבוסס nonce, ריפוד, מצב מונה ו-GCM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="15-nonce-cbc-ctr-gcm">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לסגור את החורים שנשארו</h2>
+    <p>
+      ב<a href="14-cbc-and-beast.html">פרק הקודם</a> ראינו ש-<span class="term" data-term="cbc">CBC</span> בטוח רק כשה-IV אקראי ובלתי צפוי.
+      הפרק הזה עונה על ארבע שאלות שנשארו פתוחות:
+    </p>
+    <ol>
+      <li>מה עושים כשה-<span class="term" data-term="nonce" dir="ltr">nonce</span> הוא מונה, ולכן צפוי? (CBC מבוסס nonce)</li>
+      <li>מה עושים כשאורך ההודעה לא מתחלק בגודל הבלוק? (ריפוד)</li>
+      <li>איך משתמשים במצב מונה כשאותו מפתח מצפין הרבה הודעות? (מצב מונה עם IV אקראי או עם nonce)</li>
+      <li>ומה זה GCM, שמופיע בסוף הרצף?</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>כל הבניות בפרק נועדו לאותה מטרה: שאותו מפתח יוכל להצפין הרבה הודעות בלי שהתוקף ילמד מהן משהו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 46–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. CBC מבוסס nonce</h2>
+    <p>
+      נניח שה-nonce הוא מונה הודעות: 1, 2, 3 ... הוא ייחודי, אבל צפוי, ולכן אסור להשתמש בו ישירות כ-IV.
+      הפתרון בשקף: משתמשים בשני מפתחות, <span dir="ltr">key = (k, k₁)</span>, ו<strong>מצפינים</strong> את ה-nonce במפתח הנוסף כדי לקבל את ה-IV:
+    </p>
+<pre><code>IV   = E(k₁, nonce)
+c[0] = E(k, IV ⊕ m[0])
+c[i] = E(k, c[i-1] ⊕ m[i])</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/15-nonce-cbc-ctr-gcm/nonce-cbc.png" alt="שקף Construction 1': nonce-based CBC. Cipher block chaining with unique nonce: key = (k,k1); unique nonce means: (key, n) pair is used for only one message. ה-nonce נכנס ל-E(k1,·), והפלט הוא ה-IV שנכנס ל-XOR עם m[0]; משם שרשרת CBC רגילה עם E(k,·) עד c[3]. הטקסט המוצפן: nonce, c[0] עד c[3], עם הערה: included only if unknown to decryptor" loading="lazy">
+      <figcaption>CBC מבוסס nonce: ה-IV הוא הצפנת ה-nonce · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 46</figcaption>
+    </figure>
+    <ul>
+      <li><strong>nonce ייחודי</strong> פירושו שהזוג (מפתח, n) משמש להודעה אחת בלבד.</li>
+      <li>ה-nonce נכלל בטקסט המוצפן <strong>רק אם המפענח לא יודע אותו</strong> (למשל אם לשני הצדדים יש אותו מונה, אין צורך לשלוח אותו).</li>
+      <li>מי שלא יודע את <span dir="ltr">k₁</span> לא יכול לחשב את <span dir="ltr">E(k₁, nonce)</span>, ולכן לא יכול לנחש את ה-IV, גם אם הוא יודע את ה-nonce.</li>
+    </ul>
+    <p>השקף הבא מראה פונקציה אמיתית מספריית <span dir="ltr">OpenSSL</span>. ה-IV מגיע מהמשתמש:</p>
+<pre><code>void AES_cbc_encrypt(
+    const unsigned char *in,
+    unsigned char *out,
+    size_t length,
+    const AES_KEY *key,
+    unsigned char *ivec,          ⟵ user supplies IV
+    AES_ENCRYPT or AES_DECRYPT);</code></pre>
+    <p>
+      מתחת כתוב: "<span dir="ltr">When nonce is non random need to encrypt it before use</span>", כש-nonce אינו אקראי צריך להצפין אותו לפני השימוש.
+      ובכתב יד ליד: "<span dir="ltr">otherwise, no CPA security</span>", אחרת אין אבטחה מול מתקפת טקסט גלוי נבחר.
+    </p>
+    <aside class="callout callout-key">
+      <p>אם ה-nonce צפוי (מונה), לא משתמשים בו כ-IV ישירות אלא מצפינים אותו קודם: <span dir="ltr">IV = E(k₁, nonce)</span>. הספרייה סומכת על המתכנת שיעביר IV נכון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 46–47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ריפוד: כשההודעה לא מתחלקת לבלוקים</h2>
+    <p>
+      ב-CBC כל בלוק נכנס שלם לצופן. אבל הבלוק האחרון של הודעה הוא לפעמים קצר יותר. לכן מוסיפים לו
+      <span class="term" data-term="padding">ריפוד</span> (<span dir="ltr">padding</span>): <span dir="ltr">m[3] ∥ pad</span>.
+      בפענוח מסירים את הריפוד (<span dir="ltr">removed during decryption</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/15-nonce-cbc-ctr-gcm/cbc-padding.png" alt="שקף A CBC technicality: padding. שרשרת CBC עם m[0], m[1], m[2] ו-m[3] ll pad, כשה-pad מסומן באדום ועליו הערה removed during decryption. בצד שמאל IV נכנס ל-E(k1,·) ונותן IV'. למטה: TLS: for n>0, n byte pad is n n n ... n; if no pad needed, add a dummy block" loading="lazy">
+      <figcaption>ריפוד הבלוק האחרון ב-CBC · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 48</figcaption>
+    </figure>
+    <p>הכלל שבשקף (תחת הכותרת TLS):</p>
+    <ul>
+      <li>אם חסרים n בתים (<span dir="ltr">n &gt; 0</span>), הריפוד הוא n בתים, וערך כל אחד מהם הוא n: <span dir="ltr">n n n ⋯ n</span>.</li>
+      <li>אם לא צריך ריפוד (ההודעה מתחלקת בדיוק), מוסיפים בלוק דמה שלם (<span dir="ltr">dummy block</span>).</li>
+    </ul>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">דוגמה: בלוק של 16 בתים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הודעה עם 13 בתים בבלוק האחרון:</strong> חסרים 3 בתים, אז מוסיפים 3 בתים שערך כל אחד מהם 3: <span dir="ltr">03 03 03</span>.</div>
+        <div class="reveal-step"><strong>הודעה שמתחלקת בדיוק ב-16:</strong> לא חסר כלום, ולכן לפי הכלל מוסיפים בלוק דמה שלם.</div>
+        <div class="reveal-step"><strong>למה בלוק הדמה?</strong> כך יש תמיד ריפוד בסוף, והמפענח קורא את הבית האחרון כדי לדעת כמה בתים להסיר. בלי הכלל הזה, הודעה שבמקרה מסתיימת בבית 01 הייתה נראית כמו הודעה מרופדת.</div>
+      </div>
+    </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="15-padding"></div>
+      <figcaption>שנו את אורך ההודעה ושימו לב לבית האחרון: הוא תמיד אומר כמה בתים להסיר, וכשההודעה מתחלקת בדיוק ב-16 נוסף בלוק שלם · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 48</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בתרשים של עמ׳ 48 מופיעים <span dir="ltr">E(k₁,·)</span> ו-<span dir="ltr">IV′</span>, שהועתקו מהשקף של CBC מבוסס nonce. הם לא קשורים לריפוד; הנושא של השקף הוא רק הבלוק האחרון והריפוד שלו.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        בשאלה 1 של מבחן התרגול מועד ב 2024 שואלים "מה קורה כשאתה לא מתאים לגודל הבלוק?", והפתרון המצורף עונה שצריך ריפוד (<span dir="ltr">pad</span>) מסוג <span dir="ltr">pkcs7</span>.
+        באותו פתרון, וגם ברשימת שאלות התרגול (שאלות 8 ו-30 והמושגים), מופיעה מתקפת <span dir="ltr">Padding oracle</span>, שנשענת על הריפוד הזה. המתקפה עצמה לא מוסברת בשקפי ההרצאה הזו.
+      </p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        הכלל "n בתים שערך כל אחד מהם n" מוכר בשם <span dir="ltr">PKCS#7</span>. זה השם שמופיע בפתרון של מבחן התרגול מועד ב 2024, וגם בקוד <span dir="ltr">"AES/CBC/PKCS7Padding"</span> שנראה ב<a href="16-crypto-misuse.html">פרק הבא</a>.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>ריפוד בשקף: חסרים n בתים, מוסיפים n בתים שערכם n; אם לא חסר כלום, מוסיפים בלוק דמה שלם. המפענח מסיר את הריפוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מצב מונה עם IV אקראי</h2>
+    <p>
+      זוכרים את <a href="13-ecb-and-det-ctr.html">מצב המונה הדטרמיניסטי</a>? המונה שם תמיד התחיל מ-0, ולכן המפתח היה טוב להודעה אחת בלבד.
+      הבנייה השנייה למפתח רב-פעמי מתקנת את זה: המונה מתחיל מ-IV אקראי.
+    </p>
+    <p>יהי <span dir="ltr">F : K × {0,1}ⁿ → {0,1}ⁿ</span> <span class="term" data-term="prf" dir="ltr">PRF</span> בטוח. כדי להצפין <span dir="ltr">E(k, m)</span>:</p>
+<pre><code>choose a random IV ∈ {0,1}ⁿ
+
+c[i] = m[i] ⊕ F(k, IV + i)      i = 0, 1, ..., L
+
+ciphertext = IV, c[0], c[1], ..., c[L]</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/15-nonce-cbc-ctr-gcm/rand-ctr.png" alt="שקף Construction 2: rand ctr-mode. Let F: K × {0,1}^n → {0,1}^n be a secure PRF. E(k,m): choose a random IV in {0,1}^n and do: שורת msg עם IV ו-m[0], m[1] עד m[L], XOR עם F(k,IV), F(k,IV+1) עד F(k,IV+L), והטקסט המוצפן IV, c[0] עד c[L]. למטה: note: parallelizable (unlike CBC)" loading="lazy">
+      <figcaption>מצב מונה עם IV אקראי, וההערה שהוא ניתן להרצה במקביל · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 49</figcaption>
+    </figure>
+    <p>
+      ההערה בתחתית השקף חשובה: <strong>ניתן להרצה במקביל, בניגוד ל-CBC</strong> (<span dir="ltr">parallelizable (unlike CBC)</span>).
+      הסיבה: כל בלוק צריך רק את <span dir="ltr">F(k, IV + i)</span>, ואפשר לחשב את כולם בבת אחת. ב-CBC כל בלוק מחכה לבלוק המוצפן הקודם.
+    </p>
+    <aside class="callout callout-key">
+      <p>מצב מונה אקראי: <span dir="ltr">c[i] = m[i] ⊕ F(k, IV + i)</span> עם IV אקראי שנשלח בתחילת הטקסט המוצפן. היתרון על CBC: אפשר להצפין את כל הבלוקים במקביל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מצב מונה מבוסס nonce</h2>
+    <p>
+      ב<span class="term" data-term="ctr-mode">מצב מונה</span> הכלל החשוב הוא ש-<span dir="ltr">F(k, x)</span> אף פעם לא ישמש יותר מפעם אחת על אותו x;
+      אחרת אותו זרם מפתח משמש פעמיים. כדי להבטיח את זה גם בלי IV אקראי, השקף בונה את ה-IV משני חלקים:
+    </p>
+<pre><code>IV (128 bits) =  nonce (64 bits)  ∥  counter (64 bits)
+                                     counter starts at 0 for every msg</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/15-nonce-cbc-ctr-gcm/nonce-ctr.png" alt="שקף Construction 2': nonce ctr-mode. אותו תרשים של מצב מונה: msg, XOR עם F(k,IV) עד F(k,IV+L), ciphertext. למטה: To ensure F(k,x) is never used more than once, choose IV as: IV של 128 bits שמחולק ל-nonce של 64 bits ול-counter של 64 bits, והמונה starts at 0 for every msg" loading="lazy">
+      <figcaption>ה-IV במצב מונה מבוסס nonce: 64 ביט nonce ו-64 ביט מונה · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 50</figcaption>
+    </figure>
+    <p>
+      החצי העליון, ה-nonce, שונה בכל הודעה. החצי התחתון סופר את הבלוקים בתוך ההודעה ומתחיל מ-0 בכל הודעה.
+      כך שתי הודעות לא יכולות להגיע לאותו קלט של F: אם ה-nonce שונה, כל ה-IV-ים שונים.
+    </p>
+    <aside class="callout callout-key">
+      <p>מצב מונה מבוסס nonce: <span dir="ltr">IV = nonce (64) ∥ counter (64)</span>, והמונה מתחיל מ-0 בכל הודעה. כך <span dir="ltr">F(k, x)</span> לא משמש פעמיים.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        "<span dir="ltr">CTR mode</span>" נשאל בחלק המושגים של מבחן התרגול מועד ב 2024 (בפתרון: מצב שמצפין מונה רץ), ו-"<span dir="ltr">Nonce-modes</span>" ו-"<span dir="ltr">ECB.CBC.CTR</span>" מופיעים ברשימת המושגים לתרגול.
+        בפתרון לשאלה 2 של מבחן התרגול לדוגמה (שתי שיטות ההצפנה הסימטרית) כתוב שצופן בלוקים "במודים מסוימים ניתן למיקבול"; זה מצב המונה.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 50</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. GCM: מצב מונה ותג אימות</h2>
+    <p>
+      השקף האחרון ברצף הוא <span class="term" data-term="gcm">GCM</span> (<span dir="ltr">Galois/Counter Mode</span>). יש בו רק תרשים, בלי הסבר.
+      מה שאפשר לקרוא מהתרשים:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/15-nonce-cbc-ctr-gcm/gcm.png" alt="שקף GCM - Galois/Counter Mode: iv נכנס ל-Counter 0, ממנו incr ל-Counter 1 ו-Counter 2. כל Counter עובר E_K. E_K של Counter 1 ו-2 עוברים XOR עם Plaintext 1 ו-2 ונותנים Ciphertext 1 ו-2. Auth Data 1 נכנס ל-mult_H, מצטרף ב-XOR ל-Ciphertext 1, עובר mult_H, מצטרף ל-Ciphertext 2, עובר mult_H, מצטרף ב-XOR ל-len(A) || len(C), עובר mult_H, ובסוף XOR עם E_K של Counter 0 נותן Auth Tag" loading="lazy">
+      <figcaption>תרשים GCM, ללא הסבר בשקף · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 51</figcaption>
+    </figure>
+    <ul>
+      <li><strong>החלק העליון הוא מצב מונה:</strong> מה-iv נבנה <span dir="ltr">Counter 0</span>, ומגדילים אותו (<span dir="ltr">incr</span>) ל-<span dir="ltr">Counter 1</span>, <span dir="ltr">Counter 2</span>. כל מונה מוצפן ב-<span dir="ltr">E_K</span>, ועובר XOR עם <span dir="ltr">Plaintext 1, 2</span> כדי לתת <span dir="ltr">Ciphertext 1, 2</span>.</li>
+      <li><strong>החלק התחתון מחשב תג:</strong> נתונים נלווים (<span dir="ltr">Auth Data 1</span>) והבלוקים המוצפנים נכנסים בזה אחר זה לשרשרת של XOR ופעולות <span dir="ltr">mult_H</span>. בסוף נכנסים גם האורכים <span dir="ltr">len(A) ∥ len(C)</span>.</li>
+      <li><strong>התוצאה:</strong> אחרי עוד <span dir="ltr">mult_H</span>, ו-XOR עם <span dir="ltr">E_K(Counter 0)</span>, מתקבל <span dir="ltr">Auth Tag</span>, תג אימות.</li>
+    </ul>
+    <p>כלומר GCM מוציא שני דברים: טקסט מוצפן (כמו מצב מונה) ותג אימות שמחושב על הטקסט המוצפן ועל הנתונים הנלווים.</p>
+    <aside class="callout callout-note">
+      <p>השקף לא מסביר מה זה H, מה עושה <span dir="ltr">mult_H</span>, ומה תפקיד ה-<span dir="ltr">Auth Tag</span>. במבחן מספיק לדעת לזהות את המבנה: מצב מונה להצפנה, ושרשרת שמחשבת תג אימות.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        GCM הוא דוגמה ל"הצפנה מאומתת": תג האימות מאפשר למקבל לגלות אם מישהו שינה את הטקסט המוצפן או את הנתונים הנלווים בדרך.
+        מצבים כמו CTR ו-CBC לבדם מסתירים את התוכן אבל לא מגינים מפני שינוי שלו. קודי אימות הודעה נלמדים בהרצאה על שלמות (<span dir="ltr">integrity</span>).
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>GCM = מצב מונה להצפנה + תג אימות (<span dir="ltr">Auth Tag</span>) שמחושב מהטקסט המוצפן, מהנתונים הנלווים ומהאורכים שלהם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. כל אופני ההפעלה בטבלה אחת</h2>
+    <p>סיכום של כל הבניות שראינו בשלושת הפרקים האחרונים, לפי השקפים:</p>
+    <table>
+      <thead><tr><th>אופן הפעלה</th><th>מה משתנה בכל הודעה</th><th>נוסחת בלוק</th><th>הערה מהשקפים</th></tr></thead>
+      <tbody>
+        <tr><td>ECB</td><td>כלום</td><td dir="ltr">c[i] = E(k, m[i])</td><td>בלוקים זהים נותנים בלוקים מוצפנים זהים (עמ׳ 35)</td></tr>
+        <tr><td>מונה דטרמיניסטי</td><td>כלום; מפתח חדש לכל הודעה</td><td dir="ltr">c[i] = m[i] ⊕ F(k, i)</td><td>צופן זרם שנבנה מ-PRF (עמ׳ 37)</td></tr>
+        <tr><td>CBC עם IV אקראי</td><td>IV אקראי</td><td dir="ltr">c[i] = E(k, c[i-1] ⊕ m[i])</td><td>IV צפוי שובר אותו, כמו ב-SSL/TLS 1.0 (עמ׳ 40–43)</td></tr>
+        <tr><td>CBC מבוסס nonce</td><td>nonce ייחודי</td><td dir="ltr">IV = E(k₁, nonce)</td><td>מפתח כפול <span dir="ltr">(k, k₁)</span> (עמ׳ 46)</td></tr>
+        <tr><td>מונה עם IV אקראי</td><td>IV אקראי</td><td dir="ltr">c[i] = m[i] ⊕ F(k, IV + i)</td><td>ניתן להרצה במקביל, בניגוד ל-CBC (עמ׳ 49)</td></tr>
+        <tr><td>מונה מבוסס nonce</td><td>nonce של 64 ביט</td><td dir="ltr">IV = nonce ∥ counter</td><td>המונה מתחיל מ-0 בכל הודעה (עמ׳ 50)</td></tr>
+        <tr><td>GCM</td><td>iv</td><td>מצב מונה + תג</td><td>מוציא גם <span dir="ltr">Auth Tag</span> (עמ׳ 51)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>
+        שאלה 1 של מבחן התרגול מועד ב 2024 מבקשת להסביר צופני בלוקים: איך משרשרים אותם (אופני הפעלה), מהו וקטור אתחול, מה קורה כשלא מתאימים לגודל הבלוק, ומה החולשות של המודים.
+        הטבלה הזו, יחד עם הפרקים על <a href="13-ecb-and-det-ctr.html">ECB</a> ועל <a href="14-cbc-and-beast.html">BEAST</a>, מכסה את החלק הזה. שאלה דומה מופיעה במבחן התרגול לדוגמה (שאלה 2) וברשימת שאלות התרגול (שאלה 4).
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 35–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת קורא ל-<span dir="ltr">AES_cbc_encrypt</span> ומעביר ב-<span dir="ltr">ivec</span> את מונה החבילות כמו שהוא: 1, 2, 3 … מה התוצאה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ייחודיות לא מספיקה ב-CBC. התוקף יודע מראש מה יהיה ה-IV הבא, ובמצב הזה CBC מאבד את הבטיחות מול טקסט גלוי נבחר.">זה בסדר, כי המונה לא חוזר על עצמו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הפונקציה משתמשת ב-IV שקיבלה ולא מתקנת אותו. מונה הוא ייחודי אבל צפוי, ולכן לפי השקף מצפינים אותו לפני השימוש: IV = E(k₁, nonce).">ה-IV צפוי, ולכן אין בטיחות מול טקסט גלוי נבחר; צריך להעביר E(k₁, מונה)</button></li>
+        <li><button data-feedback="הפונקציה מקבלת את ה-IV מהמשתמש ומשתמשת בו כמו שהוא. האחריות להעביר IV בלתי צפוי היא על המתכנת.">זה בסדר, כי הספרייה מצפינה את ה-IV בעצמה</button></li>
+        <li><button data-feedback="מונה חבילות קל לחזות גם בלי לראות אותו, כי הוא פשוט עולה ב-1. מה שחשוב הוא שהתוקף לא יוכל לחשב את ה-IV, ולכן מצפינים את המונה במפתח k₁ שהוא לא יודע.">זה בסדר כל עוד לא שולחים את המונה עם ההודעה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: בלוקים של 8 בתים והודעה של 21 בתים. מה יהיה בסוף הבלוק האחרון אחרי הריפוד, לפי הכלל שבשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="5 הוא מספר הבתים שיש בבלוק האחרון, לא מספר החסרים. הריפוד נקבע לפי מה שחסר: 8 − 5 = 3.">05 05 05 05 05</button></li>
+        <li><button data-feedback="לפי הכלל, כל אחד מבתי הריפוד מקבל את הערך n, לא רק הראשון. לכן 03 03 03.">03 00 00</button></li>
+        <li><button data-feedback="בלוק דמה מוסיפים רק כשההודעה מתחלקת בדיוק בגודל הבלוק. 21 לא מתחלק ב-8.">בלוק דמה שלם של 8 בתים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 21 = 2 × 8 + 5, אז בבלוק האחרון יש 5 בתים וחסרים 3. מוסיפים 3 בתים, וערך כל אחד מהם 3.">03 03 03</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח ״חוסך״: כשההודעה מתחלקת בדיוק בגודל הבלוק, הוא לא מוסיף בלוק דמה. הודעה כזו מסתיימת במקרה בבתים <span dir="ltr">02 02</span>. מה יעשה המפענח?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המפענח תמיד קורא את הבית האחרון כדי לדעת כמה בתים להסיר, ואין לו דרך לדעת שהפעם לא היה ריפוד. בגלל זה הכלל מוסיף בלוק דמה גם כשלא חסר כלום.">יקרא את הבית האחרון, 02, ויסיר שני בתים אמיתיים של ההודעה</button></li>
+        <li><button data-feedback="אין בהודעה שום סימן שאומר ״לא רופדתי״. המפענח רואה בסוף 02 02, שנראה בדיוק כמו ריפוד תקין של שני בתים.">יבין שאין ריפוד וישאיר את ההודעה כמו שהיא</button></li>
+        <li><button data-feedback="הבית האחרון הוא 02, והערך שלו אומר כמה בתים להסיר: שניים. לכן נמחקים שני בתים של ההודעה.">יסיר בית אחד בלבד</button></li>
+        <li><button data-feedback="מבחינת המפענח 02 02 בסוף הוא ריפוד תקין לגמרי, ולכן הוא לא יתריע. הוא פשוט יסיר בשקט שני בתים של ההודעה.">הפענוח ייכשל עם שגיאה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת עם הרבה ליבות מצפין קבצים גדולים, ורוצה שכל הליבות יצפינו חלקים של אותו קובץ בו-זמנית. איזה אופן הפעלה מאפשר את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-CBC כל בלוק עובר XOR עם הבלוק המוצפן הקודם לפני ההצפנה, ולכן אי אפשר להצפין בלוק לפני שהקודם גמר. ההצפנה סדרתית.">CBC עם IV אקראי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל בלוק צריך רק את F(k, IV + i), וכל ליבה יכולה לחשב את החלק שלה בלי לחכות לאחרות. השקף מדגיש: ניתן להרצה במקביל, בניגוד ל-CBC.">מצב מונה עם IV אקראי</button></li>
+        <li><button data-feedback="הצופן זהה, אבל אופן ההפעלה קובע מה כל בלוק צריך. ב-CBC בלוק צריך את התוצאה של הבלוק הקודם; במצב מונה רק את מספר המונה שלו.">אין הבדל, כי שניהם משתמשים באותו צופן בלוקים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: במצב מונה עם <span dir="ltr">IV</span> אקראי ובאותו מפתח, הודעה א׳ (10 בלוקים) קיבלה <span dir="ltr">IV = 100</span>, והודעה ב׳ (10 בלוקים) קיבלה במקרה <span dir="ltr">IV = 105</span>. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מה שחייב להיות שונה הוא כל קלט של F, לא רק ה-IV. כל הודעה תופסת טווח של ערכי מונה, ושני טווחים יכולים לחפוף.">אין בעיה, כי ה-IV-ים שונים</button></li>
+        <li><button data-feedback="רק החפיפה משותפת: הערכים 105 עד 109. הערכים 100 עד 104 ו-110 עד 114 משמשים כל אחד פעם אחת.">כל עשרת הבלוקים של שתי ההודעות חולקים זרם</button></li>
+        <li><button data-feedback="אחרי 105 שתי ההודעות ממשיכות לעלות יחד: 106, 107 וכן הלאה. לכן החפיפה היא חמישה ערכים, לא אחד.">רק הבלוק שבערך 105 בעייתי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. א׳ משתמשת ב-F(k,100) עד F(k,109), וב׳ ב-F(k,105) עד F(k,114). הערכים 105 עד 109 משמשים פעמיים, וזה שימוש חוזר בזרם מפתח, אף שה-IV-ים שונים.">הבלוקים m[5] עד m[9] של א׳ והבלוקים m[0] עד m[4] של ב׳ עוברים XOR עם אותם ערכי F</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במצב מונה מבוסס <span dir="ltr">nonce</span>, מכשיר עושה הפעלה מחדש ומשתמש שוב ב-nonce 7 להודעה חדשה, באותו מפתח. אילו ערכי <span dir="ltr">F(k, x)</span> חוזרים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המונה יכול להתחיל מחדש בכל הודעה רק כי ה-nonce אמור להבדיל ביניהן. כשה-nonce חוזר, שום דבר אחר לא מבדיל, וכל הקלטים של F חוזרים.">אף אחד, כי המונה מתחיל מחדש בכל הודעה</button></li>
+        <li><button data-feedback="גם המונים 1, 2, 3 חוזרים, כי בשתי ההודעות הם עולים מ-0 באותו קצב. כל מיקום שקיים בשתי ההודעות מקבל אותו ערך.">רק זה של הבלוק הראשון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. IV = nonce ∥ counter, והמונה מתחיל מ-0 בכל הודעה. עם אותו nonce, ה-IV-ים של ההודעה החדשה זהים לאלה של הישנה, מיקום מול מיקום.">של כל בלוק שבאותו מיקום בשתי ההודעות: בלוק 0 מול בלוק 0, בלוק 1 מול בלוק 1, וכן הלאה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתרשים ה-<span dir="ltr">GCM</span>, תוקף משנה ביט אחד ב-<span dir="ltr">Ciphertext 2</span> בדרך. לפי התרשים, איזה עוד חלק של הפלט חושב מהבלוק הזה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בחלק של מצב המונה כל בלוק מוצפן תלוי רק במונה שלו ובבלוק הגלוי שלו. Ciphertext 1 חושב בלי Ciphertext 2.">Ciphertext 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבלוקים המוצפנים נכנסים בזה אחר זה לשרשרת של XOR ו-mult_H, ובסופה יוצא Auth Tag. לכן תג שחושב על הבלוק המקורי לא יתאים לבלוק ששונה.">תג האימות (Auth Tag)</button></li>
+        <li><button data-feedback="בחלק העליון, של מצב המונה, זה נכון. אבל בחלק התחתון Ciphertext 2 נכנס לשרשרת שמחשבת את התג.">שום חלק אחר</button></li>
+        <li><button data-feedback="Counter 0 נבנה מה-iv, לפני כל הצפנה. שום בלוק מוצפן לא משפיע עליו.">Counter 0</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/15-padding.js" defer></script>
+</body>
+</html>

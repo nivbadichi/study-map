@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מכונה וירטואלית מול מכולה: אבטחה וביצועים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="73-vm-vs-container-tradeoffs">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אותה מטרה, מחיר אחר</h2>
+    <p>
+      <span class="term" data-term="virtual-machine">מכונה וירטואלית</span> (<span dir="ltr">VM</span>) ו<span class="term" data-term="container">מכולה</span> (<span dir="ltr">Container</span>) עושות אותו דבר בגדול: מריצות תוכנה בסביבה מבודדת.
+      אבל, כמו שראינו ב<a href="71-vms-and-containers.html">פרק על שתי הגישות</a>, הן בנויות אחרת. במכונה וירטואלית יש מערכת הפעלה אורחת שלמה, ובמכולה אין: כל המכולות חולקות את הליבה של המארח.
+    </p>
+    <p>
+      ההבדל המבני הזה הוא שורש כל ההשוואה. המרצה משווה בשלושה צירים, אבטחה, ניידות וביצועים, ובכל ציר אותה עובדה מושכת לכיוון אחר:
+      מערכת הפעלה נפרדת נותנת בידוד חזק יותר, אבל עולה בגודל ובמהירות.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/73-vm-vs-container-tradeoffs/vm-vs-container-stack.png" alt="שני מגדלי שכבות: משמאל Virtual Machines, שלוש עמודות של App, Bins/Libs ו-Guest OS מעל Hypervisor, Host OS ו-Infrastructure; מימין Containers, שלוש עמודות של App ו-Bins/Libs בלבד מעל Docker Engine, Host OS ו-Infrastructure" loading="lazy">
+      <figcaption>ההבדל המבני: מערכת הפעלה אורחת לכל מכונה, מול מערכת הפעלה אחת משותפת · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>כל ההבדלים בין מכונה וירטואלית למכולה נובעים משאלה אחת: האם יש לכל אחת מערכת הפעלה משלה, או שכולן חולקות את הליבה של המארח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 40, 55–57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. אבטחה: למה מכונה וירטואלית מבודדת יותר</h2>
+    <p>מה שהשקף טוען, בשלושה צעדים:</p>
+    <ol>
+      <li>מכונה וירטואלית <strong>לא חולקת מערכת הפעלה</strong> עם אחרות, ולכן היא מאובטחת יותר ממכולות.</li>
+      <li>למכולה יש הרבה סיכוני אבטחה ופגיעויות, כי המכולות <strong>חולקות את הליבה של המארח</strong> (<span dir="ltr">shared host kernel</span>).</li>
+      <li>במכונה וירטואלית אין גישה ישירה למשאבים: ה-<span class="term" data-term="hypervisor"><span dir="ltr">Hypervisor</span></span> נמצא שם כדי להגביל את השימוש במשאבים של כל מכונה.</li>
+    </ol>
+    <p>
+      למה ליבה משותפת היא סיכון? כי היא נקודה אחת שכל המכולות עוברות דרכה. ב<a href="72-namespaces-cgroups-capabilities.html">פרק על אבני הבניין</a> ראינו שהבידוד של מכולה הוא תכונות של הליבה (מרחבי שמות, קבוצות בקרה, יכולות).
+      אם יש פגיעות בליבה עצמה, היא משותפת לכל המכולות שרצות עליה. במכונה וירטואלית לכל מכונה יש ליבה משלה, ומתחתיה עוד שכבה, ה-<span dir="ltr">Hypervisor</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/73-vm-vs-container-tradeoffs/security-slide.png" alt="שקף Security: טקסט באנגלית שאומר שמכונה וירטואלית לא חולקת מערכת הפעלה ולכן מאובטחת יותר ממכולות, שלמכולה יש סיכונים כי המכולות חולקות את ליבת המארח, שמשאבי Docker משותפים ו-not namespaced ולכן תוקף שנכנס למכולה אחת יכול לנצל את כל המכולות באשכול, ושבמכונה וירטואלית ה-Hypervisor מגביל את השימוש במשאבים" loading="lazy">
+      <figcaption>שקף האבטחה כפי שהוא, כולל המשפט הבעייתי · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 55</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ש"משאבי <span dir="ltr">Docker</span> משותפים ו<strong>לא</strong> מבודדים במרחבי שמות" (<span dir="ltr">"not namespaced"</span>), אבל כל השקפים הקודמים אומרים ההפך: מרחבי שמות וקבוצות בקרה הם הבסיס של <span dir="ltr">Docker</span> (עמ׳ 43, 46–48, 53). הנקודה הנכונה היא שהמכולות <strong>חולקות ליבה אחת</strong>. גם הטענה שתוקף במכולה אחת "יכול לנצל את כל המכולות באשכול" מוגזמת כפי שהיא כתובה: זה תלוי בפגיעות שהוא מוצא.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>עוד ניסוח מבלבל באותו שקף: <span dir="ltr">"strong isolation in the host kernel"</span> כסיבה לאבטחה של מכונה וירטואלית. לפי סוף אותו שקף ולפי התרשימים, הבידוד של מכונה וירטואלית מגיע מה-<span dir="ltr">Hypervisor</span> ומכך שלכל מכונה מערכת הפעלה משלה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אבטחה: מכונה וירטואלית מנצחת. מכולות חולקות את ליבת המארח, ולכן בעיה בליבה פוגעת בכולן. במכונה וירטואלית ה-<span dir="ltr">Hypervisor</span> מפריד בין המכונות ומגביל את המשאבים שלהן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 55</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ניידות: למה מכולה זזה בקלות</h2>
+    <p>לפי השקף:</p>
+    <ul>
+      <li>מכולות של <span class="term" data-term="docker"><span dir="ltr">Docker</span></span> ניידות בקלות, <strong>כי אין להן מערכת הפעלה נפרדת</strong>. אפשר להעביר מכולה לסביבה אחרת, והיא עולה מיד.</li>
+      <li>למכונות וירטואליות יש מערכת הפעלה נפרדת, ולכן קשה יותר להעביר אותן, וזה גם לוקח הרבה זמן בגלל הגודל שלהן.</li>
+      <li>בפיתוח, כשצריך לפתח ולבדוק אפליקציות על פלטפורמות שונות, מכולות <span dir="ltr">Docker</span> הן הבחירה האידיאלית.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>ניידות: מכולה מנצחת. אין מערכת הפעלה לגרור איתה, אז היא קטנה ועולה מיד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ביצועים: למה מכולה קלה יותר</h2>
+    <p>
+      השקף פותח בהסתייגות: ההשוואה "לא הוגנת", כי שתי הטכנולוגיות משמשות למטרות שונות. ובכל זאת:
+    </p>
+    <ul>
+      <li>הארכיטקטורה הקלה של <span dir="ltr">Docker</span> צורכת פחות משאבים, ולכן מכולות עולות מהר מאוד בהשוואה למכונות וירטואליות.</li>
+      <li>השימוש במשאבים של מכולה משתנה לפי העומס או התעבורה שבה.</li>
+      <li>בניגוד למכונה וירטואלית, אין צורך להקצות למכולה משאבים <strong>באופן קבוע</strong>.</li>
+      <li>קל להגדיל ולשכפל מכולות, כי אין צורך להתקין בהן מערכת הפעלה.</li>
+    </ul>
+    <table>
+      <thead><tr><th>ציר</th><th>מכונה וירטואלית</th><th>מכולה</th><th>הסיבה לפי השקפים</th></tr></thead>
+      <tbody>
+        <tr><td>אבטחה</td><td>חזקה יותר</td><td>חלשה יותר</td><td>מכולות חולקות את ליבת המארח, במכונה וירטואלית ה-<span dir="ltr">Hypervisor</span> מגביל משאבים</td></tr>
+        <tr><td>ניידות</td><td>קשה ואיטית</td><td>קלה, עולה מיד</td><td>למכונה וירטואלית מערכת הפעלה נפרדת וגודל גדול</td></tr>
+        <tr><td>ביצועים</td><td>משאבים מוקצים קבוע, עלייה איטית</td><td>קלה, עולה מהר, צורכת לפי עומס</td><td>אין מערכת הפעלה להתקין ולהריץ</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>ביצועים: מכולה מנצחת. היא קלה, עולה מהר ולא מחזיקה משאבים קבועים. אבל לפי המרצה ההשוואה לא לגמרי הוגנת, כי המטרות שונות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. Xorg exploit ותרגיל הבית</h2>
+    <p>
+      השקף שאחרי ההשוואה נקרא <span dir="ltr">"Xorg exploit"</span>, והוא רק תמונה מתוך סרטון. אין בו טקסט, אין הסבר ואין קישור לסרטון.
+      לכן אין באתר תוכן על המתקפה הזו: השקפים לא מלמדים אותה.
+    </p>
+    <aside class="callout callout-exam">
+      <p>מבחן התרגול לדוגמה (שאלה 3, אבטחת מערכות) ביקש: "תאר מתקפה (<span dir="ltr">Xorg</span>) כיצד ניתן להעלות את רמת ההרשאות ועל מה היא מבוססת". גם בפתרון המקוצר שבקובץ המבחן אין תשובה לחלק הזה. כדאי לשאול את המרצה מאיפה ללמוד אותו.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (השקף האחרון של המצגת, <span dir="ltr">"HW assignment"</span>). הסעיפים כפי שהם, עם המקור באנגלית:</p>
+      <ol>
+        <li>הסבירו בפירוט איך עובדת ליבת מערכת ההפעלה, ומה תפקידה בבידוד המערכת בארגז חול. (<span dir="ltr">Explain in detail how the kernel OS work? and its role in sandboxing the system?</span>)</li>
+        <li>הסבירו בפירוט איך לבנות אפליקציה שבה מתקפת הזרקת קוד תרוץ עם נזק מינימלי למערכת. (<span dir="ltr">Explain in details how to build an application where a code injection attack would run with minimum damage to the system?</span>)</li>
+        <li>הסבירו את ההבדל בין מכונה וירטואלית ל-<span dir="ltr">Docker</span> ואת מנגנוני הווירטואליזציה שלהם. (<span dir="ltr">Explain the difference between VM and Docker and their virtualization machanisms.</span>)</li>
+        <li>הסבירו בפירוט את מתקפת <span dir="ltr">Xorg</span>: מה איפשר אותה, ואילו אמצעי נגד אפשר לנקוט. (<span dir="ltr">Explain in detail th Xorg attack? What enabled this attack? What counter messures can be taken?</span>)</li>
+      </ol>
+      <p>
+        מה עוזר: לסעיף 1, הפרקים על עקרון ההרשאה המינימלית, הרשאות ביוניקס וארגזי חול. לסעיף 2, הפרקים על <span dir="ltr">setuid</span> ו-<span dir="ltr">chroot</span>, על <span dir="ltr">seccomp</span>, ו<a href="72-namespaces-cgroups-capabilities.html">הפרק על מרחבי שמות וקבוצות בקרה</a>.
+        לסעיף 3, <a href="71-vms-and-containers.html">הפרק על מכונות וירטואליות ומכולות</a> והפרק הזה. לסעיף 4 אין חומר בשקפים מעבר לתמונה מהסרטון.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 58–59</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף שולט בקוד של לקוח אחד, ומנצל באג בליבת לינוקס כדי להשתלט על הליבה שהקוד שלו רץ עליה. בשרת א׳ כל לקוח רץ במכולה, ובשרת ב׳ כל לקוח במכונה וירטואלית משלו. באיזה שרת ההשתלטות נותנת לו גישה לכל הלקוחות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. במכולות הליבה היא נקודה אחת שכולן עוברות דרכה, ופגיעות בה משותפת לכולן. במכונות וירטואליות לכל לקוח ליבה משלו, ומתחתיהן ה-Hypervisor מפריד ביניהן.">בשרת א׳, כי כל המכולות חולקות את אותה ליבה של המארח</button></li>
+        <li><button data-feedback="ה-Hypervisor הוא השכבה שמפרידה ומגבילה. התוקף השתלט על ליבת האורח של הלקוח שלו, לא על הליבות של האחרים.">בשרת ב׳, כי ה-Hypervisor משותף לכל המכונות</button></li>
+        <li><button data-feedback="הסיכון תלוי במה שמשותף. במכונות וירטואליות כל לקוח מריץ ליבה משלו, ולכן השתלטות על אחת לא נותנת גישה ישירה לאחרות.">בשניהם באותה מידה, כי בשניהם רצה ליבת לינוקס</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות פיתוח מקים כל שעה מאות סביבות בדיקה קצרות, על כמה פלטפורמות שונות, ומוחק אותן בסוף. לפי שלושת הצירים, מה מתאים יותר, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כאן חשובות ניידות ומהירות עלייה, ושם מכולה מנצחת: אין מערכת הפעלה נפרדת, אז אין מה לגרור ואין מה להתקין. גם השקף ממליץ על Docker לפיתוח ובדיקה על פלטפורמות שונות.">מכולות, כי בלי מערכת הפעלה להתקין הן קטנות, עוברות בקלות ועולות מהר</button></li>
+        <li><button data-feedback="בידוד הוא העיקר כשמריצים קוד לא מהימן של כמה גורמים. כאן הדרישה היא להקים ולמחוק המון סביבות מהר, ומכונות וירטואליות גדולות ואיטיות לעלייה ולהעברה.">מכונות וירטואליות, כי הן מבודדות יותר</button></li>
+        <li><button data-feedback="המטרה דומה, אבל המחיר שונה. מערכת ההפעלה הנפרדת של מכונה וירטואלית עולה בגודל ובזמן עלייה, וזה בדיוק מה שחשוב כאן.">אין הבדל, כי שתיהן מריצות תוכנה בסביבה מבודדת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט קורא בשקף האבטחה שמשאבי <span dir="ltr">Docker</span> "<span dir="ltr">not namespaced</span>", ומסיק: "אם רק נוסיף מרחבי שמות, מכולות יהיו מבודדות כמו מכונות וירטואליות". מה הבעיה בטענה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מכולות כבר בנויות על מרחבי שמות וקבוצות בקרה, כמו שראינו בפרק הקודם. המשפט בשקף שגוי, ולכן גם המסקנה ממנו.">אין בעיה: זה בדיוק מה שחסר למכולות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הנקודה הנכונה היא הליבה המשותפת. עוד בידוד בתוך אותה ליבה לא יוצר ליבה נפרדת לכל מכולה, כמו שיש לכל מכונה וירטואלית.">מכולות כבר משתמשות במרחבי שמות. הסיכון הוא שכולן חולקות ליבה אחת, ומרחבי השמות עצמם הם תכונות של אותה ליבה</button></li>
+        <li><button data-feedback="השקפים לא מדברים על מרחבי שמות כגורם להאטה. הבעיה בטענה היא שהיא מניחה שאין במכולות מרחבי שמות, וזה לא נכון.">הבעיה היא שמרחבי שמות מאטים את המכולות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשרת רצות עשר מכונות וירטואליות, ולכל אחת הוקצו מראש 4 גיגה-בייט זיכרון. רוב היום הן כמעט לא עושות כלום, ובערב כולן עמוסות. מה ישתנה אם יעבירו את השירותים למכולות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקצאה קבועה היא תכונה של מכונה וירטואלית. השקף אומר שבמכולה אין צורך בה.">כל מכולה תקבל גם היא 4 גיגה-בייט קבועים, אז שום דבר לא ישתנה</button></li>
+        <li><button data-feedback="במעבר למכולות הבידוד דווקא נחלש, כי המכולות חולקות את ליבת המארח. מה שמשתפר הוא השימוש במשאבים.">השירותים יהיו מבודדים יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי שקף הביצועים, השימוש במשאבים של מכולה משתנה לפי העומס, ואין צורך להקצות לה משאבים קבועים כמו למכונה וירטואלית.">המשאבים לא יישמרו קבועים: כל מכולה תשתמש לפי העומס שלה באותו רגע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך בתוך מכונה וירטואלית נכנס ללולאה ומנסה לתפוס את כל הזיכרון של המחשב הפיזי. לפי שקף האבטחה, מה עוצר אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המכונה השכנה לא שולטת במשאבים של אחרות. מי שמחלק ומגביל את המשאבים בין המכונות יושב מתחתיהן.">מערכת ההפעלה של המכונה השכנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, במכונה וירטואלית אין גישה ישירה למשאבים, וה-Hypervisor נמצא שם כדי להגביל את השימוש בהם.">ה-<span dir="ltr">Hypervisor</span>, שמגביל את השימוש במשאבים של כל מכונה, כי למכונה אין גישה ישירה אליהם</button></li>
+        <li><button data-feedback="ההפך. השקף אומר שבמכונה וירטואלית אין גישה ישירה למשאבים. הגישה עוברת דרך ה-Hypervisor.">שום דבר, כי לכל מכונה וירטואלית יש גישה ישירה לחומרה</button></li>
+        <li><button data-feedback="Docker Engine שייך לעולם המכולות. כאן מדובר במכונה וירטואלית.">ה-<span dir="ltr">Docker Engine</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהלת קוראת את שקף הביצועים ומסיקה: "מכולות עדיפות בכל מצב, אז נעביר אליהן הכול, כולל השרתים שמריצים קוד של לקוחות זרים". מה חסר בשיקול שלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מכולה מנצחת בביצועים ובניידות, אבל כשמריצים קוד לא מהימן של כמה גורמים הבידוד הוא העיקר, ושם מכונה וירטואלית חזקה יותר כי אין לה ליבה משותפת עם האחרות.">ההשוואה בשקף "לא הוגנת" כי המטרות שונות, ובציר האבטחה מכונה וירטואלית מנצחת</button></li>
+        <li><button data-feedback="לפי שקף האבטחה מכולות פחות מבודדות, כי הן חולקות את ליבת המארח. אף גישה לא מנצחת בכל הצירים.">שום דבר: מכולות מהירות יותר וגם מבודדות יותר</button></li>
+        <li><button data-feedback="בציר הניידות מכולה דווקא מנצחת. מה שחסר בשיקול הוא ציר האבטחה.">חסר רק שמכולות קשות יותר להעברה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה מריצה שירות תשלומים לשני לקוחות שאסור שיגיעו זה לזה, וגם צוות פיתוח שבודק גרסאות חדשות עשרות פעמים ביום. איזה שילוב מתאים לשלושת הצירים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לבדיקות זה מתאים, אבל בשירות של שני הלקוחות הבידוד הוא העיקר, ומכולות חולקות ליבה אחת.">מכולות בכל מקום, כי הן קלות יותר</button></li>
+        <li><button data-feedback="לשירות התשלומים זה מתאים, אבל לבדיקות שחוזרות עשרות פעמים ביום מכונות וירטואליות כבדות ואיטיות לעלייה.">מכונות וירטואליות בכל מקום, כי הן בטוחות יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל צורך נבחר לפי הציר שחשוב לו: אבטחה ללקוחות, ושם מכונה וירטואלית מנצחת; ניידות ומהירות לבדיקות, ושם מכולה מנצחת.">מכונה וירטואלית לכל לקוח, ומכולות לבדיקות של צוות הפיתוח</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

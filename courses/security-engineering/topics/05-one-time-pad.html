@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פנקס חד-פעמי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="05-one-time-pad">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הצופן הראשון שבאמת אי אפשר לשבור</h2>
+    <p>
+      כל הצפנים ההיסטוריים שראינו (החלפה, ויז׳נר, מכונות רוטור) נשברו, ובדרך כלל בעזרת שכיחות האותיות.
+      הם השאירו בטקסט המוצפן עקבות של השפה המקורית.
+    </p>
+    <p>
+      ה<span class="term" data-term="one-time-pad">פנקס החד-פעמי</span> (<span dir="ltr">One Time Pad, OTP</span>) עושה משהו אחר:
+      הוא מערבב את ההודעה עם מפתח אקראי לגמרי, באורך ההודעה עצמה. כך לא נשאר בטקסט המוצפן שום עקב של ההודעה.
+      בשקף הוא מוצג כ״הדוגמה הראשונה לצופן ׳בטוח׳״, מאת ורנם (<span dir="ltr">Vernam</span>) ב-1917.
+    </p>
+    <p>
+      ה-OTP פותח בשקפים את הנושא <span class="term" data-term="stream-cipher">צופני זרם</span> (<span dir="ltr">Stream ciphers</span>).
+      זה עדיין <span class="term" data-term="symmetric-encryption">הצפנה סימטרית</span>: לשולח ולמקבל יש אותו מפתח.
+      בפרקים הבאים נראה איך הופכים אותו למעשי.
+    </p>
+    <aside class="callout callout-key">
+      <p>OTP: מפתח אקראי באורך ההודעה, ועושים XOR בין המפתח להודעה. זה מהיר מאוד ובטוח לגמרי, אבל המפתח ארוך כמו ההודעה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 16–17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ההגדרה: XOR עם מפתח אקראי</h2>
+    <p>בשקף מוגדרים שלושה מרחבים: מרחב ההודעות, מרחב הטקסטים המוצפנים ומרחב המפתחות. בכולם יש אותו דבר, מחרוזות של <span dir="ltr">n</span> ביטים:</p>
+    <ul>
+      <li><span dir="ltr">M = C = {0,1}<sup>n</sup></span> (הודעות וטקסטים מוצפנים)</li>
+      <li><span dir="ltr">K = {0,1}<sup>n</sup></span> (מפתחות)</li>
+    </ul>
+    <p>המפתח הוא מחרוזת ביטים אקראית, ארוכה בדיוק כמו ההודעה.</p>
+    <p>
+      הפעולה היא <span class="term" data-term="xor">XOR</span> (מסומנת <span dir="ltr">⊕</span>), ביט מול ביט:
+      שני ביטים שווים נותנים 0, ושני ביטים שונים נותנים 1.
+    </p>
+    <ul>
+      <li>הצפנה: <span dir="ltr">c := E(k, m) = k ⊕ m</span></li>
+      <li>פענוח: <span dir="ltr">D(k, c) = k ⊕ c</span></li>
+    </ul>
+    <p>הדוגמה בשקף:</p>
+    <table>
+      <thead><tr><th>שורה</th><th>ביטים</th></tr></thead>
+      <tbody>
+        <tr><td>הודעה (<span dir="ltr">msg</span>)</td><td><span dir="ltr">0 0 1 0 1 1 1</span></td></tr>
+        <tr><td>מפתח (<span dir="ltr">key</span>)</td><td><span dir="ltr">1 0 1 1 0 1 0</span></td></tr>
+        <tr><td>טקסט מוצפן (<span dir="ltr">CT</span>) = XOR של השתיים</td><td><span dir="ltr">1 0 0 1 1 0 1</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      בדקו עמודה אחת: בעמודה הראשונה 0 ו-1 שונים, ולכן 1. בעמודה השלישית 1 ו-1 שווים, ולכן 0.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/05-one-time-pad/otp-xor.png" alt="שקף ה-OTP: נוסחאות ההצפנה והפענוח עם XOR, טבלת הדוגמה של הודעה, מפתח וטקסט מוצפן, ושרשרת השוויונות שמראה שהפענוח מחזיר את ההודעה" loading="lazy">
+      <figcaption>הצפנה ופענוח ב-OTP, עם דוגמה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 17–18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. למה הפענוח מחזיר את ההודעה</h2>
+    <p>
+      צופן חייב לקיים תנאי אחד בסיסי: מי שיש לו את המפתח מקבל בחזרה את ההודעה המקורית.
+      בשקף זה כתוב כך: לכל הודעה <span dir="ltr">m</span> ולכל מפתח <span dir="ltr">k</span>, <span dir="ltr">D(k, E(k, m)) = m</span>.
+    </p>
+    <p>ב-OTP זה נכון בגלל שרשרת השוויונות שבשקף:</p>
+<pre><code>D(k, E(k,m)) = D(k, k ⊕ m)
+             = k ⊕ (k ⊕ m)
+             = (k ⊕ k) ⊕ m
+             = 0 ⊕ m
+             = m</code></pre>
+    <p>שלוש תכונות של XOR עושות את כל העבודה:</p>
+    <ul>
+      <li>אפשר להזיז סוגריים: <span dir="ltr">k ⊕ (k ⊕ m) = (k ⊕ k) ⊕ m</span>.</li>
+      <li>XOR של משהו עם עצמו נותן אפס: <span dir="ltr">k ⊕ k = 0</span>.</li>
+      <li>XOR עם אפס לא משנה כלום: <span dir="ltr">0 ⊕ m = m</span>.</li>
+    </ul>
+    <p>לכן אותה פעולה בדיוק משמשת גם להצפנה וגם לפענוח: עושים XOR עם המפתח, והמפתח ״מבטל את עצמו״.</p>
+    <p><strong>נסו בעצמכם:</strong> קחו את הטקסט המוצפן מהדוגמה, <span dir="ltr">1001101</span>, ועשו XOR עם המפתח <span dir="ltr">1011010</span>. מה יוצא?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> ביט אחרי ביט: <span dir="ltr">1⊕1=0, 0⊕0=0, 0⊕1=1, 1⊕1=0, 1⊕0=1, 0⊕1=1, 1⊕0=1</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> יוצא <span dir="ltr">0010111</span>, בדיוק ההודעה מהשקף. הפענוח עבד.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד ב 2024 (שאלה 1): להסביר את עקרון הפעולה של צופן זרם בעזרת המושגים PRNG ו-XOR. התכונה ש-XOR עם אותו מפתח מבטל את עצמו היא הבסיס לתשובה, גם כאן וגם בצופני הזרם שבפרק הבא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 18, 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הודעה וטקסט מוצפן מגלים את המפתח</h2>
+    <p>השאלה בשקף: נותנים לכם הודעה <span dir="ltr">m</span> ואת ההצפנה שלה ב-OTP, <span dir="ltr">c</span>. אפשר לחשב את המפתח?</p>
+    <p>
+      התשובה בשקף: כן, <span dir="ltr">k = m ⊕ c</span>.
+      הסיבה היא אותה תכונה: <span dir="ltr">m ⊕ c = m ⊕ (k ⊕ m) = k</span>. ההודעה מבטלת את עצמה, ונשאר המפתח.
+    </p>
+    <p>שלוש התשובות האחרות בשקף שגויות:</p>
+    <ul>
+      <li>״אי אפשר לחשב את המפתח״: אפשר, בפעולה אחת.</li>
+      <li>״רק חצי מהביטים״: מקבלים את כל הביטים.</li>
+      <li>״<span dir="ltr">k = m ⊕ m</span>״: זה תמיד אפס, ולא תלוי במפתח בכלל.</li>
+    </ul>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="05-otp-xor"></div>
+      <figcaption>הקישו על ביט כדי להפוך אותו, ועברו בין הצפנה, פענוח וגילוי המפתח. שימו לב איזה ביט משתנה בכל פעם · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 18–19</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>מי שמכיר הודעה אחת ואת ההצפנה שלה מקבל את כל המפתח. לכן מפתח של OTP משמשים בו פעם אחת בלבד, כמו שאומר השם ״חד-פעמי״.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>מה קורה כשבכל זאת משתמשים באותו מפתח פעמיים, ואיך זה הפיל רשתות אלחוטיות אמיתיות, נראה ב<a href="08-stream-cipher-attacks.html">פרק על ההתקפות על צופני זרם</a>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. האם OTP בטוח? סודיות מושלמת, והמחיר</h2>
+    <p>בשקף מסכמים את היתרון והחיסרון:</p>
+    <ul>
+      <li>הצפנה ופענוח מהירים מאוד (רק XOR).</li>
+      <li>אבל המפתחות ארוכים: באורך הטקסט הגלוי.</li>
+    </ul>
+    <p>
+      ואז נשאלת השאלה ״האם OTP בטוח? מהו צופן בטוח?״. התשובה מגיעה בשקף הסיכום (<span dir="ltr">Review</span>), בשתי שורות:
+    </p>
+    <ul>
+      <li><strong>הלמה:</strong> ל-OTP יש <span class="term" data-term="perfect-secrecy">סודיות מושלמת</span> (<span dir="ltr">perfect secrecy</span>), כלומר אין נגדו <span class="term" data-term="ciphertext-only-attack">התקפה מטקסט מוצפן בלבד</span> (<span dir="ltr">CT only attack</span>). מי שרואה רק את הטקסט המוצפן לא לומד ממנו כלום על ההודעה.</li>
+      <li><strong>החדשות הרעות:</strong> <span dir="ltr">perfect-secrecy ⇒ key-len ≥ msg-len</span>. כל צופן עם סודיות מושלמת צריך מפתח ארוך לפחות כמו ההודעה.</li>
+    </ul>
+    <p>
+      זה ההבדל מהצפנים ההיסטוריים: צופן ההחלפה נשבר בדיוק בהתקפה מטקסט מוצפן בלבד, בעזרת שכיחות האותיות. ב-OTP אין שום שכיחות לנצל, כי המפתח אקראי ושונה בכל מקום.
+    </p>
+    <p>
+      באותו שקף מופיעה גם ההגדרה הכללית של צופן מעל <span dir="ltr">(K, M, C)</span>: זוג אלגוריתמים ״יעילים״ <span dir="ltr">(E, D)</span> כך שלכל <span dir="ltr">m ∈ M</span> ולכל <span dir="ltr">k ∈ K</span> מתקיים <span dir="ltr">D(k, E(k, m)) = m</span>.
+      צפנים חלשים לפי השקף: צופן החלפה, ויז׳נר. צופן טוב: OTP.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/05-one-time-pad/otp-review.png" alt="שקף הסיכום: הגדרת צופן כזוג אלגוריתמים E ו-D, צפנים חלשים, OTP כצופן טוב, הלמה על סודיות מושלמת והחדשות הרעות שאורך המפתח חייב להיות לפחות אורך ההודעה" loading="lazy">
+      <figcaption>סיכום: מהו צופן, ולמה OTP בטוח אבל לא מעשי · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 23</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקפים לא מוגדר מהי בדיוק ״סודיות מושלמת״, ולא מוכחות הלמה והטענה על אורך המפתח. ההסבר היחיד בשקף הוא ״אין התקפה מטקסט מוצפן בלבד״, וזה מה שצריך לדעת. גם המילה ״יעילים״ בהגדרת הצופן לא מוגדרת שם.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>ההגדרה המקובלת, של שאנון (<span dir="ltr">Shannon</span>): לצופן יש סודיות מושלמת אם לכל שתי הודעות באותו אורך ולכל טקסט מוצפן, הסיכוי לקבל את הטקסט המוצפן הזה זהה עבור שתי ההודעות, כשהמפתח נבחר באקראי. במילים פשוטות: הטקסט המוצפן לא מעדיף אף הודעה על פני אחרת.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 20, 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. לסיכום: למה צריך את הפרקים הבאים</h2>
+    <table>
+      <thead><tr><th>תכונה של OTP</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td>מהיר מאוד</td><td>הצפנה ופענוח הם XOR אחד</td></tr>
+        <tr><td>סודיות מושלמת</td><td>אין התקפה מטקסט מוצפן בלבד</td></tr>
+        <tr><td>מפתח באורך ההודעה</td><td>כדי להצפין קובץ ארוך צריך קודם להעביר בסוד מפתח ארוך באותה מידה</td></tr>
+        <tr><td>מפתח לשימוש אחד</td><td>הודעה ידועה וההצפנה שלה מגלות את המפתח כולו</td></tr>
+      </tbody>
+    </table>
+    <p>
+      הבעיה המעשית היא אורך המפתח. הפתרון בשקפים: להחליף את המפתח האקראי הארוך במפתח ״פסאודו-אקראי״ שנוצר ממפתח קצר,
+      בעזרת <span class="term" data-term="prg">מחולל פסאודו-אקראי</span> (<span dir="ltr">PRG</span>). זה הנושא של <a href="06-prg-stream-ciphers.html">הפרק הבא</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 20, 23–24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">כל המיילים של אליס מוצפנים ב-OTP, בכל פעם עם מפתח חדש, וכולם מתחילים ב-"<span dir="ltr">Dear Bob,</span>". תוקף יודע את זה. מה הוא יכול ללמוד מטקסט מוצפן אחד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. k = m ⊕ c עובד ביט מול ביט: הוא מגלה את ביטי המפתח רק במקומות שבהם ההודעה ידועה. שאר המפתח לא קשור אליהם.">את כל המפתח, ולכן את כל המייל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בתחילת המייל m ידועה, ולכן k = m ⊕ c שם. אבל ביטי המפתח האלה לא אומרים כלום על שאר הביטים (הם אקראיים), והמפתח לא ישמש שוב. שאר המייל נשאר סודי לגמרי.">את ביטי המפתח בתחילת המייל בלבד, וזה לא עוזר לו לקרוא את השאר</button></li>
+        <li><button data-feedback="לא לגמרי. הוא כן לומד משהו: את ביטי המפתח בחלק שההודעה שלו ידועה. פשוט אין לו שימוש בהם.">כלום, אפילו לא ביט אחד של המפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתמול אליס הצפינה ב-OTP את <span dir="ltr">m = 1001</span> וקיבלה <span dir="ltr">c = 0011</span>, וההודעה פורסמה אחר כך. היום היא שלחה <span dir="ltr">c′ = 0101</span> עם <strong>אותו</strong> מפתח. מה ההודעה של היום?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. קודם המפתח: k = m ⊕ c = 1001 ⊕ 0011 = 1010. אחר כך m′ = c′ ⊕ k = 0101 ⊕ 1010 = 1111. בגלל זה מפתח של OTP משמש פעם אחת בלבד.">1111</button></li>
+        <li><button data-feedback="זה c ⊕ c′, שזה בעצם m ⊕ m′: ה-XOR של שתי ההודעות, לא ההודעה עצמה. צריך עוד צעד: לעשות XOR עם m.">0110</button></li>
+        <li><button data-feedback="כאן עשו XOR של c′ עם ההודעה של אתמול במקום עם המפתח. קודם מחשבים k = m ⊕ c.">1100</button></li>
+        <li><button data-feedback="דווקא אפשר: הודעה ידועה וההצפנה שלה נותנות את כל המפתח, וכשהוא חוזר, ההודעה החדשה נחשפת.">אי אפשר לדעת, כי ל-OTP יש סודיות מושלמת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף רואה טקסט מוצפן <span dir="ltr">c = 1101</span>, שהוצפן ב-OTP עם מפתח אקראי חדש. הוא יודע שההודעה היא <span dir="ltr">0000</span> או <span dir="ltr">1111</span>. מה הוא יכול להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ב-c יש יותר אחדים, אבל זה לא אומר כלום: עבור 0000 המפתח היה 1101, ועבור 1111 המפתח היה 0010. שני המפתחות אפשריים באותה מידה.">כנראה 1111, כי ב-c יש יותר אחדים</button></li>
+        <li><button data-feedback="לא. אם ינסה את כל 16 המפתחות יקבל את כל 16 ההודעות האפשריות, כל אחת פעם אחת. אין לו דרך לבחור ביניהן.">הוא ינסה את כל 16 המפתחות האפשריים ויגלה את ההודעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל אחת משתי ההודעות יש מפתח אחד שמוביל ל-c, והמפתח נבחר באקראי. הטקסט המוצפן לא מעדיף אף אחת מהן. זו המשמעות של &quot;אין התקפה מטקסט מוצפן בלבד&quot;.">כלום: שתי ההודעות אפשריות באותה מידה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כדי לחסוך, חברה בוחרת מפתח אקראי של 128 ביט וחוזרת עליו שוב ושוב לאורך קובץ של 1 GB, ועושה XOR. האם יש לה עדיין סודיות מושלמת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המפתח אקראי, אבל הוא קצר מההודעה. כל קטע של 128 ביט מוצפן עם אותו מפתח, וזה בדיוק שימוש חוזר במפתח.">כן, כי המפתח אקראי לגמרי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סודיות מושלמת מחייבת מפתח באורך ההודעה לפחות. כאן המפתח חוזר על עצמו, כך שכל קטע מוצפן עם אותו מפתח, ומי שמכיר קטע אחד של הקובץ מקבל את המפתח ופותח את כל השאר. זה דומה לויז׳נר.">לא: המפתח קצר מההודעה ובעצם משמש שוב ושוב</button></li>
+        <li><button data-feedback="לא. 128 ביט זה הרבה מפתחות לנסות, אבל זו לא השאלה. סודיות מושלמת לא תלויה בכמה קשה לנחש את המפתח, אלא בכך שהמפתח ארוך כמו ההודעה ולא חוזר.">כן, כי 2<sup>128</sup> מפתחות זה יותר מדי לנסות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט מממש OTP כך: <span dir="ltr">E(k, m) = k ⊕ m ⊕ 1111</span> (עוד היפוך של כל הביטים), אבל משאיר את הפענוח <span dir="ltr">D(k, c) = k ⊕ c</span>. מה יוצא בפענוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המפתח אכן מבטל את עצמו, אבל ה-1111 נשאר: k ⊕ (k ⊕ m ⊕ 1111) = m ⊕ 1111.">m, כי XOR עם המפתח תמיד מבטל את ההצפנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. k ⊕ k = 0, ונשאר m ⊕ 1111: ההודעה עם כל הביטים הפוכים. ההיפוך היה מתבטל רק אם גם בפענוח היו עושים XOR עם 1111. תנאי הנכונות לא מתקיים.">ההודעה עם כל הביטים הפוכים, כלומר תנאי הנכונות נשבר</button></li>
+        <li><button data-feedback="לא. כדי ש-1111 יתבטל צריך שיופיע פעמיים, וכאן הוא מופיע פעם אחת בלבד.">m, כי 1111 ⊕ 1111 = 0000</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באנגלית האות <span dir="ltr">e</span> הכי נפוצה. למה ניתוח תדירויות, ששבר את צופן ההחלפה, לא עובד על טקסט אנגלי שהוצפן ב-OTP?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. העבודה עם ביטים היא לא הסיבה: גם צופן החלפה על ביטים היה נשבר. מה שחשוב הוא שהמפתח אקראי ושונה בכל מקום.">כי OTP עובד על ביטים ולא על אותיות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בצופן החלפה e תמיד הופכת לאותה אות, ולכן התדירות שלה עוברת לטקסט המוצפן. ב-OTP כל מקום מוצפן עם ביטי מפתח אקראיים אחרים, ולכן e הופכת כל פעם למשהו אחר, ולא נשארת שכיחות לנצל.">כי כל מקום מוצפן עם מפתח אקראי אחר, ולכן אותה אות לא הופכת תמיד לאותו דבר</button></li>
+        <li><button data-feedback="לא. ניתוח תדירויות בכלל לא מנסה מפתחות; הוא סופר. הסיבה שהוא נכשל היא שאין מה לספור.">כי יש יותר מדי מפתחות לנסות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס ובוב נפגשים פעם בשנה, ויכולים אז להעביר ביניהם בסוד דיסק עם מפתח של 1 GB. מה הבעיה המעשית ש-OTP משאיר להם, ושהפרקים הבאים באים לפתור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. OTP מהיר מאוד: ההצפנה היא XOR אחד. המחיר שלו הוא אורך המפתח, לא המהירות.">ההצפנה עם מפתח כזה איטית מדי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל ביט של מפתח משמש פעם אחת, ולכן אחרי 1 GB של הודעות המפתח נגמר, והם צריכים להיפגש שוב. הפתרון בפרק הבא: מפתח קצר שממנו מחולל פסאודו-אקראי מייצר מפתח ארוך.">אחרי שישלחו 1 GB של הודעות המפתח ייגמר, ויצטרכו להעביר עוד מפתח באותו גודל</button></li>
+        <li><button data-feedback="לא. כל עוד כל ביט של המפתח משמש פעם אחת, ל-OTP יש סודיות מושלמת. הבעיה היא כמה מפתח צריך, לא אם הוא בטוח.">התוקף יוכל לשבור את ההודעות מהטקסט המוצפן בלבד</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/05-otp-xor.js" defer></script>
+</body>
+</html>

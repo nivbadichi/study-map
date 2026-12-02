@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התקפת תזמון על אימות MAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="29-mac-timing-attack">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: MAC טוב, בדיקה רעה</h2>
+    <p>
+      בפרקים הקודמים בנינו <span class="term" data-term="mac">MAC</span> בטוח, למשל <span class="term" data-term="hmac">HMAC</span>. אבל הביטחון של המתמטיקה לא שווה הרבה אם הקוד שבודק את התג מדליף מידע.
+    </p>
+    <p>
+      בפרק הזה נראה <span class="term" data-term="timing-attack">התקפת תזמון</span> (<span dir="ltr">timing attack</span>): התוקף לא שובר את <span dir="ltr">HMAC</span>,
+      אלא מודד <strong>כמה זמן</strong> לוקח לשרת לדחות תג שגוי. מהזמן הזה הוא לומד, בית אחרי בית, מה התג הנכון.
+    </p>
+    <aside class="callout callout-note">
+      <p>כותרת החלק בשקף היא "<span dir="ltr">Tagging attacks</span>", ומתחתיה "<span dir="ltr">Timing attacks on MAC verification</span>". התוכן כולו עוסק בהתקפות תזמון על בדיקת התג.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>גם <span dir="ltr">MAC</span> בטוח נשבר אם הבדיקה שלו לוקחת זמן שתלוי בתג. הזמן הוא ערוץ שדרכו דולף מידע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הקוד הפגיע: השוואה בית אחרי בית</h2>
+    <p>
+      הדוגמה בשקף היא מספריית ההצפנה <span dir="ltr">Keyczar</span> (בשפת <span dir="ltr">Python</span>), בגרסה מפושטת, עם ההפניה <span dir="ltr">[L'09]</span>:
+    </p>
+<pre><code>def Verify(key, msg, sig_bytes):
+    return HMAC(key, msg) == sig_bytes</code></pre>
+    <p>
+      על פניו הקוד נכון: מחשבים את התג הנכון ומשווים לתג שהתקבל. הבעיה, לפי השקף, היא באופרטור <span dir="ltr">==</span>:
+    </p>
+    <ul>
+      <li>הוא ממומש כהשוואה בית אחרי בית (<span dir="ltr">byte-by-byte comparison</span>).</li>
+      <li>הוא מחזיר <span dir="ltr">false</span> ברגע שהוא מוצא את אי-ההתאמה הראשונה.</li>
+    </ul>
+    <p>
+      המשמעות: תג שהבית הראשון שלו שגוי נדחה הכי מהר. תג שהבית הראשון שלו נכון והשני שגוי נדחה קצת יותר לאט, כי ההשוואה התקדמה צעד אחד יותר.
+      זמן הדחייה מגלה <strong>כמה בתים מההתחלה</strong> של התג נכונים.
+    </p>
+    <aside class="callout callout-key">
+      <p>השוואה שעוצרת בבית השגוי הראשון לוקחת זמן שתלוי במספר הבתים הנכונים בהתחלה. זו הדליפה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ההתקפה: לנחש את התג בית אחרי בית</h2>
+    <p>
+      המצב בשקף: לשרת יש מפתח סודי <span dir="ltr">k</span>. לתוקף יש הודעת מטרה <span dir="ltr">m</span> שהוא רוצה להעביר עם תג תקף. הוא שולח לשרת זוגות <span dir="ltr">(m, tag)</span>, ומקבל בחזרה "מקבל" או "דוחה" (<span dir="ltr">accept or reject</span>), ומודד את זמן התשובה.
+    </p>
+    <p>ההתקפה בשקף, בשלושה שלבים:</p>
+    <ol>
+      <li><strong>שלב 1:</strong> שולחים לשרת תג אקראי, ורושמים כמה זמן לקחה הדחייה. זו נקודת ההשוואה.</li>
+      <li><strong>שלב 2:</strong> עוברים על כל הערכים האפשריים של הבית הראשון ושולחים כל אחד. עוצרים כשהבדיקה לוקחת קצת יותר זמן מאשר בשלב 1: זה אומר שהבית הראשון נכון וההשוואה התקדמה לבית השני.</li>
+      <li><strong>שלב 3:</strong> חוזרים על אותו דבר לכל בית בתג, עד שמתקבל תג תקף.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/29-mac-timing-attack/timing-attack.png" alt="תרשים התקפת התזמון: תוקף עם הודעת מטרה m שולח לשרת שמחזיק את k זוגות m ותג ומקבל קבל או דחה; מתחת שלושת שלבי ההתקפה ותג בכתב יד שבו שני הבתים הראשונים, 3 ו-53, כבר ידועים והשאר כוכביות" loading="lazy">
+      <figcaption>התקפת התזמון: בכתב יד, שני הבתים הראשונים (3 ו-53) כבר נמצאו, והשאר עוד לא · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 47</figcaption>
+    </figure>
+    <p>
+      למה זה כל כך חמור? בלי הדליפה, לנחש תג שלם זה לנחש את כל הבתים <strong>יחד</strong>, והמספר של האפשרויות עצום. עם הדליפה, כל בית מנוחש <strong>לבד</strong>:
+      בית אחד יכול לקבל 256 ערכים, ולכן כל בית דורש לכל היותר 256 ניסיונות (וכמה חזרות על כל מדידה, כדי שההבדל בזמן יהיה ברור). המאמץ גדל רק בצורה ליניארית באורך התג.
+    </p>
+    <p>
+      והתוצאה: התוקף מחזיק תג תקף להודעה <span dir="ltr">m</span> שהשרת לא תייג לו מעולם, בלי לדעת את <span dir="ltr">k</span>. זה בדיוק
+      <span class="term" data-term="existential-forgery">זיוף קיומי</span> (<span dir="ltr">existential forgery</span>), מה שהגדרת ה-<span dir="ltr">MAC</span> הבטוח הייתה אמורה למנוע.
+    </p>
+    <aside class="callout callout-key">
+      <p>ההתקפה הופכת ניחוש של תג שלם לניחוש של בית אחד בכל פעם: לכל בית מנסים ערכים עד שזמן הדחייה מתארך, ועוברים לבית הבא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 27, 47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הגנה 1: השוואה בזמן קבוע</h2>
+    <p>
+      הרעיון: לגרום להשוואה לקחת <strong>תמיד</strong> את אותו זמן, לא משנה איפה נמצא ההבדל. זו
+      <span class="term" data-term="constant-time-comparison">השוואה בזמן קבוע</span>. הקוד בשקף (<span dir="ltr">Python</span>):
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/29-mac-timing-attack/constant-time.png" alt="שקף הגנה 1: קוד Python שבודק אורך, ואז עובר על כל הבתים, צובר את ה-XOR שלהם ב-OR לתוך result ומחזיר result == 0; מתחת: קשה להבטיח בגלל קומפיילר שמבצע אופטימיזציות" loading="lazy">
+      <figcaption>הגנה 1: משווים את כל הבתים תמיד, בלי לעצור באמצע · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 48</figcaption>
+    </figure>
+    <p>איך הקוד עובד, שורה אחרי שורה:</p>
+    <ol>
+      <li>אם ל-<span dir="ltr">sig_bytes</span> יש אורך שגוי, מחזירים <span dir="ltr">false</span> מיד. האורך של תג נכון ידוע לכולם, ולכן זה לא מדליף כלום על התוכן.</li>
+      <li>מתחילים עם <span dir="ltr">result = 0</span>.</li>
+      <li>עוברים על <strong>כל</strong> זוגות הבתים <span dir="ltr">x, y</span> של התג הנכון והתג שהתקבל, ומבצעים <span dir="ltr">result |= ord(x) ^ ord(y)</span>. ‏<span dir="ltr">XOR</span> של שני בתים שווים הוא 0, ושל בתים שונים הוא לא 0; ה-<span dir="ltr">OR</span> "זוכר" אם היה הבדל כלשהו.</li>
+      <li>בסוף מחזירים <span dir="ltr">result == 0</span>: אמת רק אם כל הבתים שווים.</li>
+    </ol>
+    <p>אין כאן יציאה מוקדמת: הלולאה תמיד עוברת על כל הבתים, ולכן הזמן לא מגלה איפה היה ההבדל.</p>
+    <aside class="callout callout-warn">
+      <p>השקף מזהיר: קשה להבטיח את זה בגלל קומפיילר שמבצע אופטימיזציות (<span dir="ltr">optimizing compiler</span>). קומפיילר "חכם" עלול לזהות שאפשר לעצור מוקדם ולשנות את הקוד, וכך להחזיר את הדליפה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הגנה 1: משווים את כל הבתים תמיד, צוברים את ההבדלים ב-<span dir="ltr">OR</span> של <span dir="ltr">XOR</span>-ים, ובודקים רק בסוף. החיסרון: קשה להבטיח שהקומפיילר לא ישבור את זה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הגנה 2: להשוות ערכים שהתוקף לא מכיר</h2>
+    <p>ההגנה השנייה בשקף לא מנסה להעלים את הבדלי הזמן, אלא דואגת שהם לא יגלו שום דבר שימושי:</p>
+<pre><code>def Verify(key, msg, sig_bytes):
+    mac = HMAC(key, msg)
+    return HMAC(key, mac) == HMAC(key, sig_bytes)</code></pre>
+    <p>
+      מחשבים את התג הנכון <span dir="ltr">mac</span>, ואז מעבירים <strong>גם אותו וגם את התג שהתקבל</strong> דרך <span dir="ltr">HMAC</span> נוסף עם המפתח, ומשווים את התוצאות.
+    </p>
+    <p>
+      למה זה עוזר? ההשוואה עדיין יכולה לעצור בבית השגוי הראשון. אבל עכשיו משווים את <span dir="ltr">HMAC(key, mac)</span> ל-<span dir="ltr">HMAC(key, sig_bytes)</span>, ואת שני הערכים האלה התוקף לא יודע לחשב, כי אין לו את המפתח.
+      גם אם הוא לומד שהבית הראשון שלהם שווה, זה לא אומר לו כלום על הבית הראשון של התג שהוא צריך לשלוח. במילים של השקף: התוקף לא יודע אילו ערכים משווים (<span dir="ltr">Attacker doesn't know values being compared</span>).
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="29-timing-compare"></div>
+      <figcaption>בחרו איך השרת משווה, והזיזו את מספר הבתים הנכונים בהתחלה. שימו לב מתי עמודות זמן הדחייה עולות במדרגות ומתי לא (תג של 8 בתים, להמחשה) · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 46–49</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הגנה 2: משווים <span dir="ltr">HMAC(key, mac)</span> מול <span dir="ltr">HMAC(key, sig_bytes)</span>. ההשוואה עלולה עדיין להדליף זמן, אבל על ערכים שהתוקף לא מכיר ולא שולט בהם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">התג הנכון הוא 4 בתים, והשרת משתמש בהשוואה הפגיעה. התוקף שולח שלושה תגים: בתג א׳ שני הבתים הראשונים נכונים, בתג ב׳ רק הבית הראשון נכון, ובתג ג׳ אף בית לא נכון. מה סדר זמני הדחייה, מהקצר לארוך?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ההשוואה עוצרת בבית השגוי הראשון. בתג ג׳ היא עוצרת כבר בבית הראשון, בתג ב׳ בשני ובתג א׳ בשלישי. ככל שיש יותר בתים נכונים מההתחלה, הדחייה לוקחת יותר זמן.">ג׳, ב׳, א׳</button></li>
+        <li><button data-feedback="זה הפוך. תג עם יותר בתים נכונים מההתחלה נבדק יותר זמן, כי ההשוואה מתקדמת עד שהיא מוצאת אי-התאמה.">א׳, ב׳, ג׳</button></li>
+        <li><button data-feedback="זה היה נכון בהשוואה בזמן קבוע. ה-== שבשקף מחזיר false ברגע שמצא אי-התאמה, ולכן הזמן תלוי במקום שלה.">כולם באותו זמן, כי בכולם יש בית שגוי</button></li>
+        <li><button data-feedback="ההשוואה לא מודדת &quot;מרחק&quot;. היא עוצרת בבית השגוי הראשון, ובתג ג׳ זה כבר הבית הראשון, ולכן הוא נדחה הכי מהר.">ג׳ הכי ארוך, כי הוא הכי רחוק מהתג הנכון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מגדילים את התג מ-16 בתים ל-32 בתים, אבל ההשוואה עדיין עוצרת בבית השגוי הראשון. מה קורה למספר הניסיונות של התוקף (בלי לספור חזרות על מדידות), לעומת ניחוש עיוור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה המחיר של ניחוש עיוור. הדליפה מאפשרת לנחש בית אחרי בית, ואז כל בית נוסף מוסיף רק עד 256 ניסיונות.">גם בהתקפת התזמון הוא עולה מ-2<sup>128</sup> ל-2<sup>256</sup>, ולכן תג ארוך פותר את הבעיה</button></li>
+        <li><button data-feedback="כל בית נוסף מוסיף לכל היותר 256 ניסיונות, לא כופל ב-256. 16 בתים נוספים הם עוד 16 · 256, כלומר המספר בערך מוכפל.">בהתקפת התזמון הוא גדל פי 256</button></li>
+        <li><button data-feedback="נכון שמנחשים בית אחד בכל פעם, אבל יש עכשיו פי 2 בתים לנחש. השאלה היא איך המאמץ גדל עם האורך, והוא גדל ליניארית.">שום דבר לא משתנה, כי בכל מקרה מנחשים בית אחד בכל פעם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עם הדליפה כל בית מנוחש לבד, ולכן המאמץ גדל ליניארית באורך התג. בלי הדליפה מנחשים את כל הבתים יחד, והמאמץ גדל אקספוננציאלית. לכן תג ארוך יותר לא פותר דליפה.">בהתקפת התזמון הוא בערך מוכפל, מ-16 · 256 ל-32 · 256; בניחוש עיוור הוא עולה מ-2<sup>128</sup> ל-2<sup>256</sup></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בקוד ההשוואה בזמן קבוע יש שורה שמחזירה <span dir="ltr">false</span> מיד אם האורך של <span dir="ltr">sig_bytes</span> שגוי. מבקר קוד טוען: "זו יציאה מוקדמת, ולכן היא מדליפה כמו ההשוואה הפגיעה". האם הוא צודק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="דליפה מזיקה כשהיא מגלה משהו שהתוקף לא יודע. האורך של התג הנכון ידוע מראש, ולכן הזמן הזה לא מגלה כלום.">כן, כל יציאה מוקדמת מדליפה מידע על התג</button></li>
+        <li><button data-feedback="את האורך התוקף ידע מראש. כדי לנחש בית אחרי בית הוא צריך דליפה על התוכן, והלולאה שאחרי בדיקת האורך עוברת תמיד על כל הבתים.">כן, כי כך התוקף מגלה את האורך, ואחר כך מנחש בית אחרי בית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה בהשוואה הפגיעה היא שהזמן תלוי בכמה בתים של התוכן נכונים. כאן הזמן תלוי רק בשאלה שהתשובה עליה ממילא ציבורית.">לא: האורך של תג נכון ידוע לכולם, אז אין מה לגלות</button></li>
+        <li><button data-feedback="יש הבדלי זמן בכל שפה; ההתקפה בשקף היא בדיוק על קוד Python. התשובה היא שהאורך עצמו לא סוד.">לא, כי ב-<span dir="ltr">Python</span> אין הבדלי זמן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתחת מנסה לתקן את ההשוואה הפגיעה: היא משווה את הבתים מהסוף להתחלה, ועדיין עוצרת באי-ההתאמה הראשונה. האם זה עוצר את התקפת התזמון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="התוקף מתאים את עצמו לקוד. אם ההשוואה מתחילה מהסוף, הוא יגלה את זה וינחש מהסוף.">כן, כי התוקף תמיד מנחש מהבית הראשון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה היא לא הכיוון אלא העצירה המוקדמת: כל עוד הזמן תלוי במספר הבתים הנכונים ברצף, אפשר לנחש בית אחרי בית מכל כיוון.">לא: התוקף פשוט ינחש מהסוף אחורה</button></li>
+        <li><button data-feedback="לא חשוב איזה בית נבדק אחרון. התוקף מנחש לפי סדר הבדיקה, וכל בית שנבדק בתורו דולף בדיוק כמו קודם.">כן, כי עכשיו הבית הראשון של התג נבדק אחרון, ולכן לא דולף</button></li>
+        <li><button data-feedback="אורך התג לא משנה כאן. מה שקובע הוא שהזמן עדיין תלוי במספר הבתים הנכונים.">רק אם התג קצר מ-16 בתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">השרת עבר להגנה 2. התוקף שולח תגים שונים ורואה שחלקם נדחים מעט לאט יותר מאחרים. מה הוא למד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההשוואה היא בין HMAC(key, mac) לבין HMAC(key, sig_bytes), לא בין התגים עצמם. שוויון בבית הראשון שם לא אומר כלום על הבית הראשון של mac.">את הבית הראשון של התג הנכון</button></li>
+        <li><button data-feedback="ההשוואה לא נוגעת במפתח ישירות, והתוקף לא רואה את הערכים שמושווים. אין לו דרך לחלץ מהזמן את המפתח.">את המפתח, בית אחרי בית</button></li>
+        <li><button data-feedback="יכולים להיות הבדלי זמן: ההשוואה עדיין עוצרת בבית השגוי הראשון. ההגנה היא שההבדלים האלה לא שימושיים לתוקף.">כלום, כי בהגנה 2 אין הבדלי זמן בכלל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההשוואה עדיין עוצרת מוקדם, אבל על ערכים שעברו HMAC עם המפתח. כדי לנצל את זה, התוקף היה צריך לדעת איזה תג ייתן איזה HMAC, וזה דורש את המפתח.">רק משהו על ערכים שהוא לא יודע ולא יכול לכוון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שהקומפיילר אכן הופך כל השוואה בקוד להשוואה שעוצרת באי-ההתאמה הראשונה. איזו משתי ההגנות שבשקף עדיין עוצרת את התקפת התזמון?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הגנה 1 עובדת רק אם הזמן באמת קבוע; עם עצירה מוקדמת היא חוזרת להיות ההשוואה הפגיעה. הגנה 2 מניחה מראש שההשוואה עלולה לעצור מוקדם, ודואגת שמה שדולף יהיה על ערכים שהתוקף לא יודע ולא יכול לכוון.">רק הגנה 2</button></li>
+        <li><button data-feedback="אם הקומפיילר הוסיף עצירה מוקדמת, הלולאה כבר לא עוברת על כל הבתים בקוד שרץ בפועל. זו בדיוק האזהרה בשקף על קומפיילר שמבצע אופטימיזציות.">רק הגנה 1, כי היא עוברת על כל הבתים</button></li>
+        <li><button data-feedback="בהגנה 1 ה-HMAC רק מחשב את התג הנכון; ההגנה עצמה היא הזמן הקבוע. כשהזמן כבר לא קבוע, היא נופלת.">שתיהן, כי בשתיהן מחשבים <span dir="ltr">HMAC</span></button></li>
+        <li><button data-feedback="השוואה כזו מדליפה מידע על הערכים שמושווים. בהגנה 2 אלה ערכים שעברו HMAC עם המפתח, ולכן מה שדולף לא עוזר לתוקף לבחור את התג הבא.">אף אחת, כי כל השוואה שעוצרת מוקדם מדליפה</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 45–49</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/29-timing-compare.js" defer></script>
+</body>
+</html>

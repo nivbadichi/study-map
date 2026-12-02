@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>זיוף IP ומתקפות מניעת שירות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="35-ip-spoofing-dos">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מכתב עם כתובת שולח מזויפת</h2>
+    <p>
+      תחשבו על מכתב בדואר. על המעטפה כותבים כתובת נמען וכתובת שולח, אבל הדואר מסתכל רק על כתובת הנמען. אף אחד לא בודק שכתובת השולח נכונה.
+      אם תכתבו כתובת שולח של מישהו אחר, המכתב יגיע ליעד, והתשובה תגיע לאותו מישהו אחר, לא אליכם.
+    </p>
+    <p>
+      חבילת IP עובדת אותו דבר. ב<span class="term" data-term="ip-spoofing">זיוף IP</span> (<span dir="ltr">IP Spoofing</span>) התוקף כותב בחבילה כתובת מקור שאינה שלו.
+      כותרת השקף אומרת את העיקר: "<span dir="ltr">IP SPOOFING – you're not getting the response</span>", התשובה לא תחזור אליך.
+      בציור מלורי שולח חבילה דרך שני נתבים, כל נתב מעביר אותה הלאה (סימן וי ירוק), והיא מגיעה למחשב של הקורבן.
+    </p>
+    <p>
+      המצגת פותחת כאן חלק חדש, "<span dir="ltr">IP layer</span>", עם ארבעה נושאים: זיוף IP, הרעלת DHCP, הרעלת BGP והרעלת DNS.
+      בפרק הזה נלמד את זיוף ה-IP ואת מתקפות מניעת השירות שהוא מאפשר. שלוש ההרעלות ב<a href="36-dhcp-bgp-dns-poisoning.html">פרק הבא</a>.
+    </p>
+    <aside class="callout callout-key">
+      <p>מי שמזייף כתובת מקור לא מקבל את התשובה. לכן זיוף IP מתאים לתקיפות שבהן התוקף לא צריך תשובה: לפגוע, להעמיס, או לשלוח את התשובה למישהו אחר.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">your not getting the response</span>". הכוונה ל-<span dir="ltr">you're</span> (אתה לא מקבל את התשובה).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 21–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ארבעה דברים שאפשר לעשות עם כתובת מזויפת</h2>
+    <p>אם התשובה לא חוזרת, בשביל מה לזייף? השקף מונה ארבע מטרות:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/35-ip-spoofing-dos/spoofing-uses.png" alt="ארבע מטרות ממוספרות: 1 Damage the recipient with a single packet; 2 Waste the recipient's time and resources; 3 Attack the fake address; 4 Remain anonymous. למטה מלורי, שני נתבים עם וי ירוק ומחשב קורבן עם מסך כחול" loading="lazy">
+      <figcaption>ארבע המטרות של זיוף IP · <span dir="ltr">n1-network.pdf</span>, עמ׳ 23</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>#</th><th>המטרה (כמו בשקף)</th><th>מה זה אומר</th><th>הדוגמה במצגת</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span dir="ltr">Damage the recipient with a single packet</span></td><td>חבילה אחת שבנויה נכון מספיקה כדי להזיק לנמען, והתוקף לא צריך תשובה</td><td>"<span dir="ltr">One packet is enough</span>": תולעת <span dir="ltr">Blaster</span> (רק השם והציור)</td></tr>
+        <tr><td>2</td><td><span dir="ltr">Waste the recipient's time and resources</span></td><td>להעמיס על הנמען הרבה עבודה מיותרת</td><td>מתקפת מניעת שירות (סעיף 3)</td></tr>
+        <tr><td>3</td><td><span dir="ltr">Attack the fake address</span></td><td>הכתובת המזויפת היא הקורבן: התשובות של אחרים יגיעו אליה</td><td><span dir="ltr">Smurf</span>, הגברת <span dir="ltr">DNS</span> והגברת <span dir="ltr">NTP</span> (סעיפים 4–6)</td></tr>
+        <tr><td>4</td><td><span dir="ltr">Remain anonymous</span></td><td>הנמען לא יודע מי באמת שלח</td><td>מלווה את כל המתקפות האלה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>
+        שימו לב למטרה 3: היא הופכת את החיסרון ליתרון. התשובה לא חוזרת לתוקף, נכון, אבל היא כן מגיעה למישהו: לבעל הכתובת המזויפת.
+        אם התוקף כותב את הכתובת של הקורבן, כל התשובות מגיעות לקורבן.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 23–24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מניעת שירות (DoS) ומניעת שירות מבוזרת (DDoS)</h2>
+    <p>
+      ב<span class="term" data-term="dos">מתקפת מניעת שירות</span> (<span dir="ltr">DoS attack</span>) התוקף לא מנסה לקרוא או לשנות מידע. הוא רוצה שהשירות לא יענה.
+      בציור מלורי שולח שטף של חבילות (הנקודות האדומות) לשרת, ואליס (<span dir="ltr">Alice</span>), משתמשת רגילה, נשארת בחוץ. זו פגיעה ב<span class="term" data-term="availability">זמינות</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/35-ip-spoofing-dos/dos-attack.png" alt="ציור DoS attack: מלורי מחובר דרך נתב לשרת, ושורה של נקודות אדומות זורמת לשרת. אליס מחוברת לאותו קו ולא מגיעה לשרת" loading="lazy">
+      <figcaption>מתקפת מניעת שירות: השרת עסוק בחבילות של מלורי, ואליס לא מקבלת שירות · <span dir="ltr">n1-network.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <p>
+      כשהשטף מגיע ממחשבים רבים בבת אחת, קוראים לזה <span class="term" data-term="ddos">מניעת שירות מבוזרת</span> (<span dir="ltr">Distributed Denial of Service</span>, <span dir="ltr">DDoS</span>).
+      בהמשך המצגת יש דוגמה: ב-2016 <span class="term" data-term="botnet">רשת בוטים</span> (<span dir="ltr">botnet</span>) בשם <span dir="ltr">Mirai</span> ביצעה מתקפת DDoS על שרתי <span dir="ltr">DNS</span>
+      (בפרק הבא, כולל הערה על הדיוק של השקף).
+    </p>
+    <aside class="callout callout-exam">
+      <p>
+        המושג <span dir="ltr">DDoS</span> נשאל בחלק המושגים של מבחן התרגול לדוגמה, ומופיע ברשימת המושגים לתרגול.
+        בפתרון המקוצר של מבחן התרגול לדוגמה: התקפה מבוזרת על שרת שמטרתה למנוע ממנו להגיב להודעות אמיתיות, ונעשית בעזרת סוס טרויאני שנשתל במחשבים רבים ומופעל ביום מסוים.
+        במבחן התרגול מועד ב 2024 (שאלה 2) הפתרון מזכיר שמחדיר חבילות יכול לבצע DDoS "כמו <span dir="ltr">smurf attacks</span>".
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 25, 32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. Smurf: התקפה שמופיעה רק כציור</h2>
+    <p>
+      השקף "<span dir="ltr">SMURFS</span>" מציג ציור בשם "<span dir="ltr">SMURF ATTACK</span>": מלורי, נתב, שרת, ואליס, עם נקודות צהובות של תעבורה שזורמת בקו.
+      אין בשקף שום טקסט שמסביר איך <span class="term" data-term="smurf-attack">מתקפת Smurf</span> עובדת. המקום שלה במצגת, מיד אחרי מניעת השירות ולפני מתקפות ההגברה,
+      מרמז שזו עוד מתקפת הצפה שנשענת על כתובת מזויפת.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/35-ip-spoofing-dos/smurf-attack.png" alt="ציור SMURF ATTACK: מלורי מחובר דרך נתב לקו שבקצהו שרת, נקודות צהובות של תעבורה בקו, ואליס מחוברת לאותו קו" loading="lazy">
+      <figcaption>השקף על <span dir="ltr">Smurf</span>: ציור בלבד, בלי הסבר · <span dir="ltr">n1-network.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p><span dir="ltr">Smurf attack</span> מופיע ברשימת המושגים לתרגול. מכיוון שהשקף לא מסביר את המנגנון, ההסבר הכללי המקובל נמצא בתיבה שלמטה.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: איך Smurf עובד (ידע כללי, לא מהשקפים)</summary>
+      <p>
+        בהסבר המקובל, התוקף שולח בקשת "פינג" (<span dir="ltr">ICMP echo request</span>) לכתובת השידור של רשת שלמה, וכותב בה את כתובת הקורבן ככתובת המקור.
+        כל המחשבים ברשת עונים, וכל התשובות מגיעות לקורבן. חבילה אחת של התוקף הופכת לתשובות רבות. ההגנה המקובלת: נתבים לא מעבירים חבילות שממוענות לכתובת השידור של רשת אחרת.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הגברת DNS: השתקפות דרך שרתים פתוחים</h2>
+    <p>
+      כאן המצגת כבר מסבירה במילים. <span class="term" data-term="dns-amplification">הגברת DNS</span> (<span dir="ltr">DNS amplification</span>), כמו מתקפות הגברה אחרות, היא סוג של
+      <span class="term" data-term="reflection-attack">מתקפת השתקפות</span> (<span dir="ltr">reflection attack</span>):
+      התוקף לא שולח את השטף לקורבן בעצמו. הוא גורם לשרתים אחרים לשלוח אותו, כמו קרן אור שמוחזרת ממראה.
+      ההשתקפות מושגת כשגורמים לשרתי <span dir="ltr">DNS</span> (<span dir="ltr">DNS resolvers</span>) לשלוח תשובה לכתובת IP מזויפת.
+    </p>
+    <table>
+      <thead><tr><th>שלב</th><th>מי שולח</th><th>למי</th><th>מה</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>התוקף</td><td>שרת DNS פתוח (<span dir="ltr">open DNS resolver</span>)</td><td>שאלת <span dir="ltr">DNS</span>, ובשדה כתובת המקור: <strong>כתובת הקורבן</strong> (מזויפת)</td></tr>
+        <tr><td>2</td><td>שרת ה-DNS</td><td>הקורבן</td><td>תשובת <span dir="ltr">DNS</span>, לכתובת שהופיעה כמקור</td></tr>
+        <tr><td>3</td><td colspan="3">התוקף שולח הרבה שאלות מזויפות לכמה שרתים, והם עונים בבת אחת. הרשת של הקורבן קורסת תחת כמות התשובות (<span dir="ltr">overwhelmed by the sheer number of DNS responses</span>).</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב איך זה מחבר שתיים מארבע המטרות של סעיף 2: התוקף תוקף את הכתובת המזויפת (מטרה 3), ונשאר אנונימי (מטרה 4), כי הקורבן רואה תשובות משרתי DNS כשרים, לא מהתוקף.
+    </p>
+    <aside class="callout callout-key">
+      <p>במתקפת השתקפות הקורבן הוא בעל הכתובת המזויפת. שרתים תמימים עונים "לו" על שאלות שהוא מעולם לא שאל.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב <span dir="ltr">amplifiacation</span>, ובשקף הבא <span dir="ltr">amplificstion</span>. הכוונה ל-<span dir="ltr">amplification</span>, הגברה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הגברת NTP ופקודת monlist</h2>
+    <p>
+      <span dir="ltr">NTP</span> (<span dir="ltr">Network Time Protocol</span>) הוא אחד מפרוטוקולי הרשת הוותיקים ביותר, ומחשבים משתמשים בו כדי לסנכרן את השעון שלהם.
+      לפי השקף, בנוסף לסנכרון, גרסאות ישנות של NTP תומכות בשירות ניטור שמאפשר למנהלי רשת לשאול שרת NTP כמה תעבורה עברה בו.
+      הפקודה נקראת <span class="term" data-term="monlist"><span dir="ltr">monlist</span></span>, והיא שולחת למבקש רשימה של <strong>600 המחשבים האחרונים</strong> שהתחברו לשרת.
+    </p>
+    <p>
+      השקף עוצר כאן ולא אומר במפורש למה זה מתאים ל<span class="term" data-term="ntp-amplification">הגברת NTP</span> (<span dir="ltr">NTP amplification</span>). אבל אפשר להסיק את זה מהחלקים שכבר ראינו:
+    </p>
+    <ol>
+      <li>הבקשה קצרה: פקודה אחת.</li>
+      <li>התשובה ארוכה: רשימה של עד 600 מחשבים.</li>
+      <li>בדיוק כמו בהגברת DNS, התוקף כותב בבקשה את כתובת הקורבן כמקור, והתשובה הארוכה נשלחת לקורבן.</li>
+    </ol>
+    <p>כך כל בקשה קטנה של התוקף הופכת לתשובה גדולה אצל הקורבן. זו ה"הגברה".</p>
+    <aside class="callout callout-key">
+      <p>מתקפת הגברה צריכה שני דברים: פרוטוקול שבו בקשה קטנה מייצרת תשובה גדולה, ושרת שעונה לכל כתובת מקור שכתובה בבקשה, גם אם היא מזויפת.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: איך מתגוננים (לא נדרש למבחן, ולא מופיע בשקפים)</summary>
+      <p>
+        המצגת לא מציגה הגנות לזיוף IP ולמתקפות ההגברה. בשימוש מקובל: ספקיות אינטרנט מסננות בכניסה חבילות שכתובת המקור שלהן לא יכולה להגיע מהרשת שממנה הן באו;
+        מנהלי שרתי DNS לא משאירים שרת פתוח שעונה לכל העולם; ובשרתי NTP מכבים את פקודת <span dir="ltr">monlist</span> או משדרגים לגרסה בלעדיה.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מזייף את כתובת המקור בכל החבילות שהוא שולח. איזו מהמטרות הבאות הוא יכול להשיג כך?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כדי לקבל דף צריך שהתשובה תגיע אליו, והיא תישלח לכתובת המזויפת. זיוף IP מתאים למטרות שלא צריכות תשובה.">להוריד דף משרת בלי שיידעו מי הוא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כאן התוקף לא צריך שום תשובה, ולכן הזיוף לא מפריע לו. זו המטרה הראשונה בשקף: לפגוע בנמען בחבילה אחת.">לשלוח חבילה אחת שבנויה כך שתזיק לשירות ביעד</button></li>
+        <li><button data-feedback="התשובה הולכת לבעל הכתובת המזויפת, לא אליו. מי שמזייף כתובת מקור לא מקבל את התשובה.">לקרוא את הסיסמה שהשרת שולח בתשובה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהלת הרשת של קורבן של הגברת DNS בודקת מאילו כתובות מגיע השטף. מה היא תמצא?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="התוקף לא שלח אף חבילה לקורבן. הוא שלח שאלות לשרתי ה-DNS, והם אלה ששלחו לקורבן.">את הכתובת של התוקף</button></li>
+        <li><button data-feedback="כתובת הקורבן מופיעה כמקור בשאלות שהתוקף שלח לשרתים. בתשובות שמגיעות אליה, המקור הוא השרתים.">את הכתובת של הקורבן עצמו, כי היא מופיעה כמקור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו השתקפות: השרתים עונים לכתובת שהופיעה כמקור, כתובת הקורבן. מה שהיא רואה הם שרתים כשרים, והתוקף נשאר אנונימי.">כתובות של שרתי DNS כשרים, שעונים על שאלות שהיא מעולם לא שאלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף שולח 1,000 בקשות <span dir="ltr">monlist</span> בשנייה, כל אחת בגודל 50 בתים, עם כתובת המקור של הקורבן. כל תשובה היא בערך 25,000 בתים. כמה נתונים בשנייה מגיעים לקורבן, ופי כמה זה ממה שהתוקף שלח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מה שהתוקף שולח. לקורבן מגיעות התשובות, והן גדולות בהרבה מהבקשות.">50,000 בתים בשנייה, פי 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 1,000 × 25,000 = 25,000,000 בתים בשנייה, ו-25,000 ÷ 50 = 500. זו ההגברה: בקשה קטנה, תשובה גדולה, והתשובה נשלחת לקורבן.">25,000,000 בתים בשנייה, פי 500</button></li>
+        <li><button data-feedback="השרת עונה על כל בקשה בנפרד, לכתובת שכתובה בה. 1,000 בקשות הן 1,000 תשובות.">25,000 בתים בשנייה, כי השרת עונה פעם אחת לכל הבקשות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שירות חדש עונה על בקשה קצרה בתשובה ארוכה, אבל רק ללקוח שהשלים קודם חילופי הודעות שמוכיחים שהוא באמת מקבל חבילות בכתובת שלו. האם הוא מתאים למתקפת הגברה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="יחס הגדלים הוא רק חצי מהמתכון. התוקף צריך גם שהתשובה הגדולה תישלח לכתובת שהוא זייף.">כן, כי בקשה קצרה עדיין מקבלת תשובה ארוכה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מתקפת הגברה צריכה שני דברים: תשובה גדולה לבקשה קטנה, ושרת שעונה לכל כתובת מקור שכתובה בבקשה. השירות הזה מבטל את התנאי השני: ההודעות שמוכיחות את הכתובת יגיעו לקורבן ולא לתוקף, והוא לא יוכל להשלים אותן.">לא, כי התוקף לא יכול להשלים את חילופי ההודעות בשם הקורבן</button></li>
+        <li><button data-feedback="גם ממחשבים רבים, כל אחד נתקע באותו מקום: הוא לא מקבל את ההודעות שנשלחות לכתובת המזויפת.">כן, אם התוקף שולח מכמה מחשבים בבת אחת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לתוקף יש חיבור איטי לאינטרנט ואין לו רשת בוטים. למה הגברה דרך שרתי NTP פתוחים מאפשרת לו בכל זאת להציף קורבן עם חיבור מהיר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="האנונימיות היא תוספת, אבל היא לא מסבירה איך חיבור איטי יוצר שטף גדול. את זה עושה ההגברה.">כי הזיוף מסתיר אותו, ולכן לקורבן אין את מי לחסום</button></li>
+        <li><button data-feedback="מהירות ההעברה לא העניין. העניין הוא כמות הנתונים: כל בקשה קטנה שלו הופכת לתשובה גדולה.">כי שרתי NTP מעבירים חבילות מהר יותר מהמחשב שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהגברה התוקף לא שולח את השטף בעצמו. השרתים מגדילים כל בקשה שלו ומפנים את התשובה לקורבן, כך שמה שמגיע לקורבן גדול בהרבה ממה שהחיבור של התוקף מסוגל לשלוח.">כי כל בקשה קטנה שלו הופכת לתשובה גדולה שנשלחת לקורבן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מציף את השרת X בחבילות, וכותב בכולן כתובת מקור של מחשב שלא קיים. אילו מארבע המטרות של זיוף IP הוא משיג?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכתובת המזויפת כאן לא שייכת לאף אחד, כך שאין מי שייפגע מהתשובות. הקורבן הוא X, הנמען.">לתקוף את הכתובת המזויפת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הנמען הוא הקורבן (מטרה 2), והכתובת המזויפת רק מסתירה את התוקף (מטרה 4). מטרה 3 הייתה נכונה אילו הכתובת הייתה של קורבן אמיתי.">לבזבז את הזמן והמשאבים של X, ולהישאר אנונימי</button></li>
+        <li><button data-feedback="כאן הנזק בא משטף של חבילות רבות, לא מחבילה אחת שבנויה במיוחד.">להזיק ל-X בחבילה אחת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת קורס תחת שטף שמגיע מ-50,000 מצלמות ביתיות שהודבקו. המנהל חוסם את הכתובת שממנה הגיעו הכי הרבה חבילות. למה זה כמעט לא עוזר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ב-DDoS אין מקור אחד לחסום. כל מצלמה שולחת חלק קטן, והסכום של כולן הוא שמפיל את השרת.">כי זו מניעת שירות מבוזרת: השטף מגיע ממכשירים רבים, וחסימת אחד משאירה את כל השאר</button></li>
+        <li><button data-feedback="גם אילו כל הכתובות היו אמיתיות, הבעיה הייתה נשארת: יש עשרות אלפי מקורות, וחסימת אחד לא מורידה כמעט כלום.">כי כל הכתובות מזויפות, ולכן החסימה לא תופסת אף אחת</button></li>
+        <li><button data-feedback="כל מכשיר שמדבר באינטרנט משתמש בכתובת IP. הבעיה היא מספר המכשירים.">כי למצלמות אין כתובות IP</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 21–28</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

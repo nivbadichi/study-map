@@ -161,6 +161,10 @@ subject to:  y1 + 5y2 ≤ 7
         <div class="reveal-step"><strong>אילוצי הדואל:</strong> <span dir="ltr">2 + 5 = 7 ≤ 7</span>, <span dir="ltr">−2 + 2 = 0 ≤ 1</span>, <span dir="ltr">6 − 1 = 5 ≤ 5</span>. כולם מתקיימים.</div>
       </div>
     </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="07-dual-multipliers"></div>
+      <figcaption>הזיזו את המכפילים ונסו להגיע לחסם התחתון הגבוה ביותר. כל עוד כל מקדם בשורה <span dir="ltr">Σ</span> לא עולה על המקדם במטרה, <span dir="ltr">10y<sub>1</sub> + 6y<sub>2</sub></span> הוא חסם תחתון · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 2–9</figcaption>
+    </figure>
     <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 9</p>
   </section>
 
@@ -263,66 +267,65 @@ subject to:                             subject to:
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">בבעיית מינימום, מה נותן פתרון חוקי כלשהו של הפרימל?</p>
+      <p class="quiz-q">התוכנית: <span dir="ltr">minimize 3x1 + 2x2</span> בתנאי <span dir="ltr">x1 + x2 ≥ 4</span>, <span dir="ltr">2x1 + 3x2 ≥ 6</span>, <span dir="ltr">x1, x2 ≥ 0</span>. איזה מהמכפילים הבאים לאילוצים נותן חסם תחתון <strong>תקף</strong>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. ערכו של כל פתרון חוקי הוא לפחות האופטימום, ולכן הוא חסם עליון. כך x=(2,1,3) נותן x* ≤ 30.">חסם עליון על האופטימום</button></li>
-        <li><button data-feedback="לא. חסם תחתון מגיע מהדואל. פתרון חוקי של בעיית מינימום יכול רק להיות יקר מהאופטימום או שווה לו.">חסם תחתון על האופטימום</button></li>
-        <li><button data-feedback="לא בהכרח. x=(2,1,3) חוקי וערכו 30, אבל האופטימום הוא 26.">את האופטימום עצמו</button></li>
+        <li><button data-feedback="הסכום הוא 3x1 + 4x2 ≥ 10, אבל המקדם של x2 בו, 4, גדול מ-2 שבמטרה. אז אי אפשר לומר שהמטרה גדולה מהסכום, והחסם לא תקף."><span dir="ltr">y = (1, 1)</span>, חסם 10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 2·(x1 + x2) = 2x1 + 2x2 ≥ 8, ו-3 ≥ 2, 2 ≥ 2: כל מקדם נשלט על ידי המטרה. לכן 3x1 + 2x2 ≥ 8 לכל פתרון חוקי."><span dir="ltr">y = (2, 0)</span>, חסם 8</button></li>
+        <li><button data-feedback="הסכום הוא 4x1 + 6x2 ≥ 12, אבל 4 > 3 ו-6 > 2. מכפילים גדולים נותנים חסם גבוה רק אם המקדמים לא עוברים את המטרה."><span dir="ltr">y = (0, 2)</span>, חסם 12</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה מהשקפים, איזה חסם מתקבל מחיבור שני האילוצים?</p>
+      <p class="quiz-q">באותה תוכנית, <span dir="ltr">x = (1, 3)</span> חוקי וערכו 9, ו-<span dir="ltr">y = (2, 0)</span> חוקי בדואל וערכו 8. מה ידוע על ערך האופטימום?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="10 התקבל מהשוואת מקדמים מול האילוץ הראשון בלבד.">x* ≥ 10</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 10 + 6 = 16, וכל מקדם בסכום 6x1 + x2 + 2x3 קטן או שווה למקדם במטרה.">x* ≥ 16</button></li>
-        <li><button data-feedback="26 הוא האופטימום עצמו, והוא מתקבל מהמכפילים y = (2,1), לא מחיבור פשוט.">x* ≥ 26</button></li>
-        <li><button data-feedback="30 הוא חסם עליון שנותן הפתרון החוקי (2,1,3), לא חסם תחתון.">x* ≥ 30</button></li>
+        <li><button data-feedback="פתרון חוקי של בעיית מינימום נותן רק חסם עליון. ייתכן שיש פתרון זול יותר, עד 8.">הוא 9, כי מצאנו פתרון חוקי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הדואל החוקי אומר שאי אפשר לרדת מתחת ל-8, והפרימל החוקי מראה שאפשר להגיע ל-9. (בתוכנית הזאת x = (0, 4) מגיע ל-8, ולכן האופטימום 8.)">הוא בין 8 ל-9</button></li>
+        <li><button data-feedback="שני החסמים קובעים טווח, לא ממוצע. האופטימום יכול להיות כל ערך בין 8 ל-9.">הוא 8.5, באמצע</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה המכפילים <span dir="ltr">y<sub>i</sub></span> בדואל חייבים להיות אי-שליליים?</p>
+      <p class="quiz-q">מה הדואל של אותה תוכנית?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. המטרה של הדואל היא דווקא מקסימום, והאי-שליליות לא קשורה לכיוון האופטימיזציה.">כדי שהמטרה תהיה מינימום</button></li>
-        <li><button data-correct="true" data-feedback="נכון. האילוצים בפרימל הם מסוג ≥. הכפלה במספר שלילי הופכת את הכיוון, ואז הסכום כבר לא נותן חסם תחתון.">כי הכפלת אילוץ ≥ במספר שלילי הופכת את כיוון האי-שוויון</button></li>
-        <li><button data-feedback="לא. גם ערכים שאינם שלמים מותרים, כמו x = (7/4, 0, 11/4). הדרישה היא רק אי-שליליות.">כי הם חייבים להיות מספרים שלמים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. משתנה y לכל אילוץ, ואילוץ לכל משתנה x: המקדמים של x1 בשני האילוצים (1 ו-2) חסומים ב-3, ושל x2 (1 ו-3) ב-2. המטרה בנויה מצדי הימין, 4 ו-6."><span dir="ltr">maximize 4y1 + 6y2</span> בתנאי <span dir="ltr">y1 + 2y2 ≤ 3</span>, <span dir="ltr">y1 + 3y2 ≤ 2</span>, <span dir="ltr">y ≥ 0</span></button></li>
+        <li><button data-feedback="כאן נלקחו השורות של הפרימל במקום העמודות. האילוץ הדואלי של x1 אוסף את המקדמים של x1 מכל האילוצים: 1·y1 + 2·y2 ≤ 3."><span dir="ltr">maximize 4y1 + 6y2</span> בתנאי <span dir="ltr">y1 + y2 ≤ 3</span>, <span dir="ltr">2y1 + 3y2 ≤ 2</span>, <span dir="ltr">y ≥ 0</span></button></li>
+        <li><button data-feedback="הדואל של בעיית מינימום הוא בעיית מקסימום: מחפשים את החסם התחתון הגבוה ביותר, והאילוצים הם מסוג ≤ (המקדמים לא עוברים את המטרה)."><span dir="ltr">minimize 4y1 + 6y2</span> בתנאי <span dir="ltr">y1 + 2y2 ≥ 3</span>, <span dir="ltr">y1 + 3y2 ≥ 2</span>, <span dir="ltr">y ≥ 0</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפרימל יש 5 משתנים ו-3 אילוצים (חוץ מאי-השליליות). כמה משתנים וכמה אילוצים יהיו בדואל?</p>
+      <p class="quiz-q">באותה תוכנית <span dir="ltr">x = (0, 4)</span> אופטימלי. מה תנאי המשלימות אומרים על פתרון דואלי אופטימלי <span dir="ltr">y</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה אותו מבנה כמו הפרימל. בדואל התפקידים מתחלפים.">5 משתנים ו-3 אילוצים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. משתנה דואלי אחד לכל אילוץ פרימלי (3), ואילוץ דואלי אחד לכל משתנה פרימלי (5). כך בדוגמה: 3 משתני x נתנו 3 אילוצים, ו-2 אילוצים נתנו 2 משתני y.">3 משתנים ו-5 אילוצים</button></li>
-        <li><button data-feedback="לא. המספרים לא מוכפלים; הם פשוט מתחלפים.">15 משתנים ו-15 אילוצים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תנאי הדואל: או y_i = 0 או האילוץ הפרימלי ה-i מתקיים בשוויון. 2·0 + 3·4 = 12 ≠ 6, ולכן y2 = 0. ותנאי הפרימל על x2 = 4 ≠ 0 נותן y1 + 3y2 = 2, כלומר y1 = 2."><span dir="ltr">y2 = 0</span>, כי האילוץ הפרימלי השני לא מתקיים בשוויון (<span dir="ltr">12 &gt; 6</span>)</button></li>
+        <li><button data-feedback="x1 = 0 פוטר את האילוץ הדואלי של x1 מלהיות הדוק; הוא לא מאפס משתנה דואלי. המשתנה הדואלי שמתאפס הוא זה של אילוץ פרימלי לא הדוק: y2."><span dir="ltr">y1 = 0</span>, כי <span dir="ltr">x1 = 0</span></button></li>
+        <li><button data-feedback="רק משתנה פרימלי שאינו אפס מחייב שוויון באילוץ הדואלי שלו. x1 = 0, ולכן האילוץ של x1 יכול להיות רפוי: עם y = (2, 0) הוא 2 &lt; 3.">שני האילוצים הדואליים מתקיימים בשוויון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מצאתם פתרון חוקי לפרימל של בעיית מינימום שערכו 40, ופתרון חוקי לדואל שערכו 40. מה אפשר להסיק?</p>
+      <p class="quiz-q">בתוכנית שבה מותר ל-<span dir="ltr">x<sub>2</sub></span> להיות שלילי, איזה צעד בהוכחת הדואליות החלשה נשבר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. לפי הדואליות החלשה אף פתרון פרימלי לא יורד מתחת לפתרון דואלי חוקי, אז אין מה לשפר.">צריך להמשיך לחפש, אולי יש פרימל זול יותר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כמו ה-26 בדוגמה: הדואל אומר שאי אפשר מתחת ל-40, והפרימל מגיע ל-40. לכן שניהם אופטימליים.">שני הפתרונות אופטימליים</button></li>
-        <li><button data-feedback="לא. שוויון ערכים הוא בדיוק המצב שמשפט הדואליות מבטיח באופטימום, לא סתירה.">יש טעות, כי פרימל ודואל לא יכולים להיות שווים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בצעד 1 כופלים את c_j ≥ Σ a_ij y_i ב-x_j. כש-x_j שלילי הכיוון מתהפך, ואי אפשר עוד לומר ש-Σ c_j x_j ≥ Σ (Σ a_ij y_i) x_j.">צעד 1: הכפל של <span dir="ltr">c<sub>j</sub> ≥ Σ a<sub>ij</sub>y<sub>i</sub></span> ב-<span dir="ltr">x<sub>j</sub></span></button></li>
+        <li><button data-feedback="החלפת סדר הסכימה נכונה תמיד: זה אותו סכום של a_ij y_i x_j. האי-שליליות נדרשת בצעדי הכפל.">צעד 3: החלפת סדר הסכימה</button></li>
+        <li><button data-feedback="ההוכחה כופלת אי-שוויונות במשתנים. אם משתנה שלילי, אי-השוויון מתהפך, ולכן בלי x ≥ 0 ההוכחה לא עובדת.">אף צעד: הדואליות החלשה לא תלויה בסימן המשתנים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי תנאי המשלימות של הפרימל, מה חייב לקרות אם בפתרון אופטימלי <span dir="ltr">x<sub>3</sub> = 2</span>?</p>
+      <p class="quiz-q">בבעיית מינימום מישהו מדווח על פתרון חוקי לפרימל שערכו 45, ועל פתרון חוקי לדואל שערכו 50. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. x3 ≠ 0, ולכן האילוץ הדואלי של x3 חייב להתקיים בשוויון: Σ a_i3 y_i = c_3.">האילוץ הדואלי של <span dir="ltr">x<sub>3</sub></span> מתקיים בשוויון</button></li>
-        <li><button data-feedback="לא. התנאי לא מאפס משתנים דואליים; הוא קושר משתנה פרימלי לאילוץ הדואלי שלו.">כל המשתנים הדואליים שווים לאפס</button></li>
-        <li><button data-feedback="זה תנאי מסוג אחר: תנאי הדואל קושר y_i לאילוץ הפרימלי ה-i. כאן מדובר במשתנה פרימלי.">האילוץ הפרימלי השלישי מתקיים בשוויון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Σ c_j x_j ≥ Σ b_i y_i לכל זוג חוקי. 45 קטן מ-50 בסתירה לזה, אז אחד הפתרונות לא באמת חוקי, או שהחישוב שגוי.">יש טעות: לפי הדואליות החלשה ערך פרימלי חוקי תמיד לפחות ערך דואלי חוקי</button></li>
+        <li><button data-feedback="בבעיית מינימום הדואל נותן חסם תחתון והפרימל חסם עליון. כאן החסם התחתון (50) גבוה מהעליון (45), וזה בלתי אפשרי.">האופטימום בין 45 ל-50</button></li>
+        <li><button data-feedback="אופטימליות דורשת ערכים שווים, כמו 26 ו-26 בדוגמה. כאן הם שונים, ובכיוון שהדואליות החלשה אוסרת.">שני הפתרונות אופטימליים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה, נניח שמישהו מציע את הדואל <span dir="ltr">y = (0,1)</span>. מה הוא נותן?</p>
+      <p class="quiz-q">לתוכנית מינימום מסוימת אתם מוצאים פתרונות חוקיים לדואל עם ערכים גדולים כרצונכם (100, 1000, מיליון…). מה זה אומר על הפרימל?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="בדקו את האילוץ השני: −0 + 2·1 = 2, וזה יותר מ-1. הפתרון לא חוקי, ולכן לא נותן חסם.">חסם תחתון 6</button></li>
-        <li><button data-correct="true" data-feedback="נכון. האילוץ −y1 + 2y2 ≤ 1 נותן 2 ≤ 1, שקר. פתרון דואלי שאינו חוקי לא מבטיח שום חסם.">שום חסם, כי הוא לא חוקי</button></li>
-        <li><button data-feedback="לא. פתרונות דואליים נותנים חסמים תחתונים, ורק כשהם חוקיים.">חסם עליון 6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי הדואליות החלשה כל פתרון חוקי של הפרימל עולה לפחות כמו כל פתרון דואלי חוקי. פתרון פרימלי חוקי היה צריך לעלות יותר מכל מספר, ואין כזה.">שאין לו אף פתרון חוקי</button></li>
+        <li><button data-feedback="הדואל נותן חסמים תחתונים, ולכן הוא לא אומר שהפרימל 'גדל'. הוא אומר שכל פתרון פרימלי חוקי חייב להיות גדול מכל מספר, כלומר אין כזה.">שגם ערכי הפרימל לא חסומים</button></li>
+        <li><button data-feedback="אילו היה לפרימל אופטימום סופי, לפי משפט הדואליות גם לדואל היה אופטימום סופי ושווה לו. דואל שערכיו לא חסומים סותר את זה.">שלפרימל יש אופטימום גדול מאוד, אבל סופי</button></li>
       </ul>
     </div>
   </section>
@@ -331,5 +334,6 @@ subject to:                             subject to:
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/07-dual-multipliers.js" defer></script>
 </body>
 </html>

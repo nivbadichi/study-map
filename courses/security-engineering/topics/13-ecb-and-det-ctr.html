@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אופני הפעלה עם מפתח חד-פעמי (ECB, CTR)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="13-ecb-and-det-ctr">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: צופן בלוקים מצפין רק בלוק אחד</h2>
+    <p>
+      <span class="term" data-term="block-cipher">צופן בלוקים</span> (<span dir="ltr">Block cipher</span>) יודע לעשות דבר אחד:
+      לקחת בלוק אחד בגודל קבוע, למשל 128 ביט ב-<span class="term" data-term="aes" dir="ltr">AES</span>, ולהחזיר בלוק מוצפן באותו גודל.
+      אבל הודעה אמיתית, מייל או קובץ, ארוכה בהרבה מבלוק אחד.
+    </p>
+    <p>
+      לכן צריך כלל שאומר איך מפעילים את הצופן על הודעה ארוכה. הכלל הזה נקרא
+      <span class="term" data-term="mode-of-operation">אופן הפעלה</span> (<span dir="ltr">Mode of operation</span>).
+      ההרצאה מחלקת את אופני ההפעלה לשני מקרים:
+    </p>
+    <ul>
+      <li><strong>מפתח חד-פעמי</strong> (<span dir="ltr">one time key</span>): כל מפתח מצפין הודעה אחת בלבד. הדוגמה בשקף: מייל מוצפן, עם מפתח חדש לכל הודעה. זה הנושא של הפרק הזה.</li>
+      <li><strong>מפתח רב-פעמי</strong> (<span dir="ltr">many-time key</span>): אותו מפתח מצפין הרבה הודעות. זה הנושא של <a href="14-cbc-and-beast.html">הפרק הבא</a>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>אופן הפעלה הוא הדרך להצפין הודעה ארוכה בעזרת צופן שיודע להצפין רק בלוק אחד. בפרק הזה כל מפתח משמש להודעה אחת בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ECB: כל בלוק מוצפן לבד</h2>
+    <p>
+      הדרך הפשוטה ביותר היא <span class="term" data-term="ecb">ECB</span> (<span dir="ltr">Electronic Code Book</span>):
+      מחלקים את הטקסט הגלוי (<span dir="ltr">PT</span>) לבלוקים, ומצפינים כל בלוק בנפרד באותו מפתח.
+      כל בלוק מוצפן (<span dir="ltr">CT</span>) תלוי רק בבלוק הגלוי שמעליו.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-ecb-and-det-ctr/ecb-problem.png" alt="שקף Problem with ECB: שורת בלוקים של טקסט גלוי PT ובה m1 ו-m2, שורת בלוקים מוצפנים CT ובה c1 ו-c2, וחצים מכל בלוק גלוי לבלוק המוצפן שמתחתיו. למטה: Problem: if m1=m2 then c1=c2" loading="lazy">
+      <figcaption>ב-ECB כל בלוק גלוי הופך לבלוק מוצפן משלו · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <p>הבעיה, כמו שהשקף כותב אותה:</p>
+<pre><code>if m1 = m2  then  c1 = c2</code></pre>
+    <p>
+      למה זה רע? כי מי שרואה רק את הטקסט המוצפן עדיין לומד משהו על התוכן: הוא רואה אילו בלוקים חוזרים על עצמם, ואיפה.
+      הצפנה טובה לא אמורה לחשוף אפילו את זה.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-ECB בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים. לכן התבנית של ההודעה נשארת גלויה גם אחרי ההצפנה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 35</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ECB בתמונה</h2>
+    <p>
+      השקף הבא מראה את הבעיה בעין (באדיבות <span dir="ltr">B. Preneel</span>). משמאל יש תמונת דיוקן בשחור-לבן, "טקסט גלוי לדוגמה"
+      (<span dir="ltr">An example plaintext</span>). מימין אותה תמונה אחרי הצפנה ב-AES במצב ECB
+      (<span dir="ltr">Encrypted with AES in ECB mode</span>).
+    </p>
+    <p>
+      רוב התמונה המוצפנת נראית כמו רעש, אבל קווי המתאר של הראש עדיין מזוהים בה.
+      הסיבה היא בדיוק הכלל מהבלוק הקודם: אזורים בתמונה שבהם הפיקסלים זהים נותנים בלוקים גלויים זהים,
+      ולכן גם בלוקים מוצפנים זהים, והצורה נשמרת.
+    </p>
+    <aside class="callout callout-note">
+      <p>גם AES, צופן חזק, לא מציל את ההצפנה כשמשתמשים בו ב-ECB. החולשה היא באופן ההפעלה, לא בצופן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מצב מונה דטרמיניסטי (Deterministic CTR)</h2>
+    <p>
+      הבנייה הבטוחה שההרצאה מציעה במקום ECB היא <span class="term" data-term="ctr-mode">מצב מונה</span> (<span dir="ltr">CTR mode</span>).
+      היא בנויה מפונקציה <span class="term" data-term="prf" dir="ltr">PRF</span> בשם <span dir="ltr">F</span>, שמקבלת מפתח וקלט של n ביטים ומחזירה n ביטים:
+    </p>
+<pre><code>F : K × {0,1}ⁿ → {0,1}ⁿ      (e.g. n = 128)</code></pre>
+    <p>
+      במקום להצפין את ההודעה עצמה, מצפינים את המספרים 0, 1, 2 ... עד L, ומקבלים רצף של בלוקים.
+      את הרצף הזה מחברים ב-<span dir="ltr">XOR</span> עם בלוקי ההודעה:
+    </p>
+<pre><code>E_DETCTR(k, m):
+
+  m[0]     m[1]     ...   m[L]
+⊕ F(k,0)   F(k,1)   ...   F(k,L)
+-----------------------------------
+  c[0]     c[1]     ...   c[L]</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/13-ecb-and-det-ctr/det-ctr.png" alt="שקף Secure Construction (CTR mode): Deterministic counter mode from a PRF F. שורת בלוקים m[0], m[1] עד m[L], מתחתיה XOR עם F(k,0), F(k,1) עד F(k,L), והתוצאה c[0], c[1] עד c[L]. בכתב יד: F מ-K כפול {0,1}^n אל {0,1}^n, למשל n=128. למטה: Stream cipher built from a PRF (e.g. AES, 3DES)" loading="lazy">
+      <figcaption>מצב מונה דטרמיניסטי: XOR של ההודעה עם הצפנת המונה · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 37</figcaption>
+    </figure>
+    <p>
+      השקף מסכם: זהו <span class="term" data-term="stream-cipher">צופן זרם</span> (<span dir="ltr">Stream cipher</span>) שנבנה מ-PRF, למשל AES או 3DES.
+      הבלוקים <span dir="ltr">F(k,0), F(k,1), ...</span> הם זרם המפתח, בדיוק כמו בצופני הזרם מהיחידה הקודמת.
+    </p>
+    <p>
+      למה זה פותר את הבעיה של ECB? כי כל בלוק של ההודעה מקבל ערך אחר של המונה. גם אם <span dir="ltr">m[1] = m[3]</span>,
+      הם עוברים XOR עם <span dir="ltr">F(k,1)</span> ועם <span dir="ltr">F(k,3)</span>, שהם בלוקים שונים, ולכן התוצאות שונות.
+    </p>
+    <aside class="callout callout-note">
+      <p>המצגת משתמשת במונח PRF בלי להגדיר אותו. מה שצריך מהשקף: F מקבלת מפתח וקלט של n ביטים, מחזירה n ביטים, ו-AES ו-3DES הם הדוגמאות שלה.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        "דטרמיניסטי" פירושו שהמונה תמיד מתחיל מ-0. לכן אותו מפתח נותן תמיד את אותו זרם מפתח.
+        זה בסדר רק כי בחלק הזה כל מפתח מצפין הודעה אחת. אם מצפינים שתי הודעות באותו מפתח, אותו זרם משמש פעמיים, וזו בדיוק
+        הבעיה של שימוש חוזר בזרם מפתח שראינו בצופני זרם. בשביל מפתח רב-פעמי צריך IV או <span dir="ltr">nonce</span>, כמו ב<a href="15-nonce-cbc-ctr-gcm.html">מצב מונה עם IV אקראי</a>.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מצב מונה הופך צופן בלוקים לצופן זרם: <span dir="ltr">c[i] = m[i] ⊕ F(k, i)</span>. כל בלוק מקבל ערך מונה אחר, ולכן בלוקים גלויים זהים לא נותנים בלוקים מוצפנים זהים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        PRF הוא קיצור של <span dir="ltr">Pseudo Random Function</span>, פונקציה פסאודו-אקראית: פונקציה עם מפתח שמי שלא יודע את המפתח
+        לא יכול להבחין בינה לבין פונקציה אקראית לגמרי. זו הסיבה שהפלט <span dir="ltr">F(k,0), F(k,1), ...</span> נראה כמו זרם אקראי.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 37</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ECB מול CTR, ומה שואלים במבחן</h2>
+    <table>
+      <thead><tr><th></th><th>ECB</th><th>מצב מונה דטרמיניסטי</th></tr></thead>
+      <tbody>
+        <tr><td>מה מוצפן</td><td>כל בלוק של ההודעה, לבד</td><td>המונה <span dir="ltr">0, 1, ..., L</span>; ההודעה רק עוברת XOR</td></tr>
+        <tr><td>הנוסחה</td><td dir="ltr">c[i] = E(k, m[i])</td><td dir="ltr">c[i] = m[i] ⊕ F(k, i)</td></tr>
+        <tr><td>בלוקים גלויים זהים</td><td>נותנים בלוקים מוצפנים זהים</td><td>נותנים בלוקים מוצפנים שונים</td></tr>
+        <tr><td>סוג הצופן שמתקבל</td><td>צופן בלוקים</td><td>צופן זרם שנבנה מ-PRF</td></tr>
+        <tr><td>שקף</td><td>עמ׳ 35–36</td><td>עמ׳ 37</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>
+        המושג "<span dir="ltr">CTR mode</span>" נשאל בחלק המושגים של מבחן התרגול מועד ב 2024. בשאלה 1 באותו מבחן מבקשים להסביר איך משרשרים צופני בלוקים (אופני הפעלה),
+        ובפתרון המצורף "שימוש ב-<span dir="ltr">ECB mode</span>" מופיע ברשימת החולשות.
+        גם רשימת שאלות התרגול מונה את המושג "<span dir="ltr">ECB.CBC.CTR</span>".
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>במבחן: ECB חלש כי <span dir="ltr">m1 = m2 ⇒ c1 = c2</span>; מצב מונה מצפין מונה רץ ועושה XOR עם ההודעה, ולכן הוא צופן זרם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 35–37</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">טופס מוצפן ב-<span dir="ltr">ECB</span> בנוי מארבעה בלוקים: שם, ואחריו שלוש תשובות ״כן״ או ״לא״, כל תשובה בבלוק משלה. תוקף רואה שהבלוק המוצפן השני זהה לרביעי ושונה מהשלישי. מה הוא יודע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא לא מפענח, אבל התבנית נשארת גלויה: בלוקים מוצפנים זהים מעידים על בלוקים גלויים זהים. כשיש רק שתי תשובות אפשריות, זה כבר הרבה מידע.">כלום, כי בלי המפתח אין לו גישה לתוכן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-ECB בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים. יש רק שתי תשובות אפשריות, ולכן הבלוק השונה הוא בהכרח התשובה האחרת. איזו מהן ״כן״ הוא לא יודע בלי מידע נוסף.">שהתשובה הראשונה והשלישית זהות, והשנייה שונה מהן, אבל לא מה כל אחת</button></li>
+        <li><button data-feedback="הוא יודע מה זהה למה, לא את הערכים עצמם. בלי עוד מידע הוא לא יודע אם הזוג הזהה הוא ״כן״ או ״לא״.">את כל שלוש התשובות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מצפינים את תמונת הדיוקן ב-<span dir="ltr">ECB</span> שוב, הפעם עם מפתח ארוך יותר. האם קווי המתאר ייעלמו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אורך המפתח קובע כמה קשה לנחש את המפתח, לא אם בלוקים זהים מוצפנים באופן זהה. בכל מפתח, אותו בלוק נותן אותו בלוק מוצפן.">כן: מפתח ארוך יותר הופך את הפלט לאקראי לגמרי</button></li>
+        <li><button data-feedback="גודל התמונה לא משנה. כל אזור של פיקסלים זהים, בכל תמונה, ייתן בלוקים מוצפנים זהים ב-ECB.">כן, אבל רק אם התמונה קטנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החולשה היא באופן ההפעלה, לא בצופן או במפתח. אותו בלוק עם אותו מפתח נותן תמיד אותו פלט, וב-ECB זה מספיק כדי לשמר את הצורה.">לא: כל עוד כל בלוק מוצפן לבד באותו מפתח, אזורים זהים ייתנו שוב בלוקים מוצפנים זהים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הודעה מוצפנת במצב מונה דטרמיניסטי. התוקף יודע שהבלוק הראשון, <span dir="ltr">m[0]</span>, הוא כותרת קבועה, ורואה את <span dir="ltr">c[0]</span>. מה זה נותן לו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. c[0] ⊕ m[0] = F(k,0). אבל כל בלוק אחר עובר XOR עם ערך אחר, F(k,1), F(k,2) וכן הלאה, ואותם הוא לא יודע. ובחלק הזה המפתח מצפין הודעה אחת בלבד, אז F(k,0) לא ישמש שוב.">את F(k,0) בלבד, שלא עוזר לפענח את שאר הבלוקים</button></li>
+        <li><button data-feedback="הזרם אכן נגזר מאותו k, אבל כל בלוק שלו הוא F על מונה אחר. מ-F(k,0) אי אפשר לחשב את F(k,1) בלי המפתח.">את כל ההודעה, כי כל הזרם נגזר מאותו מפתח</button></li>
+        <li><button data-feedback="הוא מקבל פלט של F, לא את k. F היא צופן כמו AES, ופלט שלה לא מסגיר את המפתח.">את המפתח k</button></li>
+        <li><button data-feedback="הוא כן מקבל משהו: c[0] ⊕ m[0] = F(k,0). זה פשוט לא עוזר לו עם שאר הבלוקים.">כלום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בטעות, אותו מפתח הצפין שתי הודעות שונות, <span dir="ltr">m</span> ו-<span dir="ltr">m′</span>, במצב מונה דטרמיניסטי. התוקף מחשב <span dir="ltr">c[0] ⊕ c′[0]</span>. מה הוא מקבל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="F(k,0) נמצא בשני המוצפנים, ולכן דווקא הוא מתבטל ב-XOR. מה שנשאר הוא m[0] ⊕ m′[0].">F(k,0)</button></li>
+        <li><button data-feedback="אפס היה יוצא רק אילו גם ההודעות היו זהות. המפתח הזהה גורם לזרם להתבטל, לא להודעות.">אפס, כי המפתח זהה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שתי ההודעות מתחילות מאותו מונה 0, אז c[0] = m[0] ⊕ F(k,0) ו-c′[0] = m′[0] ⊕ F(k,0). ב-XOR ביניהם F(k,0) מתבטל ונשאר הקשר בין ההודעות, כמו בשימוש חוזר בזרם מפתח בצופני זרם.">m[0] ⊕ m′[0]</button></li>
+        <li><button data-feedback="הערכים אמנם נראים אקראיים, אבל אותו ערך מופיע בשני המוצפנים ומתבטל. לכן בחלק הזה כל מפתח מצפין הודעה אחת בלבד.">שום דבר שימושי, כי הערכים של F נראים אקראיים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה בפענוח של מצב מונה לא צריך את הכיוון ההפוך של <span dir="ltr">F</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם אילו F הייתה הפיכה, הפענוח לא משתמש בהופכי שלה. ההודעה לא עוברת דרך F בכלל; היא רק עוברת XOR.">כי F הפיכה, ולכן הכיוון ההפוך מחושב מעצמו</button></li>
+        <li><button data-feedback="ב-ECB ההודעה עצמה נכנסת לצופן, ולכן צריך את ההופכי שלו. במצב מונה הצופן מצפין רק את המונה, וה-XOR מבוטל ב-XOR נוסף.">צריך אותו: בכל בלוק מפענחים עם F הפוכה, כמו ב-ECB</button></li>
+        <li><button data-correct="true" data-feedback="נכון. c[i] = m[i] ⊕ F(k,i), ולכן m[i] = c[i] ⊕ F(k,i). F רצה רק קדימה, על מספרי המונה, שהמפענח יודע בעצמו. ההודעה אף פעם לא נכנסת ל-F.">כי המפענח מחשב שוב את F(k,i) קדימה ועושה XOR עם c[i]</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציית מייל מייצרת מפתח חדש לכל הודעה. המפתחת מתלבטת בין <span dir="ltr">ECB</span> לבין מצב מונה דטרמיניסטי. מה כדאי לה לבחור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מפתח חד-פעמי מונע קשר בין הודעות שונות, אבל ECB חושף תבניות בתוך ההודעה עצמה: שני בלוקים זהים באותו מייל נראים זהים גם אחרי ההצפנה.">ECB מספיק, כי המפתח ממילא משמש פעם אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החולשה של ECB היא בתוך הודעה אחת, ומפתח חדש לכל הודעה לא משנה אותה. במצב מונה כל בלוק מקבל ערך מונה אחר, והמפתח החד-פעמי דואג שהזרם לא ישמש פעמיים.">מצב מונה: מפתח חד-פעמי מתאים לו, והוא מסתיר גם בלוקים שחוזרים בתוך ההודעה</button></li>
+        <li><button data-feedback="מונה שמתחיל מ-0 מסוכן רק כשאותו מפתח מצפין כמה הודעות. כאן כל הודעה מקבלת מפתח חדש, וזה בדיוק המקרה שבו מצב מונה דטרמיניסטי בטוח.">שניהם בעייתיים, כי המונה תמיד מתחיל מ-0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מחליף את הסדר של שני בלוקים מוצפנים, <span dir="ltr">c<sub>1</sub></span> ו-<span dir="ltr">c<sub>2</sub></span>, בהודעה שהוצפנה ב-<span dir="ltr">ECB</span>. מה יקבל המפענח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זבל היה יוצא אילו כל בלוק היה תלוי במיקום שלו או בבלוק הקודם. ב-ECB אין תלות כזו: כל בלוק מוצפן מתפענח לאותו בלוק גלוי בכל מקום.">שני בלוקים של זבל</button></li>
+        <li><button data-feedback="ההצפנה ב-ECB לא מכילה שום מידע על הסדר, ולכן למפענח אין דרך לגלות את ההחלפה.">שגיאה בפענוח, כי הסדר השתנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-ECB כל בלוק מוצפן תלוי רק בבלוק הגלוי שלו, ולכן גם מתפענח לבד. סדר הבלוקים לא נכנס להצפנה, ושום דבר לא מגלה שהוא השתנה.">את m<sub>2</sub> ואחריו m<sub>1</sub>: כל בלוק מתפענח לבד, וההחלפה עוברת בשקט</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

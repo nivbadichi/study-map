@@ -257,75 +257,81 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">איזה מהבאים <strong>אינו</strong> אחד מארבעת התנאים של מדד מרחק בשקף?</p>
+      <p class="quiz-q">על מספרים ממשיים מגדירים <span dir="ltr">d(x, y) = (x − y)<sup>2</sup></span>. האם זה מדד מרחק, ואם לא, איזה תנאי נכשל?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה תנאי הסימטריה, והוא ברשימה."><span dir="ltr">d(x, y) = d(y, x)</span></button></li>
-        <li><button data-feedback="זה אי-שוויון המשולש, התנאי הרביעי."><span dir="ltr">d(x, z) ≤ d(x, y) + d(y, z)</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. אין תנאי כזה. מרחק יכול להיות גדול מ-1, למשל מרחק אוקלידי או מרחק עריכה."><span dir="ltr">d(x, y) ≤ 1</span></button></li>
-        <li><button data-feedback="זה התנאי הראשון: מרחק אינו שלילי."><span dir="ltr">d(x, y) ≥ 0</span></button></li>
+        <li><button data-feedback="לא. (x − y)² = (y − x)², אז הסימטריה מתקיימת. התנאי שנכשל הוא אי-שוויון המשולש.">לא: הסימטריה נכשלת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ריבוע אינו שלילי, הוא 0 רק כש-x = y, והוא סימטרי. אבל d(0, 2) = 4 גדול מ-d(0, 1) + d(1, 2) = 1 + 1 = 2: עקיפה דרך 1 &quot;מקצרת&quot;, ואי-שוויון המשולש נכשל.">לא: אי-שוויון המשולש נכשל, למשל עם הנקודות 0, 1, 2</button></li>
+        <li><button data-feedback="לא. ריבוע של מספר ממשי אף פעם לא שלילי, אז d ≥ 0 מתקיים. הבעיה היא באי-שוויון המשולש.">לא: הוא יכול להיות שלילי</button></li>
+        <li><button data-feedback="שלושה תנאים מתקיימים, אבל לא כולם: d(0, 2) = 4 ואילו d(0, 1) + d(1, 2) = 2, אז אי-שוויון המשולש נכשל.">כן, כל ארבעת התנאים מתקיימים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה אומרת ההגדרה של משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה על זוג שהמרחק שלו בין <span dir="ltr">d<sub>1</sub></span> ל-<span dir="ltr">d<sub>2</sub></span>?</p>
+      <p class="quiz-q">עם מרחק ז׳קאר, האם משפחת Min-Hash היא (<span dir="ltr">0.2, 0.5, 0.8, 0.4</span>)-רגישה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ההבטחה 'לפחות p1' חלה רק כש-d(x,y) ≤ d1.">שההסתברות שלו לפחות <span dir="ltr">p<sub>1</sub></span></button></li>
-        <li><button data-feedback="ההבטחה 'לכל היותר p2' חלה רק כש-d(x,y) ≥ d2.">שההסתברות שלו לכל היותר <span dir="ltr">p<sub>2</sub></span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. ההגדרה מדברת רק על d ≤ d1 ועל d ≥ d2. באמצע אין שום הבטחה.">שום דבר</button></li>
+        <li><button data-feedback="רק החלק הראשון מתקיים. זוג במרחק בדיוק 0.5 מתנגש בהסתברות 1 − 0.5 = 0.5, וזה יותר מ-0.4.">כן, שני התנאים מתקיימים</button></li>
+        <li><button data-feedback="לא. במרחק עד 0.2, ההסתברות 1 − d היא לפחות 0.8, אז התנאי הזה מתקיים. הבעיה בצד הרחוק.">לא: לזוגות קרובים ההסתברות קטנה מ-0.8</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ל-Min-Hash ההסתברות היא 1 − d. עבור d ≤ 0.2 היא לפחות 0.8, טוב. עבור d ≥ 0.5 היא יכולה להגיע ל-0.5, ולא לכל היותר 0.4. Min-Hash היא (0.2, 0.5, 0.8, 0.5)-רגישה.">לא: זוג במרחק 0.5 מתנגש בהסתברות 0.5, יותר מ-0.4</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נסו בעצמכם: לפי עמ׳ 7, איזו משפחה נותן Min-Hash עבור <span dir="ltr">d<sub>1</sub> = 0.25</span> ו-<span dir="ltr">d<sub>2</sub> = 0.6</span>?</p>
+      <p class="quiz-q">ממשפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 0.7, 0.3</span>)-רגישה בונים AND עם <span dir="ltr">r = 2</span> ואחריו OR עם <span dir="ltr">b = 3</span>. מה בערך <span dir="ltr">p<sub>1</sub></span> ו-<span dir="ltr">p<sub>2</sub></span> החדשים?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי הצורה (d1, d2, 1 − d1, 1 − d2): 1 − 0.25 = 0.75 ו-1 − 0.6 = 0.4.">(<span dir="ltr">0.25, 0.6, 0.75, 0.4</span>)-רגישה</button></li>
-        <li><button data-feedback="כאן ההסתברויות שוות למרחקים. אבל ב-Min-Hash ההסתברות היא 1 − d.">(<span dir="ltr">0.25, 0.6, 0.25, 0.6</span>)-רגישה</button></li>
-        <li><button data-feedback="ההסתברויות התחלפו. למרחק הקטן d1 צריכה להיות ההסתברות הגבוהה.">(<span dir="ltr">0.25, 0.6, 0.4, 0.75</span>)-רגישה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. p1: 0.7² = 0.49, ואז 1 − 0.51³ = 1 − 0.133 ≈ 0.867. p2: 0.3² = 0.09, ואז 1 − 0.91³ = 1 − 0.754 ≈ 0.246. הקרובים עלו והרחוקים ירדו.">
+          <span dir="ltr">p<sub>1</sub> ≈ 0.867</span>, <span dir="ltr">p<sub>2</sub> ≈ 0.246</span></button></li>
+        <li><button data-feedback="זה רק שלב ה-AND: 0.7² ו-0.3². אחריו בא OR עם b = 3, שמעלה את שתיהן.">
+          <span dir="ltr">p<sub>1</sub> = 0.49</span>, <span dir="ltr">p<sub>2</sub> = 0.09</span></button></li>
+        <li><button data-feedback="זה הסדר ההפוך, OR ואחריו AND: (1 − 0.3³)² ≈ 0.947 ו-(1 − 0.7³)² ≈ 0.432. כאן ה-AND קודם, אז הנוסחה היא 1 − (1 − p^r)^b.">
+          <span dir="ltr">p<sub>1</sub> ≈ 0.947</span>, <span dir="ltr">p<sub>2</sub> ≈ 0.432</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">נסו בעצמכם: מפעילים בניית AND עם <span dir="ltr">r = 2</span> על משפחה (<span dir="ltr">.2, .8, .8, .2</span>)-רגישה. מה מתקבל?</p>
+      <p class="quiz-q">סטודנט רוצה ש-<span dir="ltr">p<sub>2</sub></span> יהיה כמעט 0, ולכן מפעיל רק בניית AND עם <span dir="ltr">r</span> גדול מאוד. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי המשפט על AND: (p1)² = 0.64 ו-(p2)² = 0.04. שתיהן ירדו.">(<span dir="ltr">.2, .8, .64, .04</span>)-רגישה</button></li>
-        <li><button data-feedback="זו תוצאה של OR עם b = 2: 1 − 0.2² = 0.96 ו-1 − 0.8² = 0.36.">(<span dir="ltr">.2, .8, .96, .36</span>)-רגישה</button></li>
-        <li><button data-feedback="AND לא משנה את המרחקים d1, d2. הוא משנה רק את ההסתברויות.">(<span dir="ltr">.04, .64, .8, .2</span>)-רגישה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. AND מוריד את שתי ההסתברויות: (p1)^r שואף ל-0 בדיוק כמו (p2)^r. זוגות קרובים כמעט לא ייפלו יחד, כלומר הרבה שליליים שגויים. לכן משלבים AND עם OR.">גם <span dir="ltr">p<sub>1</sub></span> יירד לכמעט 0, וזוגות קרובים יתפספסו</button></li>
+        <li><button data-feedback="לא. AND לא נוגע ב-d1 וב-d2; הוא משנה רק את ההסתברויות. הבעיה היא ש-p1 יורד יחד עם p2.">המרחקים <span dir="ltr">d<sub>1</sub></span> ו-<span dir="ltr">d<sub>2</sub></span> יתרחקו זה מזה</button></li>
+        <li><button data-feedback="לא. AND מוריד הסתברויות, לא מעלה. הבעיה היא הפוכה: גם p1 יורד, וזוגות קרובים מתפספסים.">יהיו יותר מדי חיוביים שגויים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי השקפים, למה בניית OR לבדה היא "טובה" בצד אחד ו"רעה" בצד השני?</p>
+      <p class="quiz-q">לעקומת AND-OR מסוימת נקודת השבת היא <span dir="ltr">t = 0.5</span>. משפחה בסיסית היא (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 0.4, 0.3</span>)-רגישה. מה יקרה אם נפעיל עליה את הבנייה שוב ושוב?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה מתאר את בניית AND, שמורידה את שתי ההסתברויות.">היא מורידה את ההסתברות למרחקים גדולים (טוב) אבל גם למרחקים קטנים (רע)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 1 − (1 − p)^b גדול מ-p, ולכן שתי ההסתברויות עולות: טוב לזוגות קרובים, רע לזוגות רחוקים.">היא מעלה את ההסתברות למרחקים קטנים (טוב) אבל גם למרחקים גדולים (רע)</button></li>
-        <li><button data-feedback="לא. היא לא משנה את d1 ו-d2 בכלל, רק את p1 ו-p2.">היא מקטינה את d1 ומגדילה את d2</button></li>
+        <li><button data-feedback="לא. הבנייה מעלה רק הסתברויות שמעל t. כאן גם p1 = 0.4 מתחת ל-0.5, אז גם הוא יורד.">
+          <span dir="ltr">p<sub>1</sub></span> יעלה ל-1 ו-<span dir="ltr">p<sub>2</sub></span> יירד ל-0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מתחת ל-t הסתברויות יורדות, ושתיהן מתחת ל-0.5. הבנייה משפרת רק כשההסתברות הנמוכה קטנה מ-t והגבוהה גדולה מ-t. כאן היא תדחוף את שתיהן ל-0, וזוגות קרובים יתפספסו.">שתיהן ירדו לכיוון 0, כי שתיהן מתחת ל-<span dir="ltr">t</span></button></li>
+        <li><button data-feedback="לא. רק t עצמו נשאר במקום. כל ערך אחר זז: מעל t עולה, מתחת ל-t יורד.">שתיהן יישארו כמו שהן</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה של השקף, AND עם <span dir="ltr">r = 4</span> ואחריו OR עם <span dir="ltr">b = 4</span> הופכים את <span dir="ltr">p<sub>2</sub> = 0.2</span> ל-...</p>
+      <p class="quiz-q">בבניית AND עם <span dir="ltr">r = 3</span>, מישהו לוקח בטעות את <strong>אותה</strong> פונקציה <span dir="ltr">h</span> שלוש פעמים, <span dir="ltr">[h, h, h]</span>. מה ההסתברויות של המשפחה החדשה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.8785 הוא הערך החדש של p1, לא של p2.">0.8785</button></li>
-        <li><button data-feedback="0.0016 היא רק 0.2⁴, אחרי שלב ה-AND. שלב ה-OR מעלה אותה קצת.">0.0016</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 1 − (1 − 0.2⁴)⁴ = 1 − 0.9984⁴ ≈ 0.0064, כמו בשקף.">0.0064</button></li>
+        <li><button data-feedback="זו התוצאה כשה-h_i בלתי תלויות. כאן שלוש הבדיקות הן אותה בדיקה, אז אין הכפלה.">
+          <span dir="ltr">(p<sub>1</sub>)<sup>3</sup></span> ו-<span dir="ltr">(p<sub>2</sub>)<sup>3</sup></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. h(x) = h(y) שלוש פעמים זו אותה בדיקה; היא מתקיימת אם ורק אם h(x) = h(y) פעם אחת. ההוכחה של המשפט נשענת על כך שה-h_i בלתי תלויות; בלי זה אין הגברה.">נשארות <span dir="ltr">p<sub>1</sub></span> ו-<span dir="ltr">p<sub>2</sub></span>, כמו בלי הבנייה</button></li>
+        <li><button data-feedback="לא. AND (גם עם אותה פונקציה) לא יכול להעלות הסתברות; הוא דורש שכל הבדיקות יצליחו. עם אותה פונקציה פשוט לא משתנה כלום.">
+          <span dir="ltr">1 − (1 − p<sub>1</sub>)<sup>3</sup></span> ו-<span dir="ltr">1 − (1 − p<sub>2</sub>)<sup>3</sup></span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מהי נקודת השבת <span dir="ltr">t</span> של עקומת S מסוג AND-OR?</p>
+      <p class="quiz-q">Min-Hash היא (<span dir="ltr">0.2, 0.6, 0.8, 0.4</span>)-רגישה. מה ההסתברות שזוג קבוצות במרחק ז׳קאר 0.4 יקבל ערך Min-Hash זהה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי עמ׳ 13, t מקיים 1 − (1 − t^r)^b = t. מעליו הסתברויות עולות ומתחתיו יורדות.">הערך שמקיים <span dir="ltr">1 − (1 − t<sup>r</sup>)<sup>b</sup> = t</span></button></li>
-        <li><button data-feedback="זה t של פרק 16, הדמיון של זוג. כאן t הוא נקודת השבת של העקומה.">הדמיון של זוג מסוים</button></li>
-        <li><button data-feedback="d1 ו-d2 הם מרחקים בהגדרת המשפחה. נקודת השבת היא הסתברות שהבנייה לא משנה.">הממוצע של <span dir="ltr">d<sub>1</sub></span> ו-<span dir="ltr">d<sub>2</sub></span></button></li>
+        <li><button data-feedback="נכון שההגדרה של (d1, d2, p1, p2)-רגישה לא אומרת כלום על מרחק בין d1 ל-d2. אבל כאן מדובר ב-Min-Hash, שעליה ידוע יותר: Pr = 1 − d לכל מרחק.">אי אפשר לדעת, כי 0.4 בין <span dir="ltr">d<sub>1</sub></span> ל-<span dir="ltr">d<sub>2</sub></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגדרה הכללית לא מבטיחה כלום באמצע, אבל ל-Min-Hash יש נוסחה מדויקת לכל מרחק: Pr[h(x) = h(y)] = 1 − d = 1 − 0.4 = 0.6.">בדיוק 0.6, כי ל-Min-Hash ההסתברות היא <span dir="ltr">1 − d</span></button></li>
+        <li><button data-feedback="0.4 הוא המרחק, לא ההסתברות. ל-Min-Hash ההסתברות היא הדמיון, 1 − d = 0.6.">0.4</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי הגדרת השקף, מה נספר במרחק עריכה?</p>
+      <p class="quiz-q">אחרי AND-OR עם <span dir="ltr">r = b = 4</span> קיבלו <span dir="ltr">p<sub>1</sub> = 0.8785</span> ו-<span dir="ltr">p<sub>2</sub> = 0.0064</span>. רוצים להתקרב עוד יותר ל-1 ול-0. מה המחיר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו ההגדרה של מרחק המינג בשקף: מספר אי-ההתאמות בלבד.">רק אי-התאמות של תווים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. השקף מגדיר: המספר המינימלי של מחיקות, הכנסות ואי-התאמות של תווים שנדרש כדי להפוך את x ל-y.">מחיקות, הכנסות ואי-התאמות של תווים, במספר המינימלי</button></li>
-        <li><button data-feedback="זו ההגדרה של מרחק מנהטן (L1) לווקטורים, לא למחרוזות.">סכום ההפרשים בערך מוחלט</button></li>
+        <li><button data-feedback="לא. הבניות לא משנות את d1 ו-d2 בכלל; הן משנות רק את ההסתברויות.">צריך להרחיק את <span dir="ltr">d<sub>1</sub></span> ו-<span dir="ltr">d<sub>2</sub></span> זה מזה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל פונקציה במשפחה המוגברת מורכבת מ-r · b פונקציות בסיס (כאן 16). ככל שרוצים להתקרב יותר ל-0 ול-1, צריך עוד בניות, כלומר עוד פונקציות גיבוב לחשב.">צריך עוד פונקציות גיבוב: כל פונקציה מוגברת מורכבת מיותר פונקציות בסיס</button></li>
+        <li><button data-feedback="לא. כל עוד p1 מעל נקודת השבת ו-p2 מתחתיה, אפשר לחזור על הבנייה כמה שרוצים. המחיר הוא חישובי, לא חסם.">אי אפשר; 0.8785 ו-0.0064 הם הגבול</button></li>
       </ul>
     </div>
   </section>

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תרגום כתובות (NAT)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="37-nat">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הרבה מחשבים, כתובת אחת לעולם</h2>
+    <p>
+      בבית, במשרד או באוניברסיטה יושבים הרבה מכשירים: מחשבים ניידים, טלפונים, מדפסות. כולם רוצים לדבר עם האינטרנט,
+      אבל כלפי חוץ כולם נראים כמו כתובת אחת. מי שעושה את הקסם הזה היא קופסה שיושבת בין הרשת הפנימית לאינטרנט:
+      קופסת <span class="term" data-term="nat">תרגום כתובות</span> (<span dir="ltr">NAT, Network Address Translation</span>).
+    </p>
+    <p>
+      בשקף הפותח רואים את התמונה כולה בשלושה חלקים: מכשיר לקוח (<span dir="ltr">Client Device</span>) משמאל,
+      קופסת ה-NAT (<span dir="ltr">NAT Box</span>) עם הכתובת <span dir="ltr">132.66.200.74</span> באמצע, והאינטרנט (<span dir="ltr">The Internet</span>) מימין.
+      כל מה שיוצא מהרשת הפנימית עובר דרך הקופסה, וכל מה שנכנס חוזר דרכה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/37-nat/nat-box.png" alt="שקף NAT: מחשב נייד מסומן Client Device מחובר לקופסה מסומנת NAT Box עם הכתובת 132.66.200.74, והקופסה מחוברת לכדור הארץ המסומן The Internet; בתוך הקופסה נראות כתובות שמתחילות ב-10.192" loading="lazy">
+      <figcaption>מכשיר, קופסת NAT והאינטרנט · <span dir="ltr">n1-network.pdf</span>, עמ׳ 39</figcaption>
+    </figure>
+    <p>
+      בפרק הזה נראה שני דברים: <strong>איך</strong> הקופסה זוכרת מי שלח מה (טבלת התרגום), <strong>ולמה</strong> ההרצאה אומרת שזה גם משפר את האבטחה.
+    </p>
+    <aside class="callout callout-key">
+      <p>NAT מסתיר רשת שלמה מאחורי כתובת ציבורית אחת: האינטרנט רואה רק את הכתובת של קופסת ה-NAT, לא את המכשירים שמאחוריה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>השקפים של הפרק הזה (עמ׳ 39 עד 45) הם תמונות מתוך סרטון מונפש, בלי טקסט נוסף. כל מה שכתוב כאן מתאר את מה שרואים בתמונות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. כתובת ציבורית אחת, כתובות פרטיות רבות</h2>
+    <p>
+      השקף הבא מגדיל את הקופסה: מעליה שלט עם הכתובת <span dir="ltr">132.66.200.74</span>.
+      זו <span class="term" data-term="public-ip-address">הכתובת הציבורית</span> של הקופסה, הכתובת היחידה שהאינטרנט מכיר.
+    </p>
+    <p>
+      מאחורי הקופסה, בצד הפנימי, יושבים שלושה מחשבים עם כתובות משלהם:
+    </p>
+    <ul>
+      <li><span dir="ltr">10.192.3.1</span></li>
+      <li><span dir="ltr">10.192.3.2</span></li>
+      <li><span dir="ltr">10.192.3.3</span></li>
+    </ul>
+    <p>
+      אלה <span class="term" data-term="private-ip-address">כתובות פרטיות</span>: הן משמשות רק בתוך הרשת הפנימית.
+      שימו לב לפער: לכל מחשב בפנים יש כתובת אחרת, אבל בחוץ יש רק כתובת אחת. כשמחשב מבפנים שולח חבילה החוצה,
+      מישהו צריך להחליף את כתובת המקור שלו בכתובת הציבורית, ולזכור את ההחלפה כדי שהתשובה תגיע למחשב הנכון.
+      זה בדיוק התפקיד של קופסת ה-NAT.
+    </p>
+    <aside class="callout callout-key">
+      <p>בצד הפנימי: הרבה כתובות פרטיות (<span dir="ltr">10.192.3.x</span>). בצד החיצוני: כתובת ציבורית אחת (<span dir="ltr">132.66.200.74</span>). הקופסה מתרגמת ביניהן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 40–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. טבלת התרגום: כך הקופסה זוכרת מי שלח מה</h2>
+    <p>
+      בתוך הקופסה יש <span class="term" data-term="nat-translation-table">טבלת תרגום</span>. כל שורה בה מחברת מכשיר פנימי,
+      ה<span class="term" data-term="port">פורט</span> המקורי שלו, ופורט חדש שהקופסה נתנה לו. זו הטבלה כפי שהיא בשקף:
+    </p>
+    <table>
+      <thead><tr><th>מכשיר (<span dir="ltr">Device #</span>)</th><th>כתובת פרטית (<span dir="ltr">Private IP</span>)</th><th>פורט מקורי (<span dir="ltr">Original PORT</span>)</th><th>פורט מתורגם (<span dir="ltr">Translated PORT</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td dir="ltr">10.192.3.1</td><td dir="ltr">4545</td><td dir="ltr">1077</td></tr>
+        <tr><td>2</td><td dir="ltr">10.192.3.3</td><td dir="ltr">7283</td><td dir="ltr">8687</td></tr>
+        <tr><td>3</td><td dir="ltr">10.192.3.5</td><td dir="ltr">1178</td><td dir="ltr">1325</td></tr>
+        <tr><td>4</td><td dir="ltr">10.192.3.8</td><td dir="ltr">2746</td><td dir="ltr">7527</td></tr>
+        <tr><td>5</td><td>(ריקה)</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p>
+      מתחת לטבלה מופיעה חבילה שיוצאת מהקופסה: חלק הנתונים (<span dir="ltr">DATA</span>) ולפניו כותרת שכבה 3 (<span dir="ltr">LAYER 3 HEADER</span>):
+    </p>
+<pre><code>SOURCE IP:      132.66.200.74
+DESTINATION IP: 164.67.228.152</code></pre>
+    <p>
+      שימו לב לכתובת המקור: זו לא הכתובת הפרטית של המחשב ששלח, אלא הכתובת הציבורית של הקופסה. כך החבילה יוצאת לאינטרנט.
+    </p>
+    <p>
+      <strong>איך הטבלה עובדת, צעד אחרי צעד</strong> (ההסבר שלנו לטבלה שבשקף). ניקח את מכשיר 1:
+    </p>
+    <ol>
+      <li>המחשב <span dir="ltr">10.192.3.1</span> שולח חבילה מהפורט שלו, <span dir="ltr">4545</span>.</li>
+      <li>הקופסה מחליפה את כתובת המקור ב-<span dir="ltr">132.66.200.74</span> ואת הפורט ב-<span dir="ltr">1077</span>, ורושמת את ההחלפה בשורה 1.</li>
+      <li>בעולם החיצון החבילה נראית כאילו נשלחה מ-<span dir="ltr">132.66.200.74</span>, פורט <span dir="ltr">1077</span>.</li>
+      <li>כשתשובה חוזרת לכתובת הזו ולפורט <span dir="ltr">1077</span>, הקופסה מחפשת בטבלה, מוצאת את שורה 1, ומעבירה את התשובה ל-<span dir="ltr">10.192.3.1</span>, פורט <span dir="ltr">4545</span>.</li>
+    </ol>
+    <p>
+      למה צריך גם להחליף פורט, ולא רק כתובת? כי כל המכשירים יוצאים מאותה כתובת ציבורית. הפורט המתורגם הוא מה שמבדיל בין השיחות
+      שלהם, כך שהקופסה יודעת לאיזה מכשיר שייכת כל תשובה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/37-nat/translation-table.png" alt="טבלת התרגום בתוך קופסת ה-NAT: עמודות Device #, Private IP, Original PORT, Translated PORT; שורה 1 10.192.3.1 4545 1077, שורה 2 10.192.3.3 7283 8687, שורה 3 10.192.3.5 1178 1325, שורה 4 10.192.3.8 2746 7527, שורה 5 ריקה; מתחתיה חבילה DATA עם LAYER 3 HEADER, SOURCE IP 132.66.200.74 ו-DESTINATION IP 164.67.228.152" loading="lazy">
+      <figcaption>טבלת התרגום וכותרת החבילה היוצאת · <span dir="ltr">n1-network.pdf</span>, עמ׳ 42</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>מספר המכשיר בטבלה הוא מספר שורה, לא סוף הכתובת: מכשיר 2 הוא <span dir="ltr">10.192.3.3</span>, ומכשיר 3 הוא <span dir="ltr">10.192.3.5</span>. ברקע של השקף הזה מופיעים חמישה מחשבים (<span dir="ltr">.1, .2, .3, .5, .8</span>), ול-<span dir="ltr">10.192.3.2</span> אין שורה בטבלה.</p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="37-nat-table"></div>
+      <figcaption>שלחו חבילה מכל מחשב וראו את הטבלה מתמלאת ואת כתובת המקור מתחלפת בקופסה; אחר כך החזירו תשובה, ונסו חבילה שאיש לא ביקש · <span dir="ltr">n1-network.pdf</span>, עמ׳ 42–45</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>כל שורה בטבלת התרגום היא: כתובת פרטית + פורט מקורי ↔ פורט מתורגם על הכתובת הציבורית. בחבילה היוצאת כתובת המקור היא תמיד הכתובת הציבורית של הקופסה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. תרגיל: לאן תגיע התשובה?</h2>
+    <p>
+      משתמשים בטבלה מהבלוק הקודם. מהאינטרנט מגיעות שתי חבילות אל הכתובת הציבורית <span dir="ltr">132.66.200.74</span>:
+    </p>
+    <ul>
+      <li>חבילה א׳ מגיעה לפורט <span dir="ltr">7527</span>.</li>
+      <li>חבילה ב׳ מגיעה לפורט <span dir="ltr">8687</span>.</li>
+    </ul>
+    <p><strong>נסו בעצמכם:</strong> לאיזה מכשיר פנימי, ולאיזה פורט שלו, הקופסה תעביר כל אחת מהן?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> מחפשים את הפורט שהגיע בעמודה "פורט מתורגם", ולוקחים מאותה שורה את הכתובת הפרטית ואת הפורט המקורי.</div>
+        <div class="reveal-step"><strong>חבילה א׳:</strong> <span dir="ltr">7527</span> נמצא בשורה 4. היא עוברת ל-<span dir="ltr">10.192.3.8</span>, פורט <span dir="ltr">2746</span>.</div>
+        <div class="reveal-step"><strong>חבילה ב׳:</strong> <span dir="ltr">8687</span> נמצא בשורה 2. היא עוברת ל-<span dir="ltr">10.192.3.3</span>, פורט <span dir="ltr">7283</span>. שימו לב: זה "מכשיר 2" אבל הכתובת שלו מסתיימת ב-<span dir="ltr">.3</span>.</div>
+        <div class="reveal-step"><strong>מה לקחת מכאן:</strong> בחוץ רואים רק <span dir="ltr">132.66.200.74</span> ופורט. רק הקופסה, בעזרת הטבלה שלה, יודעת איזה מכשיר עומד מאחורי כל פורט.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. למה NAT משפר את האבטחה</h2>
+    <p>
+      שלושת השקפים האחרונים של הנושא עוברים מ"איך זה עובד" ל"מה זה נותן לאבטחה". הכותרת של הראשון אומרת זאת במפורש:
+    </p>
+    <p dir="ltr">NAT IMPROVES THE SECURITY OF THE NETWORKS HIDING BEHIND IT</p>
+    <p>
+      כלומר: NAT משפר את האבטחה של הרשתות שמסתתרות מאחוריו. המילה החשובה כאן היא "מסתתרות".
+    </p>
+    <p>
+      בשקף הבא מופיעה <span class="term" data-term="attacker">התוקפת</span>, <span dir="ltr">MALORY</span>, בצד של האינטרנט.
+      שלושה מחשבים מחוברים לקופסת ה-NAT מבפנים, והקו של <span dir="ltr">Malory</span> נעצר בקופסה בתמרור "אין כניסה" אדום.
+      ובשקף שאחריו הכותרת:
+    </p>
+    <p dir="ltr">IT IS DIFFICULT TO TARGET A PARTICULAR DEVICE BEHIND THE NAT BOX</p>
+    <p>
+      כלומר: קשה לכוון התקפה אל מכשיר מסוים שמאחורי קופסת ה-NAT. בתמונה המחשבים הפנימיים מוצללים, ו-<span dir="ltr">Malory</span> רואה רק את הקופסה ואת החבילה שיוצאת ממנה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/37-nat/hard-to-target.png" alt="שקף IT IS DIFFICULT TO TARGET A PARTICULAR DEVICE BEHIND THE NAT BOX: שלושה מחשבים מוצללים בצד שמאל מחוברים לקופסה NAT Box, בתוכה חבילה DATA, ומימין התוקפת MALORY מחוברת לקופסה מבחוץ" loading="lazy">
+      <figcaption>מבחוץ רואים רק את הקופסה, לא את המכשירים · <span dir="ltr">n1-network.pdf</span>, עמ׳ 45</figcaption>
+    </figure>
+    <p><strong>למה זה כך?</strong> שתי סיבות שיוצאות ישר ממה שראינו בבלוקים 2 ו-3:</p>
+    <ul>
+      <li><strong>הכתובות הפנימיות לא נראות.</strong> כל חבילה שיוצאת נושאת את <span dir="ltr">132.66.200.74</span> ככתובת מקור. <span dir="ltr">Malory</span> לא יודעת שיש בפנים <span dir="ltr">10.192.3.1</span> או <span dir="ltr">10.192.3.8</span>, וגם לא כמה מכשירים יש.</li>
+      <li><strong>אין לאן לשלוח חבילה שלא ביקשו.</strong> הקופסה מעבירה פנימה חבילה לפי שורה בטבלת התרגום. חבילה שמגיעה מבחוץ ואין לה שורה, אין לה מכשיר יעד, וזה מה שהתמרור בשקף מראה.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>NAT משפר את האבטחה כי הוא מסתיר את הרשת: מבחוץ רואים כתובת אחת בלבד, ולכן קשה לכוון התקפה אל מכשיר מסוים שמאחורי הקופסה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המושג NAT נשאל בחלק המושגים של מבחן התרגול מועד ב 2024, ומופיע גם ברשימת המושגים של שאלות התרגול. בתשובה שבקובץ המבחן NAT מתואר כתרגום מכתובת פרטית לציבורית ש"משמש כחומת אש" (<span dir="ltr">serves as a firewall</span>). השקפים עצמם אומרים בזהירות רבה יותר שהוא "משפר את האבטחה" ומקשה לכוון למכשיר מסוים. בתשובה כדאי לכתוב את שני החלקים: מה NAT עושה (תרגום כתובות ופורטים) ולמה זה מגן (הסתרת הרשת הפנימית).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 43–45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. איפה NAT עומד ביחס לשאר ההרצאה</h2>
+    <p>
+      בהרצאה, NAT מגיע אחרי שורה של התקפות שבהן התוקף פונה ישירות אל קורבן ברשת: זיוף כתובות IP, מתקפות מניעת שירות,
+      והרעלת DHCP, BGP ו-DNS. NAT, לעומתן, לא מוצג כהתקפה אלא כמשהו שעוזר למגן. מיד אחריו ההרצאה עוברת
+      לשכבת TCP: <a href="38-tcp-attacks.html">סריקת פורטים, הצפת SYN וחטיפת חיבור</a>.
+    </p>
+    <aside class="callout callout-note">
+      <p>NAT מופיע גם ברשימת תרגיל הבית של ההרצאה (עמ׳ 66). את המשימה המלאה תמצאו <a href="39-nation-state-cases.html">בסוף הפרק על המקרים האמיתיים</a>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 21, 39, 46, 66</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בקופסת NAT אחרת יש שתי שורות: <span dir="ltr">10.0.0.4</span> עם פורט מקורי <span dir="ltr">5000</span> ופורט מתורגם <span dir="ltr">2001</span>, ו-<span dir="ltr">10.0.0.7</span> עם פורט מקורי <span dir="ltr">5000</span> ופורט מתורגם <span dir="ltr">2002</span>. תשובה מגיעה לכתובת הציבורית בפורט <span dir="ltr">2002</span>. לאן היא עוברת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו השורה הראשונה עם פורט מקורי 5000, אבל מחפשים לפי הפורט המתורגם, 2002, והוא בשורה השנייה.">ל-<span dir="ltr">10.0.0.4</span>, פורט <span dir="ltr">5000</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. מחפשים את 2002 בעמודת הפורט המתורגם, ולוקחים מאותה שורה את הכתובת הפרטית ואת הפורט המקורי.">ל-<span dir="ltr">10.0.0.7</span>, פורט <span dir="ltr">5000</span></button></li>
+        <li><button data-feedback="בדיוק בשביל זה הקופסה נותנת פורט מתורגם שונה לכל שורה. העובדה ששני המחשבים יצאו מאותו פורט מקורי לא משנה, כי מבחוץ רואים רק 2001 ו-2002.">אי אפשר לדעת, כי לשני המחשבים אותו פורט מקורי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קופסת NAT זולה מחליפה רק את כתובת המקור בכתובת הציבורית, ומשאירה את הפורט כמו שהוא. שני מחשבים בפנים פונים מאותו פורט מקורי, <span dir="ltr">5000</span>, לאותו שרת. מה ישתבש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השרת לא מסרב לבקשות שמגיעות מאותה כתובת. הבעיה מתחילה כשהתשובות חוזרות לקופסה.">השרת יסרב לענות, כי יראה שתי בקשות מאותה כתובת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל המכשירים יוצאים מאותה כתובת, והפורט המתורגם הוא מה שמבדיל בין השיחות שלהם. בלי לתרגם פורט, שתי השיחות נראות מבחוץ בדיוק אותו דבר.">כשהתשובות יחזרו לכתובת הציבורית בפורט 5000, הקופסה לא תדע לאיזה מחשב לשלוח כל אחת</button></li>
+        <li><button data-feedback="הכתובות הפרטיות לא יוצאות החוצה. התשובה מגיעה לכתובת הציבורית, ושם רק הפורט יכול להבדיל בין המחשבים.">שום דבר, כי לכל מחשב יש כתובת פרטית אחרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שלושה סטודנטים מאחורי קופסת ה-NAT שבשקפים נכנסים לאותו אתר. מה יופיע ביומן של האתר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכתובות הפרטיות לא יוצאות מהרשת. הקופסה מחליפה אותן לפני שהחבילה יוצאת.">שלוש כתובות פרטיות שונות מהצורה <span dir="ltr">10.192.3.x</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכל חבילה שיוצאת כתובת המקור היא הכתובת הציבורית של הקופסה. רק הפורט המתורגם שונה, ומבחוץ אי אפשר לדעת איזה מכשיר עומד מאחורי כל פורט.">שלוש פעמים <span dir="ltr">132.66.200.74</span>, עם פורטים שונים</button></li>
+        <li><button data-feedback="הקופסה לא מאחדת בקשות. כל שיחה מקבלת שורה ופורט משלה, ויוצאת בנפרד.">כניסה אחת בלבד, כי הקופסה מאחדת את הבקשות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מחשב בפנים נכנס בעצמו לאתר זדוני, והאתר שולח לו בתשובה קובץ מזיק. האם ה-NAT עוצר את הקובץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. NAT מקשה לפנות מבחוץ אל מכשיר שלא ביקש כלום. כשהמכשיר עצמו פנה החוצה, התשובה חוזרת דרך השורה שנוצרה בטבלה, יהיה בה מה שיהיה.">לא: התשובה מגיעה לפורט שיש לו שורה בטבלה, והקופסה מעבירה אותה כרגיל</button></li>
+        <li><button data-feedback="ה-NAT עוצר חבילה שאין לה שורה בטבלה. לתשובה הזו יש שורה, כי המחשב שבפנים פתח את השיחה.">כן, כי ה-NAT חוסם כל חבילה שמגיעה מבחוץ</button></li>
+        <li><button data-feedback="האתר לא צריך לדעת את הכתובת הפרטית. הוא עונה לכתובת הציבורית ולפורט המתורגם, והקופסה כבר יודעת לאן להעביר.">כן, כי האתר לא רואה את הכתובת הפרטית של המחשב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט מפעיל על <span dir="ltr">10.192.3.2</span> שרת משחק, ורוצה שחברים מבחוץ יתחברו אליו. למה הם לא מצליחים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לכל מחשב בפנים יש כתובת פרטית משלו. הבעיה היא שהחברים בכלל לא יכולים לפנות אליה.">כי הכתובת <span dir="ltr">10.192.3.2</span> תפוסה בידי מחשב אחר</button></li>
+        <li><button data-feedback="כל שירות משתמש בפורט. השאלה היא אם יש לקופסה שורה שמחברת פורט ציבורי למחשב שלו.">כי לשרתי משחק אין פורט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו אותה תכונה שמגינה על הרשת: מבחוץ רואים רק את הכתובת הציבורית, וחבילה שלא שייכת לשיחה שנפתחה מבפנים מגיעה לפורט בלי שורה ונעצרת בקופסה.">כי פנייה מבחוץ, שלא נפתחה מבפנים, מגיעה לפורט בלי שורה בטבלה ואין לה מכשיר יעד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">התוקפת <span dir="ltr">Malory</span> שולחת דרך האינטרנט חבילה שממוענת ישירות ל-<span dir="ltr">10.192.3.8</span>. מה סביר שיקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו כתובת פרטית: היא משמשת רק בתוך הרשת הפנימית. מבחוץ האינטרנט מכיר רק את הכתובת הציבורית של הקופסה.">היא תגיע ישר למחשב, כי זו הכתובת שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ולכן קשה לכוון למכשיר מסוים מאחורי הקופסה: אין לו כתובת שאפשר לשלוח אליה מבחוץ, ו-Malory אפילו לא יודעת שהוא קיים.">היא לא תגיע אליו, כי כתובות פרטיות משמשות רק בתוך הרשת הפנימית</button></li>
+        <li><button data-feedback="הקופסה מתרגמת לפי הפורט חבילות שמגיעות לכתובת הציבורית שלה. החבילה הזו בכלל לא ממוענת לכתובת הציבורית.">הקופסה תתרגם אותה לפורט <span dir="ltr">2746</span> ותעביר אותה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי הטבלה בשקף, המחשב <span dir="ltr">10.192.3.3</span> יצא מפורט <span dir="ltr">7283</span>. <span dir="ltr">Malory</span> שולחת חבילה לכתובת הציבורית, לפורט <span dir="ltr">7283</span>. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקופסה מחפשת את הפורט שהגיע בעמודת הפורט המתורגם, לא בעמודת הפורט המקורי. הפורט המתורגם של שורה 2 הוא 8687.">היא תגיע ל-<span dir="ltr">10.192.3.3</span>, פורט <span dir="ltr">7283</span></button></li>
+        <li><button data-feedback="זה מערבב את שני הכיוונים: 8687 הוא הפורט שהעולם רואה, ובפנים הקופסה מעבירה לפורט המקורי. וחוץ מזה החבילה הגיעה ל-7283, לא ל-8687.">היא תגיע ל-<span dir="ltr">10.192.3.3</span>, פורט <span dir="ltr">8687</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. מבחוץ השיחה של המחשב הזה נראית כמו הכתובת הציבורית ופורט 8687. הפורט המקורי 7283 קיים רק בצד הפנימי, ואין שורה שהפורט המתורגם שלה הוא 7283.">אין שורה שהפורט המתורגם שלה <span dir="ltr">7283</span>, ולכן היא נעצרת בקופסה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/37-nat-table.js" defer></script>
+</body>
+</html>

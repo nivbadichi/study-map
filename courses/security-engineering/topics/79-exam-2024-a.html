@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול 2024, מועד א׳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="79-exam-2024-a">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. איך בנוי מבחן התרגול, ואיך לעבוד עם הדף</h2>
+    <p>
+      זה מבחן תרגול מלא של הקורס, מועד א׳ 2024. הוא בנוי כמו כל מבחני התרגול שקיבלנו: שלוש שעות, חומר סגור, מותר מחשבון, ועונים במחברות בחינה.
+      כדאי לפתור אותו כמו במבחן אמיתי: קודם לבד, על דף, ורק אחר כך לפתוח את התשובה.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th><th>ניקוד</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>עונים על 3 מתוך 4 השאלות</td><td>20 נקודות לכל שאלה</td></tr>
+        <tr><td>חלק ב׳: מושגים</td><td>בוחרים 4 מתוך 6 מושגים, ומסבירים לאיזה נושא כל אחד שייך, מה פשרו ומה הקשר שלו לאבטחת מידע</td><td>10 נקודות לכל מושג</td></tr>
+      </tbody>
+    </table>
+    <p>ארבע השאלות של חלק א׳, והפרקים באתר שמלמדים כל אחת:</p>
+    <table>
+      <thead><tr><th>שאלה</th><th>הנושא</th><th>איפה לומדים</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>קוד אסמבלי של שרת: כתובת החזרה, המחסנית אחרי קריאה, ודריסת כתובת החזרה</td><td><a href="61-stack-frames-x86.html">המחסנית וקריאה לפונקציה</a>, <a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a></td></tr>
+        <tr><td>2</td><td>VPN מול רשת אנונימית, הקמת מעגל Tor, ושירות נסתר</td><td><a href="56-vpn-tunneling.html">VPN ומנהור</a>, <a href="54-tor-onion-routing.html">ניתוב בצל ו-Tor</a>, <a href="55-tor-hidden-services.html">שירותים נסתרים</a></td></tr>
+        <tr><td>3</td><td>התחברות לשרת: אילו חבילות עוברות, באיזה סדר, ואיך תוקפים כל פרוטוקול</td><td><a href="33-network-attack-landscape.html">מפת התקיפות ברשת</a> והפרקים שאחריו</td></tr>
+        <tr><td>4</td><td>חישוב ביד של דיפי-הלמן ושל מפתח פרטי ב-RSA</td><td><a href="19-diffie-hellman.html">דיפי-הלמן</a>, <a href="20-rsa-encryption.html">הצפנת RSA</a></td></tr>
+      </tbody>
+    </table>
+    <p>
+      בקובץ המבחן יש תשובה לכל שאלה. היא מופיעה כאן מאחורי כפתור, בשם "התשובה שבקובץ". איפה שהתשובה שבקובץ שגויה או חסרה, יש לידה אזהרה,
+      ואיפה שצריך, גם "פתרון שלנו", שבנוי רק מעובדות שבשקפים.
+    </p>
+    <aside class="callout callout-key">
+      <p>מבנה המבחן: 3 מתוך 4 שאלות פתוחות (60 נקודות), ואחר כך 4 מתוך 6 מושגים (40 נקודות). בכל מושג עונים על שלוש שאלות: לאיזה נושא הוא שייך, מה הוא, ומה הקשר שלו לאבטחה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, הכותרת וההוראות</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שאלה 1: המחסנית של שרת, ודילוג על בדיקה</h2>
+    <p>הנתון בשאלה: "להלן הקוד אסמבלר של קוד השרת". זה פלט של מנפה שגיאות: הפקודות של <span dir="ltr">main</span>, ומתחתן ערכי הרגיסטרים ברגע שהתוכנית עצרה בשורה שמסומנת בחץ.</p>
+<pre><code>(lldb) b -name main
+    0x100000ec0 &lt;+0&gt;:  pushq  %rbp
+    0x100000ec1 &lt;+1&gt;:  movq   %rsp, %rbp
+    0x100000ec4 &lt;+4&gt;:  subq   $0x20, %rsp
+    0x100000ec8 &lt;+8&gt;:  movl   $0x0, -0x4(%rbp)
+    0x100000ecf &lt;+15&gt;: movl   %edi, -0x8(%rbp)
+    0x100000ed2 &lt;+18&gt;: movq   %rsi, -0x10(%rbp)
+-&gt;  0x100000ed6 &lt;+22&gt;: callq  0x100000e40     ; process_req at req.c:22
+    0x100000edb &lt;+27&gt;: andb   $0x1, %al
+    0x100000edd &lt;+29&gt;: movzbl %al, %edi
+    0x100000ee0 &lt;+32&gt;: cmpl   $0x1, %edi
+    0x100000ee3 &lt;+35&gt;: jne    0x100000eff     ; &lt;+63&gt; at req.c:40:6
+    0x100000ee9 &lt;+41&gt;: leaq   0x93(%rip), %rdi ; "you are auth”
+
+(lldb) register read
+General Purpose Registers:
+       rax = 0x0000000100000ec0  auth`main at req.c:34
+       rbx = 0x0000000000000000
+       rcx = 0x00007ffeefbffa00
+       rdx = 0x00007ffeefbff948
+       rdi = 0x0000000000000001
+       rsi = 0x00007ffeefbff938
+       rbp = 0x00007ffeefbff910
+       rsp = 0x00007ffeefbff8f0</code></pre>
+    <p>"בשאלה זו יש לענות במספרים מדויקים ולא בהסברים מילוליים":</p>
+    <ol>
+      <li>(א) בשורה <span dir="ltr">0x100000ed6</span> נקראת הפונקציה <span dir="ltr">process_req()</span> (<span dir="ltr">0x100000e40</span>). מהי <span class="term" data-term="return-address">כתובת החזרה</span> אליה תחזור הפונקציה?</li>
+      <li>(ב) לאחר הקריאה, מה יהיו הערכים ברגיסטרים <span dir="ltr">rsp</span> ו-<span dir="ltr">rbp</span>?</li>
+      <li>(ג) מה יהיה כתוב במחסנית לאחר הקריאה (רשמו ערכים מדויקים)?</li>
+      <li>(ד) החל משורה <span dir="ltr">0x100000ee0</span> יש בדיקת נכונות של ערך החזרה של הפונקציה. במקרה של הצלחה יודפס <span dir="ltr">"you are authenticated\n"</span>, ואחרת הבקשה נדחית. תכננו מתקפה שבה הפונקציה תחזור ישר לשורת ההצלחה ותדלג על הבדיקה. מה צריך לרשום ב-<span dir="ltr">user input</span> כדי לדרוס את המחסנית ולממש את ההתקפה (תשובה מספרית)?</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>הרגיסטרים כאן הם של מעבד 64 ביט: <span dir="ltr">rsp</span> ו-<span dir="ltr">rbp</span> הם מה שבשקפים (32 ביט) נקרא <span dir="ltr">ESP</span> ו-<span class="term" data-term="ebp"><span dir="ltr">EBP</span></span>. הכלים לשאלה הם אלה של <a href="61-stack-frames-x86.html">מסגרת המחסנית</a>: <span dir="ltr">CALL</span> דוחפת את כתובת הפקודה שאחריה, ואז הפונקציה דוחפת את ה-<span dir="ltr">base pointer</span> הקודם ומעתיקה את מצביע המחסנית אליו.</p>
+    </aside>
+
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף א:</strong> כתובת החזרה היא השורה הבאה, <span dir="ltr">0x100000edb</span>.</div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיפים ב–ג:</strong> "rbp יקבל את הערך של ה-rsp, ואילו rsp ירד לפי גודל המחסנית שהפונקציה צריכה", ולכן:
+<pre><code>rbp = 0x00007ffeefbff8f0
+rsp = 0x00007ffeefbff8f0 – stack_size
+Return address = 0x100000edb
+Last base pointer = 0x00007ffeefbff910
+Stack function variables</code></pre>
+        </div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף ד:</strong> צריך למלא את המחסנית כך שכתובת החזרה תשתנה ותדלג על שורת הבדיקה. שורה <span dir="ltr">0x100000ee0</span> בודקת את ערך החזרה, שורה <span dir="ltr">0x100000ee3</span> קופצת במקרה של אי-הצלחה, ושורה <span dir="ltr">0x100000ee9</span> ממשיכה להצלחה. לכן ממלאים את המחסנית בערכים:
+<pre><code>0x100000ee9
+0x00007ffeefbff910
+Stack variables</code></pre>
+          ובקובץ נוסף: "בכל התשובות לעיל, במעבד מסוג אינטל צריך לקחת בחשבון שהבתים כתובים ׳הפוך׳ מהכנסתם (<span dir="ltr">little endian</span>)".
+        </div>
+        <aside class="callout callout-warn">
+          <p>נראה שבסעיף ב יש בקובץ טעות: הערך <span dir="ltr">0x00007ffeefbff8f0</span> הוא ה-<span dir="ltr">rsp</span> של <span dir="ltr">main</span> <em>לפני</em> הקריאה. אבל לפי השקפים, לפני ש-<span dir="ltr">rbp</span> מקבל את <span dir="ltr">rsp</span> קורות שתי דחיפות: <span dir="ltr">CALL</span> דוחפת את כתובת החזרה, והפונקציה דוחפת את ה-<span dir="ltr">base pointer</span> הקודם. כל אחת מורידה את מצביע המחסנית. החישוב המלא בפתרון שלנו למטה.</p>
+        </aside>
+        <aside class="callout callout-warn">
+          <p>סעיף ד מבקש "תשובה מספרית", אבל השאלה לא מראה את הקוד של <span dir="ltr">process_req</span>, ולכן אי אפשר לדעת איפה החוצץ ובאיזה גודל המשתנים המקומיים שלה. גם בקובץ החלק הזה נשאר "<span dir="ltr">Stack variables</span>". אפשר לתת במספרים רק את שני הערכים שמעל המשתנים: מה נכתב במקום ה-<span dir="ltr">base pointer</span> השמור ומה במקום כתובת החזרה.</p>
+        </aside>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון שלנו לסעיפים ב–ד</button>
+      <div class="reveal-body" hidden>
+        <p><strong>פתרון שלנו, לא מהשקפים.</strong> הכללים מהשקפים, והמספרים מהשאלה. בשקפים (32 ביט) כל דחיפה מורידה את מצביע המחסנית ב-4 בתים; כאן הרגיסטרים בני 64 ביט, ולכן נראה שכל דחיפה מורידה 8 בתים (<span dir="ltr">0x8</span>).</p>
+        <div class="reveal-step"><strong>שלב 1, לפני הקריאה:</strong> <span dir="ltr">rsp = 0x00007ffeefbff8f0</span> ו-<span dir="ltr">rbp = 0x00007ffeefbff910</span> (מהפלט). שימו לב ש-<span dir="ltr">main</span> עצמה הקצתה <span dir="ltr">0x20</span> בתים (<span dir="ltr">subq $0x20, %rsp</span>), ואכן <span dir="ltr">0x...910 − 0x20 = 0x...8f0</span>.</div>
+        <div class="reveal-step"><strong>שלב 2, <span dir="ltr">callq</span>:</strong> דוחפת את כתובת הפקודה הבאה, <span dir="ltr">0x100000edb</span>. מצביע המחסנית יורד ל-<span dir="ltr">0x00007ffeefbff8e8</span>, ושם נכתבת כתובת החזרה.</div>
+        <div class="reveal-step"><strong>שלב 3, תחילת <span dir="ltr">process_req</span>:</strong> כמו כל פונקציה בשקפים, היא מתחילה ב-<span dir="ltr">push</span> של ה-<span dir="ltr">base pointer</span>: מצביע המחסנית יורד ל-<span dir="ltr">0x00007ffeefbff8e0</span>, ושם נכתב <span dir="ltr">0x00007ffeefbff910</span>. אחר כך <span dir="ltr">mov</span> מעתיקה את מצביע המחסנית ל-<span dir="ltr">rbp</span>.</div>
+        <div class="reveal-step"><strong>סעיף ב:</strong> <span dir="ltr">rbp = 0x00007ffeefbff8e0</span>, ו-<span dir="ltr">rsp = 0x00007ffeefbff8e0 − </span>(גודל המשתנים המקומיים של <span dir="ltr">process_req</span>, שלא נתון בשאלה).</div>
+        <div class="reveal-step"><strong>סעיף ג:</strong> המחסנית מהכתובת הגבוהה לנמוכה:
+          <table>
+            <thead><tr><th>כתובת</th><th>תוכן</th><th>מי כתב אותו</th></tr></thead>
+            <tbody>
+              <tr><td dir="ltr">0x7ffeefbff8f0 … 0x7ffeefbff90f</td><td>המשתנים המקומיים של <span dir="ltr">main</span> (למשל <span dir="ltr">0x0</span> ב-<span dir="ltr">rbp−0x4</span>, <span dir="ltr">edi = 0x1</span> ב-<span dir="ltr">rbp−0x8</span>, <span dir="ltr">rsi = 0x00007ffeefbff938</span> ב-<span dir="ltr">rbp−0x10</span>)</td><td><span dir="ltr">main</span>, בשורות <span dir="ltr">+8</span> עד <span dir="ltr">+18</span></td></tr>
+              <tr><td dir="ltr">0x7ffeefbff8e8</td><td>כתובת החזרה <span dir="ltr">0x100000edb</span></td><td><span dir="ltr">callq</span> של <span dir="ltr">main</span></td></tr>
+              <tr><td dir="ltr">0x7ffeefbff8e0</td><td>ה-<span dir="ltr">base pointer</span> הקודם <span dir="ltr">0x00007ffeefbff910</span></td><td><span dir="ltr">process_req</span>, בפקודה הראשונה שלה</td></tr>
+              <tr><td>מתחת ל-<span dir="ltr">0x7ffeefbff8e0</span></td><td>המשתנים המקומיים של <span dir="ltr">process_req</span>, וביניהם החוצץ של הקלט</td><td><span dir="ltr">process_req</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>סעיף ד, בעיקרון:</strong> חוצץ מקומי יושב מתחת ל-<span dir="ltr">base pointer</span> השמור, וגלישה ממנו מתקדמת לכיוון הכתובות הגבוהות. לכן הקלט צריך לכסות את המשתנים המקומיים, אחר כך לכתוב <span dir="ltr">0x00007ffeefbff910</span> במקום ה-<span dir="ltr">base pointer</span> השמור (כדי ש-<span dir="ltr">main</span> תמשיך לעבוד עם המסגרת שלה), ואחר כך <span dir="ltr">0x100000ee9</span> במקום כתובת החזרה. למה דווקא <span dir="ltr">ee9</span>? כי חזרה ל-<span dir="ltr">edb</span> מריצה את הבדיקה (<span dir="ltr">cmpl</span> ואחריה <span dir="ltr">jne</span>), וחזרה ל-<span dir="ltr">ee9</span> נוחתת ישר על שורת ההצלחה. זה בדיוק "מצב שפוי" מהשקפים: קוד אמיתי של התוכנית, שלא היינו אמורים להגיע אליו.</div>
+        <aside class="callout callout-note">
+          <p>מה היה עוצר את ההתקפה הזו? <a href="64-stack-canary-safe-stack.html">קנרית מחסנית</a>: ערך ידוע בין החוצץ לכתובת החזרה, שנבדק לפני החזרה, ולכן הדריסה הייתה מתגלה. ו-<a href="65-aslr-dep-sandbox.html">ASLR</a>: הכתובות של הקוד ושל המחסנית אקראיות, ולכן <span dir="ltr">0x100000ee9</span> ו-<span dir="ltr">0x7ffeefbff910</span> היו ניחוש.</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 17–18, 21–22, 26, 29–31, 44–48, 56–57; <span dir="ltr">exam-2024-a.docx</span>, שאלה 1</p>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>כתובת החזרה היא תמיד כתובת הפקודה שאחרי הקריאה. מי שדורס אותה בכתובת של שורה אחרת בתוכנית, "חוזר" לשם ומדלג על כל מה שביניהן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, שאלה 1 ופתרונה; <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 18, 21–22, 29–31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שאלה 2: VPN, רשת אנונימית ושירות נסתר</h2>
+    <ol>
+      <li>(א) מה ההבדל בין <span class="term" data-term="vpn"><span dir="ltr">VPN</span></span> לרשת אנונימית מבחינת המטרות ודרך הפעולה?</li>
+      <li>(ב) הסבירו כיצד מקים הלקוח רשת אנונימית. פרטו את שלבי הפרוטוקול (<span class="term" data-term="tor"><span dir="ltr">Tor</span></span>) שלב אחר שלב, לפרטי פרטים.</li>
+      <li>(ג) הסבירו את השלבים השונים ביצירת <span class="term" data-term="hidden-service">שירות אנונימי</span> ברשת. (בשלב זה מותר לכתוב "מייצרים קשר <span dir="ltr">tor</span> לפי המתואר בסעיף הקודם" במקום הנדרש.)</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף א:</strong> לכאורה שני הפרוטוקולים עובדים בצורה דומה מאוד. שניהם שולחים חבילה ברשת הכללית כך שה-<span dir="ltr">payload</span> שלה מוצפן עבור השרת בצד השני, וה-<span dir="ltr">payload</span> הזה הוא בעצמו חבילת IP, שהשרת מעביר הלאה אחרי פענוח. אבל הם נועדו למטרות שונות: האחד ליצירת רשת עם כתובות IP של רשת פנימית, כדי ליצור תחושה שאתם באותו אתר ולהעביר חבילות בין שתי רשתות פנימיות דרך הרשת החיצונית; והשני ליצירת רשת אנונימית, על ידי שליחת ההודעה מוצפנת שוב לשרת נוסף.</div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף ב:</strong> דפדפן ה-Tor מקים את ה"מנהרה": בוחר 3 שרתים ומחליף איתם מפתחות ליצירת מפתחות סימטריים באמצעות <span class="term" data-term="diffie-hellman">דיפי-הלמן</span>. אחר כך הוא שולח חבילה מוצפנת בשכבות, כך שכל צומת פותח שכבה אחת ומעביר את החבילה הלאה על הרשת הרגילה; כאן <span dir="ltr">IP 4</span> מוצפן בשלושה מפתחות, אחד אחרי השני:
+          <figure class="pdf-figure">
+            <img src="../figures/79-exam-2024-a/onion-layers.png" alt="ארבע קופסאות זו בתוך זו: בחוץ התווית IP 1, בתוכה קופסה כחולה עם IP 2, בתוכה קופסה בהירה עם IP 3, ובפנים קופסה אדומה עם IP 4 ו-payload" loading="lazy">
+            <figcaption>החבילה בשכבות, מתוך התשובה שבקובץ (אותו ציור כמו ב-<span dir="ltr">n3-network-3.pdf</span>, עמ׳ 9) · <span dir="ltr">exam-2024-a.docx</span>, שאלה 2</figcaption>
+          </figure>
+        </div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף ג:</strong> בניית השירות בנויה מ-11 שלבים, שמתומצתים בתרשים (ההסבר המפורט בהרצאה):
+          <figure class="pdf-figure">
+            <img src="../figures/79-exam-2024-a/hidden-service-steps.png" alt="ענן האינטרנט ובתוכו רשת Tor: משמאל המחשב של הלקוח, מימין HIDDEN SERVICE, באמצע Directory, נקודות ההיכרות IP1, IP2, IP3 ונקודת המפגש RP, ולמטה WEB SERVER. חצים ממוספרים 1 עד 11 מחברים ביניהם דרך צמתי Tor קטנים; במקרא REGULAR TOR RELAY ו-TOR RELAY" loading="lazy">
+            <figcaption>השירות הנסתר ב-11 שלבים, מתוך התשובה שבקובץ (אותו תרשים כמו ב-<span dir="ltr">n3-network-3.pdf</span>, עמ׳ 10 ו-17) · <span dir="ltr">exam-2024-a.docx</span>, שאלה 2</figcaption>
+          </figure>
+        </div>
+        <aside class="callout callout-note">
+          <p>החלפת המפתחות בדיפי-הלמן מופיעה בתשובה שבקובץ ולא בשקפים. השקפים מראים רק שלכל אחד משלושת הצמתים יש מפתח אחד (<span dir="ltr">k1, k2, k3</span>) ושללקוח יש את שלושתם. ובתשובה לסעיף א כתוב בקובץ "<span dir="ltr">cite</span>"; הכוונה ל-<span dir="ltr">site</span>, אתר.</p>
+        </aside>
+        <aside class="callout callout-note">
+          <p>התשובה לסעיף ג היא רק התרשים, בלי מילים. את ששת השלבים במילים (נקודות היכרות, פרסום במסד הנתונים, נקודת מפגש, ההודעה המוצפנת במפתח הציבורי של השירות, והמפגש עצמו), ומה כל חץ בתרשים מחבר, תמצאו בפרק <a href="55-tor-hidden-services.html">שירותים נסתרים ב-Tor</a>. את ההשוואה בין VPN ל-Tor בטבלה, בפרק <a href="56-vpn-tunneling.html">VPN ומנהור</a>, בלוק 5.</p>
+        </aside>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>VPN ו-Tor עוטפים חבילה מוצפנת בתוך חבילה אחרת. VPN עושה זאת פעם אחת, בין שני שערים, כדי לחבר רשתות; Tor עושה זאת שלוש פעמים, כדי שאף צומת לא יכיר גם את הלקוח וגם את היעד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, שאלה 2 ופתרונה; <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7–17, 20–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שאלה 3: נכנסתי לשנקר והתחברתי לשרת של גוגל</h2>
+    <p>"אני נכנסתי לשנקר והתחברתי לשרת של <span dir="ltr">google</span>."</p>
+    <ol>
+      <li>הסבירו בפירוט אילו חבילות תקשורת יוצאות ומתקבלות מהמחשב שלי, ומה מתחולל בכרטיס הרשת, ב-<span dir="ltr">modem</span>, ב-<span dir="ltr">switch</span> וב-<span dir="ltr">router</span> בזמן הזה. הסבירו מדוע הדברים קורים דווקא בסדר הזה. התייחסו לפרוטוקולים <span dir="ltr">DHCP</span>, <span dir="ltr">ARP</span>, <span dir="ltr">HTTP</span>, <span dir="ltr">DNS</span> ו-<span dir="ltr">TCP handshake</span>.</li>
+      <li>הדגימו מדוע הפרוטוקולים שהזכרתם פרוצים, וכיצד התוקף יכול לתקוף אותם.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סדר הפעולות:</strong>
+          <ol>
+            <li><span dir="ltr">DHCP</span> רץ כדי לקבל כתובת IP (<span dir="ltr">request</span> ו-<span dir="ltr">ack</span>).</li>
+            <li><span dir="ltr">ARP</span> רץ כדי למצוא את כתובת ה-MAC של ה-<span dir="ltr">gateway</span> (<span dir="ltr">who has</span>, ואחריו <span dir="ltr">reply</span>).</li>
+            <li>אחריו רץ <span dir="ltr">DNS</span>, כדי לקשר בין שם השרת של גוגל לכתובת ה-IP שלו.</li>
+            <li>אחריו, כדי ליצור קשר מהימן עם השרת, מריצים <span dir="ltr">TCP handshake</span>. "עד כה רצנו מעל <span dir="ltr">udp</span>".</li>
+            <li>מריצים <span dir="ltr">HTTP</span> כדי להוריד את הדף.</li>
+          </ol>
+          <figure class="pdf-figure">
+            <img src="../figures/79-exam-2024-a/connect-flow.png" alt="חמישה שלבים מלמעלה למטה: Join a WLAN; Get an IP address עם IP, UDP ו-DHCP; Get MAC Address for IP of router, DNS etc. עם ARP; Get IP of www.facebook.com עם IP, UDP ו-DNS; Connect to Facebook עם IP, TCP, HTTP(S), Session ומתחתיו Javscript, High level Comm ו-HTML" loading="lazy">
+            <figcaption>הציור שבתשובה שבקובץ, מתוך ההרצאה (שם מתחברים לפייסבוק; אותו ציור כמו ב-<span dir="ltr">n1-network.pdf</span>, עמ׳ 5) · <span dir="ltr">exam-2024-a.docx</span>, שאלה 3</figcaption>
+          </figure>
+        </div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, התקיפות:</strong> בכל שלב התוקף יכול להיכנס ולהתחזות:
+          <ol>
+            <li><span class="term" data-term="dhcp-poisoning"><span dir="ltr">DHCP poisoning</span></span></li>
+            <li><span class="term" data-term="arp-poisoning"><span dir="ltr">ARP poisoning</span></span></li>
+            <li><span class="term" data-term="dns-poisoning"><span dir="ltr">DNS poisoning</span></span></li>
+            <li><span class="term" data-term="tcp-hijacking"><span dir="ltr">TCP hijacking</span></span></li>
+            <li><span dir="ltr">steal the session cookie</span> (גניבת עוגיית המושב)</li>
+          </ol>
+          ובקובץ: "כמובן שעליכם להרחיב על כל אחת מהמתקפות... ראו במצגת".
+        </div>
+        <aside class="callout callout-warn">
+          <p>"עד כה רצנו מעל <span dir="ltr">udp</span>" נכון ל-<span dir="ltr">DHCP</span> ול-<span dir="ltr">DNS</span>, אבל לא ל-<span dir="ltr">ARP</span>. בטבלת הפרוטוקולים של ההרצאה <span dir="ltr">ARP</span> שייך לשכבת הקו (<span dir="ltr">Link Layer</span>), ובציור הוא עומד לבד, בלי <span dir="ltr">IP</span> ו-<span dir="ltr">UDP</span> לפניו.</p>
+        </aside>
+        <aside class="callout callout-note">
+          <p>איפה לקרוא את ההרחבה שהקובץ מבקש: הסדר והקלטת התעבורה האמיתית בפרק <a href="33-network-attack-landscape.html">מפת התקיפות ברשת</a>; הרעלת ARP בפרק <a href="34-link-layer-attacks.html">תקיפות בשכבת הקו</a>; הרעלת DHCP ו-DNS בפרק <a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a>; לחיצת היד וחטיפת TCP בפרק <a href="38-tcp-attacks.html">תקיפות TCP</a>; ומזהה המושב בעוגייה בפרק <a href="49-http-sessions.html">מושבים ב-HTTP</a>.</p>
+        </aside>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>הסדר הוא DHCP, ARP, DNS, TCP ואז HTTP, כי כל שלב צריך את התוצאה של הקודם: כתובת, אחר כך הנתב, אחר כך כתובת השרת, אחר כך חיבור. וכל שלב שעובר בגלוי ובלי הוכחה מי שלח אותו הוא נקודה שבה תוקף יכול להתחזות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, שאלה 3 ופתרונה; <span dir="ltr">n1-network.pdf</span>, עמ׳ 4–10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שאלה 4: דיפי-הלמן ו-RSA ביד</h2>
+    <p>"חשבו את הדברים הבאים. הראו חישובים מפורטים."</p>
+    <ol>
+      <li>כיצד תייצרו מפתח משותף עם שרת פייסבוק ב-<span dir="ltr">DH</span>, ששלח לכם את המספר 11, כאשר החבורה משתמשת בבסיס 3 ובכפל מודולו 13, והמפתח הסודי שלכם הוא שלוש הספרות האחרונות של תעודת הזהות שלכם?</li>
+      <li>ב-<span class="term" data-term="rsa"><span dir="ltr">RSA</span></span> נתון ש-<span dir="ltr">p = 11, q = 13</span>, והמפתח הציבורי הוא גם כן 11. מהו המפתח הפרטי?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף 1:</strong> <span dir="ltr">13<sup>xxx</sup> mod 13 = 0</span></div>
+        <div class="reveal-step"><strong>התשובה שבקובץ, סעיף 2:</strong>
+<pre><code>N = p·q = 143
+φ(pq) = φ(p)·φ(q) = (p−1)(q−1) = 10·12 = 120
+e·d = 1 mod 120  →  11·d = 121  →  d = 11</code></pre>
+        </div>
+        <aside class="callout callout-warn">
+          <p>התשובה לסעיף 1 שגויה. לפי השקף, המפתח המשותף הוא <strong>המספר שקיבלתם מהצד השני, בחזקת הסוד שלכם</strong>, מודולו <span dir="ltr">p</span>. כאן זה <span dir="ltr">11<sup>x</sup> mod 13</span>. בקובץ העלו בחזקה את המודולוס 13 עצמו, וזה תמיד 0, לכל <span dir="ltr">x</span>, כך שזה לא יכול להיות מפתח.</p>
+        </aside>
+        <aside class="callout callout-warn">
+          <p>וגם הנתונים של סעיף 1 לא מסתדרים. בדיפי-הלמן הבסיס <span dir="ltr">α</span> צריך להיות <span class="term" data-term="generator">יוצר</span> של <span dir="ltr">ℤ<sub>13</sub><sup>*</sup></span>. אבל <span dir="ltr">3<sup>1</sup> = 3</span>, <span dir="ltr">3<sup>2</sup> = 9</span>, <span dir="ltr">3<sup>3</sup> = 27 ≡ 1</span>: החזקות של 3 נותנות רק 1, 3 ו-9, ולכן 3 אינו יוצר. שרת שבאמת שלח <span dir="ltr">3<sup>b</sup> mod 13</span> לא יכול היה לשלוח 11. בפתרון שלנו פשוט מקבלים את 11 כנתון.</p>
+        </aside>
+        <aside class="callout callout-note">
+          <p>התשובה לסעיף 2 נכונה. כדאי להוסיף בדיקה אחת: 11 זר ל-120 (120 = 2·2·2·3·5), ולכן מותר לבחור אותו כמפתח ציבורי. ושיצא <span dir="ltr">d = e = 11</span> זה צירוף מקרים של מספרים קטנים.</p>
+        </aside>
+      </div>
+    </div>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון שלנו לסעיף 1</button>
+      <div class="reveal-body" hidden>
+        <p><strong>פתרון שלנו, לא מהשקפים.</strong> השיטה היא המתכון של השקף; המספרים מהשאלה. נסמן את שלוש הספרות האחרונות של תעודת הזהות ב-<span dir="ltr">x</span>.</p>
+        <div class="reveal-step"><strong>שלב 1, המפתח:</strong> <span dir="ltr">K = 11<sup>x</sup> mod 13</span>.</div>
+        <div class="reveal-step"><strong>שלב 2, להקטין את החזקה:</strong> 13 ראשוני, ולכן <span dir="ltr">φ(13) = 12</span>, ולפי <span class="term" data-term="euler-theorem">משפט אוילר</span> <span dir="ltr">11<sup>12</sup> ≡ 1 (mod 13)</span>. אם <span dir="ltr">x = 12k + r</span>, אז <span dir="ltr">11<sup>x</sup> = (11<sup>12</sup>)<sup>k</sup> · 11<sup>r</sup> ≡ 11<sup>r</sup></span>. כלומר צריך רק את השארית <span dir="ltr">r = x mod 12</span>.</div>
+        <div class="reveal-step"><strong>שלב 3, טבלת החזקות:</strong> מכפילים ב-11 ומצמצמים מודולו 13 אחרי כל כפל:
+          <table>
+            <thead><tr><th dir="ltr">r</th><td dir="ltr">0</td><td dir="ltr">1</td><td dir="ltr">2</td><td dir="ltr">3</td><td dir="ltr">4</td><td dir="ltr">5</td><td dir="ltr">6</td><td dir="ltr">7</td><td dir="ltr">8</td><td dir="ltr">9</td><td dir="ltr">10</td><td dir="ltr">11</td></tr></thead>
+            <tbody><tr><th dir="ltr">11<sup>r</sup> mod 13</th><td dir="ltr">1</td><td dir="ltr">11</td><td dir="ltr">4</td><td dir="ltr">5</td><td dir="ltr">3</td><td dir="ltr">7</td><td dir="ltr">12</td><td dir="ltr">2</td><td dir="ltr">9</td><td dir="ltr">8</td><td dir="ltr">10</td><td dir="ltr">6</td></tr></tbody>
+          </table>
+          למשל <span dir="ltr">11<sup>2</sup> = 121 = 117 + 4 ≡ 4</span>, ואז <span dir="ltr">4 · 11 = 44 = 39 + 5 ≡ 5</span>.
+        </div>
+        <div class="reveal-step"><strong>דוגמה:</strong> אם שלוש הספרות הן 123, אז <span dir="ltr">123 = 12 · 10 + 3</span>, <span dir="ltr">r = 3</span>, והמפתח המשותף הוא <span dir="ltr">K = 5</span>.</div>
+        <div class="reveal-step"><strong>ומה שולחים לשרת:</strong> <span dir="ltr">3<sup>x</sup> mod 13</span>. בגלל ש-<span dir="ltr">3<sup>3</sup> ≡ 1</span>, התוצאה תלויה רק ב-<span dir="ltr">x mod 3</span>: עם 123 (מתחלק ב-3) שולחים 1. זו בדיוק הבעיה של בסיס שאינו יוצר: יש רק שלוש הודעות אפשריות, ומאזינה כמו איב לומדת מהן הרבה על <span dir="ltr">x</span>.</div>
+        <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 11–12, 18–19; <span dir="ltr">exam-2024-a.docx</span>, שאלה 4</p>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>בדיפי-הלמן המפתח הוא תמיד "מה שקיבלתי, בחזקת הסוד שלי, מודולו p". ב-RSA המפתח הפרטי הוא ההופכי של <span dir="ltr">e</span> מודולו <span dir="ltr">φ(n) = (p − 1)(q − 1)</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, שאלה 4 ופתרונה; <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 11–12, 18–19, 26–27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: ששת המושגים</h2>
+    <p>בחרו ארבעה, וכתבו על כל אחד: לאיזה נושא הוא שייך, מה הוא, ומה הקשר שלו לאבטחת מידע. מאחורי כל כפתור: ההגדרה שבקובץ (באנגלית, כמו שהיא כתובה), ותוספת קצרה מהשקפים.</p>
+
+    <p><strong>1. <span dir="ltr">chroot</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">is a command that changes the root of the file system (/) to a point to a certain directory</span>.</p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: אבטחת מערכת ההפעלה ובידוד. <span class="term" data-term="chroot"><span dir="ltr">chroot</span></span> משנה את <span dir="ltr">/</span> של התהליך, ומה שמחוץ לתיקייה פשוט לא קיים בשבילו. הקשר לאבטחה: כלא לאפליקציה, כך שפריצה לתהליך אחד נשארת בתוך התיקייה שלו. כדי שהכלא יחזיק, התהליך בתוכו לא צריך להיות <span dir="ltr">root</span>. בפרק <a href="69-setuid-and-chroot.html">החלפת זהות וכלא chroot</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 22–23</p>
+      </div>
+    </div>
+
+    <p><strong>2. <span dir="ltr">flush and reload</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a mechanism used between two malwares to communicate by measuring the time it takes to read an address. One reads and reloads the other measures reads and flushes.</span></p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: נוזקות, ודרכי ההסתתרות שלהן מפני האנטי-וירוס. <span class="term" data-term="flush-and-reload"><span dir="ltr">Flush and reload</span></span> הוא <span class="term" data-term="side-channel-attack">ערוץ צד</span>: בשקף שני תהליכים מתקשרים בלי "חוט" ביניהם, דרך המעבד המשותף ושעון, והאנטי-וירוס שמעליהם לא רואה ערוץ גלוי. בפרק <a href="76-antivirus-signatures.html">אנטי-וירוס וחתימות</a>, בלוק 7.</p>
+        <aside class="callout callout-warn">
+          <p>המשפט השני בתשובה שבקובץ ("אחד קורא וטוען מחדש, השני מודד קריאות ומרוקן") מבולבל, והשקפים עצמם מראים את המנגנון רק בציור. במבחן עדיף לכתוב את מה שבשקף: שני תהליכים מעבירים מידע דרך תופעת לוואי של המעבד ומדידת זמן, ולא דרך ערוץ תקשורת רגיל.</p>
+        </aside>
+        <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 29, 31–32</p>
+      </div>
+    </div>
+
+    <p><strong>3. <span dir="ltr">threat model</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">is a description of the attacker capabilities as assessed by the security report.</span></p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: מושגי היסוד של אבטחה. <span class="term" data-term="threat-model">מודל איום</span> הוא אחד מארבעת הרכיבים של דוח אבטחה, לצד מטרות, מדיניות ופגיעויות, והוא עונה על השאלה: ממי מגינים, ומה הפרופיל והיכולות של התוקף. הקשר לאבטחה: מדיניות שמתאימה לתוקף חלש לא תעזור מול תוקף חזק. בפרק <a href="01-security-model.html">מודל האבטחה</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 6–7</p>
+      </div>
+    </div>
+
+    <p><strong>4. <span dir="ltr">beast attack</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a browser attack in TLS 1.1 caused by using the last cipher block as the new IV</span>.</p>
+        <aside class="callout callout-warn">
+          <p>בקובץ כתוב <span dir="ltr">TLS 1.1</span>, אבל לפי השקפים הבאג היה ב-<span dir="ltr">SSL 3.0</span> וב-<span dir="ltr">TLS 1.0</span>: שם ה-IV של רשומה הוא הבלוק המוצפן האחרון של הרשומה הקודמת. <span dir="ltr">TLS 1.1</span> הוא כבר הגרסה שמשתמשת ב-IV אקראי.</p>
+        </aside>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: TLS וצופני בלוקים במצב <span dir="ltr">CBC</span>. ב-<span class="term" data-term="beast-attack"><span dir="ltr">BEAST</span></span> התוקף יודע מראש מה יהיה ה-IV, ולכן יכול לבחור בלוק גלוי שבודק ניחוש ולראות אם יוצא אותו בלוק מוצפן. כך חולצה עוגיית המושב מתוך תעבורה מוצפנת. ההגנה: IV אקראי ובלתי צפוי. בפרקים <a href="14-cbc-and-beast.html">CBC ו-BEAST</a> ו-<a href="42-beast-crime.html">התקפות BEAST ו-CRIME</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 17–18; <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 43–45</p>
+      </div>
+    </div>
+
+    <p><strong>5. <span dir="ltr">worm</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a malware that can replicate by itself and moves using the network from one computer to another.</span></p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: נוזקות, לפי דרך ההתפשטות. <span class="term" data-term="worm">תולעת</span> שונה מווירוס בכך שהיא לא צריכה מארח: היא רצה בעצמה ומתפשטת בעצמה, בדרך כלל דרך רשת ובעזרת חולשה. הדוגמה המפורסמת: <span class="term" data-term="morris-worm">תולעת מוריס</span> מ-1988, שנכנסה דרך חולשות ב-Unix כמו גלישת חוצץ. בפרק <a href="74-malware-types.html">סוגי נוזקות</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 6–10</p>
+      </div>
+    </div>
+
+    <p><strong>6. <span dir="ltr">container</span></strong></p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה שבקובץ</button>
+      <div class="reveal-body" hidden>
+        <p><strong>התשובה שבקובץ:</strong> <span dir="ltr">a sandbox which virtualizes the file system libraries and binaries and does not let you harm the hosting machine.</span></p>
+        <p><strong>תוספת שלנו, מהשקפים:</strong> נושא: ארגזי חול ובידוד. <span class="term" data-term="container">מכולה</span> היא אפליקציה עם הספריות שלה, מעל <span dir="ltr">Docker Engine</span> ומערכת ההפעלה המארחת, בלי מערכת הפעלה אורחת כמו במכונה וירטואלית. הבידוד מגיע מתכונות של ליבת לינוקס, ולכן כל המכולות על מחשב אחד תלויות באותה ליבה. בפרק <a href="71-vms-and-containers.html">מכונות וירטואליות ומכולות</a>.</p>
+        <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 39–40, 42</p>
+      </div>
+    </div>
+
+    <aside class="callout callout-key">
+      <p>הגדרה של שורה אחת, כמו בקובץ, לא מספיקה ל-10 נקודות. השאלה מבקשת שלושה דברים: הנושא, מה המושג, והקשר שלו לאבטחה. תשובה טובה עונה על שלושתם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">exam-2024-a.docx</span>, חלק ב׳</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בתשובה לסעיף ד, למה כותבים במקום ה-<span dir="ltr">base pointer</span> השמור את הערך המקורי <span dir="ltr">0x00007ffeefbff910</span>, ולא סתם מילוי?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. אחרי החזרה main ממשיכה לרוץ, ומוצאת את המשתנים שלה דרך rbp. ערך זבל שם היה שובר את המסגרת שלה, ושורת ההצלחה הייתה עלולה לקרוס.">כדי שאחרי ה"חזרה" ל-<span dir="ltr">main</span> המסגרת שלה תהיה תקינה, והיא תוכל להמשיך לרוץ</button></li>
+        <li><button data-feedback="לא. כתובת החזרה נקבעת לפי התא שמעל ה-base pointer, לא לפי ה-base pointer עצמו. מילוי שם לא משנה לאן קופצים, אבל כן משנה מה יקרה אחרי הקפיצה.">כי בלי הערך הזה המעבד לא יקפוץ ל-<span dir="ltr">0x100000ee9</span></button></li>
+        <li><button data-feedback="לא. קנרית היא ערך סודי שהקומפיילר מכניס; ה-base pointer השמור הוא לא קנרית, ובשאלה לא מוזכרת הגנה כזו.">כדי לעבור את בדיקת הקנרית</button></li>
+        <li><button data-feedback="לא. הגלישה עוברת על התא הזה בכל מקרה, כי הוא יושב בין החוצץ לכתובת החזרה. השאלה היא רק מה כותבים בו.">כי אי אפשר לדרוס את התא הזה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף דורס את כתובת החזרה של פונקציה בכתובת של שורה קיימת בתוכנית, בלי להזריק קוד. איזו הגנה מהשקפים תגלה את הדריסה לפני שהפונקציה חוזרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. DEP מונעת הרצה מאזורי נתונים, אבל כאן רץ קוד אמיתי של התוכנית, באזור הקוד.">DEP</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקנרית יושבת בין החוצץ לכתובת החזרה, ונבדקת ממש לפני החזרה. גלישה שהגיעה לכתובת החזרה דרסה גם אותה.">קנרית מחסנית</button></li>
+        <li><button data-feedback="לא. חומת אש מסננת חבילות ברשת; היא לא רואה את המחסנית של התהליך.">חומת אש</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">דיפי-הלמן עם <span dir="ltr">p = 11</span> ו-<span dir="ltr">α = 2</span>. הסוד שלכם הוא 3, והצד השני שלח לכם 9. מה המפתח המשותף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. 8 = 2³ הוא מה שאתם שולחים לצד השני, לא המפתח.">8</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מה שקיבלתם בחזקת הסוד שלכם: 9³ = 729 = 66·11 + 3, כלומר 3.">3</button></li>
+        <li><button data-feedback="לא. זו הטעות של הקובץ: להעלות בחזקה את המודולוס. 11³ mod 11 הוא תמיד 0.">0</button></li>
+        <li><button data-feedback="לא. 9 הוא המספר שקיבלתם; צריך עוד להעלות אותו בחזקת הסוד.">9</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-RSA נתון <span dir="ltr">p = 5, q = 11</span> ו-<span dir="ltr">e = 3</span>. מהו <span dir="ltr">d</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. φ(n) = 4 · 10 = 40, ו-3 · 7 = 21, שאינו 1 מודולו 40.">7</button></li>
+        <li><button data-correct="true" data-feedback="נכון. φ(n) = 40. עוברים על 41, 81, ...: 81 מתחלק ב-3, ולכן d = 27. בדיקה: 3 · 27 = 81 = 2 · 40 + 1.">27</button></li>
+        <li><button data-feedback="לא. 13 · 3 = 39, שזה ‎−1 מודולו 40, לא 1.">13</button></li>
+        <li><button data-feedback="לא. d = e רק במקרה, כמו בשאלה 4; כאן 3 · 3 = 9.">3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף השתלט על הצומת האמצעי במסלול Tor של שלושה צמתים. מה הוא לומד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הצומת האמצעי קיבל את החבילה מהצומת הראשון, לא מהלקוח, ולכן כתובת הלקוח לא מגיעה אליו.">את כתובת הלקוח</button></li>
+        <li><button data-feedback="לא. אחרי שהוא מקלף את השכבה שלו (k2) נשארת עוד שכבה, של הצומת השלישי, ובתוכה כתובת השרת והתוכן.">את כתובת השרת ואת התוכן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל צומת יודע רק מאיפה החבילה באה ולאן להעביר אותה. לצומת האמצעי אלה שני צמתי Tor אחרים, והתוכן עדיין סגור בשכבה של הצומת השלישי.">רק שהתעבורה עוברת מהצומת הראשון לשלישי, בלי הלקוח, בלי השרת ובלי התוכן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">המחשב כבר קיבל כתובת IP, ושרת ה-DNS שלו נמצא מחוץ לרשת המקומית. למה הוא בכל זאת צריך להריץ ARP לפני שהוא שולח את שאלת ה-DNS?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כדי שהחבילה תצא מהרשת המקומית היא נשלחת קודם לנתב, ובשכבת הקו צריך את כתובת ה-MAC שלו. את זה נותן ARP.">כי את החבילה שולחים קודם לנתב, ובשביל זה צריך את כתובת ה-MAC שלו</button></li>
+        <li><button data-feedback="לא. ARP מתרגם כתובת IP ברשת המקומית לכתובת MAC; את כתובת ה-IP של השרת של גוגל נותן DNS.">כי ARP נותן את כתובת ה-IP של השרת של גוגל</button></li>
+        <li><button data-feedback="לא. לפי הציור DNS רץ מעל UDP, בלי לחיצת יד. וגם לחיצת יד לא הייתה מחליפה את הצורך בכתובת MAC של הנתב.">כי שאלת DNS דורשת קודם לחיצת יד של TCP</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">פרוטוקול מצפין ב-<span dir="ltr">CBC</span>, וה-IV של כל הודעה הוא הבלוק המוצפן האחרון של ההודעה הקודמת. ה-IV משתנה בכל הודעה. למה זה עדיין לא בטוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הבלוק הזה כבר עבר ברשת, ולכן התוקף יודע מראש מה יהיה ה-IV. כך הוא בוחר בלוק גלוי שבודק ניחוש, וזה הרעיון של BEAST.">כי התוקף ראה את הבלוק הזה ברשת, ולכן יודע את ה-IV לפני שההודעה הבאה נשלחת</button></li>
+        <li><button data-feedback="לא. ה-IV אכן משתנה בכל הודעה. ב-CBC זה לא מספיק: הוא צריך להיות גם בלתי צפוי.">כי ה-IV חוזר על עצמו בין הודעות</button></li>
+        <li><button data-feedback="לא. ה-IV ב-CBC בכל מקרה לא סודי, הוא נשלח בגלוי. הבעיה היא שהוא ידוע לפני ההצפנה, לא אחריה.">כי ה-IV נשלח בגלוי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת רץ בכלא <span dir="ltr">chroot</span>, אבל התהליך בתוכו עדיין רץ כ-<span dir="ltr">root</span>. תוקף השתלט על התהליך. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. chroot היא פעולה של root. תהליך שעדיין root בתוך הכלא יכול לעשות chroot שוב ולברוח; לכן הכלא מחזיק רק אחרי שהתהליך ירד לזהות מוגבלת.">כ-<span dir="ltr">root</span> הוא יכול להשתמש ב-<span dir="ltr">chroot</span> בעצמו ולצאת מהכלא</button></li>
+        <li><button data-feedback="לא. גם בתוך כלא, מה שמחוץ לתיקייה לא נראה לתהליך; הבעיה היא לא שהוא רואה הכול, אלא שהוא יכול לשנות את הכלא.">אין בעיה: מחוץ לתיקייה שום דבר לא קיים בשבילו</button></li>
+        <li><button data-feedback="לא. chroot משנה את שורש מערכת הקבצים של התהליך, לא את הזהות שלו. התהליך נשאר root, וזו בדיוק הבעיה.">chroot כבר הוריד אותו אוטומטית מ-<span dir="ltr">root</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

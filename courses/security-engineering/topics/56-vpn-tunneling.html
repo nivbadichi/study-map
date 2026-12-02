@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשת פרטית וירטואלית ומנהור (VPN)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="56-vpn-tunneling">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: רשת פרטית אחת, מעל האינטרנט הציבורי</h2>
+    <p>
+      לארגון יש שני אתרים, למשל משרד ראשי וסניף. בכל אתר יש רשת פנימית, והארגון רוצה ששתיהן יתנהגו כמו רשת אחת:
+      מחשב בסניף פונה למחשב במשרד הראשי בכתובת הפנימית שלו, כאילו הם באותו בניין. אבל הדרך היחידה בין האתרים היא האינטרנט הציבורי, שבו כל נתב בדרך רואה כל חבילה.
+    </p>
+    <p>
+      הפתרון הוא <span class="term" data-term="vpn">רשת פרטית וירטואלית</span> (<span dir="ltr">VPN, Virtual Private Network</span>): בכל צד יש שער, והשערים מעבירים ביניהם את החבילות הפנימיות
+      כשהן <strong>מוצפנות ועטופות</strong> בתוך חבילות רגילות של האינטרנט. זה ה<span class="term" data-term="tunneling">מנהור</span> (<span dir="ltr">Network tunneling</span>): צינור מוצפן בין שני שערים.
+    </p>
+    <p>
+      ב<a href="54-tor-onion-routing.html">מפת ההגנות של היחידה</a> שערי <span dir="ltr">VPN</span> (<span dir="ltr">VPN gateways</span>) מופיעים כחלק מההגנה על היקף הרשת, לצד חומות אש.
+      השקף שפותח את הנושא, "<span dir="ltr">VPN</span>", הוא רק תמונה של מפת העולם עם קשתות אור בין ערים: קשרים ישירים בין מקומות רחוקים.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">VPN</span> מחבר רשתות פנימיות דרך האינטרנט בצינור מוצפן בין שני שערים, כך שהן מרגישות כמו רשת אחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2, 18–19; מועד א 2024, שאלה 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ציור המנהור: מי נמצא איפה</h2>
+    <p>השקף "<span dir="ltr">Network tunneling</span>" הוא ציור יד. משמאל לימין:</p>
+    <table>
+      <thead><tr><th>מקטע בציור</th><th>מה יש בו</th></tr></thead>
+      <tbody>
+        <tr><td>רשת הארגון (<span dir="ltr">E'Prz</span>, ענן משמאל)</td><td>הנתב <span dir="ltr">R1</span></td></tr>
+        <tr><td><span dir="ltr">192.0.2.0/30</span> (כתום)</td><td>הקישור בין <span dir="ltr">R1</span> (<span dir="ltr">.1</span>) לשער <span dir="ltr">'A'</span> (<span dir="ltr">.2</span>)</td></tr>
+        <tr><td><span dir="ltr">192.0.2.4/30</span> (כחול)</td><td>הקישור בין שער <span dir="ltr">A</span> (<span dir="ltr">.6</span>) לנתב <span dir="ltr">R2</span> (<span dir="ltr">.5</span>)</td></tr>
+        <tr><td><span dir="ltr">Public Internet</span></td><td>האינטרנט הציבורי, בין <span dir="ltr">R2</span> ל-<span dir="ltr">R3</span></td></tr>
+        <tr><td><span dir="ltr">192.0.2.128/30</span> (כחול)</td><td>הקישור בין הנתב <span dir="ltr">R3</span> (<span dir="ltr">.130</span>) לשער <span dir="ltr">'B'</span> (<span dir="ltr">.129</span>)</td></tr>
+        <tr><td><span dir="ltr">10.1.0.0/24</span> (ירוק, מימין)</td><td>הרשת הפנימית שמאחורי שער <span dir="ltr">B</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      כלומר לשער <span dir="ltr">A</span> שתי כתובות: <span dir="ltr">192.0.2.2</span> לכיוון הארגון ו-<span dir="ltr">192.0.2.6</span> לכיוון האינטרנט.
+      לשער <span dir="ltr">B</span> הכתובת <span dir="ltr">192.0.2.129</span> לכיוון האינטרנט, ומאחוריו הרשת <span dir="ltr">10.1.0.0/24</span>.
+      הצינור הירוק בתחתית הציור הוא המנהרה בין שני השערים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/56-vpn-tunneling/tunnel-drawing.png" alt="ציור יד Network tunneling: E'Prz, R1, שער A, R2, Public Internet, R3, שער B והרשת 10.1.0.0/24, עם הכתובות 192.0.2.0/30, 192.0.2.4/30, 192.0.2.128/30; כללי encrypt ליד שני השערים, ובתחתית צינור ירוק עם 0.0.0.0/0 via .1 tunnelled ונקודות הקצה 192.0.2.5 אל 192.0.2.129 ו-192.0.2.129 אל 192.0.2.6" loading="lazy">
+      <figcaption>מנהרה בין שער <span dir="ltr">A</span> לשער <span dir="ltr">B</span> דרך האינטרנט · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <details class="ext-box">
+      <summary>הרחבה: מה אומר /30 (לא נדרש למבחן)</summary>
+      <p>המספר אחרי הלוכסן אומר כמה ביטים בכתובת שייכים לרשת. ב-<span dir="ltr">/30</span> נשארים 2 ביטים, כלומר 4 כתובות, ומהן 2 שמישות: בדיוק מספיק לקישור בין שני מכשירים. ב-<span dir="ltr">/24</span> נשארים 8 ביטים, 256 כתובות, גודל רגיל של רשת משרדית.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>שני השערים, <span dir="ltr">A</span> ו-<span dir="ltr">B</span>, הם קצות המנהרה. הנתבים שבאמצע (<span dir="ltr">R2</span>, האינטרנט, <span dir="ltr">R3</span>) הם רשת ציבורית רגילה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מסלול של חבילה דרך המנהרה</h2>
+    <p>על הציור כתובים בירוק כללי ניתוב וכללי הצפנה:</p>
+    <table>
+      <thead><tr><th>איפה בציור</th><th>מה כתוב</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td>ליד <span dir="ltr">R1</span></td><td dir="ltr">10.1.0.0/24 via .2</td><td>חבילות לרשת <span dir="ltr">10.1.0.0/24</span> נשלחות לשער <span dir="ltr">A</span></td></tr>
+        <tr><td>ליד שער <span dir="ltr">A</span></td><td dir="ltr">encrypt to 10.1.0.0/24 from any</td><td>כל חבילה אל <span dir="ltr">10.1.0.0/24</span>, מכל מקור, מוצפנת</td></tr>
+        <tr><td>ליד שער <span dir="ltr">B</span></td><td dir="ltr">encrypt from 10.1.0.0/24 to any</td><td>כל חבילה שיוצאת מ-<span dir="ltr">10.1.0.0/24</span>, לכל יעד, מוצפנת</td></tr>
+        <tr><td>ליד שער <span dir="ltr">B</span></td><td dir="ltr">0.0.0.0/0 via .130</td><td>נתיב ברירת המחדל של <span dir="ltr">B</span> אל האינטרנט עובר דרך <span dir="ltr">R3</span></td></tr>
+        <tr><td>בתוך הצינור</td><td dir="ltr">0.0.0.0/0 via .1 tunnelled</td><td>נראה שהכוונה: תעבורה מצד <span dir="ltr">B</span> לכל יעד עוברת במנהרה ויוצאת אצל <span dir="ltr">R1</span> (<span dir="ltr">.1</span>)</td></tr>
+      </tbody>
+    </table>
+    <p>עכשיו נעקוב אחרי חבילה ממחשב ברשת הארגון אל מחשב ברשת <span dir="ltr">10.1.0.0/24</span>:</p>
+    <ol>
+      <li><strong>ברשת הארגון:</strong> החבילה המקורית נושאת את הכתובות הפנימיות. <span dir="ltr">R1</span> רואה יעד בתוך <span dir="ltr">10.1.0.0/24</span> ושולח אותה לשער <span dir="ltr">A</span> (<span dir="ltr">via .2</span>).</li>
+      <li><strong>בשער A:</strong> הכלל <span dir="ltr">encrypt to 10.1.0.0/24</span> מתאים. השער מצפין את <em>כל</em> החבילה המקורית ועוטף אותה בחבילה חדשה, מהכתובת החיצונית שלו אל השער השני: <span dir="ltr">192.0.2.6 → 192.0.2.129</span>.</li>
+      <li><strong>באינטרנט:</strong> <span dir="ltr">R2</span>, הנתבים באינטרנט ו-<span dir="ltr">R3</span> רואים רק חבילה משער לשער. הם לא רואים את הכתובות הפנימיות ולא את התוכן.</li>
+      <li><strong>בשער B:</strong> השער מסיר את העטיפה, מפענח, ומוציא את החבילה המקורית אל הרשת <span dir="ltr">10.1.0.0/24</span>.</li>
+    </ol>
+    <p>
+      בדרך חזרה התמונה הפוכה: הכלל <span dir="ltr">encrypt from 10.1.0.0/24 to any</span> בשער <span dir="ltr">B</span> מצפין את התשובה,
+      והחבילה העוטפת יוצאת <span dir="ltr">192.0.2.129 → 192.0.2.6</span> (דרך <span dir="ltr">R3</span>, לפי <span dir="ltr">0.0.0.0/0 via .130</span>). בשער <span dir="ltr">A</span> היא נפתחת ונכנסת לרשת הארגון.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף, מתחת לקצה השמאלי של הצינור, כתוב <span dir="ltr">192.0.2.5 → 192.0.2.129</span>. אבל באותו ציור <span dir="ltr">.5</span> הוא הנתב <span dir="ltr">R2</span>, והכתובת החיצונית של שער <span dir="ltr">A</span> היא <span dir="ltr">.6</span>; גם בקצה הימני כתוב <span dir="ltr">192.0.2.129 → 192.0.2.6</span>. נקודת הקצה השמאלית צריכה להיות <span dir="ltr">192.0.2.6</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>במנהרה יש שתי שכבות כתובות: בחוץ, כתובות השערים (<span dir="ltr">192.0.2.6 ↔ 192.0.2.129</span>), שכל האינטרנט רואה; בפנים, מוצפנות, הכתובות הפנימיות של הארגון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חבילת ה-VPN: מה מוצפן ומה מאומת</h2>
+    <p>השקף "<span dir="ltr">VPN PACKET</span>" מראה איך נראית החבילה העוטפת, מתחילתה לסופה:</p>
+<pre><code>New IP Header | ESP Header | IP Header | TCP/UDP | DATA | ESP Trailer | ESP Auth Trailer
+                             \_______ Original IP Packet _______/</code></pre>
+    <table>
+      <thead><tr><th>חלק</th><th>מה זה</th><th>מוצפן?</th><th>מכוסה באימות?</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">New IP Header</span></td><td>הכותרת החדשה, עם כתובות השערים</td><td>לא</td><td>לא</td></tr>
+        <tr><td><span dir="ltr">ESP Header</span></td><td>כותרת <span class="term" data-term="esp">ESP</span></td><td>לא</td><td>כן</td></tr>
+        <tr><td><span dir="ltr">IP Header</span></td><td>הכותרת המקורית, עם הכתובות הפנימיות</td><td>כן</td><td>כן</td></tr>
+        <tr><td><span dir="ltr">TCP/UDP</span></td><td>כותרת שכבת התעבורה המקורית</td><td>כן</td><td>כן</td></tr>
+        <tr><td><span dir="ltr">DATA</span></td><td>התוכן</td><td>כן</td><td>כן</td></tr>
+        <tr><td><span dir="ltr">ESP Trailer</span></td><td>סיומת <span dir="ltr">ESP</span></td><td>כן</td><td>כן</td></tr>
+        <tr><td><span dir="ltr">ESP Auth Trailer</span></td><td>תג האימות עצמו</td><td>לא</td><td>(הוא התג)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שני החצים בתחתית השקף אומרים זאת במדויק: "<span dir="ltr">Encrypted with ESP Header</span>" מכסה מה-<span dir="ltr">IP Header</span> המקורי ועד ה-<span dir="ltr">ESP Trailer</span>,
+      ו-"<span dir="ltr">Signed by ESP Auth Trailer</span>" מכסה מה-<span dir="ltr">ESP Header</span> ועד ה-<span dir="ltr">ESP Trailer</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/56-vpn-tunneling/esp-packet.png" alt="שקף VPN PACKET: שבע קוביות New IP Header, ESP Header, IP Header, TCP/UDP, DATA, ESP Trailer, ESP Auth Trailer; מעל שלוש האמצעיות Original IP Packet; מתחת חץ Encrypted with ESP Header מ-IP Header עד ESP Trailer, וחץ Signed by ESP Auth Trailer מ-ESP Header עד ESP Trailer" loading="lazy">
+      <figcaption>החבילה המקורית כולה, כולל הכותרת שלה, מוצפנת בתוך חבילה חדשה · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 21</figcaption>
+    </figure>
+    <p>
+      חברו את זה לציור המנהור: ה-<span dir="ltr">New IP Header</span> הוא <span dir="ltr">192.0.2.6 → 192.0.2.129</span>, ולכן הנתבים באינטרנט יודעים לאן לשלוח.
+      ה-<span dir="ltr">IP Header</span> המקורי, עם הכתובות של <span dir="ltr">10.1.0.0/24</span>, מוצפן, ולכן מבחוץ אי אפשר לדעת מי בתוך הארגון מדבר עם מי.
+    </p>
+    <p>
+      שימו לב לסדר: האימות מכסה את מה ש<strong>כבר מוצפן</strong>. השער המקבל יכול לבדוק את התג לפני שהוא מפענח משהו, כמו בסדר <span dir="ltr">Encrypt-then-MAC</span> מיחידת השלמות.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף לא מסביר מה זה <span dir="ltr">ESP</span> ולא מזכיר באיזה פרוטוקול מדובר. בשקף כתוב <span dir="ltr">Signed</span>; נראה שהכוונה לתג אימות הודעה (<span class="term" data-term="mac">MAC</span>) ולא לחתימה דיגיטלית במפתח ציבורי.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: ESP ו-IPsec (לא נדרש למבחן)</summary>
+      <p><span dir="ltr">ESP</span> הוא קיצור של <span dir="ltr">Encapsulating Security Payload</span>, אחד החלקים של משפחת הפרוטוקולים <span dir="ltr">IPsec</span>. המבנה שבשקף, שבו כל החבילה המקורית נעטפת בכותרת <span dir="ltr">IP</span> חדשה, נקרא שם "מצב מנהרה" (<span dir="ltr">tunnel mode</span>).</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>בחבילת <span dir="ltr">VPN</span> רק הכותרת החדשה גלויה. החבילה המקורית, כולל הכתובות הפנימיות, מוצפנת, והאימות מכסה את כותרת ה-<span dir="ltr">ESP</span> ואת כל החלק המוצפן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. VPN מול Tor: אותה טכניקה, מטרה אחרת</h2>
+    <p>
+      שני הנושאים של היחידה נראים דומים מאוד, ובמבחן שאלו בדיוק על ההבדל. הפתרון שבקובץ מועד א 2024 מסביר:
+      שני הפרוטוקולים שולחים ברשת הכללית חבילה שה-<span dir="ltr">payload</span> שלה מוצפן עבור השרת בצד השני, וה-<span dir="ltr">payload</span> הזה הוא בעצמו חבילת <span dir="ltr">IP</span>, שהשרת מעביר הלאה אחרי פענוח.
+      אבל המטרות שונות: <span dir="ltr">VPN</span> יוצר רשת עם כתובות <span dir="ltr">IP</span> של רשת פנימית, כדי ליצור תחושה שאתם באותו אתר ולהעביר חבילות בין שתי רשתות פנימיות דרך הרשת החיצונית;
+      <span class="term" data-term="tor">Tor</span> נועד ליצור רשת אנונימית, על ידי שליחת ההודעה מוצפנת שוב ושוב לשרת נוסף.
+    </p>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">VPN</span></th><th>Tor</th></tr></thead>
+      <tbody>
+        <tr><td>המטרה</td><td>לחבר רשתות פנימיות דרך האינטרנט, כאילו הן באותו אתר</td><td>אנונימיות: להסתיר מי מדבר עם מי</td></tr>
+        <tr><td>מי בדרך</td><td>שני שערים קבועים, אחד בכל צד</td><td>שלושה צמתים, שהלקוח בוחר באקראי</td></tr>
+        <tr><td>כמה שכבות הצפנה</td><td>אחת, בין שני השערים</td><td>שלוש, שכבה לכל צומת</td></tr>
+        <tr><td>מי מפענח</td><td>השער בצד השני מפענח הכול ומעביר את החבילה המקורית</td><td>כל צומת מקלף שכבה אחת בלבד</td></tr>
+        <tr><td>מה גלוי לאינטרנט</td><td>כתובות שני השערים</td><td>על כל קישור, רק הצמתים שבשני קצותיו</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד א 2024, שאלה 2א: "מה ההבדל בין vpn לרשת אנונימית מבחינת המטרות ודרך הפעולה?" כדאי לענות בשני חלקים: מה משותף (חבילת <span dir="ltr">IP</span> שלמה מוצפנת בתוך חבילה אחרת, ונפתחת בצד השני) ומה שונה (המטרה: רשת פנימית אחת מול אנונימיות; ומספר הצמתים והשכבות).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>גם <span dir="ltr">VPN</span> וגם Tor עוטפים חבילה מוצפנת בתוך חבילה אחרת. <span dir="ltr">VPN</span> עושה זאת כדי לחבר רשתות; Tor עושה זאת שלוש פעמים כדי שאף צומת לא יכיר את שני הצדדים.</p>
+    </aside>
+    <p class="source-tag">מקור: מועד א 2024, שאלה 2 ופתרונה; <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 7–9, 20–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">הארגון פותח סניף שלישי, עם הרשת <span dir="ltr">10.2.0.0/24</span> מאחורי שער חדש. בשער <span dir="ltr">A</span> נשאר רק הכלל <span dir="ltr">encrypt to 10.1.0.0/24 from any</span>. מה יקרה לחבילה מהמשרד הראשי אל <span dir="ltr">10.2.0.7</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכלל מכסה רק יעדים בתוך 10.1.0.0/24. 10.2.0.7 לא בטווח הזה, ולכן הכלל לא חל עליה.">היא תוצפן לפי הכלל הקיים, כי גם היא כתובת פנימית של הארגון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כלל ההצפנה בשער נקבע לפי טווח היעד. 10.2.0.7 לא בתוך 10.1.0.0/24, ולכן הכלל לא מתאים לה, והיא לא תיכנס למנהרה לסניף החדש. צריך כלל נוסף לטווח החדש.">הכלל לא מתאים לה, ולכן היא לא תיכנס למנהרה; צריך כלל לטווח החדש</button></li>
+        <li><button data-feedback="השער לא מנחש לאן לשלוח. הוא פועל לפי הכללים שלו, ואף כלל לא מזכיר את 10.2.0.0/24.">היא תוצפן ותישלח לשער <span dir="ltr">B</span>, והוא כבר יעביר אותה לסניף השלישי</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">מחשב ברשת <span dir="ltr">10.1.0.0/24</span> פונה לאתר רגיל באינטרנט. לפי הכללים שליד שער <span dir="ltr">B</span> והכיתוב בתוך הצינור, באיזו דרך תעבור החבילה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכלל ליד B מצפין כל חבילה שיוצאת מ-10.1.0.0/24, לכל יעד, לא רק לרשת הארגון. לכן גם חבילה לאתר רגיל נכנסת למנהרה.">ישר מ-<span dir="ltr">B</span> לאינטרנט, בגלוי, כי היעד לא ברשת הארגון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. encrypt from 10.1.0.0/24 to any מצפין את החבילה לכל יעד, והכיתוב 0.0.0.0/0 via .1 tunnelled מראה שתעבורה כזו עוברת במנהרה ויוצאת לאינטרנט בצד של R1.">מוצפנת במנהרה עד הצד של הארגון, ומשם לאינטרנט</button></li>
+        <li><button data-feedback="אין בציור שום כלל שזורק חבילות. הכללים קובעים מה מוצפן ולאן מנתבים, והחבילה הזו מוצפנת ונשלחת במנהרה.">היא תיזרק, כי אין לה כלל מתאים</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">תוקף באינטרנט משנה ביט אחד בחלק המוצפן של חבילה בדרך משער <span dir="ltr">A</span> לשער <span dir="ltr">B</span>. מה יעשה שער <span dir="ltr">B</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אילו כך היה, לא היה צורך ב-ESP Auth Trailer. האימות מכסה את החלק המוצפן בדיוק כדי לגלות שינוי כזה.">יפענח את החבילה ויעביר הלאה תוכן משובש, כי אין לו דרך לדעת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תג האימות מכסה את ה-ESP Header ואת כל החלק המוצפן. שינוי של ביט אחד שם לא יתאים לתג, ו-B יכול לבדוק את התג לפני שהוא מפענח משהו, כמו בסדר Encrypt-then-MAC.">יגלה שהתג לא מתאים, עוד לפני שהוא מפענח, ולא יקבל את החבילה</button></li>
+        <li><button data-feedback="לתוקף אין את המפתח, ולכן הוא לא יכול לחשב תג חדש שמתאים לשינוי. התג הישן לא יתאים לחבילה ששונתה.">יקבל אותה, כי התוקף שינה רק את החלק המוצפן ולא את התג</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">שני עובדים בסניף, <span dir="ltr">10.1.0.5</span> ו-<span dir="ltr">10.1.0.9</span>, פונים לאותו שרת במשרד הראשי. מאזין באינטרנט מסתכל על החבילות. האם הוא יכול לדעת איזו חבילה של מי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכתובות הפנימיות נמצאות ב-IP Header המקורי, שמוצפן. בחוץ המאזין רואה רק את הכותרת החדשה.">כן, כי כתובת המקור הפנימית כתובה על כל חבילה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל החבילות של שני העובדים יוצאות מהשער באותה כותרת חדשה, 192.0.2.129 אל 192.0.2.6. הכתובות הפנימיות שמבדילות ביניהם נמצאות בחלק המוצפן.">לא, כי לכל החבילות יש אותה כותרת חיצונית, משער לשער, והכתובות הפנימיות מוצפנות</button></li>
+        <li><button data-feedback="ה-ESP Header לא מכיל את הכתובות הפנימיות; לפי השקף הן ב-IP Header המקורי, בתוך החלק המוצפן.">כן, לפי ה-<span dir="ltr">ESP Header</span>, שלא מוצפן</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">עיתונאית רוצה שהאתר שבו היא מבקרת לא יידע מי היא, ושאף גורם אחד בדרך לא יידע גם מי היא וגם לאן פנתה. מה מתאים לה, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-VPN השער בצד השני מפענח את כל החבילה ומעביר את המקורית. הוא רואה גם מאיפה היא באה וגם לאן היא הולכת, כלומר את שני הצדדים.">
+          <span dir="ltr">VPN</span>, כי הוא מצפין את כל החבילה המקורית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. VPN נועד לחבר רשתות, ושער אחד מפענח הכול. Tor נועד לאנונימיות: שלוש שכבות, וכל צומת מקלף אחת ומכיר רק את השכן שלפניו ואת זה שאחריו.">Tor, כי כל צומת מקלף שכבה אחת בלבד, ואף אחד מהם לא מכיר את שני הצדדים</button></li>
+        <li><button data-feedback="ההבדל ביניהם לא בחוזק ההצפנה אלא במטרה ובמבנה. ב-VPN יש שער אחד שמכיר את שני הצדדים, וזה בדיוק מה שהיא לא רוצה.">אין הבדל ביניהם, שניהם מצפינים חבילה בתוך חבילה</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">תוקף השתלט על שער <span dir="ltr">B</span> עצמו. מה הוא יכול לראות מהתעבורה בין שני האתרים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. B הוא קצה המנהרה: הוא מסיר את העטיפה ומפענח את כל החבילה המקורית. מי ששולט בו רואה את הכתובות הפנימיות ואת התוכן של כל מה שעובר בין האתרים.">את הכול: את הכתובות הפנימיות ואת התוכן, כי השער מפענח כל חבילה</button></li>
+        <li><button data-feedback="זה מה שרואה מאזין באינטרנט. השער עצמו מחזיק את המפתח ומפענח את החבילות, ולכן הוא רואה הרבה יותר.">רק שהשערים מדברים, כמו כל מאזין באינטרנט</button></li>
+        <li><button data-feedback="ב-VPN יש שכבת הצפנה אחת בין שני השערים, לא שכבה לכל צומת כמו ב-Tor. השער שבצד השני פותח אותה כולה.">רק שכבה אחת מתוך כמה, כמו צומת ב-Tor</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">נניח ששער <span dir="ltr">A</span> היה באמת שם בכותרת החדשה את <span dir="ltr">192.0.2.5</span> ככתובת המקור, כמו בטעות שבשקף. לאן היו מגיעות התשובות של שער <span dir="ltr">B</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="התשובה נשלחת לכתובת המקור שבכותרת החיצונית. אם שם כתוב 192.0.2.5, היא הולכת לשם, לא ל-A.">לשער <span dir="ltr">A</span>, כרגיל, כי רק הוא קצה המנהרה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. B עונה אל כתובת המקור שבכותרת החדשה. 192.0.2.5 היא הנתב R2, שאינו קצה המנהרה ואין לו המפתח, ולכן הוא לא יכול לפתוח את החבילות. לכן קצה המנהרה צריך להיות הכתובת החיצונית של A, 192.0.2.6.">לנתב <span dir="ltr">R2</span>, שאינו קצה המנהרה ולא יכול לפתוח אותן</button></li>
+        <li><button data-feedback="התשובה העוטפת נשלחת לכתובת המקור שבכותרת החדשה, לא לכתובת הפנימית. הכתובת הפנימית נמצאת בחלק המוצפן, ורק קצה המנהרה יודע לפתוח אותו.">ישר למחשב ששלח את החבילה המקורית ברשת הארגון</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

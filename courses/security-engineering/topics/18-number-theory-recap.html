@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חשבון מודולרי ובעיות קשות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="18-number-theory-recap">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: למה צריך כאן מתמטיקה</h2>
+    <p>
+      <span class="term" data-term="asymmetric-encryption">קריפטוגרפיה אסימטרית</span> בנויה על חישובים שקל לעשות בכיוון אחד וקשה מאוד להפוך.
+      את החישובים האלה עושים על מספרים שלמים "בתוך שעון": אחרי כל פעולה לוקחים רק את השארית.
+    </p>
+    <p>
+      המרצה פותח כאן תזכורת מהמתמטיקה הבדידה (<span dir="ltr">Previous Knowledge from Discrete Math</span>). נעבור עליה בסדר של השקפים:
+      שאריות מודולו <span dir="ltr">n</span>, חיבור וכפל בתוכן, פונקציית אוילר, יוצר, ולבסוף שתי הבעיות הקשות שכל היחידה נשענת עליהן.
+    </p>
+    <aside class="callout callout-key">
+      <p>המטרה של הפרק: להגיע לשתי בעיות שנחשבות קשות, לוגריתם בדיד ופירוק לגורמים. דיפי-הלמן נשען על הראשונה, <span dir="ltr">RSA</span> על השנייה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חשבון מודולרי והקבוצה <span dir="ltr">ℤ<sub>n</sub></span></h2>
+    <p>
+      ב<span class="term" data-term="modular-arithmetic">חשבון מודולרי</span> (<span dir="ltr">Modular Arithmetic</span>) מסדרים את המספרים השלמים במחלקות
+      לפי השארית שלהם אחרי חלוקה במודולוס <span dir="ltr">n</span> (אומרים גם "מודולו <span dir="ltr">n</span>" או "לצמצם ב-<span dir="ltr">n</span>").
+    </p>
+    <ul>
+      <li><span dir="ltr">ℤ<sub>n</sub> = {0, …, n−1}</span> היא הקבוצה של כל המחלקות מודולו <span dir="ltr">n</span>.</li>
+      <li>שני מספרים <span dir="ltr">a, b</span> באותה מחלקה נקראים "שקולים מודולו <span dir="ltr">n</span>" (<span dir="ltr">congruent mod n</span>), וכותבים <span dir="ltr">a ≡ b (mod n)</span>.</li>
+    </ul>
+    <p>הדוגמה בשקף היא מודולו 11:</p>
+    <table>
+      <thead><tr><th>מחלקה ב-<span dir="ltr">ℤ<sub>11</sub></span></th><th>המספרים השלמים שבה</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td><span dir="ltr">{…, −11, 0, 11, 22, …}</span></td></tr>
+        <tr><td>1</td><td><span dir="ltr">{…, −10, 1, 12, 23, …}</span></td></tr>
+        <tr><td>2</td><td><span dir="ltr">{…, −9, 2, 13, 24, …}</span></td></tr>
+        <tr><td>⋮</td><td>⋮</td></tr>
+        <tr><td>10</td><td><span dir="ltr">{…, −1, 10, 21, 32, …}</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/18-number-theory-recap/z11-classes.png" alt="טבלת המחלקות מודולו 11 ולצידה שעון עם הנקודות 0 עד 10" loading="lazy">
+      <figcaption>מודולו 11 המספרים "מסתובבים" על שעון של 11 נקודות · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">a ≡ b (mod n)</span> אומר שלשני המספרים אותה שארית בחלוקה ב-<span dir="ltr">n</span>. למשל 23 ו-1 נמצאים באותה מחלקה מודולו 11.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. החבורה החיבורית <span dir="ltr">(ℤ<sub>n</sub>, +)</span></h2>
+    <p>
+      הקבוצה <span dir="ltr">ℤ<sub>n</sub></span> עם חיבור מודולו <span dir="ltr">n</span> היא <span class="term" data-term="group">חבורה</span> (<span dir="ltr">group</span>),
+      כלומר מתקיימות בה ארבע תכונות:
+    </p>
+    <ol>
+      <li>קיבוציות (<span dir="ltr">Associativity</span>): <span dir="ltr">a + (b + c) = (a + b) + c</span> לכל <span dir="ltr">a, b, c ∈ ℤ<sub>n</sub></span>.</li>
+      <li>חילופיות (<span dir="ltr">Commutativity</span>): <span dir="ltr">a + b = b + a</span>.</li>
+      <li>איבר נייטרלי 0: <span dir="ltr">a + 0 = a = 0 + a</span>.</li>
+      <li>איבר הפכי <span dir="ltr">−a</span> לכל <span dir="ltr">a</span>: <span dir="ltr">a + (−a) = 0</span>.</li>
+    </ol>
+    <p>חלק מטבלת החיבור של <span dir="ltr">ℤ<sub>11</sub></span>, כמו בשקף. בכל שורה יש בדיוק 0 אחד, והוא מראה את ההפכי:</p>
+    <table>
+      <thead><tr><th>+</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+        <tr><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>0</td></tr>
+        <tr><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>0</td><td>1</td></tr>
+        <tr><td>3</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>0</td><td>1</td><td>2</td></tr>
+        <tr><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td><td>⋮</td></tr>
+        <tr><td>10</td><td>10</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. החבורה הכפלית <span dir="ltr">(ℤ<sub>n</sub><sup>*</sup>, ·)</span></h2>
+    <p>
+      עם כפל מודולו <span dir="ltr">n</span> הסיפור שונה: <span dir="ltr">ℤ<sub>n</sub></span> עם כפל היא <strong>לא</strong> חבורה.
+      למשל ל-0 אין הפכי כפלי, כי אין <span dir="ltr">b</span> כך ש-<span dir="ltr">b · 0 ≡ 1</span>.
+    </p>
+    <p>
+      הפתרון: לוקחים רק את האיברים שיש להם הפכי. הקבוצה
+      <span dir="ltr">ℤ<sub>n</sub><sup>*</sup> := {a ∈ ℤ<sub>n</sub> | ∃ b ∈ ℤ<sub>n</sub> : b · a = 1}</span>
+      של האיברים ההפיכים היא כן חבורה: <span class="term" data-term="multiplicative-group">החבורה הכפלית</span> (<span dir="ltr">multiplicative group</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-number-theory-recap/z11-star-table.png" alt="טבלת הכפל של החבורה Z11 כוכבית, שורות 1, 2, 3 ו-10, עם ה-1 בכל שורה מודגש" loading="lazy">
+      <figcaption>טבלת הכפל של <span dir="ltr">ℤ<sub>11</sub><sup>*</sup></span>; ה-1 בכל שורה מראה את ההפכי · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <p>קוראים מהטבלה את ההפכיים, כמו שבטבלת החיבור קראנו את ה-0:</p>
+    <ul>
+      <li>בשורה 2, ה-1 נמצא בעמודה 6: <span dir="ltr">2 · 6 = 12 ≡ 1 (mod 11)</span>, ולכן ההפכי של 2 הוא 6.</li>
+      <li>בשורה 3, ה-1 נמצא בעמודה 4: <span dir="ltr">3 · 4 = 12 ≡ 1</span>.</li>
+      <li>בשורה 10, ה-1 נמצא בעמודה 10: <span dir="ltr">10 · 10 = 100 ≡ 1</span>, כלומר 10 הוא ההפכי של עצמו.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ℤ<sub>n</sub><sup>*</sup></span> היא קבוצת האיברים שיש להם הפכי כפלי מודולו <span dir="ltr">n</span>. רק בה אפשר "לחלק".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. זרים, הפכיים ופונקציית אוילר</h2>
+    <p>איזה איברים הפיכים? כאן נכנסות שלוש הגדרות מהשקף:</p>
+    <ul>
+      <li><strong>הגדרה:</strong> שני מספרים <span dir="ltr">a, b</span> הם <span class="term" data-term="co-prime">זרים</span> (<span dir="ltr">co-prime</span>) אם אין להם גורם ראשוני משותף.</li>
+      <li><strong>משפט:</strong> לאיבר <span dir="ltr">a</span> יש הפכי כפלי מודולו <span dir="ltr">n</span> אם <span dir="ltr">a</span> ו-<span dir="ltr">n</span> זרים. את ההפכי מוצאים
+        בעזרת <span class="term" data-term="extended-euclidean-algorithm">האלגוריתם האוקלידי המורחב</span> (<span dir="ltr">Extended Euclidean Algorithm</span>).</li>
+      <li><strong>הגדרה:</strong> <span class="term" data-term="euler-phi">פונקציית אוילר</span> <span dir="ltr">φ(n)</span> (<span dir="ltr">Euler phi-function</span>) היא מספר השלמים בטווח <span dir="ltr">1, …, n−1</span> שזרים ל-<span dir="ltr">n</span>.</li>
+    </ul>
+    <p>שני מקרים שחוזרים כל הזמן ביחידה:</p>
+    <table>
+      <thead><tr><th>מקרה</th><th>נוסחה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">p</span> ראשוני</td><td><span dir="ltr">φ(p) = p − 1</span></td></tr>
+        <tr><td><span dir="ltr">n = p · q</span>, כש-<span dir="ltr">p, q</span> ראשוניים</td><td><span dir="ltr">φ(n) = φ(p · q) = (p − 1) · (q − 1)</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      הדוגמה בשקף: <span dir="ltr">φ(15) = (3 − 1) · (5 − 1) = 8</span>, ואלה שמונת המספרים: <span dir="ltr">{1, 2, 4, 7, 8, 11, 13, 14}</span>.
+      המספרים שחסרים ברשימה (3, 5, 6, 9, 10, 12) חולקים עם 15 את הגורם 3 או את הגורם 5.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף המשפט כתוב בכיוון אחד בלבד ("יש הפכי <em>אם</em> זרים"), אבל בעמוד הבא השקף אומר ש-<span dir="ltr">ℤ<sub>n</sub><sup>*</sup></span> מכילה <em>בדיוק</em> את האיברים הזרים ל-<span dir="ltr">n</span>. נראה שהכוונה ל"אם ורק אם": איבר שאינו זר ל-<span dir="ltr">n</span> אינו הפיך. בנוסף, האלגוריתם האוקלידי המורחב רק מוזכר בשקף, בלי הסבר איך מריצים אותו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הפיך מודולו <span dir="ltr">n</span> = זר ל-<span dir="ltr">n</span>. ו-<span dir="ltr">φ(n)</span> סופרת כמה איברים כאלה יש: <span dir="ltr">p − 1</span> לראשוני, <span dir="ltr">(p − 1)(q − 1)</span> למכפלת שני ראשוניים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. משפט אוילר ויוצר של החבורה</h2>
+    <p>
+      מחברים את שני הבלוקים הקודמים: <span dir="ltr">ℤ<sub>n</sub><sup>*</sup></span> מכילה בדיוק את <span dir="ltr">φ(n)</span> האיברים בטווח <span dir="ltr">1, …, n−1</span> שזרים ל-<span dir="ltr">n</span>.
+    </p>
+    <p>
+      <strong><span class="term" data-term="euler-theorem">משפט אוילר</span></strong> (<span dir="ltr">Euler's Theorem</span>): לכל שני שלמים זרים <span dir="ltr">a</span> ו-<span dir="ltr">n</span>,
+    </p>
+    <pre><code>a^φ(n) ≡ 1 (mod n)</code></pre>
+    <p>
+      <strong>הגדרה:</strong> אם <span dir="ltr">φ(n)</span> הוא החזקה הקטנה ביותר <span dir="ltr">t</span> שעבורה <span dir="ltr">a<sup>t</sup> ≡ 1 (mod n)</span>,
+      אז <span dir="ltr">a</span> נקרא <span class="term" data-term="generator">יוצר</span> (<span dir="ltr">generator</span>) של <span dir="ltr">ℤ<sub>n</sub><sup>*</sup></span>.
+      במילים פשוטות: החזקות של יוצר עוברות על <em>כל</em> איברי החבורה לפני שהן חוזרות ל-1.
+    </p>
+    <p>הדוגמה בשקף: <span dir="ltr">a = 2</span> הוא יוצר של <span dir="ltr">ℤ<sub>11</sub><sup>*</sup></span>, שבה <span dir="ltr">φ(11) = 10</span>:</p>
+    <table>
+      <thead><tr><th>חזקה</th><th>חישוב מודולו 11</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">2<sup>1</sup></span></td><td><span dir="ltr">2</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>2</sup></span></td><td><span dir="ltr">2 · 2 = 4</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>3</sup></span></td><td><span dir="ltr">2 · 4 = 8</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>4</sup></span></td><td><span dir="ltr">16 ≡ 5</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>5</sup></span></td><td><span dir="ltr">≡ 10</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>6</sup></span></td><td><span dir="ltr">≡ 20 ≡ 9</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>7</sup></span></td><td><span dir="ltr">≡ 18 ≡ 7</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>8</sup></span></td><td><span dir="ltr">≡ 14 ≡ 3</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>9</sup></span></td><td><span dir="ltr">≡ 6</span></td></tr>
+        <tr><td><span dir="ltr">2<sup>10</sup></span></td><td><span dir="ltr">≡ 12 ≡ 1</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לטריק: כל שורה היא השורה הקודמת כפול 2, ואם יצא 11 או יותר מורידים 11. כך לא צריך אף פעם לחשב חזקה גדולה.
+      עשר החזקות נתנו את כל עשרת האיברים 1 עד 10, וה-1 הופיע רק בחזקה העשירית, שהיא <span dir="ltr">φ(11)</span>. זה גם מקרה של משפט אוילר.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-number-theory-recap/generator-cycle.png" alt="החזקות של 2 מודולו 11 ולצידן שעון עם חצים שעוברים על כל עשר הנקודות עד שחוזרים ל-1" loading="lazy">
+      <figcaption>החזקות של היוצר 2 עוברות על כל איברי <span dir="ltr">ℤ<sub>11</sub><sup>*</sup></span> · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "החזקה הקטנה ביותר <span dir="ltr">t &gt; 1</span>". נראה שצריך להיות <span dir="ltr">t ≥ 1</span>: עם <span dir="ltr">t &gt; 1</span>, במקרה ש-<span dir="ltr">φ(n) = 2</span> (למשל <span dir="ltr">n = 3</span>) גם 1 היה נחשב יוצר, אף שהחזקות שלו נותנות רק את 1.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>יוצר הוא איבר שהחזקות שלו מכסות את כל החבורה. מחשבים חזקות מודולו <span dir="ltr">n</span> צעד אחרי צעד, ומצמצמים אחרי כל כפל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שתי הבעיות הקשות: לוגריתם בדיד ופירוק לגורמים</h2>
+    <p>
+      <strong><span class="term" data-term="discrete-log">בעיית הלוגריתם הבדיד</span></strong> (<span dir="ltr">Discrete Logarithm Problem, DLP</span>):
+      נתונים ראשוני <span dir="ltr">p</span>, יוצר <span dir="ltr">g ∈ ℤ<sub>p</sub><sup>*</sup></span> ואיבר <span dir="ltr">y ∈ ℤ<sub>p</sub><sup>*</sup></span>.
+      צריך למצוא את המספר השלם <span dir="ltr">x ∈ {0, …, p−2}</span> כך ש-
+    </p>
+    <pre><code>g · g ··· g  (x times)  =  g^x ≡ y (mod p)</code></pre>
+    <p>לפי השקף, ההנחה היא שזו בעיה קשה בחבורה <span dir="ltr">(ℤ<sub>p</sub><sup>*</sup>, ·)</span> כשהראשוני <span dir="ltr">p</span> גדול.</p>
+    <p>
+      הדוגמה בשקף: <span dir="ltr">p = 11</span>, <span dir="ltr">g = 2</span>, <span dir="ltr">y = 10</span>. כשהמספרים קטנים פשוט מנסים חזקה אחרי חזקה:
+      <span dir="ltr">2<sup>1</sup> = 2</span>, <span dir="ltr">2<sup>2</sup> = 4</span>, <span dir="ltr">2<sup>3</sup> = 8</span>, <span dir="ltr">2<sup>4</sup> = 16 ≡ 5</span>, ולא אחת מהן היא 10.
+      ואז <span dir="ltr">2<sup>5</sup> = 32 ≡ 10 (mod 11)</span>, ולכן <span dir="ltr">x = 5</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-number-theory-recap/dlp-example.png" alt="הגדרת בעיית הלוגריתם הבדיד, ומתחתיה ניסיון החזקות של 2 מודולו 11 עד שמגיעים ל-10 בחזקה החמישית" loading="lazy">
+      <figcaption>עם <span dir="ltr">p</span> קטן מוצאים את <span dir="ltr">x</span> בניסוי; עם <span dir="ltr">p</span> גדול זה לא מעשי · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p>
+      <strong><span class="term" data-term="integer-factorization">בעיית הפירוק לגורמים</span></strong> (<span dir="ltr">Integer Factorization Problem, IFP</span>):
+      נתון <span dir="ltr">n ∈ ℕ</span>. צריך למצוא ראשוניים <span dir="ltr">p<sub>i</sub></span> וחזקות <span dir="ltr">e<sub>i</sub> ∈ ℕ</span> כך ש-
+      <span dir="ltr">n = p<sub>1</sub><sup>e<sub>1</sub></sup> · p<sub>2</sub><sup>e<sub>2</sub></sup> ··· p<sub>k</sub><sup>e<sub>k</sub></sup></span>.
+      לפי השקף, ההנחה היא שזו בעיה קשה כש-<span dir="ltr">n</span> הוא מכפלה של שני ראשוניים גדולים, <span dir="ltr">n = p · q</span>.
+      הדוגמה בשקף: <span dir="ltr">n = 143 ⇒ n = p · q = 11 · 13</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>שני הכיוונים לא שווים: לחשב <span dir="ltr">g<sup>x</sup> mod p</span> או <span dir="ltr">p · q</span> קל; למצוא את <span dir="ltr">x</span> או את <span dir="ltr">p, q</span> מתוך התוצאה נחשב קשה כשהמספרים גדולים.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>שאלה 4 במבחן התרגול 2024, מועד א׳, היא חישוב ביד: בחלק אחד צריך לחשב <span dir="ltr">φ</span> של מכפלת שני ראשוניים ולמצוא הפכי מודולרי (לצורך <span dir="ltr">RSA</span>), ובחלק השני לחשב חזקות מודולו ראשוני (לצורך דיפי-הלמן). אלה הכלים מבלוקים 5 ו-6. את השאלה עצמה פותרים בפרק המבחן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 13–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לאיזה מהמספרים הבאים יש הפכי כפלי מודולו 12?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="9 אי-זוגי, אבל 9 = 3·3, ו-12 מתחלק ב-3. יש להם גורם משותף, ולכן ל-9 אין הפכי מודולו 12.">9</button></li>
+        <li><button data-feedback="4 ו-12 חולקים את הגורם 2. מספר שאינו זר ל-n אינו הפיך מודולו n.">4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 12 = 2·2·3, ול-5 אין גורם ראשוני משותף עם 12, ולכן הוא זר לו והפיך. בדיקה: 5·5 = 25 = 24 + 1 ≡ 1 (mod 12).">5</button></li>
+        <li><button data-feedback="6 חולק עם 12 גם את 2 וגם את 3. הוא לא זר ל-12, ולכן אינו הפיך.">6</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפרסמים את <span dir="ltr">n = p · q</span>, מכפלה של שני ראשוניים גדולים, ושומרים את <span dir="ltr">p</span> ו-<span dir="ltr">q</span> בסוד. למה קשה לאחרים לחשב את <span dir="ltr">φ(n)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="n − 1 היא הנוסחה רק כש-n ראשוני. n = p·q אינו ראשוני, ובין 1 ל-n−1 יש מספרים שחולקים איתו את p או את q.">זה לא קשה: φ(n) = n − 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מי שמכיר את הגורמים מחשב את φ(n) מיד. מי שמכיר רק את n צריך קודם לפרק אותו, וזו בעיית הפירוק לגורמים, שנחשבת קשה כש-p ו-q גדולים.">כי φ(n) = (p − 1)(q − 1), ובשביל זה צריך את p ואת q, כלומר לפרק את n, וזו בעיה קשה</button></li>
+        <li><button data-feedback="ההגדרה נכונה, אבל לספור מספר-מספר עד n ענק לא מעשי. הדרך הקצרה עוברת דרך p ו-q.">זה לא קשה: פשוט סופרים את המספרים הזרים ל-n</button></li>
+        <li><button data-feedback="משפט אוילר אומר ש-a^φ(n) ≡ 1; הוא לא קובע מה קשה לחשב. הקושי בא מהצורך לפרק את n.">כי משפט אוילר אוסר לחשב אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">ℤ<sub>11</sub><sup>*</sup></span> יש איבר <span dir="ltr">a</span> שעבורו <span dir="ltr">a<sup>5</sup> ≡ 1</span>. האם <span dir="ltr">a</span> יכול להיות יוצר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. אחרי a^5 ≡ 1 החזקות חוזרות על עצמן: a^6 ≡ a, a^7 ≡ a^2 וכן הלאה. ביוצר, החזקה הקטנה ביותר שנותנת 1 היא φ(11) = 10.">לא: החזקות שלו חוזרות ל-1 אחרי 5 צעדים, ולכן מכסות לכל היותר 5 איברים ולא את כל 10</button></li>
+        <li><button data-feedback="a^10 ≡ 1 נכון לכל איבר בחבורה לפי משפט אוילר, אז זה לא מבדיל. ביוצר ה-1 מופיע לראשונה רק בחזקה העשירית.">כן, אם גם a^10 ≡ 1</button></li>
+        <li><button data-feedback="זר ל-11 אומר רק שהאיבר שייך לחבורה. יוצר צריך גם שהחזקות שלו יעברו על כל האיברים.">כן, כי כל איבר שזר ל-11 הוא יוצר</button></li>
+        <li><button data-feedback="מספיק לדעת ש-a^5 ≡ 1: מאותו רגע החזקות רק חוזרות על אותם 5 ערכים.">אי אפשר לדעת בלי לחשב את כל החזקות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: מה <span dir="ltr">2<sup>23</sup> mod 11</span>? (רמז: <span dir="ltr">φ(11) = 10</span>.)</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקטנתם את המעריך מודולו 11 (23 ≡ 1). אבל מה שחוזר ל-1 הוא a^φ(n), ולכן מקטינים את המעריך מודולו φ(11) = 10, לא מודולו 11.">2</button></li>
+        <li><button data-feedback="רק מעריך שהוא כפולה של 10 נותן 1. 23 אינו כפולה של 10, ונשאר 2^3.">1</button></li>
+        <li><button data-feedback="3 הוא המעריך שנשאר אחרי שמורידים 20, לא התוצאה. התוצאה היא 2^3 = 8.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי משפט אוילר 2^10 ≡ 1, ולכן 2^20 = (2^10)^2 ≡ 1. נשאר 2^23 ≡ 2^3 = 8. את המעריך אפשר להקטין בכפולות של φ(n).">8</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כש-<span dir="ltr">p</span> באורך אלפי ביטים, למה לחשב <span dir="ltr">g<sup>x</sup> mod p</span> נחשב קל, ולמצוא את <span dir="ltr">x</span> מתוך התוצאה נחשב קשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכיוון קדימה קל: מכפילים ומצמצמים מודולו p אחרי כל כפל, כך שהמספרים לא גדלים. רק הכיוון ההפוך נחשב קשה.">שני הכיוונים קשים באותה מידה כש-p גדול</button></li>
+        <li><button data-feedback="הפכי כפלי מאפשר ״לחלק״, לא למצוא מעריך. מציאת x היא בעיה אחרת: הלוגריתם הבדיד.">הכיוון ההפוך קל, כי לכל איבר ב-ℤp* יש הפכי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החישוב קדימה הוא חשבון רגיל שהמספרים בו לא גדלים, כי מצמצמים כל הזמן. הדרך ההפוכה בדוגמה עם p = 11 הייתה ניסוי של חזקה אחרי חזקה, וזה לא מעשי כש-p ענק. זו בעיית הלוגריתם הבדיד.">קדימה מכפילים ומצמצמים אחרי כל כפל; בכיוון ההפוך אין דרך ידועה חוץ מלנסות חזקות, ועם p ענק יש יותר מדי מהן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מישהו בונה מערכת על <span dir="ltr">n = p · q</span>, אבל בחר <span dir="ltr">p = 2</span> ו-<span dir="ltr">q</span> ראשוני ענק. האם קשה לפרק את <span dir="ltr">n</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הגודל של n לא מספיק. הקושי נשען על כך ששני הגורמים גדולים, וכאן אחד מהם הוא 2.">כן, כי n ענק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההנחה היא שהפירוק קשה כש-n מכפלה של שני ראשוניים גדולים. גורם קטן נמצא מיד בניסיון חלוקה, וכל הקושי נעלם.">לא: n זוגי, אז מחלקים ב-2 ומקבלים את q מיד</button></li>
+        <li><button data-feedback="ש-q ראשוני רק אומר שהפירוק נגמר אחרי שמוצאים אותו. כאן מוצאים אותו בחלוקה אחת ב-2.">כן, כי q ראשוני</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט מחפש את ההפכי של 7 מודולו 11. הוא פותר <span dir="ltr">7 + b ≡ 0</span> ומקבל <span dir="ltr">b = 4</span>. מה הוא מצא?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="7·4 = 28 = 22 + 6 ≡ 6, לא 1. המשוואה 7 + b ≡ 0 מחפשת הפכי לחיבור, שבו האיבר הנייטרלי הוא 0.">את ההפכי הכפלי, 4</button></li>
+        <li><button data-feedback="7 ו-11 זרים, ולכן ל-7 יש הפכי כפלי: 8, כי 7·8 = 56 ≡ 1.">את ההפכי החיבורי; ל-7 אין הפכי כפלי מודולו 11</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 7 + 4 = 11 ≡ 0, וזה הפכי בחבורה החיבורית. ההפכי הכפלי מקיים 7·b ≡ 1, ו-7·8 = 56 = 55 + 1 ≡ 1. בדיקה של 4 בכפל: 7·4 = 28 ≡ 6.">את ההפכי החיבורי; ההפכי הכפלי של 7 הוא 8</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אנטי-וירוס וחתימות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="76-antivirus-signatures">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מה אנטי-וירוס עושה</h2>
+    <p>
+      עד עכשיו ראינו את הצד של התוקף: איך <span class="term" data-term="malware">נוזקה</span> מתפשטת ומה היא רוצה. החלק השני של המצגת, "<span dir="ltr">Anti-malwares</span>", עובר לצד המגן.
+      <span class="term" data-term="anti-malware">אנטי-וירוס</span> (<span dir="ltr">anti-malware</span>) עובד לפי השקף בשתי דרכים:
+    </p>
+    <table>
+      <thead><tr><th>דרך</th><th>מה בודקים</th></tr></thead>
+      <tbody>
+        <tr><td>סריקה לא מקוונת (<span dir="ltr">off line</span>)</td><td>סורקים קבצים ותהליכים</td></tr>
+        <tr><td>מעקב בזמן אמת (<span dir="ltr">real time</span>)</td><td>עוקבים אחרי פעילות חריגה של תהליכים: זמן, שימוש במשאבים וכדומה</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לקשר לפרק הקודם: נוזקה שגונבת משאבים, למשל כורה ביטקוין, משתמשת הרבה במעבד. מעקב אחרי שימוש חריג במשאבים הוא בדיוק מה שהדרך השנייה מחפשת.
+    </p>
+    <aside class="callout callout-key">
+      <p>אנטי-וירוס סורק קבצים ותהליכים, או עוקב בזמן אמת אחרי פעילות חריגה של תהליכים (זמן, שימוש במשאבים).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 22–23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חתימות: לזהות נוזקה לפי סימני היכר</h2>
+    <p>
+      איך האנטי-וירוס יודע שקובץ הוא נוזקה? הוא מחזיק <span class="term" data-term="antivirus-signature">חתימות</span> (<span dir="ltr">signatures</span>): סימני היכר של נוזקות מוכרות,
+      ומשווה אליהם את מה שהוא סורק.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/76-antivirus-signatures/signatures.png" alt="משמאל דמות אנטי-וירוס עם רובה וכותרת SIGNATURES; באמצע שלוש תיבות סימון: צללית, אקדח ועין; מימין דמות נוזקה עם אקדח ועין אחת" loading="lazy">
+      <figcaption>חתימות: האנטי-וירוס מזהה את הנוזקה לפי הצללית, האקדח והעין שלה · <span dir="ltr">malware.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <p>
+      הציור בשקף הוא משל: לאנטי-וירוס יש "כרטיס מבוקש" עם שלושה סימני היכר של הנוזקה: הצללית שלה, האקדח שהיא מחזיקה והעין שלה.
+      כל נוזקה שמתאימה לסימנים האלה נתפסת. בשקפים הבאים מתברר מה הם סימני ההיכר האמיתיים של תוכנה.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה היא סימן היכר של נוזקה מוכרת. האנטי-וירוס משווה את מה שהוא סורק לרשימת החתימות שלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חתימה לפי כתובת ה-IP של היעד</h2>
+    <p>
+      שקף אחד מראה שני מקרים שבהם קובץ הרצה זדוני על מחשב נייד שולח משהו לשרת, בקו מקווקו:
+    </p>
+    <ul>
+      <li>בציור השמאלי נשלח לשרת קובץ עם סמל של מפתח. הכותרת: נוזקת כופר ששולחת מפתח.</li>
+      <li>בציור הימני נשלח לשרת קובץ מוזיקה. הכותרת: רוגלה (<span dir="ltr">spyware</span>).</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בכותרת השקף כתוב "<span dir="ltr">Randomware sending key or spyware</span>". <span dir="ltr">Randomware</span> היא טעות הקלדה של <span dir="ltr">Ransomware</span>, נוזקת כופר.</p>
+    </aside>
+    <p>
+      בשני המקרים לנוזקה יש שרת שהיא מדברת איתו. מיד אחרי זה בא השקף "<span dir="ltr">SIGNING BY DESTINATION IP</span>", חתימה לפי כתובת ה-IP של היעד:
+      בראש רשימת סימני ההיכר מופיעה חבילת מידע (<span dir="ltr">DATA</span>) שנשלחת לכתובת היעד <span dir="ltr">6.6.6.6</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/76-antivirus-signatures/destination-ip.png" alt="כותרת SIGNING BY DESTINATION IP; ברשימת סימני ההיכר נוספה בראש חבילת DATA עם כתובת יעד 6.6.6.6, מעל הצללית והאקדח" loading="lazy">
+      <figcaption>חתימה לפי כתובת היעד: חבילה שנשלחת ל-<span dir="ltr">6.6.6.6</span> היא סימן היכר · <span dir="ltr">malware.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <p>
+      הרעיון: אם ידוע שנוזקה מסוימת שולחת מידע לכתובת מסוימת, אז כל תהליך ששולח חבילות לכתובת הזו חשוד.
+      כאן החתימה היא לא משהו שכתוב בקובץ, אלא משהו שרואים בתעבורה.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה לפי כתובת יעד: האנטי-וירוס מזהה נוזקה לפי כתובת ה-IP שאליה היא שולחת מידע, למשל <span dir="ltr">6.6.6.6</span> בשקף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 25–26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חתימה לפי קטע קוד, וטביעת אצבע</h2>
+    <p>
+      השקף הבא, "<span dir="ltr">SIGNING BY CODE SNIPPET</span>", מוסיף לראש הרשימה <strong>קטע קוד</strong>: שורות קוד של הנוזקה עצמה.
+      אם קטע קוד מסוים מופיע רק בנוזקה הזו, מספיק לחפש אותו בקבצים כדי לזהות אותה.
+    </p>
+    <p>
+      השקף שאחריו, שכותרתו "<span dir="ltr">Hash</span>", מסכם את כל הסוגים תחת הכותרת "<span dir="ltr">STATIC SIGNATURES</span>",
+      <span class="term" data-term="static-signature">חתימות סטטיות</span>. יש בו שש תיבות:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/76-antivirus-signatures/static-signatures.png" alt="כותרת STATIC SIGNATURES ושש תיבות: טביעת אצבע, קטע קוד, חבילה לכתובת יעד 6.6.6.6, צללית, אקדח ועין" loading="lazy">
+      <figcaption>החתימות הסטטיות: טביעת אצבע, קטע קוד וכתובת יעד, לצד סימני ההיכר מהמשל · <span dir="ltr">malware.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>תיבה בשקף</th><th>מה מזהים</th><th>איפה מחפשים</th></tr></thead>
+      <tbody>
+        <tr><td>טביעת אצבע</td><td>הקובץ כולו (הכותרת של השקף: <span dir="ltr">Hash</span>)</td><td>בקבצים</td></tr>
+        <tr><td>קטע קוד</td><td>שורות קוד אופייניות לנוזקה</td><td>בקבצים</td></tr>
+        <tr><td>כתובת יעד <span dir="ltr">6.6.6.6</span></td><td>השרת שהנוזקה מדברת איתו</td><td>בתעבורת הרשת</td></tr>
+        <tr><td>צללית, אקדח, עין</td><td>סימני ההיכר מהמשל בשקף "<span dir="ltr">SIGNATURES</span>"</td><td></td></tr>
+      </tbody>
+    </table>
+    <p>
+      על הכותרת "<span dir="ltr">Hash</span>": נראה שהכוונה לטביעת האצבע שבתיבה הראשונה, כלומר תוצאה של
+      <span class="term" data-term="hash-function">פונקציית גיבוב</span> על קובץ הנוזקה. גיבוב קצר שמזהה קובץ שלם הוא בדיוק "טביעת אצבע". השקף עצמו לא מסביר את זה במילים.
+    </p>
+    <p>
+      למה "סטטיות"? כי כולן מתארות את <strong>הצורה</strong> של הנוזקה: איך הקובץ שלה נראה, ואיזה קוד ואיזו כתובת מופיעים בו.
+      בפרק על וירוסים פולימורפיים ומטמורפיים נראה מה קורה כשהנוזקה משנה את הצורה שלה, ואיך האנטי-וירוס עובר לחתימות של <strong>התנהגות</strong>.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימות סטטיות מזהות נוזקה לפי הצורה שלה: טביעת אצבע (גיבוב) של הקובץ, קטע קוד שמופיע בו, או כתובת היעד שאליה הוא שולח.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד ב 2024 (שאלה 3, החלק השני): "פרט על דרכי הפעולה השונות של אנטי וירוסים". הבסיס לתשובה הוא הבלוקים 1–4: סריקה מול מעקב בזמן אמת, וסוגי החתימות (קטע קוד בקבצים, כתובת IP חריגה ברשת, טביעת אצבע).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 27–28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איך נוזקה מסתתרת: ארבע דרכים</h2>
+    <p>
+      אם האנטי-וירוס מחפש סימני היכר, הנוזקה תנסה להסתיר אותם. השקף "<span dir="ltr">Defence machanisim</span>" מונה ארבע דרכים:
+    </p>
+    <table>
+      <thead><tr><th>דרך</th><th>באנגלית</th><th>מה השקפים מראים</th></tr></thead>
+      <tbody>
+        <tr><td>הסתתרות</td><td><span dir="ltr">Hiding</span></td><td>רק השם בשקף הזה; דרכים להסתתר מוצגות בפרקים הבאים</td></tr>
+        <tr><td><span class="term" data-term="steganography">סטגנוגרפיה</span></td><td><span dir="ltr">Steganography</span></td><td>שתי תמונות, בלוק 6</td></tr>
+        <tr><td>קריפטוגרפיה</td><td><span dir="ltr">Cryptography</span></td><td>הסבר מלא בפרק על וירוסים פולימורפיים: וירוס ששומר את עצמו מוצפן</td></tr>
+        <tr><td><span class="term" data-term="side-channel-attack">התקפות ערוץ צד</span></td><td><span dir="ltr">Side channel attacks</span></td><td>שני ציורים של <span dir="ltr">flush and reload</span>, בלוק 7</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">Defence machanisim</span>" (מנגנון הגנה, עם שגיאת כתיב). אבל אלה לא ההגנות של האנטי-וירוס: אלה הדרכים של <strong>הנוזקה</strong> להגן על עצמה מפני האנטי-וירוס. בתרגיל הבית הן נקראות <span dir="ltr">concealment strategies</span>, ובמבחן "דרכי הסתתרות".</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ארבע דרכי ההסתתרות של נוזקה לפי השקף: הסתתרות, סטגנוגרפיה, קריפטוגרפיה והתקפות ערוץ צד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. סטגנוגרפיה</h2>
+    <p>
+      השקף "<span dir="ltr">steganography</span>" מכיל שתי תמונות ואין בו טקסט: תמונת רחוב שחצויה באמצע בקו אנכי, ותמונה ירוקה של גל דמוי גל קול.
+      נראה שהתמונות רומזות שתמונה או קובץ קול יכולים להכיל משהו שלא רואים בעין, אבל השקף לא מסביר את זה.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>סטגנוגרפיה היא הסתרה של מידע בתוך קובץ שנראה תמים, למשל תמונה או קובץ קול, כך שמי שמסתכל לא יודע שיש בו מסר בכלל. ההבדל מהצפנה: הצפנה מסתירה את <strong>התוכן</strong> של מסר, וסטגנוגרפיה מסתירה את <strong>עצם הקיום</strong> שלו.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>סטגנוגרפיה היא אחת מדרכי ההסתתרות ברשימה. בשקף היא מוצגת בשתי תמונות בלבד: תמונת רחוב חצויה וגל קול.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. ערוץ צד: Flush and Reload</h2>
+    <p>
+      השקף "<span dir="ltr">Side channel attacks – flush and reload</span>" מציג את <span class="term" data-term="flush-and-reload">flush and reload</span> בשני ציורים:
+    </p>
+    <ul>
+      <li>בראשון, שני תהליכים זדוניים, <span dir="ltr">Process A</span> ו-<span dir="ltr">Process B</span>, מדברים זה עם זה בטלפון שמחובר בחוט. מעליהם מרחף האנטי-וירוס.</li>
+      <li>בשני, החוט נעלם. בין שני התהליכים יש שבב של מעבד, מעליו שעון, והאנטי-וירוס עדיין מסתכל.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/76-antivirus-signatures/flush-and-reload.png" alt="Process A ו-Process B מדברים בטלפון מחובר בחוט, ומעליהם דמות האנטי-וירוס, על רקע של לוח אלקטרוני ירוק" loading="lazy">
+      <figcaption><span dir="ltr">Flush and reload</span>: שני תהליכים מתקשרים, והאנטי-וירוס מעליהם · <span dir="ltr">malware.pdf</span>, עמ׳ 31</figcaption>
+    </figure>
+    <p>
+      מה אפשר להבין מהציורים: שתי נוזקות רוצות לתקשר בלי שהאנטי-וירוס יראה ערוץ גלוי ביניהן. במקום "חוט" ישיר, נראה שהן משתמשות במעבד המשותף ובמדידת זמן (השעון).
+      זה "ערוץ צד": מידע שעובר דרך תופעת לוואי של המערכת, ולא דרך ערוץ תקשורת רגיל.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">flush and reload</span> נשאל במבחן התרגול מועד א 2024 (חלק ב׳, הסבר מושגים). התשובה בקובץ המבחן: מנגנון ששתי נוזקות משתמשות בו כדי לתקשר, על ידי מדידת הזמן שלוקח לקרוא כתובת בזיכרון; אחת קוראת וטוענת מחדש, והשנייה מודדת קריאות ומרוקנת. זה מתאים לציור: שני תהליכים, מעבד ושעון.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p><span dir="ltr">Flush+Reload</span> הוא שם של התקפת ערוץ צד ידועה על זיכרון המטמון (<span dir="ltr">cache</span>) של המעבד. קריאה מכתובת שכבר נמצאת במטמון מהירה, וקריאה מכתובת שהוצאה ממנו איטית. לכן, מדידת הזמן של קריאה מגלה אם תהליך אחר נגע בכתובת הזו. בשימוש הזה תהליך אחד יכול גם לרגל אחרי תהליך אחר, לא רק לתקשר איתו.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">Flush and reload</span> הוא ערוץ צד: שני תהליכים מעבירים מידע דרך המעבד המשותף ומדידת זמן, בלי ערוץ תקשורת גלוי שהאנטי-וירוס יכול לראות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 31–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מקמפל מחדש נוזקה מוכרת ומוסיף לסוף הקובץ בית אחד שאף פעם לא רץ. הקוד עצמו וכתובת השרת שהיא שולחת אליו לא השתנו. אילו חתימות סטטיות ימשיכו לתפוס אותה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="חתימות סטטיות מתארות את הצורה, לא את מה שהנוזקה עושה. שינוי של בית אחד משנה את הקובץ כולו, וזה משנה את טביעת האצבע שלו.">כולן, כי הנוזקה עושה בדיוק אותו דבר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. טביעת האצבע מזהה את הקובץ כולו, ולכן כל שינוי בו שובר אותה. קטע הקוד עדיין מופיע בקובץ, והנוזקה עדיין שולחת לאותה כתובת.">קטע הקוד וכתובת היעד, אבל לא טביעת האצבע של הקובץ</button></li>
+        <li><button data-feedback="זה הפוך. טביעת אצבע של הקובץ כולו היא בדיוק מה שמשתנה כשמשנים בית אחד. מה שלא נגעו בו הם הקוד והכתובת.">רק טביעת האצבע, כי היא מזהה את הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אנטי-וירוס עובד רק בסריקה לא מקוונת של קבצים, ולא מסתכל בכלל על תעבורת הרשת. איזו מהחתימות הסטטיות לא תעזור לו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="טביעת אצבע מחפשים בקבצים, ולכן סריקה של קבצים יכולה להשתמש בה.">טביעת האצבע של הקובץ</button></li>
+        <li><button data-feedback="קטע קוד מחפשים בקבצים, וזה בדיוק מה שהסורק הזה עושה.">קטע קוד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. חתימה לפי כתובת יעד היא משהו שרואים בתעבורה, לא משהו שכתוב בקובץ. מי שלא מסתכל על הרשת לא יראה חבילה שנשלחת ל-6.6.6.6.">כתובת ה-IP של היעד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">על מחשב רצות שתי נוזקות חדשות שאין להן חתימה: אחת כורה ביטקוין ומעמיסה את המעבד, והשנייה שולחת פעם ביום קובץ קטן אחד לשרת. מול איזו מהן למעקב בזמן אמת אחרי פעילות חריגה יש סיכוי טוב יותר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המעקב בזמן אמת מחפש פעילות חריגה של תהליכים, כמו זמן ושימוש במשאבים. כורה שמעמיס את המעבד בולט, וקובץ קטן פעם ביום כמעט לא משנה את השימוש במשאבים.">מול הכורה, כי השימוש שלה במשאבים חריג</button></li>
+        <li><button data-feedback="שליחה של קובץ קטן פעם ביום לא יוצרת שימוש חריג במשאבים. חתימה לפי כתובת יעד הייתה כלי אחר, ולנוזקה הזו עוד אין חתימה.">מול השולחת, כי היא שולחת מידע החוצה</button></li>
+        <li><button data-feedback="המעקב מחפש חריגה בשימוש במשאבים ובזמן. רק אחת מהן יוצרת חריגה כזו.">מול שתיהן באותה מידה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שתי נוזקות על אותו מחשב רוצות להעביר מידע זו לזו. למה שיבחרו ב-<span dir="ltr">flush and reload</span> ולא פשוט יפתחו ביניהן חיבור ישיר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מהירות היא לא הנימוק בשקפים. הבעיה בחיבור ישיר היא שהוא גלוי.">כי חיבור ישיר איטי יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה ערוץ צד: המידע עובר דרך תופעת לוואי של המערכת, המעבד המשותף והזמן, ולא דרך ערוץ תקשורת רגיל שאפשר לעקוב אחריו. בציור השני החוט נעלם, והאנטי-וירוס מסתכל ולא רואה כלום.">כי חיבור ישיר הוא ערוץ שהאנטי-וירוס יכול לראות, ומדידת זמן דרך המעבד המשותף לא משאירה ערוץ כזה</button></li>
+        <li><button data-feedback="flush and reload לא מצפין שום דבר. הוא מעביר מידע בלי ערוץ גלוי, דרך מדידת זמן.">כי כך הן מצפינות את המידע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה חתימה לפי קטע קוד צריכה להשתמש בקטע שמופיע <strong>רק</strong> בנוזקה הזו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="האורך הוא לא העניין. השאלה היא אילו קבצים אחרים יכילו את אותו קטע.">כי אחרת החתימה תהיה ארוכה מדי</button></li>
+        <li><button data-feedback="נוזקה יכולה להכיל כל קוד. דווקא בגלל זה צריך לבחור קטע שמייחד אותה.">כי נוזקה לא יכולה להכיל קוד שקיים בתוכנות אחרות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החתימה עובדת כי מי שמכיל את הקטע הוא הנוזקה, ורק היא. קטע נפוץ היה תופס גם תוכנות תמימות.">כי אם אותו קטע מופיע גם בתוכנות רגילות, האנטי-וירוס יסמן גם אותן כנוזקה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אנטי-וירוס מסתמך רק על חתימות סטטיות. למה נוזקה שרוצה להסתתר ממנו תבחר בקריפטוגרפיה, אחת מדרכי ההסתתרות ברשימה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. חתימה סטטית מחפשת קובץ, קוד או כתובת כמו שהם. נוזקה ששמורה מוצפנת לא מראה את הקוד שלה כמו שהוא, ולכן ההשוואה לצורה הידועה לא מוצאת התאמה. זה הנושא של הפרק הבא.">כי חתימות סטטיות מתארות את הצורה של הנוזקה, והצפנה משנה את הצורה שבה היא שמורה</button></li>
+        <li><button data-feedback="הצפנה לא מוחקת שום דבר. היא משנה את האופן שבו הנוזקה נראית כשהיא שמורה.">כי הצפנה מוחקת את הנוזקה אחרי שהיא רצה</button></li>
+        <li><button data-feedback="מעקב אחרי שימוש במשאבים מסתכל על מה שהתהליך עושה, לא על איך שהוא שמור. השאלה כאן היא על חתימות סטטיות.">כי הצפנה מונעת מהאנטי-וירוס לעקוב אחרי שימוש במשאבים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנה חדשה, שאין לה טביעת אצבע מוכרת ואין בה קטע קוד מוכר, מתחילה לשלוח חבילות לכתובת <span dir="ltr">6.6.6.6</span>, שידוע שנוזקה מסוימת שולחת אליה מידע. מה האנטי-וירוס יכול להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא כל חתימה יושבת בקובץ. חתימה לפי כתובת יעד מזהה נוזקה לפי התעבורה שלה.">כלום, כי אין חתימה על הקובץ שלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הרעיון בשקף: אם ידוע שנוזקה שולחת מידע לכתובת מסוימת, כל תהליך ששולח לשם חשוד, גם אם הקובץ שלו לא מוכר.">שהתהליך חשוד, לפי החתימה של כתובת היעד</button></li>
+        <li><button data-feedback="היותה חדשה רק אומרת שאין לה חתימה של קובץ. התעבורה שלה מספרת סיפור אחר.">שהיא בטוחה, כי היא חדשה</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 22–32</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

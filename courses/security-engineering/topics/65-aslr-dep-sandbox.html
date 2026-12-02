@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASLR, DEP וארגז חול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="65-aslr-dep-sandbox">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הגנות כלליות במקום תיקון נקודתי</h2>
+    <p>
+      בפרק הקודם ראינו את <span class="term" data-term="stack-canary">הקנרית</span> ואת המחסנית הבטוחה. שתיהן עובדות, אבל כל אחת סוגרת
+      רק חלק קטן מהבעיה: גלישה פשוטה במחסנית. ההרצאה אומרת: "חשבו בגדול!" (<span dir="ltr">Think bigger!</span>)
+    </p>
+    <ul>
+      <li>עד עכשיו מנענו רק מחלקה קטנה של באגים.</li>
+      <li>זה נראה כמו משחק של חתול ועכבר: תוקפים מוצאים דרך, מגינים חוסמים אותה, וחוזר חלילה.</li>
+      <li>זה עובד ומוסיף הגנה, אבל אם נמשיך כך נצטרך לשלב המון אמצעי נגד.</li>
+      <li>כל אמצעי נגד עולה משהו: ביצועים, זיכרון ועוד.</li>
+      <li>אנחנו רוצים משהו <strong>כללי יותר</strong>, גם אם הוא פחות חזק מאמצעי נגד ממוקדים.</li>
+    </ul>
+    <p>הפרק מציג שלוש הגנות כלליות כאלה, וכל אחת עונה על שאלה אחרת:</p>
+    <table>
+      <thead><tr><th>ההגנה</th><th>הרעיון במילה אחת</th><th>מה היא מקשה על התוקף</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">ASLR</span></td><td>להסתיר</td><td>לדעת לאן לקפוץ</td></tr>
+        <tr><td><span dir="ltr">DEP</span></td><td>לאסור</td><td>להריץ קוד מאזור שמיועד לנתונים</td></tr>
+        <tr><td>ארגז חול (<span dir="ltr">Sandbox</span>)</td><td>לכלוא</td><td>להזיק לשאר המערכת, גם אחרי שהפריצה הצליחה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>אין הגנה אחת שפותרת הכול. הגישה בהרצאה היא שכבות: להקשות על הכניסה, להקשות על השליטה, ולהגביל את הנזק אם התוקף בכל זאת הצליח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 55</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. אקראיות: אם אי אפשר לדעת איפה, אי אפשר לקפוץ</h2>
+    <p>
+      כל ההתקפות שראינו בפרקים הקודמים נשענות על הנחה אחת: התוקף יודע <strong>לאן</strong> לקפוץ. למשל, כתובת קבועה של פונקציה
+      בתוכנית, או כתובת של קוד שהוא הכניס לחוצץ. ההרצאה הופכת את ההנחה הזו לנקודת התורפה של התוקף:
+    </p>
+    <ul>
+      <li>אקראיות משמשת הרבה באבטחה, וזו גישה <strong>הסתברותית</strong>.</li>
+      <li>ההנחה: התוקף יכול לקפוץ לכל מקום בזיכרון.</li>
+      <li>מה אם כל המקומות בזיכרון יהיו בלתי צפויים?</li>
+      <li>אז התוקף כבר לא יכול לקפוץ באופן אמין למקום מסוים.</li>
+    </ul>
+    <p>
+      מכאן <span class="term" data-term="aslr">ערבול מבנה מרחב הכתובות</span> (<span dir="ltr">Address Space Layout Randomization, ASLR</span>):
+      בכל הרצה, חלקי התוכנית מונחים במקום אחר בזיכרון.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/65-aslr-dep-sandbox/aslr-layout.png" alt="שקף ASLR: פס של מרחב כתובות מ-0 עד 2 בחזקת 47, ובו בלוקים של code, data, bss, heap, shared memory, shared libraries ו-stack, כל אחד מצויר בכמה מיקומים מוזזים. מתחת: Attacker cannot predict the location of a sane or injected state; Powerful on 64-bit systems, huge address space (128 TB)" loading="lazy">
+      <figcaption>ASLR מזיז את חלקי התוכנית במרחב הכתובות · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 57</figcaption>
+    </figure>
+    <p>לפי השקף:</p>
+    <ul>
+      <li><span dir="ltr">ASLR</span> משנה באקראי את המיקום של חלקי התוכנית. בתרשים רואים את הקוד (<span dir="ltr">code</span>), הנתונים (<span dir="ltr">data</span>, <span dir="ltr">bss</span>), הערימה (<span dir="ltr">heap</span>), הזיכרון המשותף, הספריות המשותפות והמחסנית (<span dir="ltr">stack</span>), כל אחד במיקום מוזז במרחב שבין 0 ל-2<sup>47</sup>.</li>
+      <li>התוקף לא יכול לחזות את המיקום של מצב "שפוי" (פונקציה קיימת בתוכנית שהוא רוצה להגיע אליה) או של מצב "מוזרק" (קוד שהוא הכניס בעצמו).</li>
+      <li>זה חזק במיוחד במערכות 64 ביט, כי מרחב הכתובות ענק: 128 TB.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ASLR</span> לא מתקן שום באג. הגלישה עדיין קורית, אבל הכתובת שהתוקף כותב היא ניחוש, וניחוש שגוי פשוט מקריס את התוכנית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 56–57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. כמה ASLR שווה: שתי הנחות, מחיר נמוך</h2>
+    <p>
+      <span dir="ltr">ASLR</span> הוא רק אמצעי נגד <strong>הסתברותי</strong>, והוא נשען על שתי הנחות. כל אחת מהן היא גם הדרך של תוקף לעקוף אותו:
+    </p>
+    <table>
+      <thead><tr><th>ההנחה</th><th>מה קורה אם היא נשברת</th></tr></thead>
+      <tbody>
+        <tr><td>אין דליפה של כתובות (<span dir="ltr">No leak of addresses</span>)</td><td>דליפה שוברת את <span dir="ltr">ASLR</span> מיד: התוקף יודע איפה הדברים</td></tr>
+        <tr><td>טווח הערבול גדול מספיק (<span dir="ltr">large enough</span>)</td><td>אם הוא קטן, ניסוי וטעייה (<span dir="ltr">brute force</span>) שובר את <span dir="ltr">ASLR</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      במערכות 64 ביט, <span dir="ltr">ASLR</span> הופך ניצול של באג לקשה באמת. והיתרון הגדול שלו: הוא <strong>כמעט לא עולה כלום</strong>,
+      ולכן הוא בשימוש נרחב. השקף "ASLR in the real world" מונה מתי הוא נכנס למערכות השונות:
+    </p>
+    <table>
+      <thead><tr><th>מערכת</th><th>ASLR מאז</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Linux</span></td><td>2005 (בגרעין: מאז 2014)</td></tr>
+        <tr><td><span dir="ltr">Windows</span></td><td>2007</td></tr>
+        <tr><td><span dir="ltr">Android</span> ו-<span dir="ltr">iOS</span></td><td>2011</td></tr>
+        <tr><td><span dir="ltr">Mac OS</span></td><td>2011 (בגרעין: מאז 2012)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      התוצאה לפי השקף: <span dir="ltr">ASLR</span> מנע הרבה ניצולים שמבוססים על באג יחיד, כי הם נכשלים בהסתברות גבוהה.
+    </p>
+    <aside class="callout callout-note">
+      <p>שימו לב לקשר לפרק הקודם: גם הקנרית נשברת מדליפה. שתי ההגנות תלויות בסוד (ערך הקנרית, או המיקומים בזיכרון), ובאג שמדליף מידע מהזיכרון פוגע בשתיהן.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ASLR</span> = זול ויעיל, אבל הסתברותי. הוא נופל אם כתובות דולפות, או אם טווח האקראיות קטן מספיק כדי לנחש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 58–59</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. רשימת ההגנות של המרצה, ו-DEP</h2>
+    <p>
+      נניח שהתוקף בכל זאת הצליח להגיע ל<span class="term" data-term="weird-state">מצב מוזר</span>. לפי ההרצאה, המוצא האחרון הוא לגרום לשלב ה"תכנות"
+      (<span dir="ltr">Programming step</span>) להיות בלתי אפשרי. התוקף משתמש בזרם הקלט (<span dir="ltr">input stream</span>) כדי "לתכנת" את המכונה המוזרה,
+      כלומר להגיד למעבד מה להריץ. אפשר היה לסנן את זרם הקלט, אבל זה לא תמיד אפשרי.
+    </p>
+    <p>בשקף של המרצה עצמו יש רשימה של כל אמצעי ההגנה בנושא הזה:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/65-aslr-dep-sandbox/mitigations-list.png" alt="שקף mitigations: Secure coding review, use strncpy() instead; Build tools to help programmers find bugs (static analysis); Use a memory-safe language (JavaScript, C#, Python); Address space randomization (ASLR); Data execution prevention; Canaries; safe stacks" loading="lazy">
+      <figcaption>רשימת ההגנות מהשקף של המרצה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 61</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>ההגנה</th><th>מה כתוב בשקף, בעברית</th></tr></thead>
+      <tbody>
+        <tr><td>סקירת קוד מאובטח (<span dir="ltr">Secure coding review</span>)</td><td>לעבור על הקוד ולהחליף פונקציות מסוכנות, למשל להשתמש ב-<span dir="ltr">strncpy()</span> במקום (ב-<span dir="ltr">strcpy</span>)</td></tr>
+        <tr><td>כלים למציאת באגים</td><td>לבנות כלים שעוזרים למתכנתים למצוא באגים: <span class="term" data-term="static-analysis">ניתוח סטטי</span> (<span dir="ltr">static analysis</span>)</td></tr>
+        <tr><td>שפה בטוחה לזיכרון</td><td>להשתמש ב<span class="term" data-term="memory-safety">שפה בטוחה לזיכרון</span> (<span dir="ltr">JavaScript, C#, Python</span>)</td></tr>
+        <tr><td><span dir="ltr">ASLR</span></td><td>מזיז באקראי את המיקומים של אזורי הנתונים במרחב הכתובות. התקפות גלישה צריכות בדרך כלל לדעת איפה נמצא קוד שאפשר להריץ, והערבול הופך את זה כמעט לבלתי אפשרי</td></tr>
+        <tr><td><span dir="ltr">DEP</span></td><td>מסמן אזורי זיכרון מסוימים כלא-ניתנים-להרצה או כניתנים-להרצה, וכך עוצר התקפה מלהריץ קוד באזור שאינו ניתן להרצה</td></tr>
+        <tr><td>קנריות</td><td>(הפרק הקודם)</td></tr>
+        <tr><td>מחסניות בטוחות</td><td>(הפרק הקודם)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <span class="term" data-term="dep">מניעת הרצת נתונים</span> (<span dir="ltr">Data Execution Prevention, DEP</span>) מקבלת בשקפים שורה אחת בלבד, אבל הרעיון פשוט:
+      חוצץ במחסנית הוא מקום לנתונים, לא לקוד. אם האזור מסומן כלא-ניתן-להרצה, גם אם התוקף הכניס לחוצץ קוד משלו והצליח לקפוץ אליו,
+      המעבד יסרב להריץ אותו. זה בדיוק התסריט של "הרצה עצמית" (<span dir="ltr">Self execution</span>) מתולעת מוריס שראינו בפרק על דריסת כתובת החזרה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף הזה כתוב ש-<span dir="ltr">ASLR</span> מזיז "אזורי נתונים" (<span dir="ltr">data regions</span>), אבל בתרשים בעמוד 57 רואים שהוא מזיז גם את הקוד, את הספריות המשותפות ואת המחסנית. התמונה המלאה היא של עמוד 57.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — זהירות עם strncpy</summary>
+      <p><span dir="ltr">strncpy</span> מגבילה כמה תווים מועתקים, אבל אם המקור ארוך מהמגבלה, היא לא מוסיפה את תו הסיום <span dir="ltr">'\0'</span>. לכן אחרי השימוש בה מקובל לשים <span dir="ltr">'\0'</span> בעצמנו בתא האחרון של החוצץ.</p>
+    </details>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול, שאלה 9 שואלת "מהן השיטות לקידוד בטוח?", והרשימה בשקף הזה היא התשובה. במבחן התרגול לדוגמה, שאלה 4, ובשאלה 7 ברשימת שאלות התרגול, שואלים על אמצעי המגננה נגד <span dir="ltr">return to libc</span>; הפתרון של מבחן התרגול לדוגמה מונה <span dir="ltr">ASLR</span>, <span dir="ltr">DEP</span>, קנריות ו-<span dir="ltr">Secure stack</span> (המחסנית הבטוחה). שימו לב: בפתרון כולן נקראות "אמצעי הקומפיילר", אבל בשקפים רק הקנרית והמחסנית הבטוחה מופעלות בדגל קומפילציה (עמ׳ 49, 54), ו-<span dir="ltr">ASLR</span> מתואר כחלק ממערכות ההפעלה (עמ׳ 59).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">DEP</span>: נתונים הם לא קוד. אזור שמסומן כלא-ניתן-להרצה לא ירוץ, גם אם התוקף קפץ אליו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 60–61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. האם זה כל מה שאפשר לעשות?</h2>
+    <p>השקף "Is that all we can do?" מסכם את ההגנות לפי שני שלבים של התקפה:</p>
+    <ul>
+      <li>הכרנו טכניקות שמונעות את <strong>שלב היצירה</strong> (<span dir="ltr">Instantiation step</span>): קנרית ו-<span dir="ltr">ASLR</span>.</li>
+      <li>ו<span class="term" data-term="control-flow-integrity">שלמות זרימת הבקרה</span> (<span dir="ltr">control-flow integrity</span>) מונעת את <strong>שלב התכנות</strong> (<span dir="ltr">Programming step</span>).</li>
+      <li>הן נותנות הגנה טובה, אבל אפשר לעקוף אותן.</li>
+      <li>אז למה להשתמש באמצעי נגד אם אפשר לעקוף אותם?</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>השקפים לא מגדירים את שני השלבים. מהשקפים הקודמים נראה שהכוונה היא: <strong>יצירה</strong> = להכניס את המעבד למצב מוזר (למשל לדרוס את כתובת החזרה), ו<strong>תכנות</strong> = להשתמש בקלט כדי לגרום למכונה המוזרה לעשות את מה שהתוקף רוצה. גם שלמות זרימת הבקרה מוזכרת רק בשמה.</p>
+    </aside>
+    <p>
+      השאלה האחרונה נשארת בשקף בלי תשובה. אבל השקפים עצמם נותנים את החומרים לתשובה:
+    </p>
+    <ul>
+      <li>הם <strong>זולים</strong>: <span dir="ltr">ASLR</span> כמעט לא עולה כלום (עמ׳ 58), והקנרית היא ברירת מחדל בקומפיילר (עמ׳ 49).</li>
+      <li>הם <strong>מכשילים את רוב ההתקפות</strong>: <span dir="ltr">ASLR</span> מנע הרבה ניצולים של באג יחיד, שנכשלים בהסתברות גבוהה (עמ׳ 59).</li>
+      <li>כדי לעקוף אותם התוקף צריך <strong>יותר</strong>: למשל באג נוסף שמדליף את הקנרית או את הכתובות (עמ׳ 51, 58). כל שכבה מעלה את המחיר של ההתקפה.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>הגנה שאפשר לעקוף עדיין שווה הרבה: היא זולה, היא עוצרת את ההתקפות הפשוטות, והיא מכריחה את התוקף למצוא כמה באגים במקום אחד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 62 (עם 49, 51, 58–59)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. להגביל את הנזק: ארגז חול</h2>
+    <p>
+      עד כאן ניסינו לעצור את התוקף <strong>לפני</strong> שהוא משתלט על התוכנית. אבל, לפי השקף, ייתכן שזה לא יעצור
+      <span class="term" data-term="attacker">תוקף</span> מתוחכם (<span dir="ltr">sophisticated attacker</span>). לכן מוסיפים קו הגנה אחרון:
+    </p>
+    <ul>
+      <li>להגביל את התוקף <strong>אחרי</strong> הניצול (<span dir="ltr">after the exploit</span>).</li>
+      <li>להגן על המערכת, גם אם האפליקציה כבר בשליטת התוקף.</li>
+    </ul>
+    <p>
+      הכלי לזה הוא <span class="term" data-term="sandbox">ארגז חול</span> (<span dir="ltr">Sandboxing</span>): מריצים את התוכנית בתוך סביבה סגורה, כמו ארגז חול עם גדר.
+      בתוך הארגז היא יכולה לעשות מה שהיא רוצה. מחוץ לגדר היא לא מגיעה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/65-aslr-dep-sandbox/sandboxing.png" alt="איור: מחשב ומכשירים בתוך ארגז חול מוקף גדר עץ, ואדם עומד מחוץ לגדר ומשגיח" loading="lazy">
+      <figcaption>ארגז חול: התוכנה בפנים, שאר המערכת בחוץ · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 64</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ארגז חול לא מונע את הפריצה. הוא מניח שהיא כבר קרתה, ודואג שהתוקף יישאר כלוא בתוך התוכנית שפרץ אליה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 63–64</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הדגמה: ארגז חול עם Docker בפקודה אחת</h2>
+    <p>
+      לפי השקף, ארגז חול פשוט עם <span dir="ltr">Docker</span> יכול להיות קל כמו הרצה של פקודה אחת. ההדגמה מריצה את מנהל הסיסמאות
+      בתוך <span class="term" data-term="container">מכולה</span> (<span dir="ltr">container</span>) עם הגבלות:
+    </p>
+<pre><code>docker run --rm --read-only=true -i --cap-drop=all \
+    --net=none -v $PWD:/app -t ubuntu /app/pwdman</code></pre>
+    <table>
+      <thead><tr><th>הדגל</th><th>מה הוא עושה</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">--read-only=true</td><td>מערכת הקבצים במכולה לקריאה בלבד</td></tr>
+        <tr><td dir="ltr">--net=none</td><td>בלי רשת</td></tr>
+        <tr><td dir="ltr">-v $PWD:/app</td><td>רק תיקיית התוכנית מהמחשב המארח נראית בפנים, בנתיב <span dir="ltr">/app</span></td></tr>
+        <tr><td dir="ltr">--cap-drop=all</td><td>מוריד את כל ה-<span dir="ltr">capabilities</span>, יחידות ההרשאה של <span dir="ltr">root</span>; הן מוסברות ביחידה "אבטחת מערכת ההפעלה ובידוד"</td></tr>
+      </tbody>
+    </table>
+    <p>שלוש השורות הראשונות הן בדיוק שלוש ההגבלות שהשקף שאחרי ההדגמה מונה.</p>
+    <p>
+      בהדגמה, התוקף מנצל את הבאג ומקבל שורת פקודה (<span dir="ltr">shell</span>) בתוך המכולה. ואז מתברר כמה מעט הוא יכול לעשות:
+      ניסיון לכתוב קובץ נכשל עם השגיאה <span dir="ltr">Read-only file system</span>, ובדיקת הרשת מראה רק קישור אחד: <span dir="ltr">lo</span>, ממשק ה-<span dir="ltr">loopback</span>.
+    </p>
+    <p>השקף שאחריו מסכם: התוקף כבר לא יכול לעשות הרבה.</p>
+    <ul>
+      <li>מערכת הקבצים לקריאה בלבד: אי אפשר לשנות או ליצור קבצים.</li>
+      <li>אף קובץ של המחשב המארח לא נראה, חוץ מהתוכנית ורשימת הסיסמאות.</li>
+      <li>אין חיבור רשת שדרכו קל להוציא מידע החוצה.</li>
+      <li>גם אם התוכנית שלנו בשליטת התוקף, לפחות הוא לא יכול להזיק לשאר המערכת.</li>
+    </ul>
+    <p>ומה בלי ארגז חול? השקף "Always use a Sandbox!" עונה:</p>
+    <ul>
+      <li>התוקף יכול ליצור ולשנות קבצים.</li>
+      <li>הוא יכול להתקין <span dir="ltr">keylogger</span> (תוכנה שמקליטה הקשות מקלדת) או תוכנה זדונית אחרת.</li>
+      <li>או להחליף את מנהל הסיסמאות בגרסה מזויפת שמדליפה את ה-PIN.</li>
+      <li>"ההצפנה הטובה ביותר לא עוזרת אם המערכת נפרצה" (<span dir="ltr">Best crypto does not help if system is compromised</span>).</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>רשימת הסיסמאות עדיין נראית בתוך המכולה, כי היא בתיקייה של התוכנית. ארגז החול לא מגן על מה שהתוכנית עצמה צריכה; הוא מגן על <strong>כל השאר</strong>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ארגז חול ומכולות מופיעים במבחנים מזווית של מערכת ההפעלה: במבחן התרגול לדוגמה, שאלה 3 ("הסבר את עקרון הפעולה בהן ניתן לעשות sandboxing באמצעות מערכת ההפעלה"), והמושג <span dir="ltr">Container</span> נשאל במבחן התרגול מועד א 2024 ובמבחן התרגול לדוגמה. ההדגמה כאן היא ההקדמה; ההסבר המלא נמצא ביחידה "אבטחת מערכת ההפעלה ובידוד".</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ארגז חול טוב = רק מה שהתוכנית צריכה: בלי כתיבה לדיסק, בלי רשת, בלי הרשאות מיוחדות, ובלי לראות את קבצי המארח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 65–67</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת 64 ביט רץ עם <span dir="ltr">ASLR</span>. בקוד שלו יש גם גלישת חוצץ וגם באג <span dir="ltr">printf</span> שמדפיס ערכים מהמחסנית. למה ייתכן ש-<span dir="ltr">ASLR</span> לא יעזור כאן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההפך: ב-64 ביט מרחב הכתובות ענק, וניחוש כמעט תמיד נכשל. הבעיה כאן היא הדליפה, לא הניחוש.">כי ב-64 ביט <span dir="ltr">ASLR</span> חלש, ואפשר פשוט לנחש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ASLR נשען על ההנחה שאין דליפת כתובות. באג שמדליף מהזיכרון שובר אותו מיד, גם במרחב כתובות ענק.">הבאג השני יכול להדליף כתובות; אז התוקף יודע איפה הדברים, והערבול כבר לא מסתיר כלום</button></li>
+        <li><button data-feedback="לפי התרשים ASLR מזיז גם את המחסנית. מה ששובר אותו כאן הוא שהתוקף לומד את המיקומים מהדליפה.">כי <span dir="ltr">ASLR</span> לא מזיז את המחסנית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שירות שקורס על ניחוש שגוי מופעל מחדש אוטומטית בכל פעם, וטווח הערבול שלו קטן: יש מעט מיקומים אפשריים. מה התוקף יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ASLR הסתברותי. כשיש מעט מיקומים אפשריים, לכל ניחוש יש סיכוי ממשי להצליח.">כלום: בלי לדעת את הכתובת אין לו שום סיכוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו ההנחה השנייה ש-ASLR תלוי בה: טווח גדול מספיק. כשהטווח קטן, ניסוי וטעייה (brute force) מגיע מהר למיקום הנכון.">לנסות שוב ושוב עד שאחד הניחושים פוגע; כל ניסיון שגוי רק מקריס, והשירות חוזר</button></li>
+        <li><button data-feedback="דליפה היא דרך אחת. כשהטווח קטן יש דרך נוספת: לנחש שוב ושוב.">הוא חייב קודם להדליף כתובת; אין דרך אחרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל אומר: "יש לנו <span dir="ltr">ASLR</span>, וממילא אפשר לעקוף כל הגנה, אז נוותר על הקנריות". מה התשובה לפי הפרק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקף שואל בדיוק את השאלה הזו, והחומרים בשקפים עונים: ההגנות האלה מכשילות את רוב ההתקפות ומייקרות את השאר.">הוא צודק: הגנה שאפשר לעקוף לא שווה כלום</button></li>
+        <li><button data-feedback="ASLR לא מונע את הגלישה; הוא רק מסתיר לאן לקפוץ. הקנרית מגינה על משהו אחר, ולכן הן משלימות זו את זו.">הוא צודק, כי <span dir="ltr">ASLR</span> ממילא מונע את הגלישה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כדי לעקוף גם קנרית וגם ASLR התוקף צריך יותר, למשל דליפה של הקנרית וגם של הכתובות. כל שכבה מעלה את המחיר, והקנרית כמעט לא עולה כלום, כי היא ברירת מחדל בקומפיילר.">ההגנות זולות, והן מכריחות את התוקף למצוא כמה באגים במקום אחד; ויתור על שכבה מוזיל לו את ההתקפה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: התוקף הכניס לחוצץ במחסנית קוד משלו ודרס את כתובת החזרה כך שתצביע עליו, כמו בתולעת מוריס. איזו הגנה תעצור אותו גם אם הוא יודע בדיוק את כתובת החוצץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ASLR עוזר רק כשהתוקף לא יודע את הכתובת. כאן הנחנו שהוא יודע.">ASLR</button></li>
+        <li><button data-correct="true" data-feedback="נכון. DEP מסמן את אזור הנתונים כלא-ניתן-להרצה, ולכן גם קפיצה מדויקת לחוצץ לא תריץ את הקוד שבו.">DEP</button></li>
+        <li><button data-feedback="ארגז חול לא עוצר את ההרצה; הוא רק מגביל מה הקוד יכול לעשות אחר כך.">ארגז חול</button></li>
+        <li><button data-feedback="סינון קלט נזכר בשקף, אבל השקף עצמו אומר שזה לא תמיד אפשרי.">סינון זרם הקלט</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: במתקפת <span dir="ltr">return to libc</span> התוקף לא מזריק קוד, אלא מפנה את כתובת החזרה לקוד שכבר קיים בספרייה הסטנדרטית. איזו הגנה מהפרק <strong>לא</strong> תעזור כאן, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ASLR כן עוזר: הוא מזיז גם את הספריות המשותפות (רואים בתרשים בעמוד 57), כך שהתוקף לא יודע איפה הפונקציה שהוא רוצה.">ASLR, כי הוא לא מזיז ספריות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. DEP עוצר הרצה של קוד מאזור נתונים. קוד הספרייה נמצא באזור שמיועד להרצה, ולכן DEP לא חוסם אותו.">DEP, כי הקוד שרץ נמצא באזור שמותר להריץ</button></li>
+        <li><button data-feedback="ארגז חול מגביל את הנזק בכל מקרה, לא משנה איזה קוד רץ.">ארגז חול, כי הוא לא עובד עם ספריות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל הסיסמאות מצפין את רשימת הסיסמאות בהצפנה חזקה, אבל רץ בלי ארגז חול. תוקף משתלט עליו ומחליף אותו בגרסה מזויפת. למה ההצפנה לא עוזרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא לא צריך לפענח. הגרסה המזויפת מקבלת את ה-PIN מהמשתמש עצמו, ועם ה-PIN הרשימה נפתחת.">היא כן עוזרת: התוקף לא יוכל לפענח את הרשימה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. &quot;ההצפנה הטובה ביותר לא עוזרת אם המערכת נפרצה&quot;. מי ששולט בתוכנה רואה את מה שהמשתמש מקליד.">הגרסה המזויפת מקבלת את ה-PIN ישר מהמשתמש ויכולה להדליף אותו; ההצפנה מגינה על הקובץ, לא על מערכת שכבר נפרצה</button></li>
+        <li><button data-feedback="ארגז חול לא מצפין דבר. הוא היה עוזר כי הוא מונע מהתוקף ליצור ולשנות קבצים, ולכן גם להחליף את התוכנה.">כי ארגז חול מצפין טוב יותר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: מריצים את מנהל הסיסמאות ב-Docker עם כל הדגלים מההדגמה, ותוקף משתלט עליו. מה הוא עדיין יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="--read-only=true: מערכת הקבצים לקריאה בלבד, אי אפשר ליצור או לשנות קבצים.">להתקין keylogger על המחשב</button></li>
+        <li><button data-feedback="--net=none: יש רק את ממשק ה-loopback, אין דרך קלה להוציא מידע.">לשלוח את הסיסמאות לשרת שלו ברשת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, התוכנית ורשימת הסיסמאות הם הקבצים היחידים מהמארח שנראים במכולה. ארגז החול מגן על שאר המערכת, לא על מה שהתוכנית עצמה צריכה.">לקרוא את רשימת הסיסמאות שבתיקיית התוכנית</button></li>
+        <li><button data-feedback="רק תיקיית התוכנית מחוברת למכולה; קבצי המארח האחרים לא נראים.">לקרוא כל קובץ במחשב המארח</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

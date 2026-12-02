@@ -198,6 +198,10 @@ P[D] = 0.15/4 + 0.85*1*P[C]</code></pre>
         <div class="reveal-step"><strong>המסקנה בשקף:</strong> הדירוג של <span dir="ltr">A</span> ו-<span dir="ltr">B</span> הנמוך ביותר, של <span dir="ltr">C</span> גבוה, ושל <span dir="ltr">D</span> הגבוה ביותר.</div>
       </div>
     </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="11-pagerank-iter"></div>
+      <figcaption>לחצו "איטרציה הבאה" וראו איך הדירוג עובר לאורך החצים; גודל העיגול לפי הדירוג · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 67–71</figcaption>
+    </figure>
     <aside class="callout callout-warn">
       <p>בשקף של האיטרציה השנייה כתוב <span dir="ltr">P[C] = 0.15/4 + 0.85*(1*0.375 + 1*0.375)</span>, אבל הערכים של <span dir="ltr">A</span> ו-<span dir="ltr">B</span> אחרי האיטרציה הראשונה הם <span dir="ltr">0.0375</span>, לא <span dir="ltr">0.375</span>. האקסל בשקף הבא כבר משתמש בערך הנכון, ולכן יוצא 0.10125.</p>
     </aside>
@@ -520,75 +524,76 @@ WHERE
     <h2>11. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">איך מוגדר ה-IDF של מונח בשקפים של הקורס?</p>
+      <p class="quiz-q">במאגר 20 מסמכים. במסמך d יש 100 מילים: המילה A מופיעה בו 10 פעמים, וגם המילה B מופיעה בו 10 פעמים. A מופיעה ב-2 מסמכים במאגר, ו-B ב-10. פי כמה התרומה של A לציון של d גדולה מזו של B?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. בשקף: IDF(t) = 1/n(t), כאשר n(t) הוא מספר המסמכים שבהם המונח מופיע.">אחד חלקי מספר המסמכים שבהם המונח מופיע</button></li>
-        <li><button data-feedback="זה דומה ל-TF, שמודד כמה המונח מופיע במסמך אחד. ה-IDF מסתכל על כל המאגר.">מספר המופעים של המונח במסמך חלקי גודל המסמך</button></li>
-        <li><button data-feedback="בשקפים של הקורס אין לוגריתם ב-IDF. הלוגריתם מופיע רק ב-TF.">הלוגריתם של מספר המסמכים חלקי n(t)</button></li>
+        <li><button data-feedback="ה-TF אכן זהה, כי שתיהן מופיעות 10 פעמים מתוך 100. אבל הציון הוא TF כפול IDF, וה-IDF שונה.">אותה תרומה, כי שתיהן מופיעות 10 פעמים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. TF(d,A) = TF(d,B) = log(1 + 10/100). IDF(A) = 1/2 ו-IDF(B) = 1/10. לכן התרומה של A גדולה פי (1/2)/(1/10) = 5. מילה נדירה במאגר מבדילה יותר בין מסמכים.">פי 5</button></li>
+        <li><button data-feedback="ההפך: IDF = 1/n(t), אז מילה שמופיעה ביותר מסמכים מקבלת משקל קטן יותר. התרומה של B היא חמישית מזו של A.">התרומה של B גדולה פי 5, כי היא נפוצה יותר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמת השאילתה "best orthopedic hospital doctor", איזה מסמך דורג ראשון?</p>
+      <p class="quiz-q">שאילתה עם מילה אחת. במסמך X יש 1000 מילים, והמילה מופיעה בו 10 פעמים. במסמך Y יש 100 מילים, והמילה מופיעה בו 10 פעמים. מי ידורג גבוה יותר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ל-Doc1 יצא 0.008356, השני בגודלו.">Doc1</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ל-Doc2 יצא r(d,Q) = 0.011416, הגבוה מבין השלושה.">Doc2</button></li>
-        <li><button data-feedback="ל-Doc3 יצא 0.007744, הנמוך מבין השלושה.">Doc3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. TF(d,t) = log(1 + n(d,t)/n(d)): ב-Y זה log(1 + 0.1), וב-X רק log(1 + 0.01). ה-IDF זהה לשניהם, כי הוא תלוי רק במילה.">Y, כי המילה תופסת חלק גדול יותר ממנו</button></li>
+        <li><button data-feedback="מספר המופעים זהה, אבל ה-TF מחלק אותו בגודל המסמך, n(d). ב-X עשרה מופעים הם חלק קטן מאוד מהטקסט.">X, כי הוא ארוך יותר ומכיל יותר מידע</button></li>
+        <li><button data-feedback="ה-IDF תלוי רק במילה ובמאגר, לא במסמך, ולכן הוא זהה לשני המסמכים. ההבדל כולו ב-TF.">אי אפשר לדעת בלי לדעת את ה-IDF</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהנחת הסתברות אחידה, מה הערך של T[i,j] כשדף i מקשר לדף j?</p>
+      <p class="quiz-q">שלושה דפים: A מצביע על B ועל C, B מצביע על C, ו-C מצביע על A. δ = 0.15, וכל דף מתחיל ב-1/3. מה P[C] אחרי איטרציה אחת?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="N הוא מספר כל הדפים במאגר; הוא מופיע בחלק δ/N של הנוסחה, לא ב-T.">1/N</button></li>
-        <li><button data-correct="true" data-feedback="נכון. N_i הוא מספר הדפים שדף i מקשר אליהם, ולכן כל קישור יוצא מקבל 1/N_i. בשאלת המבחן, דף 2 עם שני קישורים קיבל 1/2.">1/N_i, אחד חלקי מספר הקישורים היוצאים מדף i</button></li>
-        <li><button data-feedback="δ הוא פרמטר של הנוסחה, לא ערך במטריצה.">δ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ל-A שני קישורים יוצאים, אז T[A,C] = 1/2. P[C] = 0.15/3 + 0.85·(1/2·1/3 + 1·1/3) = 0.05 + 0.85·0.5 = 0.475."><span dir="ltr">0.475</span></button></li>
+        <li><button data-feedback="שכחתם לחלק את הקישורים של A: יש לו שני קישורים יוצאים, ולכן כל אחד מקבל 1/2 מהדירוג שלו, לא את כולו."><span dir="ltr">0.617</span></button></li>
+        <li><button data-feedback="חסר האיבר δ/N = 0.05, שכל דף מקבל בלי קשר לקישורים."><span dir="ltr">0.425</span></button></li>
+        <li><button data-feedback="החלפתם בין δ ל-(1 − δ). בנוסחה של המרצה δ/N הוא החלק הקבוע, ו-(1 − δ) = 0.85 מכפיל את סכום הקישורים."><span dir="ltr">0.358</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה 1 (A ו-B מצביעים על C, ו-C על D), לאיזה דף הדירוג הגבוה ביותר אחרי 3 איטרציות?</p>
+      <p class="quiz-q">לדף X יש 100 קישורים נכנסים, כולם מדפים שאף אחד לא מקשר אליהם. לדף Y יש קישור נכנס אחד, מדף בעל דירוג גבוה מאוד שמקשר רק אליו. מה נכון לפי רעיון ה-PageRank?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ל-A ול-B אין קישורים נכנסים, ולכן הם נשארים עם 0.0375 בלבד, הנמוך ביותר.">A</button></li>
-        <li><button data-feedback="ל-C יצא 0.10125, גבוה, אבל לא הגבוה ביותר.">C</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ל-D יצא 0.123563, הגבוה ביותר, כמו שכתוב בשקף.">D</button></li>
+        <li><button data-feedback="מספר הקישורים הוא רק חלק מהרעיון. לפי השקף, גם הדירוג של הדפים המצביעים חשוב.">X בהכרח מדורג גבוה יותר, כי יש לו יותר קישורים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל דף מעביר את הדירוג שלו לדפים שהוא מצביע עליהם. 100 דפים עם דירוג נמוך מעבירים מעט, ודף אחד חזק שמצביע רק על Y מעביר לו הרבה.">Y יכול להיות מדורג גבוה יותר, כי חשוב גם הדירוג של הדפים המצביעים</button></li>
+        <li><button data-feedback="הדירוג תלוי גם בכמות וגם באיכות של הקישורים. במקרה כזה אין סיבה שיצא שוויון.">יש להם בדיוק אותו דירוג</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בשאלת המבחן עם שלושת הדפים (δ = 0.18), איזה דף בדירוג הנמוך ביותר אחרי 2 איטרציות?</p>
+      <p class="quiz-q">דף H בעל דירוג גבוה הצביע רק על דף אחד. עכשיו הוא מוסיף קישורים לעוד 9 דפים. מה קורה לחלק שהדף המקורי מקבל מ-H?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ל-P1 יצא 0.358.">דף 1</button></li>
-        <li><button data-feedback="ל-P2 יצא 0.445, הגבוה ביותר באיטרציה השנייה.">דף 2</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ל-P3 יצא 0.197, כי רק דף 2 מצביע עליו, ורק בחצי מהקישורים שלו.">דף 3</button></li>
+        <li><button data-feedback="דף לא מעביר את כל הדירוג שלו לכל קישור. T[i,j] = 1/N_i, אז הדירוג מתחלק בין הקישורים.">לא משתנה, כל קישור מעביר את כל הדירוג של H</button></li>
+        <li><button data-correct="true" data-feedback="נכון. T[H,j] = 1/N_H. קודם N_H = 1, ועכשיו 10, אז כל דף מקבל עשירית מהחלק שקיבל קודם.">יורד לעשירית ממה שהיה</button></li>
+        <li><button data-feedback="הוספת קישורים יוצאים לא מגדילה את מה שכל יעד מקבל. היא מחלקת את אותו דירוג בין יותר דפים.">עולה, כי H נהיה מרכזי יותר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-MongoDB, מה מקביל לשורה (Row) במסד נתונים יחסי?</p>
+      <p class="quiz-q">מה הבעיה במסמך ה-XML הזה? <span dir="ltr">&lt;patient&gt;&lt;name&gt;Dina&lt;/Name&gt;&lt;city&gt;Haifa&lt;/city&gt;&lt;/patient&gt;</span></p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Collection מקביל לטבלה (Table).">Collection</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Row מקביל ל-Document.">Document</button></li>
-        <li><button data-feedback="Field מקביל לעמודה (Column).">Field</button></li>
-        <li><button data-feedback="Reference מקביל למפתח זר (Foreign Key).">Reference</button></li>
+        <li><button data-correct="true" data-feedback="נכון. XML מבדילה בין אותיות גדולות לקטנות, ולכל תג יש תג סוגר באותו שם בדיוק. name ו-Name הם שני שמות שונים.">התג name נסגר כ-Name, ו-XML מבדילה בין אותיות גדולות לקטנות</button></li>
+        <li><button data-feedback="יש root element אחד, patient, והוא מכיל את כל שאר האלמנטים.">אין בו root element</button></li>
+        <li><button data-feedback="זו ההתנהגות של HTML, ולא של XML. ב-XML ההבדל בין אותיות גדולות לקטנות משנה.">אין בעיה, כי XML לא מבחינה בין אותיות גדולות לקטנות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה נכון לגבי XML לעומת HTML, לפי השקף?</p>
+      <p class="quiz-q">כדי לשמור מרשם עם שתי תרופות, סטודנט כותב את השלשות: (per3, drug, Aspirin), (per3, times day, "2"), (per3, drug, Acamol), (per3, times day, "3"). מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה הפוך: ב-HTML התגים קבועים מראש, וב-XML לא.">ב-XML התגים קבועים מראש</button></li>
-        <li><button data-correct="true" data-feedback="נכון. XML מתארת מה (המידע), והתגים שלה לא קבועים מראש. HTML מתארת איך.">XML מתארת "מה", ו-HTML מתארת "איך"</button></li>
-        <li><button data-feedback="ב-XML הקינון מדויק. ב-HTML אפשר להפוך את סדר הקינון.">ב-XML אפשר להפוך את סדר הקינון של התגים</button></li>
+        <li><button data-feedback="ב-RDF מותר שלאותו נושא יהיו כמה שלשות עם אותו יחס. הבעיה היא אחרת.">אסור שלנושא אחד יהיו שתי שלשות עם אותו יחס</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שתי התרופות ושני המינונים תלויים ישירות ב-per3, ואין שום דבר שקושר מינון לתרופה. לכן בשקפים יוצרים צומת ביניים (drugpresc) לכל תרופה במרשם, שמחבר תרופה, מרשם ומינון.">אי אפשר לדעת איזה מינון שייך לאיזו תרופה; צריך צומת ביניים לכל תרופה במרשם</button></li>
+        <li><button data-feedback="ערך כמו &quot;2&quot; יכול להיות מושא של שלשה, והוא מצויר במלבן. הבעיה היא בקשר בין התרופה למינון.">מספרים לא יכולים להיות מושא של שלשה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">במודל הגרפי של RDF, איך מצויר ערך כמו "Avi" בשלשה (Avi Cohen, fname, "Avi")?</p>
+      <p class="quiz-q">על שלשות המרפאה מריצים: <span dir="ltr">SELECT ?V WHERE { ?V instanceof doctor. ?V instanceof patient }</span>. מה חוזר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="באליפסה מצויר אובייקט, כמו Avi Cohen או doctor.">באליפסה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ערך מסומן במלבן, אובייקט באליפסה, והפרדיקט הוא הקשת.">במלבן</button></li>
-        <li><button data-feedback="הקשת היא הפרדיקט, כאן fname. הערך הוא הקדקוד בקצה שלה.">כקשת</button></li>
+        <li><button data-feedback="זה איחוד. בשאילתה כל השלשות בתוך הסוגריים חייבות להתקיים יחד, עבור אותו ?V.">Avi Cohen, Ronit Levy ו-Dina Chen</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ?V צריך להתאים לשתי השלשות יחד. רק Avi Cohen הוא גם רופא וגם מטופל."><span dir="ltr">Avi Cohen</span></button></li>
+        <li><button data-feedback="Ronit Levy היא רופאה, אבל אין שלשה שאומרת שהיא מטופלת."><span dir="ltr">Ronit Levy</span></button></li>
+        <li><button data-feedback="אין שום כלל שמונע מצומת להיות מופע של שתי מחלקות. אבי כהן הוא בדיוק כזה.">אף אחד, כי אי אפשר להיות שני הדברים</button></li>
       </ul>
     </div>
   </section>
@@ -597,5 +602,6 @@ WHERE
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/11-pagerank-iter.js" defer></script>
 </body>
 </html>

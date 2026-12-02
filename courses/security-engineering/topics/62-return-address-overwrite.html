@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דריסת כתובת החזרה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="62-return-address-overwrite">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לדרוס את "לאן לחזור"</h2>
+    <p>
+      שני הפרקים הקודמים נותנים את כל החלקים. <a href="60-variable-overflow.html">בגלישת משתנה</a> קלט ארוך דרס משתנה שכן.
+      <a href="61-stack-frames-x86.html">במסגרת המחסנית</a> ראינו שמיד אחרי המשתנים המקומיים יושבים ה-<span dir="ltr">EBP</span> הקודם ו<span class="term" data-term="return-address">כתובת החזרה</span>.
+    </p>
+    <p>
+      אז מה קורה כשהקלט ארוך מספיק כדי להגיע לכתובת החזרה? כשהפונקציה מסתיימת, המעבד ממשיך לרוץ בכתובת שכתובה שם. אם שם כתוב זבל, התוכנית קורסת.
+      ואם שם כתובה כתובת שהתוקף בחר, המעבד קופץ לאן שהתוקף רוצה. לזה קוראים <span class="term" data-term="buffer-overflow">גלישת חוצץ</span> על המחסנית שמשתלטת על זרימת התוכנית (<span dir="ltr">Stack Smashing</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>מי שדורס את כתובת החזרה קובע לאן המעבד יקפוץ כשהפונקציה תסתיים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 11, 13, 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הקוד הפגיע: readPIN</h2>
+    <p>ההרצאה משתמשת בדוגמה של מנהל סיסמאות קטן שמבקש קוד PIN. שלוש שורות מסומנות בשקף כמסוכנות:</p>
+<pre><code>uint32_t readPIN() {
+    char buffer[16];               // מסומן
+    printf("Enter PIN:\n");
+    gets(buffer);                  // מסומן
+    if(getenv("DEBUG")) printf(
+        buffer);                   // מסומן
+    return atoi(buffer);
+}</code></pre>
+    <ul>
+      <li><span dir="ltr">char buffer[16]</span>: חוצץ קבוע של 16 תווים.</li>
+      <li><span dir="ltr">gets(buffer)</span>: כמו בפרק הקודם, קורא קלט בלי גבול אורך.</li>
+      <li><span dir="ltr">printf(buffer)</span>: מדפיס את הקלט של המשתמש כשהוא עצמו משמש כמחרוזת הפורמט. זו <span class="term" data-term="format-string">פגיעות מחרוזת פורמט</span> (<span dir="ltr">format-string vulnerability</span>).</li>
+    </ul>
+    <p>
+      בציור המחסנית שבשקף מקלידים PIN ארוך מאוד שבנוי רק מספרות. הספרות ממלאות את המילים של החוצץ, ממשיכות אל ה-<span dir="ltr">BP</span> השמור (מצביע הבסיס),
+      ומשם אל ה-<span dir="ltr">IP</span> השמור (מצביע הפקודה, כלומר כתובת החזרה). שלושתם מלאים עכשיו בקודים של תווי ספרות.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בציור של עמ׳ 27 שש מילים מסומנות "<span dir="ltr">buffer</span>", אף ש-16 בתים הם ארבע מילים של 4 בתים. נראה שהמהדר השאיר ליד החוצץ מקום נוסף שהשקף לא מסביר. המסקנה המעשית: אי אפשר לדעת מקוד המקור לבד כמה בדיוק רחוקה כתובת החזרה מתחילת החוצץ; זה תלוי בקומפילציה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>השקפים מסמנים את <span dir="ltr">printf(buffer)</span> כבאג ומזכירים את פגיעות מחרוזת הפורמט בשם (עמ׳ 38, 51), אבל לא מסבירים איך היא עובדת. מה שכן נאמר: אפשר להשתמש ב"באג של <span dir="ltr">printf</span>" כדי להדליף מידע מהזיכרון (עמ׳ 51).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 27, 38, 51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. למה התוכנית קורסת: מצב מוזר</h2>
+    <p>
+      זו התשובה לשאלה "למה התוכנית קורסת?" מסוף <a href="60-variable-overflow.html">הפרק הראשון</a>. השקף "מה קרה" (<span dir="ltr">The What</span>) מתאר את זה צעד אחרי צעד:
+    </p>
+    <ol>
+      <li>הפונקציה חוזרת, והמעבד נמצא "איפשהו": בכתובת שנבנתה מהספרות שהקלדנו.</li>
+      <li>המעבד מנסה להריץ קוד בכתובת הזו.</li>
+      <li>כנראה שאין שם כלום בזיכרון, ולכן נוצרת תקלת דף (<span dir="ltr">pagefault</span>).</li>
+      <li>מערכת ההפעלה הורגת את התוכנית עם <span class="term" data-term="segmentation-fault">שגיאת סגמנטציה</span> (<span dir="ltr">segmentation fault</span>).</li>
+    </ol>
+    <p>
+      ההרצאה קוראת למצב כזה <span class="term" data-term="weird-state">מצב מוזר</span> (<span dir="ltr">weird state</span>): המעבד מריץ (או מנסה להריץ) קוד שהמתכנת מעולם לא התכוון שירוץ, כאן בכתובת לא חוקית.
+    </p>
+    <aside class="callout callout-key">
+      <p>קריסה אחרי קלט ארוך היא סימן שהקלט הגיע לכתובת החזרה: המעבד קפץ לכתובת זבל, ומערכת ההפעלה עצרה אותו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מקריסה לשליטה: לקפוץ לפונקציה קיימת</h2>
+    <p>השקף "איך" (<span dir="ltr">The How</span>) הופך את הקריסה לתקיפה:</p>
+    <ul>
+      <li>מביאים את המעבד למצב מוזר, על ידי הקלדת יותר מדי תווים.</li>
+      <li><strong>שולטים</strong> במה שהמעבד מריץ, על ידי קביעת מצביע הפקודה (<span dir="ltr">instruction pointer</span>), כלומר מה שייכתב במקום כתובת החזרה.</li>
+      <li>ואז יש שתי אפשרויות: להישאר במצב מוזר אבל שימושי, או ללכת שוב ל<strong>מצב שפוי</strong> (<span dir="ltr">sane state</span>) שימושי: קוד אמיתי של התוכנית, שפשוט לא היינו אמורים להגיע אליו.</li>
+    </ul>
+    <p>
+      בדוגמה, המטרה היא המצב השפוי "הצג את רשימת הסיסמאות". בתוכנית יש פונקציה בשם <span dir="ltr">showPasswords</span>, והיא יושבת בכתובת קבועה.
+      בהדגמה בשקף, התוקף מוצא את הכתובת הזו בעזרת כלי שמציג את רשימת הפונקציות של קובץ התוכנית. אחר כך הוא בונה PIN משני חלקים:
+      מילוי שממלא את החוצץ ואת ה-<span dir="ltr">BP</span> השמור, ואחריו הכתובת של <span dir="ltr">showPasswords</span>, שנוחתת בדיוק על ה-<span dir="ltr">IP</span> השמור.
+    </p>
+    <p>
+      בהדגמה בטרמינל (עמ׳ 31), אחרי ה-PIN הארוך התוכנית מדפיסה את כל זוגות שם המשתמש והסיסמה השמורים, ורק אחר כך קורסת עם <span dir="ltr">segmentation fault</span>.
+      שימו לב: התוקף לא ידע את ה-PIN. הוא לא עבר את הבדיקה, הוא דילג עליה.
+    </p>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול 2024, מועד א׳ (שאלה 1, סעיף ד) מבקשים לתכנן בדיוק תקיפה כזו: במקום שהפונקציה תחזור לשורה שבודקת את ערך ההחזרה, היא "תחזור" ישר לשורה שמדפיסה הצלחה, וכך תדלג על הבדיקה. הרעיון הוא זה של הבלוק הזה: הכתובת שנכתבת במקום כתובת החזרה היא כתובת של שורה קיימת בתוכנית (מצב שפוי), והמילוי לפניה צריך לכסות את המשתנים המקומיים ואת ה-<span dir="ltr">base pointer</span> השמור.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אם התוקף כותב במקום כתובת החזרה כתובת של פונקציה שכבר קיימת בתוכנית, הפונקציה "חוזרת" לשם, והקוד הזה רץ בלי שאף בדיקה אישרה אותו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 29–31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הרצה עצמית: להזריק קוד לחוצץ</h2>
+    <p>
+      ומה אם בתוכנית אין פונקציה נוחה כמו <span dir="ltr">showPasswords</span>? הדרך הקלאסית, שבה השתמשה <span class="term" data-term="morris-worm">תולעת מוריס</span> (<span dir="ltr">Morris worm</span>),
+      נקראת בשקף <span class="term" data-term="self-execution">הרצה עצמית</span> (<span dir="ltr">self execution</span>):
+    </p>
+    <ol>
+      <li>התוקף שם בתוך הקלט עצמו קוד זדוני בשפת אסמבלי. הקוד הזה נכתב לתוך החוצץ.</li>
+      <li>את כתובת החזרה הוא דורס בכתובת של החוצץ עצמו.</li>
+      <li>כשהפונקציה חוזרת, המעבד קופץ לתוך החוצץ ומריץ את הקוד שהתוקף הזריק.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/62-return-address-overwrite/self-execution.png" alt="מחסנית מלמעלה למטה: תא כחול, שלוש שורות נקודות ו-Buff[0], מסומנים יחד בסוגר Malicious code in assembly; מתחתיהם Previous EBP ו-Return address; חץ כחול גדול יוצא מ-Return address ומצביע אל התא העליון של החוצץ" loading="lazy">
+      <figcaption>תולעת מוריס: כתובת החזרה מצביעה חזרה לתוך החוצץ, שבו יושב הקוד הזדוני · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 33</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בציור של עמ׳ 33 התא <span dir="ltr">Buff[0]</span> צמוד ל-<span dir="ltr">Previous EBP</span>. אבל בציור הזה כתובת החזרה למטה, כלומר הכתובות הגבוהות למטה, וחוצץ מתמלא מהכתובת הנמוכה כלפי ה-<span dir="ltr">EBP</span> (כמו בעמ׳ 27). אז התא שצמוד ל-<span dir="ltr">Previous EBP</span> הוא סוף החוצץ, ו-<span dir="ltr">Buff[0]</span> הוא התא העליון. נראה שהתווית פשוט במקום הלא נכון; החץ עצמו, מכתובת החזרה אל ראש החוצץ, מתאים לתחילת הקוד שהוזרק.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בהרצה עצמית התוקף מביא את הקוד שלו בתוך הקלט, ודורס את כתובת החזרה כך שתצביע לתוך החוצץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 27, 32–33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חזרה ל-libc: להשתמש בקוד שכבר קיים</h2>
+    <p>
+      הטכניקה הבאה בהרצאה היא <span class="term" data-term="return-to-libc">חזרה ל-libc</span> (<span dir="ltr">Return to libc attack</span>). כאן התוקף לא מזריק שום קוד.
+      במקום זה, כתובת החזרה נדרסת בכתובת של פונקציה שכבר נמצאת בספרייה הסטנדרטית של C (<span dir="ltr">libc</span>), למשל <span dir="ltr">system()</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/62-return-address-overwrite/return-to-libc.png" alt="שורת תאים כהים שהאחרון בהם מקווקו ומסומן RETURN ADDRESS; חץ לבן יוצא ממנו אל ספר במדף ספרים שכתוב עליו C standard library; מעל השורה התווית void system()" loading="lazy">
+      <figcaption>כתובת החזרה מצביעה אל פונקציה קיימת בספרייה הסטנדרטית של C · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <p>ההבדל בין שתי הטכניקות, בטבלה:</p>
+    <table>
+      <thead><tr><th></th><th>הרצה עצמית (תולעת מוריס)</th><th>חזרה ל-libc</th></tr></thead>
+      <tbody>
+        <tr><td>איזה קוד רץ</td><td>קוד זדוני שהתוקף הזריק בקלט</td><td>קוד שכבר קיים בספרייה, למשל <span dir="ltr">system()</span></td></tr>
+        <tr><td>לאן מצביעה כתובת החזרה</td><td>לתוך החוצץ במחסנית</td><td>לפונקציה בספרייה הסטנדרטית של C</td></tr>
+        <tr><td>שנה בציר הזמן (עמ׳ 34)</td><td dir="ltr">1988</td><td dir="ltr">1997</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>למה לטרוח ולחפש קוד קיים? רשימת ההגנות בהמשך ההרצאה (עמ׳ 61) כוללת מניעת הרצת נתונים (<span class="term" data-term="dep"><span dir="ltr">DEP</span></span>): סימון אזורי זיכרון כלא ניתנים להרצה, כך שקוד שנמצא באזור כזה לא ירוץ. אם החוצץ באזור כזה, הקוד שהוזרק אליו לא ירוץ, אבל <span dir="ltr">system()</span> היא קוד אמיתי של הספרייה. החיבור הזה הוא שלנו; השקפים לא אומרים אותו במפורש.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בפתרון המקוצר שבקובץ מבחן התרגול לדוגמה כתוב ש"בהתקפת <span dir="ltr">return to libc</span> אנחנו מכניסים ל-<span dir="ltr">buffer</span> קוד זדוני ומפנים את כתובת החזרה לתחילת ה-<span dir="ltr">buffer</span>". לפי השקפים זו בדיוק ההרצה העצמית של תולעת מוריס (עמ׳ 33). ב-<span dir="ltr">return to libc</span> כתובת החזרה מצביעה לפונקציה קיימת בספרייה (עמ׳ 35).</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה (שאלה 4) וברשימת שאלות התרגול (שאלה 7): "הסבר מהי התקפת <span dir="ltr">return to libc</span>? כיצד עלינו לשנות את מבנה המחסנית?", ואחר כך "מהן אמצעי המגננה" נגדה. את מבנה המחסנית בונים כמו <a href="61-stack-frames-x86.html">בפרק הקודם</a>, ואת השינוי מסבירים כאן: המילוי מכסה את החוצץ ואת ה-<span dir="ltr">EBP</span> הקודם, וכתובת החזרה מוחלפת בכתובת של פונקציה בספרייה. אמצעי המגננה (קנרית, מחסנית בטוחה, <span dir="ltr">ASLR</span>, <span dir="ltr">DEP</span>) מופיעים בפרקים שאחרי <a href="63-why-defense-is-hard.html">למה הגנה קשה</a>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>חזרה ל-libc לא מזריקה קוד: היא דורסת את כתובת החזרה בכתובת של פונקציה קיימת בספרייה, כמו <span dir="ltr">system()</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 33–35, 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שלושים שנה של "שפות תכנות" למכונה המוזרה</h2>
+    <p>
+      השקף האחרון בנושא מסכם את ההיסטוריה: במשך שלושה עשורים אנשים המציאו טריקים <strong>כדי להיכנס למצבים מוזרים</strong>,
+      ו"שפות תכנות" <strong>כדי לתכנת את המכונה המוזרה</strong> (<span dir="ltr">weird machine</span>). כלומר: הקלט של התוקף הוא בעצם תוכנית, והתוכנית הפגיעה היא המחשב שמריץ אותה.
+    </p>
+    <table>
+      <thead><tr><th>שנה</th><th>טכניקה</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">1988</td><td>תולעת מוריס (<span dir="ltr">Morris Worm</span>)</td></tr>
+        <tr><td dir="ltr">1996</td><td>גלישת חוצץ במחסנית (<span dir="ltr">Stack Buffer Overflow</span>)</td></tr>
+        <tr><td dir="ltr">1997</td><td>חזרה ל-libc (<span dir="ltr">Return-to-libc</span>)</td></tr>
+        <tr><td dir="ltr">2001</td><td>שרשור קריאות ל-libc (<span dir="ltr">Ret2libc chaining</span>)</td></tr>
+        <tr><td dir="ltr">2005</td><td>חתיכות קוד שאולות (<span dir="ltr">Borrowed Code Chunks</span>)</td></tr>
+        <tr><td dir="ltr">2007</td><td><span class="term" data-term="rop">תכנות מבוסס חזרות</span> (<span dir="ltr">Return-oriented programming</span>)</td></tr>
+        <tr><td dir="ltr">2014</td><td><span dir="ltr">Blind ROP</span></td></tr>
+        <tr><td dir="ltr">2015</td><td><span dir="ltr">Rowhammer</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/62-return-address-overwrite/weird-machine-timeline.png" alt="ציר זמן מ-1985 עד היום בקטעים של חמש שנים: Morris Worm 1988, Stack Buffer Overflow 1996, Return-to-libc 1997, Ret2libc chaining 2001, Borrowed Code Chunks 2005, Return-oriented-programming 2007, Blind ROP 2014, Rowhammer 2015; מעליו הכותרת Programming Languages for the Weird Machine" loading="lazy">
+      <figcaption>ציר הזמן של הטכניקות · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <p>
+      שימו לב לכיוון: מהזרקת קוד (מוריס) עוברים לשימוש חוזר בקוד שכבר קיים (חזרה ל-libc, שרשור, חתיכות שאולות, <span dir="ltr">ROP</span>). השקפים נותנים רק את השמות והשנים, בלי להסביר את הטכניקות המאוחרות.
+    </p>
+    <aside class="callout callout-key">
+      <p>גלישת חוצץ היא לא באג אחד אלא משפחה של טכניקות שמתפתחת כבר שלושה עשורים, מ-1988 (תולעת מוריס) ועד 2015 (<span dir="ltr">Rowhammer</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">readPIN</span> מקלידים PIN ארוך מאוד של ספרות, והתוכנית קורסת. באיזה רגע זה קורה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="gets כותבת לזיכרון של המחסנית, שקיים ומותר לכתיבה, ולכן הכתיבה עצמה עוברת בשקט. הבעיה מתגלה רק כשמישהו משתמש בערך שנדרס.">כבר בתוך <span dir="ltr">gets</span>, ברגע שהיא כותבת מעבר לחוצץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הדריסה קורית בשקט; רק בחזרה המעבד לוקח את מה שכתוב במקום כתובת החזרה וקופץ לשם. כנראה אין שם כלום, נוצרת תקלת דף, ומערכת ההפעלה הורגת את התוכנית.">כשהפונקציה חוזרת וקופצת לכתובת שנבנתה מהספרות</button></li>
+        <li><button data-feedback="ההמרה לא נוגעת בכתובת החזרה. הקריסה קשורה למה שנכתב במקום כתובת החזרה, ולכן היא קורית ביציאה מהפונקציה.">ב-<span dir="ltr">atoi</span>, כי המספר גדול מדי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהדגמה, אחרי שהתוקף "חוזר" אל <span dir="ltr">showPasswords</span>, הסיסמאות מודפסות ורק אחר כך התוכנית קורסת. מה ההסבר הסביר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="showPasswords היא קוד רגיל של התוכנית, שעובד כשקוראים לו כרגיל. הבעיה היא הדרך שבה הגענו אליה.">ב-<span dir="ltr">showPasswords</span> יש באג משלה שמקריס אותה</button></li>
+        <li><button data-feedback="מערכת ההפעלה לא יודעת כלום על בדיקת ה-PIN. היא עוצרת תוכנית רק כשהמעבד קופץ לכתובת שאין בה כלום.">מערכת ההפעלה מזהה שהסיסמאות הודפסו בלי PIN ועוצרת את התוכנית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בקריאה רגילה CALL דוחפת את כתובת החזרה. כאן הגענו ל-showPasswords דרך חזרה ולא דרך CALL, ולכן בסופה במקום כתובת החזרה יש מה שבמקרה נמצא שם, והמעבד נכנס שוב למצב מוזר.">אף <span dir="ltr">CALL</span> לא דחפה כתובת חזרה עבור <span dir="ltr">showPasswords</span>, ולכן כשהיא מסתיימת היא "חוזרת" לערך מקרי שנמצא במחסנית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת מחליף ב-<span dir="ltr">readPIN</span> את <span dir="ltr">gets</span> בקריאה שעוצרת אחרי 16 תווים, ומשאיר את <span dir="ltr">printf(buffer)</span>. איזו בעיה מהפרק עדיין קיימת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אם הקריאה עוצרת בגודל החוצץ, הקלט לא מגיע ל-BP השמור ולכתובת החזרה. את החלק הזה הוא תיקן.">דריסת כתובת החזרה בעזרת PIN ארוך</button></li>
+        <li><button data-feedback="השקף מסמן שלוש שורות מסוכנות. printf(buffer) מסוכנת גם עם קלט קצר, כי הבעיה בה היא מה כתוב בקלט, לא האורך שלו.">אין עוד בעיה, כי כל הבעיות נבעו מקלט ארוך מדי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו חולשה נפרדת: הקלט של המשתמש הופך למחרוזת הפורמט, ולפי השקפים &quot;באג ה-printf&quot; מאפשר להדליף מידע מהזיכרון. תיקון gets לא נוגע בה.">דליפת מידע מהזיכרון, כי הקלט עדיין משמש כמחרוזת הפורמט</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מגן מוסיף מסנן שבודק כל קלט ודוחה קלט שמכיל פקודות מכונה (קוד אסמבלי). מול איזו טכניקה מהפרק המסנן הזה חסר תועלת?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בחזרה ל-libc הקלט לא נושא שום קוד: רק מילוי וכתובת של פונקציה שכבר קיימת בספרייה, כמו system(). אין למסנן מה לתפוס.">חזרה ל-<span dir="ltr">libc</span></button></li>
+        <li><button data-feedback="בהרצה עצמית הקלט נושא את הקוד הזדוני עצמו, ולכן דווקא מולה למסנן כזה יש סיכוי.">הרצה עצמית בסגנון תולעת מוריס</button></li>
+        <li><button data-feedback="המסנן מחפש קוד, לא דריסה. ההבדל בין שתי הטכניקות הוא בדיוק אם הקלט נושא קוד או רק כתובת של קוד קיים.">שתיהן, כי בשתיהן הקלט דורס את כתובת החזרה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף דורס את כתובת החזרה כך שהפונקציה "חוזרת" לשורה בתוכנית שמדפיסה "הגישה אושרה", ומדלגת על בדיקת הסיסמה. במונחים של ההרצאה, לאן הוא הגיע בסוף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מצב מוזר הוא כשהמעבד מריץ (או מנסה להריץ) קוד שהמתכנת לא התכוון שירוץ, כמו כתובת לא חוקית. כאן בסוף רץ קוד אמיתי של התוכנית; המצב המוזר היה רק הצעד בדרך.">למצב מוזר, כי התוכנית עושה מה שהתוקף רצה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקוד שרץ הוא קוד תקין שהמתכנת כתב, ולכן זה מצב שפוי. מה שהתוקף שבר הוא הדרך: הוא הגיע לשם בלי לעבור את הבדיקה.">למצב שפוי: קוד אמיתי של התוכנית, שלא היה אמור לרוץ עכשיו</button></li>
+        <li><button data-feedback="גם בלי קוד מוזרק, התוקף קובע לאן המעבד קופץ. זה בדיוק הרעיון של &quot;ללכת שוב למצב שפוי ושימושי&quot;.">לאף מצב מיוחד, כי שום קוד זר לא הוזרק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית פגיעה מקמפלת פעמיים, במחשבים שונים. תוקף שהצליח בראשונה מנסה בדיוק אותו קלט על השנייה, והתוכנית קורסת. מה ההסבר הסביר לפי הפרק?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בעמ׳ 27 יש ליד החוצץ מקום שלא נראה בקוד, והגודל שלו תלוי בקומפילציה; גם כתובת הפונקציה שאליה קופצים יכולה להשתנות. מילוי שגוי שולח את המעבד לכתובת זבל.">המרחק מהחוצץ לכתובת החזרה, או הכתובת של פונקציית היעד, שונים בקומפילציה השנייה</button></li>
+        <li><button data-feedback="לא. החולשה (gets בלי גבול אורך) נמצאת בקוד המקור, ולא נעלמת בקומפילציה אחרת.">הקומפילציה השנייה תיקנה את החולשה</button></li>
+        <li><button data-feedback="לא. קריסה דווקא מראה שהקלט הגיע לכתובת החזרה, רק עם ערך לא נכון.">הקלט לא הגיע בכלל לכתובת החזרה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח אומר: "התוכנית קורסת על PIN ארוך, אבל זו רק בעיית יציבות. קריסה היא לא פרצת אבטחה". מה הפגם בטענה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מערכת ההפעלה עוצרת רק כשהקפיצה היא לכתובת שאין בה כלום. קפיצה לקוד קיים, כמו showPasswords, רצה בלי שום עצירה.">אין פגם: מערכת ההפעלה עוצרת את התוכנית לפני כל נזק</button></li>
+        <li><button data-feedback="זו עדיין בעיית יציבות. הנקודה של הפרק היא שהקריסה מסמנת שליטה אפשרית בזרימת התוכנית.">הפגם הוא שקריסות חוזרות מאטות את המערכת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה המעבר בהרצאה מ&quot;מה קרה&quot; ל&quot;איך&quot;: אותו באג שמקריס עם ספרות אקראיות נותן שליטה כשהתוקף בונה את הקלט בכוונה.">הקריסה מראה שהקלט מגיע לכתובת החזרה; מי שכותב שם ערך שבחר, במקום ספרות אקראיות, קובע לאן המעבד יקפוץ</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

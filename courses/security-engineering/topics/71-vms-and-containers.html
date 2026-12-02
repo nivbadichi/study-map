@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מכונות וירטואליות ומכולות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="71-vms-and-containers">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שתי דרכים לשים תוכנה בכלוב</h2>
+    <p>
+      בפרקים הקודמים ראינו ש<span class="term" data-term="sandbox">ארגז חול</span> (<span dir="ltr">Sandbox</span>) הוא סביבה מוגבלת שבה תוכנית רצה,
+      ושיש לו כמה סוגים. שניים מהסוגים ברשימה של המרצה הם
+      <strong>וירטואליזציה</strong> (<span dir="ltr">Virtualization</span>) ו<strong>מכולה</strong> (<span dir="ltr">Container</span>).
+      הפרק הזה מציג את שניהם, כי הם שתי תשובות שונות לאותה שאלה: איך מריצים כמה תוכנות על מחשב אחד בלי שאחת תפגע באחרת.
+    </p>
+    <ul>
+      <li><strong>מכונה וירטואלית</strong>: מזייפים מחשב שלם. החומרה עצמה עוברת וירטואליזציה, ועל כל מחשב מזויף רצה מערכת הפעלה משלו.</li>
+      <li><strong>מכולה</strong>: לא מזייפים חומרה. כל המכולות רצות על אותה מערכת הפעלה, והיא מבודדת אותן זו מזו. השקף קורא לזה "וירטואליזציה ברמת מערכת ההפעלה" (<span dir="ltr">OS level virtualization</span>).</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>מכונה וירטואלית מבודדת ברמת החומרה, ולכל אחת מערכת הפעלה משלה. מכולה מבודדת בתוך מערכת ההפעלה, וכל המכולות חולקות אותה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 25, 36, 38–39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מכונה וירטואלית ומנהל המכונות (Hypervisor)</h2>
+    <p>
+      לפי השקף, <span class="term" data-term="virtual-machine">מכונה וירטואלית</span> (<span dir="ltr">Virtual Machine, VM</span>) היא מערכת שמתנהגת בדיוק כמו מחשב.
+      במילים פשוטות, היא מאפשרת להריץ על חומרה של מחשב אחד את מה שנראה כמו הרבה מחשבים נפרדים.
+      כל מכונה וירטואלית צריכה מערכת הפעלה משלה, והחומרה שמתחתיה עוברת וירטואליזציה.
+    </p>
+    <p>
+      מי שמחלק את החומרה האמיתית בין המכונות הוא <span class="term" data-term="hypervisor">מנהל המכונות הווירטואליות</span> (<span dir="ltr">Hypervisor</span>).
+      השקף מציג שני סוגים, לפי מה שיש מתחתיו:
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>השם בשקף</th><th>הסדר מלמטה למעלה</th></tr></thead>
+      <tbody>
+        <tr><td>סוג 1</td><td><span dir="ltr">TYPE 1, native (bare metal)</span></td><td>חומרה ← <span dir="ltr">Hypervisor</span> ← מערכות ההפעלה של המכונות</td></tr>
+        <tr><td>סוג 2</td><td><span dir="ltr">TYPE 2, hosted</span></td><td>חומרה ← מערכת הפעלה מארחת ← <span dir="ltr">Hypervisor</span> ← מערכות ההפעלה של המכונות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      ההבדל הוא במה שיושב ישירות על החומרה. בסוג 1 ה-<span dir="ltr">Hypervisor</span> רץ "על המתכת" (<span dir="ltr">bare metal</span>), בלי שום דבר מתחתיו.
+      בסוג 2 יש קודם מערכת הפעלה רגילה, וה-<span dir="ltr">Hypervisor</span> הוא עוד תוכנה שרצה עליה (<span dir="ltr">hosted</span>, מתארח).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/71-vms-and-containers/hypervisor-types.png" alt="שקף Linux Vms (KVM): משמאל TYPE 1 native (bare metal), שבו HARDWARE ומעליה HYPERVISOR ומעליו כמה OS; מימין TYPE 2 hosted, שבו HARDWARE, מעליה OS מארח, מעליו HYPERVISOR ומעליו כמה OS" loading="lazy">
+      <figcaption>שני סוגי Hypervisor: על החומרה ישירות, או על מערכת הפעלה מארחת · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 37</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>כותרת השקף היא <span dir="ltr">"Linux Vms (KVM)"</span>, אבל הציור עצמו כללי ולא אומר לאיזה משני הסוגים <span dir="ltr">KVM</span> שייך. אל תסיקו את זה מהשקף הזה. מה שכן רואים, בשקף 41, הוא ש-<span dir="ltr">KVM</span> יושב בתוך ליבת לינוקס (הבלוק הבא).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ה-<span dir="ltr">Hypervisor</span> הוא השכבה שמחלקת את החומרה בין המכונות הווירטואליות. בסוג 1 הוא יושב על החומרה, בסוג 2 על מערכת הפעלה מארחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 37–38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מבט פנימה: KVM ו-QEMU</h2>
+    <p>
+      השקף הבא מראה איך נראית מכונה וירטואלית בלינוקס, עם <span class="term" data-term="kvm"><span dir="ltr">KVM</span></span>.
+      אין עליו טקסט מסביר, אז נעבור על הציור מלמטה למעלה:
+    </p>
+    <ul>
+      <li><strong>חומרה</strong> (<span dir="ltr">Hardware</span>): המעבדים האמיתיים <span dir="ltr">cpu0</span> עד <span dir="ltr">cpuN</span>, והדיסקים.</li>
+      <li><strong>ליבת לינוקס של המארח</strong> (<span dir="ltr">Linux kernel</span>): בתוכה המודול <span dir="ltr">KVM (kvm.ko)</span>, ולצדו מערכת הקבצים, התקני הבלוק והדרייברים הפיזיים.</li>
+      <li><strong>האורח</strong> (<span dir="ltr">KVM guest</span>): בתוכו האפליקציות, ליבה משלו (<span dir="ltr">KVM guest's kernel</span>) עם מערכת קבצים ודרייברים, ומעבדים וירטואליים <span dir="ltr">vcpu0</span> עד <span dir="ltr">vcpuN</span>.</li>
+      <li><strong>הדמיית חומרה</strong> (<span dir="ltr">Hardware emulation (QEMU)</span>): לפי ההערה בשקף, רק תהליכון (<span dir="ltr">thread</span>) אחד יכול להריץ קוד של <span dir="ltr">QEMU</span> בכל רגע, בעזרת מנעול בשם <span dir="ltr">qemu_mutex</span>.</li>
+      <li><strong><span dir="ltr">iothread</span></strong>: לפי ההערה בשקף, הוא מייצר בקשות קלט/פלט (<span dir="ltr">I/O</span>) אל המארח בשם האורח, ומטפל באירועים.</li>
+    </ul>
+    <p>
+      שימו לב לדבר החשוב: לאורח יש <strong>ליבה משלו</strong>. האפליקציות שבתוך המכונה הווירטואלית מדברות עם הליבה של האורח, לא עם הליבה של המארח.
+      זה בדיוק מה שמכולה לא תעשה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/71-vms-and-containers/kvm-architecture.png" alt="תרשים KVM: למעלה KVM guest עם Applications, ליבת האורח (File system and block devices, Drivers) ו-vcpu0 עד vcpuN; לצדו Hardware emulation (QEMU) עם ההערה Only one thread can run QEMU code at any time (qemu_mutex), ו-iothread עם ההערה Generates I/O requests to the host on guest's behalf and handles events; באמצע Linux kernel ובו KVM (kvm.ko), File system and block devices ו-Physical drivers; למטה Hardware עם cpu0 עד cpuN ודיסקים" loading="lazy">
+      <figcaption>מכונה וירטואלית בלינוקס: ליבת אורח, מעבדים וירטואליים, QEMU ו-KVM בתוך ליבת המארח · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 41</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>אף שקף לא מסביר את התרשים הזה במילים. ההסבר כאן הוא קריאה של מה שכתוב על התרשים בלבד, בלי פרטים נוספים מבחוץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מכולות ו-Docker</h2>
+    <p>
+      לפי השקף, <span class="term" data-term="docker"><span dir="ltr">Docker</span></span> הוא כלי וירטואליזציה ברמת מערכת ההפעלה,
+      שמשתמש ב<span class="term" data-term="container">מכולות</span> (<span dir="ltr">Containers</span>) כדי להקל על יצירה, הפצה והרצה של אפליקציות.
+      הוא "קושר" את האפליקציה ואת כל מה שהיא תלויה בו (<span dir="ltr">dependencies</span>) בתוך מכולה אחת.
+    </p>
+    <p>השקף הבא מציב את שתי הגישות זו ליד זו, שכבה מול שכבה:</p>
+    <table>
+      <thead><tr><th>שכבה</th><th>מכונות וירטואליות</th><th>מכולות</th></tr></thead>
+      <tbody>
+        <tr><td>למעלה, לכל אפליקציה</td><td><span dir="ltr">App</span> + <span dir="ltr">Bins / Libs</span> + <strong><span dir="ltr">Guest OS</span></strong></td><td><span dir="ltr">App</span> + <span dir="ltr">Bins / Libs</span> בלבד</td></tr>
+        <tr><td>שכבת הניהול</td><td><span dir="ltr">Hypervisor</span></td><td><span dir="ltr">Docker Engine</span></td></tr>
+        <tr><td>מערכת ההפעלה</td><td><span dir="ltr">Host OS</span></td><td><span dir="ltr">Host OS</span></td></tr>
+        <tr><td>בסיס</td><td><span dir="ltr">Infrastructure</span></td><td><span dir="ltr">Infrastructure</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      ההבדל כולו בשורה העליונה: בכל מכונה וירטואלית יש מערכת הפעלה אורחת (<span dir="ltr">Guest OS</span>) שלמה.
+      במכולה יש רק את האפליקציה ואת הספריות והקבצים הבינאריים שלה, וכל המכולות יושבות על מערכת ההפעלה המארחת האחת.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/71-vms-and-containers/vm-vs-container-stack.png" alt="שני מגדלי שכבות: משמאל Virtual Machines, שלוש עמודות של App, Bins/Libs ו-Guest OS מעל Hypervisor, Host OS ו-Infrastructure; מימין Containers, שלוש עמודות של App ו-Bins/Libs בלבד מעל Docker Engine, Host OS ו-Infrastructure" loading="lazy">
+      <figcaption>מכונות וירטואליות מול מכולות: אצל המכולות אין מערכת הפעלה אורחת · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">Container</span> נשאל בחלק ב׳ (הסבר מושגים) גם במבחן התרגול מועד א 2024 וגם במבחן התרגול לדוגמה. כדי לענות טוב צריך לומר שזו דרך לבנות ארגז חול לאפליקציה, שהיא רצה עם הספריות והבינאריים שלה ולא יכולה לפגוע במחשב המארח, ולהסביר במה זה שונה ממכונה וירטואלית (אין מערכת הפעלה אורחת). את אבני הבניין שמאפשרות את הבידוד הזה תמצאו ב<a href="72-namespaces-cgroups-capabilities.html">פרק הבא</a>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מכונה וירטואלית = אפליקציה + ספריות + מערכת הפעלה אורחת, מעל <span dir="ltr">Hypervisor</span>. מכולה = אפליקציה + ספריות בלבד, מעל <span dir="ltr">Docker Engine</span> ומערכת ההפעלה המארחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 39–40</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. על מה Docker נשען: תכונות של ליבת לינוקס</h2>
+    <p>
+      אם במכולה אין <span dir="ltr">Hypervisor</span>, מי בעצם מבודד אותה? התשובה בשקף היא: <strong>ליבת לינוקס עצמה</strong>.
+      <span dir="ltr">Docker</span> לא ממציא את הבידוד, אלא מפעיל תכונות שכבר קיימות בליבה, דרך כמה שכבות ביניים.
+    </p>
+    <p>בשקף מופיעות שכבות הביניים האלה, וכולן מצביעות למטה אל הליבה:</p>
+    <ul>
+      <li><span dir="ltr">libcontainer</span>, <span dir="ltr">libvirt</span>, <span dir="ltr">LXC</span>, <span dir="ltr">systemd-nspawn</span>.</li>
+    </ul>
+    <p>ובתוך ליבת לינוקס מסומנות התכונות שעליהן הכול בנוי:</p>
+    <ul>
+      <li><span class="term" data-term="cgroups"><span dir="ltr">cgroups</span></span>, <span class="term" data-term="namespace"><span dir="ltr">namespaces</span></span>, <span class="term" data-term="capabilities"><span dir="ltr">capabilities</span></span></li>
+      <li><span dir="ltr">SELinux</span>, <span dir="ltr">AppArmor</span>, <span dir="ltr">Netlink</span>, <span dir="ltr">Netfilter</span></li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/71-vms-and-containers/docker-kernel-features.png" alt="תרשים: Docker למעלה, ממנו חיצים דרך libcontainer, libvirt, LXC ו-systemd-nspawn אל Linux kernel למטה; בתוך הליבה כתובים cgroups, namespaces, Netlink, SELinux, Netfilter, capabilities ו-AppArmor" loading="lazy">
+      <figcaption>Docker משתמש בתכונות של ליבת לינוקס · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 42</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>שלוש התכונות הראשונות, <span dir="ltr">namespaces</span>, <span dir="ltr">cgroups</span> ו-<span dir="ltr">capabilities</span>, מוסברות בשקפים הבאים, ולכן יש להן <a href="72-namespaces-cgroups-capabilities.html">פרק משלהן</a>. השאר (<span dir="ltr">SELinux</span>, <span dir="ltr">AppArmor</span>, <span dir="ltr">Netlink</span>, <span dir="ltr">Netfilter</span>) וגם שכבות הביניים מופיעים בשקף רק בשמם, בלי הסבר.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הבידוד של מכולה לא מגיע מ-<span dir="ltr">Docker</span> עצמו, אלא מתכונות של ליבת לינוקס. ולכן כל המכולות על מחשב אחד תלויות באותה ליבה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה רוצה להריץ על שרת לינוקס אחד גם אפליקציה רגילה וגם אפליקציה שדורשת מערכת הפעלה אחרת לגמרי, עם ליבה משלה. איזו מהגישות של הפרק מאפשרת את זה, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. במכונה וירטואלית החומרה עוברת וירטואליזציה, ועל כל מחשב מזויף רצה מערכת הפעלה משלו, עם ליבה משלו. לכן אפשר להריץ בה מערכת הפעלה שונה מזו של המארח.">מכונה וירטואלית, כי לכל מכונה יש מערכת הפעלה אורחת משלה מעל ה-<span dir="ltr">Hypervisor</span></button></li>
+        <li><button data-feedback="קלות ומהירות לא עוזרות כאן. כל המכולות רצות על אותה מערכת הפעלה מארחת ועל אותה ליבה, ואין במכולה מערכת הפעלה אורחת שאפשר להחליף.">מכולה, כי היא קלה יותר ועולה מהר</button></li>
+        <li><button data-feedback="זו הטעות הנפוצה. מכולה מכילה רק את האפליקציה ואת הספריות והבינאריים שלה. הליבה היא תמיד הליבה של המארח, ולכן אי אפשר להביא בה מערכת הפעלה אחרת.">מכולה, כי <span dir="ltr">Docker</span> מביא לכל מכולה את הליבה שהיא צריכה</button></li>
+        <li><button data-feedback="זה נכון רק למכולות. עם מכונות וירטואליות רצות כמה מערכות הפעלה על אותה חומרה, אחת לכל מכונה.">אף אחת, כי על שרת אחד תמיד רצה מערכת הפעלה אחת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">על מחשב רץ <span dir="ltr">Hypervisor</span> מסוג 2 (<span dir="ltr">hosted</span>) עם שלוש מכונות וירטואליות. מערכת ההפעלה המארחת קורסת. מה צפוי לקרות למכונות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="למכונות יש מערכת הפעלה משלהן, אבל הן רצות מעל ה-Hypervisor, ובסוג 2 ה-Hypervisor הוא תוכנה שרצה על מערכת ההפעלה המארחת. כשהבסיס נופל, כל מה שמעליו נופל.">הן ממשיכות לרוץ, כי לכל אחת מערכת הפעלה משלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בסוג 2 הסדר מלמטה הוא חומרה, מערכת הפעלה מארחת, Hypervisor ואז המכונות. בלי מערכת ההפעלה המארחת אין על מה ש-Hypervisor ירוץ. בסוג 1 אין שכבה כזו מתחתיו.">כולן נעצרות, כי ה-<span dir="ltr">Hypervisor</span> עצמו רץ כתוכנה על מערכת ההפעלה המארחת</button></li>
+        <li><button data-feedback="אין כאן בחירה לפי משאבים. כל שלוש המכונות יושבות על אותה שכבה שקרסה.">רק המכונה שהשתמשה הכי הרבה במשאבים נעצרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציה שרצה בתוך מכונה וירטואלית של <span dir="ltr">KVM</span> מבקשת לקרוא קובץ. לפי התרשים, איזו ליבה מטפלת בבקשה שלה ראשונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לאורח יש ליבה משלו, והאפליקציות שבתוכו מדברות איתה. רק אחר כך, לפי ההערה בתרשים, ה-iothread מייצר בקשות קלט/פלט אל המארח בשם האורח.">הליבה של האורח, עם מערכת הקבצים והדרייברים שלה</button></li>
+        <li><button data-feedback="kvm.ko אכן נמצא בליבת המארח, אבל האפליקציה לא מדברת איתה ישירות. היא מדברת עם הליבה של האורח, ומשם הבקשה ממשיכה אל המארח.">ליבת לינוקס של המארח, כי שם יושב <span dir="ltr">kvm.ko</span></button></li>
+        <li><button data-feedback="Docker Engine שייך למכולות. במכונה וירטואלית יש ליבת אורח שלמה בין האפליקציה למארח.">ה-<span dir="ltr">Docker Engine</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל מערכת מחליף את ליבת הלינוקס של שרת בגרסה חדשה. על השרת רצות חמש מכולות וגם מכונה וירטואלית אחת. אילו אפליקציות ירוצו מעכשיו על הליבה החדשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההפך. במכונה הווירטואלית רצה ליבת אורח משלה, והיא לא השתנתה. מי שחולקות את ליבת המארח הן המכולות.">רק האפליקציה שבמכונה הווירטואלית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל המכולות יושבות על מערכת ההפעלה המארחת האחת ותלויות באותה ליבה. האפליקציה שבמכונה הווירטואלית מדברת עם ליבת האורח שלה, שנשארה כמו שהייתה.">האפליקציות שבחמש המכולות, אבל לא זו שבמכונה הווירטואלית</button></li>
+        <li><button data-feedback="במכולה אין מערכת הפעלה אורחת, רק אפליקציה, ספריות ובינאריים. הבידוד שלה מגיע מתכונות של ליבת המארח, ולכן היא רצה על הליבה שהוחלפה.">אף אחת, כי לכל מכולה יש מערכת הפעלה משלה</button></li>
+        <li><button data-feedback="האפליקציה שבמכונה הווירטואלית רצה על ליבת האורח, לא על ליבת המארח. החלפת ליבת המארח לא מחליפה את ליבת האורח.">כולן, כולל זו שבמכונה הווירטואלית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת מריץ <span dir="ltr">Hypervisor</span> מסוג 1 (<span dir="ltr">bare metal</span>) עם שלוש מכונות וירטואליות. בתוך אחת מהן רץ <span dir="ltr">Docker</span> עם חמש מכולות. כמה מערכות הפעלה רצות על השרת בסך הכול?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוספתם מערכת הפעלה מארחת, כמו בסוג 2. בסוג 1 ה-Hypervisor יושב ישירות על החומרה, ואין מתחתיו מערכת הפעלה.">4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שלוש מערכות הפעלה אורחות, אחת לכל מכונה. בסוג 1 אין מערכת הפעלה מארחת, וחמש המכולות חולקות את מערכת ההפעלה של המכונה שבה הן רצות.">3</button></li>
+        <li><button data-feedback="ספרתם כל מכולה כמערכת הפעלה. מכולות לא מביאות מערכת הפעלה: חמש המכולות רצות על מערכת ההפעלה של המכונה הווירטואלית שמארחת אותן.">8</button></li>
+        <li><button data-feedback="כאן נספרו גם המכולות וגם מערכת הפעלה מארחת. אף אחד מהשניים לא מוסיף מערכת הפעלה בסידור הזה.">9</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למכונה וירטואלית של <span dir="ltr">KVM</span> יש שמונה מעבדים וירטואליים, וכולם צריכים באותו רגע להריץ קוד של הדמיית החומרה (<span dir="ltr">QEMU</span>). לפי ההערה בתרשים, מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מספר המעבדים הווירטואליים לא משנה כאן. ההערה בתרשים אומרת שרק thread אחד יכול להריץ קוד של QEMU בכל רגע.">שמונתם יריצו את הקוד של QEMU במקביל, אחד לכל מעבד וירטואלי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המנעול qemu_mutex הופך את הקוד של QEMU למעבר צר: גם אם יש הרבה vcpu, בכל רגע רק אחד מהם בפנים, והשאר ממתינים.">הם ייכנסו לקוד של QEMU אחד אחרי השני, כי המנעול <span dir="ltr">qemu_mutex</span> מאפשר רק תהליכון אחד בכל רגע</button></li>
+        <li><button data-feedback="שום דבר בתרשים לא מדבר על קריסה. מה שכתוב הוא שרק thread אחד יכול להריץ קוד של QEMU בכל רגע, ולכן השאר מחכים.">המכונה תקרוס, כי יש יותר מעבדים וירטואליים ממעבדים אמיתיים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט כותב: "<span dir="ltr">Docker</span> מבודד את המכולות בעצמו, כך שגם בלי התכונות של ליבת לינוקס המכולות היו מבודדות". מה הבעיה בטענה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, Docker לא ממציא את הבידוד. הוא מפעיל, דרך שכבות ביניים, תכונות שכבר קיימות בליבה. בלי הליבה אין בידוד.">הבידוד מגיע מתכונות של ליבת לינוקס, כמו <span dir="ltr">namespaces</span> ו-<span dir="ltr">cgroups</span>, ו-Docker רק מפעיל אותן</button></li>
+        <li><button data-feedback="בתרשים השכבות Docker Engine תופס את המקום של ה-Hypervisor, אבל הוא לא מחלק חומרה. מתחתיו יושבת מערכת ההפעלה המארחת, והבידוד הוא תכונות של הליבה שלה.">אין בעיה: <span dir="ltr">Docker Engine</span> פועל כמו Hypervisor ומבודד בעצמו</button></li>
+        <li><button data-feedback="במכולה אין מערכת הפעלה אורחת. זה בדיוק ההבדל ממכונה וירטואלית.">הבעיה היא שהבידוד מגיע ממערכת הפעלה אורחת שיש בכל מכולה</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

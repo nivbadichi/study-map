@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>החלפת מפתחות דיפי-הלמן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="19-diffie-hellman">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: סוד משותף בערוץ שכולם שומעים</h2>
+    <p>
+      אליס ובוב מעולם לא נפגשו ואין להם שום סוד משותף. כל מה שהם שולחים זה לזה עובר בערוץ פתוח, ואיב (<span dir="ltr">Eve</span>) שומעת הכול.
+      ובכל זאת, אחרי שתי הודעות בלבד, לשניהם יש אותו מפתח סודי, ולאיב אין.
+    </p>
+    <p>
+      זו <span class="term" data-term="diffie-hellman">החלפת המפתחות של דיפי-הלמן</span> (<span dir="ltr">Diffie–Hellman key exchange, DH</span>).
+      הטריק: כל צד מערבב סוד פרטי משלו עם מספר גלוי, והחשבון בנוי כך שהשניים מגיעים לאותה תוצאה מכיוונים שונים.
+      איב רואה רק את התוצאות הגלויות, וכדי לחלץ מהן את הסוד היא צריכה לפתור את בעיית הלוגריתם הבדיד מהפרק הקודם.
+    </p>
+    <aside class="callout callout-key">
+      <p>דיפי-הלמן לא מצפין הודעה. הוא נותן לשני צדדים מפתח סודי משותף, ובו הם מצפינים אחר כך בהצפנה סימטרית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. קצת היסטוריה</h2>
+    <ul>
+      <li>ב-1976 הציעו דיפי (<span dir="ltr">Whitfield Diffie</span>) והלמן (<span dir="ltr">Martin Hellman</span>) את המערכת הקריפטוגרפית האסימטרית הראשונה.</li>
+      <li>לפי השקף, דיפי-הלמן וקרוביו הם אלגוריתמי החלפת המפתחות החשובים ביותר בפרוטוקולים של היום: הם מאפשרים לאליס ולבוב לגזור מפתח סודי משותף חדש.</li>
+      <li>על כך קיבלו את פרס טיורינג לשנת 2015.</li>
+      <li>לפעמים קוראים לשיטה דיפי-הלמן-מרקל (<span dir="ltr">Diffie–Hellman–Merkle</span>), כי לפי השקף ראלף מרקל (<span dir="ltr">Ralph Merkle</span>) המציא את הקריפטוגרפיה האסימטרית.</li>
+    </ul>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. המטרה: לפתור את בעיית הפצת המפתחות</h2>
+    <p>
+      דיפי-הלמן בא לטפל ב<span class="term" data-term="key-distribution">בעיית הפצת המפתחות</span> מהפרק "למה צריך הצפנה אסימטרית":
+      במקום לחלק מראש מפתח סודי לכל זוג משתמשים, אליס ובוב שרוצים להתחיל לדבר מחליפים כמה הודעות, ומהן נוצר מפתח סודי משותף <span dir="ltr">K</span>.
+      את <span dir="ltr">K</span> הם משתמשים בו להצפנה מסוג <span dir="ltr">AEAD</span>.
+    </p>
+    <p>השקף מחלק ערוץ מאובטח לשלושה תפקידים:</p>
+    <table>
+      <thead><tr><th>תפקיד</th><th>איזה סוג קריפטוגרפיה</th></tr></thead>
+      <tbody>
+        <tr><td>אימות (<span dir="ltr">Authentication</span>)</td><td>אסימטרית</td></tr>
+        <tr><td>הסכמה על מפתח (<span dir="ltr">Key agreement</span>)</td><td>אסימטרית</td></tr>
+        <tr><td>התקשורת עצמה (<span dir="ltr">Actual communication</span>)</td><td>סימטרית</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/19-diffie-hellman/dh-goal.png" alt="רשת של עשרה משתמשים שכל זוג ביניהם מחובר, ומתחתיה שלושת התפקידים: אימות והסכמה על מפתח בקריפטוגרפיה אסימטרית, והתקשורת עצמה בסימטרית" loading="lazy">
+      <figcaption>דיפי-הלמן הוא החלק של "הסכמה על מפתח" · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 17</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>השקף משתמש בשם <span dir="ltr">AEAD</span> בלי להגדיר אותו בחלק הזה. נראה שהכוונה להצפנה סימטרית שגם מאמתת את ההודעה (<span dir="ltr">authenticated encryption</span>), נושא שחוזר ביחידה על שלמות ואימות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הפרוטוקול, צעד אחרי צעד</h2>
+    <p>
+      <strong>פרמטרים ציבוריים</strong> (<span dir="ltr">public system parameters</span>): בוחרים ראשוני גדול <span dir="ltr">p</span>
+      ו<span class="term" data-term="generator">יוצר</span> <span dir="ltr">α</span> של <span dir="ltr">ℤ<sub>p</sub><sup>*</sup></span>. כולם יודעים אותם, גם איב.
+    </p>
+    <pre><code>Alice                                         Bob
+choose a ∈ {2, …, p−2}
+              ── α^a (mod p) ──────────────▶
+                                              choose b ∈ {2, …, p−2}
+              ◀────────────── α^b (mod p) ──
+K_AB ≡ (α^b)^a (mod p)                        K_BA ≡ (α^a)^b (mod p)</code></pre>
+    <ol>
+      <li>אליס בוחרת מספר סודי <span dir="ltr">a</span> מתוך <span dir="ltr">{2, …, p−2}</span> ושולחת לבוב את <span dir="ltr">α<sup>a</sup> mod p</span>.</li>
+      <li>בוב בוחר מספר סודי <span dir="ltr">b</span> מאותו טווח ושולח לאליס את <span dir="ltr">α<sup>b</sup> mod p</span>.</li>
+      <li>אליס מעלה את המספר <em>שקיבלה מבוב</em> בחזקת הסוד <em>שלה</em>: <span dir="ltr">K<sub>AB</sub> ≡ (α<sup>b</sup>)<sup>a</sup> (mod p)</span>.</li>
+      <li>בוב עושה את אותו הדבר מהצד שלו: <span dir="ltr">K<sub>BA</sub> ≡ (α<sup>a</sup>)<sup>b</sup> (mod p)</span>.</li>
+    </ol>
+    <p><strong>נכונות</strong> (<span dir="ltr">Correctness</span>): למה שניהם מקבלים אותו מספר? כי סדר החזקות לא משנה:</p>
+    <pre><code>K_AB ≡ (α^b)^a ≡ α^(b·a) = α^(a·b) ≡ (α^a)^b ≡ K_BA</code></pre>
+    <p>לכן אליס ובוב גוזרים את אותו מפתח <span dir="ltr">K ≡ K<sub>AB</sub> ≡ K<sub>BA</sub></span>.</p>
+    <p>
+      לפי השקף, ל-<span dir="ltr">a</span> קוראים <span class="term" data-term="private-key">המפתח הפרטי</span> (<span dir="ltr">private key</span>) של אליס,
+      ול-<span dir="ltr">α<sup>a</sup></span> <span class="term" data-term="public-key">המפתח הציבורי</span> (<span dir="ltr">public key</span>) שלה. אותו דבר אצל בוב: <span dir="ltr">b</span> ו-<span dir="ltr">α<sup>b</sup></span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/19-diffie-hellman/dh-definition.png" alt="אליס בוחרת a ושולחת אלפא בחזקת a מודולו p, בוב בוחר b ושולח אלפא בחזקת b, וכל אחד מחשב את המפתח המשותף; מתחת: הוכחת הנכונות" loading="lazy">
+      <figcaption>הגדרת החלפת המפתחות של דיפי-הלמן · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>כל צד שולח <span dir="ltr">α</span> בחזקת הסוד שלו, ומעלה את מה שקיבל בחזקת הסוד שלו. התוצאה אצל שניהם: <span dir="ltr">α<sup>a·b</sup> mod p</span>. הסודות <span dir="ltr">a</span> ו-<span dir="ltr">b</span> עצמם אף פעם לא נשלחים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. דוגמה מספרית מהשקף</h2>
+    <p>
+      פרמטרים ציבוריים: <span dir="ltr">p = 11</span> ו-<span dir="ltr">α = 2</span>. זה בדיוק היוצר מהפרק הקודם, שבו ראינו את כל החזקות של 2 מודולו 11.
+      (בשקף כתוב "ראשוני גדול" גם כאן; ברור שזה רק לצורך הדוגמה.)
+    </p>
+    <table>
+      <thead><tr><th></th><th>אליס</th><th>בוב</th></tr></thead>
+      <tbody>
+        <tr><td>סוד פרטי</td><td><span dir="ltr">a = 3</span></td><td><span dir="ltr">b = 5</span></td></tr>
+        <tr><td>מה נשלח</td><td><span dir="ltr">α<sup>a</sup> = 2<sup>3</sup> ≡ 8</span></td><td><span dir="ltr">α<sup>b</sup> = 2<sup>5</sup> ≡ 10</span></td></tr>
+        <tr><td>המפתח</td><td><span dir="ltr">K<sub>AB</sub> = 10<sup>3</sup> = 1000 ≡ 10</span></td><td><span dir="ltr">K<sub>BA</sub> = 8<sup>5</sup> = 32768 ≡ 10</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/19-diffie-hellman/dh-example.png" alt="דוגמה עם p שווה 11 ואלפא שווה 2: אליס עם a שווה 3 שולחת 8, בוב עם b שווה 5 שולח 10, ושניהם מגיעים למפתח 10" loading="lazy">
+      <figcaption>שני הצדדים מגיעים ל-10 · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 19</figcaption>
+    </figure>
+    <p>איך מחשבים את זה ביד בלי מחשבון? נסו לבד קודם, ואז פתחו:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת החישוב">הצגת החישוב צעד אחרי צעד</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, המספר שאליס שולחת:</strong> <span dir="ltr">2<sup>3</sup> = 8</span>, וזה כבר קטן מ-11.</div>
+        <div class="reveal-step"><strong>שלב 2, המספר שבוב שולח:</strong> <span dir="ltr">2<sup>5</sup> = 32</span>, ו-<span dir="ltr">32 − 22 = 10</span>, אז <span dir="ltr">2<sup>5</sup> ≡ 10</span>.</div>
+        <div class="reveal-step"><strong>שלב 3, המפתח אצל אליס:</strong> היא מעלה את מה שקיבלה (10) בחזקת הסוד שלה (3). <span dir="ltr">10<sup>2</sup> = 100 = 99 + 1 ≡ 1</span>, ולכן <span dir="ltr">10<sup>3</sup> ≡ 1 · 10 = 10</span>. (בשקף: <span dir="ltr">1000 ≡ 10</span>, כי <span dir="ltr">1000 = 990 + 10</span>.)</div>
+        <div class="reveal-step"><strong>שלב 4, המפתח אצל בוב:</strong> הוא מעלה את מה שקיבל (8) בחזקת הסוד שלו (5), ומצמצם אחרי כל כפל: <span dir="ltr">8<sup>2</sup> = 64 ≡ 9</span>, <span dir="ltr">8<sup>4</sup> ≡ 9<sup>2</sup> = 81 ≡ 4</span>, <span dir="ltr">8<sup>5</sup> ≡ 4 · 8 = 32 ≡ 10</span>. (בשקף: <span dir="ltr">32768 ≡ 10</span>.)</div>
+        <div class="reveal-step"><strong>בדיקה:</strong> שניהם קיבלו 10. ולפי הנכונות, זה גם <span dir="ltr">α<sup>a·b</sup> = 2<sup>15</sup></span>; מהטבלה בפרק הקודם <span dir="ltr">2<sup>10</sup> ≡ 1</span>, ולכן <span dir="ltr">2<sup>15</sup> ≡ 2<sup>5</sup> ≡ 10</span>.</div>
+      </div>
+    </div>
+    <p>המתכון לכל שאלה כזו:</p>
+    <ol>
+      <li>רושמים את הפרמטרים הגלויים <span dir="ltr">p</span> ו-<span dir="ltr">α</span>, ואת הסוד שלכם.</li>
+      <li>המספר שאתם שולחים: <span dir="ltr">α</span> בחזקת הסוד שלכם, מודולו <span dir="ltr">p</span>.</li>
+      <li>המפתח: המספר <em>שקיבלתם מהצד השני</em> בחזקת הסוד <em>שלכם</em>, מודולו <span dir="ltr">p</span>. לא <span dir="ltr">α</span>, ולא <span dir="ltr">p</span>, ולא המספר ששלחתם.</li>
+      <li>מחשבים חזקות בשלבים קטנים ומצמצמים מודולו <span dir="ltr">p</span> אחרי כל כפל.</li>
+    </ol>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="19-dh"></div>
+      <figcaption>עברו על ההחלפה צעד אחרי צעד, ואחר כך שנו את הסודות: שני הצדדים תמיד מגיעים לאותו מפתח, ובעמודה של איב אף פעם לא מופיעים <span dir="ltr">a</span> או <span dir="ltr">b</span> · <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 18–19</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>חישוב דיפי-הלמן עם מספרים קטנים נשאל במבחן התרגול 2024, מועד א׳ (שאלה 4, סעיף 1), וברשימת שאלות התרגול של הקורס מופיעה השאלה "איך לחשב דיפי-הלמן" (שאלה 22). המתכון למעלה הוא השיטה; את המספרים של המבחן פותרים בפרק המבחן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. למה זה בטוח: בעיית דיפי-הלמן</h2>
+    <p>לאליס ולבוב אין שום סוד משותף מראש, ואיב יודעת את כל מה שעבר בערוץ:</p>
+    <ul>
+      <li>הפרמטרים <span dir="ltr">p</span> ו-<span dir="ltr">α</span>;</li>
+      <li>המפתח הציבורי של אליס, <span dir="ltr">α<sup>a</sup> (mod p)</span>;</li>
+      <li>המפתח הציבורי של בוב, <span dir="ltr">α<sup>b</sup> (mod p)</span>.</li>
+    </ul>
+    <p>
+      איב רוצה את <span dir="ltr">K<sub>AB</sub> ≡ α<sup>a·b</sup></span>. לפי השקף, זה נראה קל, אבל ההנחה המקובלת היא שזו בעיה קשה כש-<span dir="ltr">p</span> גדול.
+    </p>
+    <p>
+      <strong><span class="term" data-term="diffie-hellman-problem">בעיית דיפי-הלמן</span></strong> (<span dir="ltr">Diffie–Hellman Problem, DHP</span>):
+      נתונים יוצר <span dir="ltr">α ∈ ℤ<sub>p</sub><sup>*</sup></span>, ו-<span dir="ltr">α<sup>a</sup> (mod p)</span>, <span dir="ltr">α<sup>b</sup> (mod p)</span>. צריך למצוא את <span dir="ltr">K<sub>AB</sub> = α<sup>a·b</sup></span>.
+    </p>
+    <p>
+      הפתרון הטוב ביותר שידוע, לפי השקף: למצוא את <span dir="ltr">a</span> מתוך <span dir="ltr">α<sup>a</sup></span>, או את <span dir="ltr">b</span> מתוך <span dir="ltr">α<sup>b</sup></span>.
+      כלומר לפתור את <span class="term" data-term="discrete-log">בעיית הלוגריתם הבדיד</span> ב-<span dir="ltr">ℤ<sub>p</sub><sup>*</sup></span>.
+    </p>
+    <p>
+      בדוגמה הקטנה זה קל מאוד: איב רואה ש-<span dir="ltr">α<sup>b</sup> ≡ 10</span>, וזו בדיוק דוגמת הלוגריתם הבדיד מהפרק הקודם (<span dir="ltr">p = 11, g = 2, y = 10</span>),
+      שבה מגלים בניסוי ש-<span dir="ltr">2<sup>5</sup> ≡ 10</span>. כך היא מוצאת את <span dir="ltr">b = 5</span> ומחשבת <span dir="ltr">8<sup>5</sup> ≡ 10</span> בעצמה.
+      לכן במציאות <span dir="ltr">p</span> חייב להיות ענק.
+    </p>
+    <p><strong>גודל מפתח מומלץ לפי השקף:</strong> לביטחון של 128 ביט, <span dir="ltr">p</span> צריך להיות באורך של בערך 3072 ביט.</p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב <span dir="ltr">K<sub>AB</sub> ≡ (α<sup>a</sup>)<sup>b</sup> ≡ (α<sup>a</sup>)<sup>b</sup> ≡ α<sup>a·b</sup></span>, עם אותו ביטוי פעמיים. נראה שהביטוי הראשון היה צריך להיות <span dir="ltr">(α<sup>b</sup>)<sup>a</sup></span>, כמו בשקף ההגדרה. המשמעות לא משתנה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הביטחון של דיפי-הלמן נשען על כך שקשה לחלץ את <span dir="ltr">a</span> מ-<span dir="ltr">α<sup>a</sup> mod p</span> (לוגריתם בדיד) כש-<span dir="ltr">p</span> גדול, בערך 3072 ביט לביטחון של 128 ביט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הערות לשימוש אמיתי</h2>
+    <ul>
+      <li>הראשוני <span dir="ltr">p</span> והיוצר <span dir="ltr">α</span> הם פרמטרים ציבוריים, ואפשר שיהיו זהים לכל המשתמשים.</li>
+      <li>תקנים (<span dir="ltr">NIST</span>, <span dir="ltr">ISO</span> ועוד) מגדירים את <span dir="ltr">p</span> ו-<span dir="ltr">α</span> לרמות ביטחון שונות, איך לקודד את הערכים, ואיך להשתמש במפתח <span dir="ltr">K</span> שיוצא: מעבירים אותו בפונקציית גיבוב (<span dir="ltr">hash</span>) כדי לקבל מפתח בגודל המתאים.</li>
+      <li>פרוטוקולים מודרניים משתמשים ב<span class="term" data-term="ephemeral-diffie-hellman">דיפי-הלמן חולף</span> (<span dir="ltr">ephemeral Diffie–Hellman, DHE</span>): זוגות מפתחות זמניים, לטובת סודיות קדימה (<span dir="ltr">forward secrecy</span>).</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>השקף רק מזכיר את <span dir="ltr">DHE</span> ואת הסודיות קדימה, בלי להסביר אותם. גם האימות, שבבלוק 3 שויך לקריפטוגרפיה אסימטרית, לא מוסבר בחלק הזה של השקפים.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>גם שאלה 2 במבחן התרגול 2024, מועד א׳ (על רשת אנונימית ו-<span dir="ltr">Tor</span>), נוגעת בהחלפת מפתחות. הנושא נלמד בפרק על <span dir="ltr">Tor</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: סודיות קדימה, ולמה צריך אימות (לא נדרש למבחן)</summary>
+      <p>
+        סודיות קדימה פירושה, באופן כללי, שאם מפתח ארוך-טווח של שרת דולף יום אחד, השיחות שהוקלטו בעבר עדיין לא נפתחות. עם זוגות מפתחות זמניים, הסודות <span dir="ltr">a</span> ו-<span dir="ltr">b</span> של כל שיחה נמחקים בסופה.
+      </p>
+      <p>
+        ודיפי-הלמן לבדו לא יודע <em>עם מי</em> הוא מדבר: תוקף שיושב באמצע הערוץ יכול לבצע החלפת מפתחות נפרדת מול כל צד. זו הסיבה שבערוץ מאובטח יש גם שלב אימות, למשל בעזרת חתימות ותעודות.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: הפרמטרים הציבוריים הם <span dir="ltr">p = 13</span> ו-<span dir="ltr">α = 2</span> (יוצר של <span dir="ltr">ℤ<sub>13</sub><sup>*</sup></span>). אליס בוחרת <span dir="ltr">a = 4</span>, ובוב בוחר <span dir="ltr">b = 5</span>. מה המפתח המשותף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="6 הוא מה שבוב שולח: 2^5 = 32 ≡ 6. המפתח הוא המספר הזה בחזקת הסוד של אליס.">6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אליס שולחת 2^4 = 16 ≡ 3, ובוב שולח 2^5 = 32 ≡ 6. אליס מחשבת 6^4: 6^2 = 36 ≡ 10, ו-10^2 = 100 ≡ 9. בוב מחשב 3^5 = 243 = 234 + 9 ≡ 9. שניהם מגיעים ל-9.">9</button></li>
+        <li><button data-feedback="7 הוא a·b = 20 מודולו 13. המפתח הוא α בחזקת a·b, לא a·b עצמו.">7</button></li>
+        <li><button data-feedback="5 הוא 2^9, כלומר α בחזקת a + b. במעריך של המפתח יש מכפלה, a·b, לא סכום.">5</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איב רואה את שני המפתחות הציבוריים, <span dir="ltr">α<sup>a</sup></span> ו-<span dir="ltr">α<sup>b</sup></span>, ומכפילה אותם מודולו <span dir="ltr">p</span>. האם היא קיבלה את המפתח המשותף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המפתח בנוי ממפתח ציבורי אחד ומסוד אחד: (α^b)^a. שני מפתחות ציבוריים לבד נותנים רק α^(a+b).">כן, כי המפתח בנוי משני המפתחות הציבוריים</button></li>
+        <li><button data-feedback="הגודל של p לא משנה את החשבון: המכפלה תמיד α^(a+b). עם p קטן איב יכולה להצליח בדרך אחרת: למצוא את a בניסוי.">כן, אבל רק כש-p קטן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשכופלים חזקות של אותו בסיס, המעריכים מתחברים: α^a · α^b = α^(a+b). המפתח דורש את המכפלה a·b במעריך, ואותה אפשר לקבל רק עם אחד הסודות.">לא: המכפלה היא α בחזקת a + b, והמפתח הוא α בחזקת a·b</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס, כדי לחסוך, שולחת לבוב גם את <span dir="ltr">a</span> עצמו יחד עם <span dir="ltr">α<sup>a</sup></span>, וחושבת: ״בלי <span dir="ltr">b</span> זה לא יעזור לאף אחד.״ מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המפתח מחושב ממה שבוב שלח ומהסוד של אליס. α^b עובר בערוץ, ולכן מי שיודע את a מחשב את המפתח בדיוק כמו אליס. את b לא צריך.">איב רואה את a ואת α^b, ומחשבת בעצמה (α^b)^a</button></li>
+        <li><button data-feedback="לא צריך את שני הסודות. מספיק אחד מהם, יחד עם המפתח הציבורי של הצד השני, שכולם רואים.">אין בעיה, כי b עדיין סודי</button></li>
+        <li><button data-feedback="לוגריתם בדיד נדרש כדי למצוא את a מתוך α^a. כאן a נשלח בגלוי, ואין מה לפתור.">אין בעיה, כי איב עדיין צריכה לפתור לוגריתם בדיד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן בוחר <span dir="ltr">p</span> באורך של בערך 20 ביטים ומסביר: ״דיפי-הלמן בטוח, כי <span dir="ltr">a</span> ו-<span dir="ltr">b</span> לא נשלחים אף פעם.״ מה הפגם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסודות לא עוברים, אבל α^a כן עובר, ומספיק לחלץ ממנו את a. עם p קטן זה קל.">אין פגם, כי הסודות לא עוברים בערוץ</button></li>
+        <li><button data-feedback="p ו-α תמיד ציבוריים, וזה בסדר. הבעיה היא הגודל של p.">הפגם הוא ש-α גלוי</button></li>
+        <li><button data-feedback="הנכונות לא תלויה בגודל p: (α^b)^a ≡ (α^a)^b תמיד. p קטן פוגע בביטחון, לא בהתאמה בין המפתחות.">עם p קטן, אליס ובוב יגיעו למפתחות שונים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסודות לא נשלחים, אבל הביטחון נשען על כך שקשה לחלץ אותם מהמפתחות הציבוריים. כש-p קטן יש מעט חזקות לנסות, כמו בדוגמה עם p = 11. לכן p חייב להיות ענק.">עם p קטן איב פותרת לוגריתם בדיד בניסוי: מנסה חזקות של α עד שמגיעה ל-α^a, מוצאת את a ומחשבת את המפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אחרי החלפת דיפי-הלמן יש לאליס ולבוב מפתח משותף <span dir="ltr">K</span>. איך אליס שולחת לבוב קובץ גדול?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="החזקות משמשות רק כדי לבנות את המפתח. אחרי שיש מפתח, ההצפנה עצמה סימטרית.">מעלה כל בלוק של הקובץ בחזקת a מודולו p</button></li>
+        <li><button data-correct="true" data-feedback="נכון. דיפי-הלמן לא מצפין הודעות; הוא רק נותן לשניהם מפתח משותף. את התקשורת עצמה מצפינים סימטרית.">מצפינה אותו בהצפנה סימטרית, במפתח שנגזר מ-K</button></li>
+        <li><button data-feedback="החלפה אחת מספיקה כדי לקבל מפתח, ובו מצפינים את כל הקובץ. דיפי-הלמן לא נועד להעביר את התוכן עצמו.">מריצה החלפת דיפי-הלמן חדשה לכל בלוק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בחברה כל העובדים משתמשים באותם <span dir="ltr">p</span> ו-<span dir="ltr">α</span>. האם בזכות זה עובד אחד יכול לחשב את המפתח של שיחה בין שני עובדים אחרים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המפתח הוא α^(a·b), וכל זוג בוחר סודות משלו. אותם פרמטרים עם סודות שונים נותנים מפתחות שונים.">כן, כי עם אותם פרמטרים יוצאים אותם מפתחות</button></li>
+        <li><button data-feedback="α ידוע לכולם, גם לאיב. הוא לא מספיק כדי לחשב את המפתח.">כן, אם הוא יודע את α</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, p ו-α יכולים להיות זהים לכל המשתמשים. העובד רואה רק מה שגם איב רואה, ובלי a או b הוא צריך לפתור לוגריתם בדיד.">לא: p ו-α ציבוריים בכל מקרה, והמפתח תלוי בסודות a ו-b של השיחה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס מתבלבלת ומחשבת את המפתח מהמספר <strong>ששלחה</strong> ולא מזה שקיבלה: <span dir="ltr">(α<sup>a</sup>)<sup>a</sup></span>. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הנכונות נשענת על כך שכל צד מערבב את הסוד שלו עם המספר של הצד השני, ולכן שניהם מגיעים ל-α^(a·b). כשאליס משתמשת במספר שלה, b לא נכנס לחישוב שלה בכלל.">היא תקבל α בחזקת a·a, ובוב יקבל α בחזקת a·b: בדרך כלל מפתחות שונים, וההצפנה ביניהם לא תעבוד</button></li>
+        <li><button data-feedback="כל החשבון מתחיל מ-α, אבל המעריך שונה: a·a אצלה, מול a·b אצל בוב.">אותו מפתח, כי הכול מחושב מ-α</button></li>
+        <li><button data-feedback="המפתחות לא יתאימו בכלל: אצלה המעריך a·a ואצל בוב a·b. בלי b בחישוב שלה, אין כאן סוד משותף.">אותו מפתח, אבל עכשיו גם איב יכולה לחשב אותו</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/19-dh.js" defer></script>
+</body>
+</html>

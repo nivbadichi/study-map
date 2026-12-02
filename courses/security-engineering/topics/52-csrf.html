@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>זיוף בקשות בין אתרים (CSRF)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="52-csrf">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הדפדפן שלך עושה פעולה בשמך</h2>
+    <p>
+      נניח שאתם מחוברים לאתר הבנק בלשונית אחת. הדפדפן שומר את <span class="term" data-term="cookie">העוגייה</span> של ה<span class="term" data-term="session">מושב</span>, ומצרף אותה אוטומטית לכל בקשה שנשלחת לבנק.
+      עכשיו אתם פותחים, בלשונית אחרת, דף של תוקף. הדף הזה לא יכול לקרוא שום דבר מהבנק. אבל הוא כן יכול לגרום לדפדפן שלכם <strong>לשלוח</strong> בקשה לבנק. והבקשה תצא עם העוגייה שלכם.
+    </p>
+    <p>
+      זה <span class="term" data-term="csrf">זיוף בקשות בין אתרים</span> (<span dir="ltr">Cross-Site Request Forgery, CSRF</span>, נקרא גם <span dir="ltr">XSRF</span>).
+      השקף מדגיש: <strong>זה לא XSS</strong>. ב-XSS קוד של התוקף רץ בתוך הדף של האתר. ב-CSRF הקוד של התוקף נשאר באתר שלו, ורק "שולח" את הדפדפן שלכם לבצע פעולה באתר אחר.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף הפתיחה כתוב <span dir="ltr">"Cross cite request forgery"</span>; הכוונה ל-<span dir="ltr">Cross site</span> (אתר, לא ציטוט).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-CSRF התוקף לא גונב את העוגייה ולא רואה אותה. הוא "רוכב" עליה: גורם לדפדפן שלכם לשלוח בקשה, והדפדפן מצרף את העוגייה בעצמו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 71, 73</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה האתר שוכח לבדוק</h2>
+    <p>ההגדרה בשקף (בתרגום חופשי):</p>
+    <ul>
+      <li>חולשת CSRF קיימת כשאתר מאפשר למשתמש <strong>מאומת</strong> לבצע פעולה רגישה, אבל <strong>לא מוודא שהמשתמש עצמו</strong> הוא שמבקש אותה.</li>
+      <li>המפתח להבנה: אתרים בדרך כלל לא בודקים שהבקשה באה <strong>מהמשתמש</strong> המורשה. הם בודקים רק שהיא באה <strong>מהדפדפן</strong> של המשתמש המורשה.</li>
+    </ul>
+    <p>ומה התוקף עושה עם זה (<span dir="ltr">Consequences</span> בשקף):</p>
+    <ul>
+      <li>מנחש שמשתמשים מחוברים לאתר מסוים.</li>
+      <li>מספק לקורבן כתובת מוכנה מראש (<span dir="ltr">crafted URL</span>), דרך נוזקה, מייל או הזרקת XSS.</li>
+      <li>כך הוא מנסה לבצע פעולה באתר <strong>בשם המשתמש</strong>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>העוגייה מוכיחה "הבקשה הגיעה מהדפדפן של דנה", לא "דנה רצתה את הבקשה". CSRF מנצלת בדיוק את הפער הזה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 73</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. התרשים: חמישה צעדים</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/52-csrf/csrf-flow.png" alt="תרשים Cross-Site Request Forgery: 1 הקורבן נכנס לחשבון הבנק; 2 הבנק נותן לקורבן validation token; 3 ההאקר שולח לקורבן בקשה מזויפת שמתחפשת להודעה לגיטימית מהבנק; 4 הקורבן מעביר את הבקשה לבנק בלי לדעת; 5 הבנק מבצע את הבקשה המזויפת בעזרת ה-validation token שניתן קודם" loading="lazy">
+      <figcaption>CSRF בחמישה צעדים · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 72</figcaption>
+    </figure>
+    <ol>
+      <li>הקורבן נכנס לחשבון הבנק שלו.</li>
+      <li>הבנק נותן לקורבן "אסימון אימות" (<span dir="ltr">validation token</span>), כלומר משהו שמוכיח שהוא מחובר.</li>
+      <li>ההאקר שולח לקורבן בקשה מזויפת, מחופשת להודעה לגיטימית מהבנק.</li>
+      <li>הקורבן, בלי לדעת, מעביר את הבקשה לבנק (למשל, לוחץ על הקישור).</li>
+      <li>הבנק מבצע את הבקשה המזויפת, כי היא הגיעה עם האסימון שהקורבן קיבל קודם.</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>בתרשים הזה "<span dir="ltr">validation token</span>" הוא מה שהבנק נותן בכניסה, כלומר מושב הכניסה (לרוב עוגייה). זה <strong>לא</strong> אותו "אסימון" שבבלוק 6, שם <span dir="ltr">CSRF token</span> הוא דווקא ההגנה. אל תבלבלו בין השניים.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שימו לב מי שולח את הבקשה לבנק בצעד 4: הקורבן, לא ההאקר. לכן היא מגיעה עם ההוכחה שהקורבן מחובר, והבנק לא רואה שום דבר חשוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 72</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שלוש דוגמאות מהשקפים</h2>
+    <p><strong>דוגמה 1: מנהל בלוג.</strong> הקורבן מחובר (עם עוגייה תקפה) כמנהל של שירות בלוגים, ובאחד מרכיבי הבלוג יש חולשת <span class="term" data-term="xss">XSS</span>.</p>
+    <ol>
+      <li>התוקף מזריק לפוסט בבלוג קוד שקורא לכתובת של ממשק הניהול. הכתובת מבקשת ליצור משתמש חדש, עם שם וסיסמה שהתוקף בחר.</li>
+      <li>המנהל נכנס לבלוג, והדפדפן שלו מריץ את הקוד. הבקשה יוצאת עם העוגייה התקפה של המנהל, והפעולה מתבצעת בשמו. לתוקף יש עכשיו משתמש באתר.</li>
+    </ol>
+    <p><strong>דוגמה 2: קישור ישיר.</strong> השקף מעיר ש-XSS הוא רק עוזר כאן. התוקף יכול גם פשוט לשלוח קישור: משתמש מחובר לאתר מטבע קריפטו, והתוקף שולח לו קישור שמבקש מהאתר לשלוח 1000 לחשבון של התוקף. אם המשתמש לוחץ, הפעולה מתבצעת בתוך הדפדפן המחובר שלו.</p>
+    <p>
+      <strong>דוגמה 3: חולשה אמיתית, <span dir="ltr">CVE-2015-7984</span>.</strong> לפי השקף, היו כמה חולשות CSRF ב-<span dir="ltr">Horde</span> לפני גרסה <span dir="ltr">5.2.8</span>, וב-<span dir="ltr">Horde Groupware</span> וב-<span dir="ltr">Horde Groupware Webmail Edition</span> לפני גרסה <span dir="ltr">5.2.11</span>.
+      הן אפשרו לתוקף מרוחק "לחטוף" את האימות של מנהלים, לבקשות שמריצות פקודות כלשהן דרך הפרמטר <span dir="ltr">cmd</span> של הדף <span dir="ltr">admin/cmdshell.php</span>.
+      קוד הניצול בשקף הוא טופס נסתר מסוג <span dir="ltr">POST</span>, עם הפקודה בשדה נסתר, וסקריפט קטן ש"לוחץ" על כפתור השליחה לבד. המנהל לא רואה ולא לוחץ על כלום.
+    </p>
+    <aside class="callout callout-note">
+      <p>דוגמה 3 חשובה בגלל פרט אחד: הבקשה שם היא <span dir="ltr">POST</span>, לא קישור רגיל. אתר זר יכול לבנות טופס ולשלוח אותו אוטומטית. לכן "לקבל רק <span dir="ltr">POST</span>" לא פותר את הבעיה, כמו שנראה בבלוק 6.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הדרך להעביר את הבקשה המזויפת לא משנה: הזרקת XSS, קישור במייל, נוזקה או טופס שנשלח לבד. בכל המקרים הדפדפן המחובר של הקורבן שולח אותה עם העוגייה שלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 73–75</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. למה דף "בטוח שברצונך...?" לא מספיק</h2>
+    <p>
+      השקפים הבאים הם תמונות מתוך סרטון, בלי טקסט הסבר. כך אנחנו קוראים את הרצף:
+      מעל התמונה הראשונה מופיעה תגית תמונה שהכתובת שלה היא בעצם בקשת העברה בבנק, עם סכום ונמען. דף של תוקף יכול לשלב תגית כזו, והדפדפן "טוען את התמונה", כלומר שולח את הבקשה לבנק.
+    </p>
+    <p>
+      הבנק בסרטון (<span dir="ltr">bank.com</span>) מנסה להתגונן עם דף אישור: "האם אתה בטוח שברצונך להעביר <span dir="ltr">$1,000,000</span> ל-<span dir="ltr">evil.com</span>?", עם כפתורי <span dir="ltr">Cancel</span> ו-<span dir="ltr">Yes</span>.
+      אבל בתמונה השנייה רואים לאן הכפתור <span dir="ltr">Yes</span> מוביל: לכתובת <span dir="ltr">bank.com/transfer?...&amp;sure=yes</span>. זו כתובת שאפשר לנחש מראש. התוקף פשוט מזייף ישר את בקשת ה"כן", ודף האישור לא עוצר כלום.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/52-csrf/confirm-no-token.png" alt="תמונה מסרטון: דף bank.com/transfer-authorization עם השאלה Are you sure you want to transfer $1,000,000 to evil.com? וכפתורי Cancel ו-Yes; העכבר על Yes מראה את הכתובת bank.com/transfer?...&amp;sure=yes; לידו דף evil.com" loading="lazy">
+      <figcaption>דף אישור בלי אסימון: גם ה"כן" הוא כתובת שאפשר לנחש · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 78</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף 77 התגית שמעל התמונה מבקשת להעביר 5000 (<span dir="ltr">Amount=5000</span>), אבל בתמונה עצמה הדף שואל על <span dir="ltr">$1,000,000</span>. אלה שני מקורות שונים (טקסט שהמרצה הוסיף ותמונה מהסרטון); הרעיון זהה בשניהם.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>דף אישור עוזר רק אם התוקף לא יכול לייצר בעצמו את בקשת האישור. כל עוד היא כתובת קבועה וידועה מראש, אפשר לזייף גם אותה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 77–78</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. ההגנה: אסימון שהתוקף לא יכול לדעת</h2>
+    <p>
+      הפתרון הוא להוסיף לבקשה הרגישה משהו שהדפדפן <strong>לא</strong> מצרף לבד, ושהתוקף לא יכול לנחש: <span class="term" data-term="csrf-token">אסימון CSRF</span> (<span dir="ltr">CSRF token</span>). השקף מציג שתי דרכים:
+    </p>
+    <table>
+      <thead><tr><th>השיטה</th><th>איך היא עובדת (לפי השקף)</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>אסימונים מסונכרנים (<span dir="ltr">Synchronized tokens</span>)</td>
+          <td>האסימון נוצר באקראי: לא צפוי וייחודי. הוא נשלח עם כל טופס, כשדה נסתר. כך התוקף לא יצליח לשים את האסימון הנכון בבקשה המזויפת.</td>
+        </tr>
+        <tr>
+          <td>אסימון מעוגייה לכותרת (<span dir="ltr">Cookie-to-header token</span>)</td>
+          <td>השרת שם את אסימון ה-CSRF בעוגייה, האסימון נשלח עם כל בקשה לשרת, והשרת בודק שהוא קיים ושלם.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>כך נראה השדה הנסתר בדוגמה של השקף:</p>
+<pre><code>&lt;input type="hidden" name="csrftoken" value="KbyUpYj7CDP3qmLlkPt" /&gt;</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/52-csrf/csrf-prevention.png" alt="שקף CSRF / XSRF Prevention: אסימונים מסונכרנים, נוצרים באקראי, לא צפויים וייחודיים, נשלחים עם כל טופס בשדה נסתר csrftoken, והתוקף לא יצליח לשים את האסימון הנכון בבקשה מזויפת; Cookie-to-header token, השרת שם אסימון בעוגייה Set-Cookie: Csrf-token, הוא נשלח עם כל בקשה והשרת בודק שהוא קיים ושלם; שיטות אחרות כמו בדיקת כותרת HTTP referer או לקבל רק POST אינן אמינות" loading="lazy">
+      <figcaption>שתי השיטות, ומה לא עובד · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 76</figcaption>
+    </figure>
+    <p>
+      ולמה התוקף לא יכול פשוט לקרוא את האסימון מהדף של הבנק? בגלל <span class="term" data-term="same-origin-policy">מדיניות אותו מקור</span>: הדף שלו יכול לגרום לדפדפן לשלוח בקשה לבנק, אבל לא לקרוא את התשובה. האסימון נשאר סוד בין הבנק לדפדפן של המשתמש.
+      בתמונה האחרונה מהסרטון אותו דף אישור מופיע עם חותמת "<span dir="ltr">CSRF Token</span>": עכשיו ה"כן" דורש ערך שהתוקף לא יודע.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/52-csrf/confirm-with-token.png" alt="תמונה מסרטון: אותו דף bank.com/transfer-authorization עם השאלה Are you sure you want to transfer $1,000,000 to evil.com? ועם חותמת CSRF Token ליד Hello Avishai" loading="lazy">
+      <figcaption>אותו דף אישור, עם אסימון CSRF · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 79</figcaption>
+    </figure>
+    <p>השקף גם אומר מה <strong>לא</strong> אמין: לבדוק את כותרת ה-<span dir="ltr">HTTP Referer</span>, או "לקבל רק <span dir="ltr">POST</span>". את השנייה כבר ראינו נופלת בדוגמת <span dir="ltr">Horde</span>, עם הטופס שנשלח לבד.</p>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול לדוגמה (שאלה 5): "הסבר מהי <span dir="ltr">cross site forgery (CSFR)</span>? איך מיישמים אותה? וכיצד מתגוננים מפניה?" (בשאלה כתוב CSFR; הכוונה CSRF). הפתרון המקוצר בקובץ: בדפדפן שלך רץ קוד מאתר זדוני שמנסה לגשת בשמך לאתר לגיטימי; מונעים על ידי הגרלת מספר אקראי (<span dir="ltr">CSRF token</span>) ושליחת דף אישור למשתמש, ומכיוון שיש מדיניות <span dir="ltr">SOP</span> האתר הזדוני לא יכול לקרוא את המספר האקראי שנשלח.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אסימון CSRF הוא ערך אקראי, ייחודי ולא צפוי, שהשרת דורש בכל בקשה רגישה. הדפדפן לא מצרף אותו לבד כמו עוגייה, ו-<span dir="ltr">SOP</span> מונעת מהאתר של התוקף לקרוא אותו. בדיקת <span dir="ltr">Referer</span> ו"רק <span dir="ltr">POST</span>" לא אמינות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 75–76, 79</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. XSS מול CSRF</h2>
+    <p>שתי המתקפות מתחילות בכך שהקורבן מבקר בתוכן של התוקף, ולכן קל לבלבל ביניהן. ההבדלים, ממה שראינו בשני הפרקים:</p>
+    <table>
+      <thead><tr><th></th><th>XSS</th><th>CSRF</th></tr></thead>
+      <tbody>
+        <tr><td>איפה רץ הקוד של התוקף</td><td>בתוך הדף של האתר הפגיע, עם ההרשאות שלו</td><td>באתר של התוקף (או בקישור, במייל, בנוזקה), לא בתוך האתר המותקף</td></tr>
+        <tr><td>מה האתר לא עושה</td><td>לא מקודד ולא מאמת קלט של משתמש לפני שהוא מכניס אותו לדף</td><td>לא מוודא שהמשתמש עצמו ביקש את הפעולה, רק שהיא הגיעה מהדפדפן שלו</td></tr>
+        <tr><td>מה התוקף מקבל</td><td>יכול לגנוב את העוגייה, לרשום הקשות ולשנות את הדף</td><td>יכול רק לגרום לפעולה; את התשובה הוא לא רואה</td></tr>
+        <tr><td>ההגנות מהשקפים</td><td>קידוד בפלט, אימות בקלט, <span dir="ltr">HttpOnly</span>, <span dir="ltr">CSP</span></td><td>אסימון CSRF (מסונכרן, או מעוגייה לכותרת)</td></tr>
+      </tbody>
+    </table>
+    <p>ודוגמת מנהל הבלוג מראה שהן יכולות לעבוד יחד: XSS באתר אחד שימש שם כדרך להעביר בקשת CSRF.</p>
+    <aside class="callout callout-key">
+      <p>XSS: התוקף מריץ קוד <strong>בתוך</strong> האתר. CSRF: התוקף גורם לדפדפן לשלוח בקשה <strong>אל</strong> האתר, בלי לראות את התשובה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 52, 60, 73–76</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בפורום יש קישור "מחק את החשבון שלי". השרת מוחק את החשבון של מי שהעוגייה שלו מצורפת לבקשה, ולא בודק שום דבר נוסף. למה זה פגיע ל-CSRF?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-CSRF התוקף לא צריך לגנוב את העוגייה ולא לראות אותה. הוא גורם לדפדפן של הקורבן לשלוח את הבקשה, והדפדפן מצרף את העוגייה בעצמו.">כי תוקף יכול לגנוב את העוגייה ולשלוח את הבקשה מהמחשב שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. העוגייה מוכיחה רק שהבקשה באה מהדפדפן של המשתמש, לא שהמשתמש רצה בה. דף של תוקף יכול לגרום לדפדפן מחובר לשלוח את הבקשה, והעוגייה תצורף אוטומטית.">כי דף של תוקף יכול לגרום לדפדפן של משתמש מחובר לשלוח את הבקשה, והעוגייה תצורף אליה לבד</button></li>
+        <li><button data-feedback="XSS היא רק דרך אחת להעביר בקשה מזויפת. גם קישור במייל, נוזקה או דף של התוקף מספיקים, כמו בדוגמת הקישור הישיר.">רק אם יש בפורום גם חולשת XSS; בלעדיה אין דרך לשלוח את הבקשה</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">תוקף גורם לדפדפן של קורבן מחובר לבקש מהבנק את הדף "היתרה שלי", בלי לבצע שום פעולה. מה התוקף מרוויח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הבקשה אכן יוצאת עם העוגייה, והבנק מחזיר את הדף. אבל התשובה מגיעה לדפדפן של הקורבן, ומדיניות אותו מקור מונעת מהדף של התוקף לקרוא אותה.">את היתרה, כי הבנק עונה לבקשה שהגיעה עם העוגייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-CSRF התוקף יכול רק לגרום לפעולה; את התשובה הוא לא רואה. לכן CSRF מסוכנת בבקשות שמשנות משהו, כמו העברה או מחיקה, ולא בבקשות שרק מציגות מידע.">כמעט כלום: הוא לא יכול לקרוא את התשובה, ולכן CSRF שימושית לו רק בבקשות שמבצעות פעולה</button></li>
+        <li><button data-feedback="CSRF לא חושפת את העוגייה לתוקף. היא רק רוכבת עליה: הדפדפן מצרף אותה, והתוקף לא רואה אותה.">את עוגיית המושב של הקורבן</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">משתמש יצא מהחשבון בבנק (המושב הסתיים) ורק אחר כך פתח דף של תוקף, ששולח בקשת העברה לבנק. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. CSRF מנצלת משתמש מאומת: הבקשה עוברת כי היא מגיעה עם הוכחת הכניסה. כשהמושב הסתיים, אין על מה לרכוב, והבנק לא יקבל את הבקשה כבקשה של המשתמש.">ההעברה לא תתבצע, כי לבקשה אין מושב תקף לרכוב עליו</button></li>
+        <li><button data-feedback="הדף של התוקף לא יכול להכניס את המשתמש לחשבון: הוא לא יודע את הסיסמה, ו-CSRF לא גונבת אותה. הוא יכול רק לשלוח בקשות עם מה שהדפדפן כבר מחזיק.">ההעברה תתבצע, כי דף התוקף יחבר את המשתמש מחדש</button></li>
+        <li><button data-feedback="הקישור או הדף של התוקף לא נושאים הרשאה משלהם. כל הכוח של הבקשה המזויפת בא מהמושב של הקורבן.">ההעברה תתבצע, כי הקישור עצמו מכיל את כל מה שצריך</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בנק מגדיר את עוגיית המושב כ-<span dir="ltr">HttpOnly</span> ומצפה שזה יעצור גם CSRF. האם הוא צודק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="HttpOnly מונע מ-JavaScript לקרוא את העוגייה. אבל ב-CSRF אף אחד לא קורא אותה: הדפדפן מצרף אותה לבקשה בעצמו.">כן, כי התוקף כבר לא יכול לגשת לעוגייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עוגיית HttpOnly עדיין נשלחת בכל בקשת HTTP לבנק, גם בבקשה שדף של תוקף גרם לה. CSRF לא צריכה לקרוא את העוגייה, ולכן ההגנה מהשקף היא אסימון CSRF.">לא, כי הדפדפן ממשיך לצרף את העוגייה לכל בקשה לבנק, וב-CSRF התוקף לא צריך לקרוא אותה</button></li>
+        <li><button data-feedback="אם עוגיית HttpOnly לא הייתה נשלחת בבקשות, האתר לא היה מזהה אף משתמש. היא נשלחת בבקשות HTTP, ורק מוסתרת מ-JavaScript.">כן, כי עוגיית <span dir="ltr">HttpOnly</span> לא נשלחת בבקשות שמגיעות מאתר אחר</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">אתר הוסיף לטופס ההעברה שדה נסתר <span dir="ltr">csrftoken</span>, אבל השרת בודק רק שהשדה קיים ואינו ריק. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ההגנה עובדת רק אם השרת דורש את הערך הנכון, האקראי והלא צפוי, שהוא נתן למשתמש. בבדיקה של קיום בלבד, התוקף ממלא כל ערך שירצה, והבקשה עוברת.">התוקף יכול לשים בשדה כל ערך שהוא, כי השרת לא משווה אותו לאסימון שהוא נתן למשתמש</button></li>
+        <li><button data-feedback="שדה נסתר הוא בדיוק מה שבשקף. הבעיה אינה בצורת השליחה אלא בבדיקה: השרת לא מוודא שהערך הוא האסימון הנכון.">אסור להעביר אסימון בשדה נסתר; חייבים בכותרת</button></li>
+        <li><button data-feedback="התוקף לא צריך לקרוא את האסימון של הקורבן בכלל: כיוון שהשרת לא משווה את הערך, כל ערך שהוא ימציא יתקבל.">אין בעיה, כי מדיניות אותו מקור מונעת מהתוקף לקרוא את האסימון</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">גם עוגיית המושב וגם אסימון ה-CSRF הם ערכים סודיים שהשרת נתן לדפדפן. מה ההבדל ביניהם שגורם לאסימון לעצור CSRF כשהעוגייה לא עוצרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גם העוגייה יכולה להיות ערך אקראי וארוך, והיא לא עוצרת CSRF. ההבדל הוא במי שמכניס את הערך לבקשה.">האסימון אקראי וארוך יותר מהעוגייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. את העוגייה הדפדפן מצרף לבד לכל בקשה לאתר, גם לבקשה שדף זר גרם לה. את האסימון צריך להכניס לבקשה מתוך הדף של האתר, והדף של התוקף לא יכול לקרוא אותו בגלל מדיניות אותו מקור.">את העוגייה הדפדפן מצרף לבד; את האסימון צריך להכניס לבקשה, ודף של תוקף לא יכול לקרוא אותו</button></li>
+        <li><button data-feedback="אסימון CSRF לא בהכרח מוצפן; בשקף הוא ערך בשדה נסתר. מה שמגן הוא שהתוקף לא יודע אותו ולא יכול לקרוא אותו.">האסימון מוצפן, והעוגייה נשלחת בגלוי</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">באתר יש אסימוני CSRF תקינים, אבל גם חולשת XSS מאוחסנת. האם תוקף עדיין יכול לבצע פעולות בשם המשתמש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="האסימון עוצר דף זר שלא יכול לקרוא אותו. אבל ב-XSS הקוד של התוקף רץ בתוך הדף של האתר עצמו, עם ההרשאות שלו.">לא, האסימון עוצר כל בקשה מזויפת, מכל מקור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-XSS הקוד של התוקף רץ בתוך הדף של האתר, עם ההרשאות שלו, ולכן מדיניות אותו מקור לא מפרידה בינו לבין האסימון שבדף. כמו בדוגמת מנהל הבלוג, XSS יכולה לשמש דרך להעביר בקשה בשם המשתמש.">כן, כי קוד שהוזרק רץ בתוך הדף של האתר עצמו, ולכן יכול לקרוא את האסימון שבדף ולשלוח איתו בקשה</button></li>
+        <li><button data-feedback="אלה שתי מתקפות שונות, אבל השקפים מראים שאפשר לשלב אותן: בדוגמת מנהל הבלוג XSS שימשה להעברת בקשה בשם המנהל.">לא, כי XSS ו-CSRF הן מתקפות שונות ואי אפשר לשלב ביניהן</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

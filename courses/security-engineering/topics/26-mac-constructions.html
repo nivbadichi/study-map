@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בניות MAC מצופן בלוקים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="26-mac-constructions">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: MAC להודעה ארוכה מתוך צופן לבלוק אחד</h2>
+    <p>
+      בפרק הקודם הגדרנו <span class="term" data-term="mac">קוד אימות הודעה</span> (<span dir="ltr">MAC</span>): זוג אלגוריתמים
+      <span dir="ltr">I = (S, V)</span>. אליס מחשבת תג <span dir="ltr">tag ← S(k, m)</span> ושולחת אותו עם ההודעה, ובוב בודק ש-<span dir="ltr">V(k, m, tag)</span> עונה <span dir="ltr">yes</span>.
+      שניהם מחזיקים את אותו מפתח סודי <span dir="ltr">k</span>.
+    </p>
+    <p>
+      השאלה בפרק הזה: איך בונים בפועל פונקציה <span dir="ltr">S</span> כזו? יש לנו כבר כלי טוב לבלוק אחד:
+      <span class="term" data-term="prf">פונקציה פסאודו-אקראית</span> (<span dir="ltr">PRF</span>) או
+      <span class="term" data-term="prp">תמורה פסאודו-אקראית</span> (<span dir="ltr">PRP</span>), כלומר צופן בלוקים
+      <span dir="ltr">F: K × X ⟶ X</span>. אבל הודעה אמיתית ארוכה מבלוק אחד.
+    </p>
+    <p>
+      לכן כל הבניות בשקפים מגדירות פונקציה חדשה על הודעות של עד <span dir="ltr">L</span> בלוקים.
+      בכתב יד על השקף מופיע מה זה <span dir="ltr">X<sup>≤L</sup></span>: האיחוד <span dir="ltr">X<sup>≤L</sup> = ∪<sub>i=1..L</sub> X<sup>i</sup></span>,
+      כלומר כל ההודעות שאורכן בין בלוק אחד ל-<span dir="ltr">L</span> בלוקים.
+    </p>
+    <p>השקפים מציגים שלוש בניות:</p>
+    <ul>
+      <li><span dir="ltr">ECBC</span>: שרשרת <span dir="ltr">CBC</span> מוצפנת (סדרתית).</li>
+      <li><span dir="ltr">NMAC</span>: מפתח שעובר בשרשרת (סדרתית).</li>
+      <li><span dir="ltr">PMAC</span>: כל בלוק לחוד ואז <span dir="ltr">XOR</span> (מקבילית).</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>כל הבניות לוקחות צופן שעובד על בלוק אחד, ומרחיבות אותו ל-<span dir="ltr">MAC</span> על הודעה של הרבה בלוקים, עם זוג מפתחות <span dir="ltr">(k, k<sub>1</sub>)</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 25, 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. בנייה 1: ECBC, ‏CBC-MAC מוצפן</h2>
+    <p>
+      הבנייה הראשונה נקראת <span class="term" data-term="ecbc-mac">CBC-MAC מוצפן</span> (<span dir="ltr">encrypted CBC-MAC, ECBC</span>).
+      היא בנויה משני חלקים:
+    </p>
+    <ol>
+      <li>
+        <strong><span dir="ltr">CBC</span> גולמי (<span dir="ltr">raw CBC</span>).</strong> הבלוק הראשון <span dir="ltr">m[0]</span> נכנס ל-<span dir="ltr">F(k,·)</span>.
+        את הפלט עושים <span dir="ltr">XOR</span> עם הבלוק הבא, ושוב <span dir="ltr">F(k,·)</span>, וכך עד הבלוק האחרון. זו שרשרת
+        <span class="term" data-term="cbc">CBC</span> רגילה, רק שלא שומרים את הבלוקים באמצע.
+      </li>
+      <li>
+        <strong>הצפנה אחרונה עם מפתח אחר.</strong> את הפלט של סוף השרשרת מכניסים עוד פעם ל-<span dir="ltr">F</span>, אבל עם מפתח שני
+        <span dir="ltr">k<sub>1</sub></span>. מה שיוצא הוא התג.
+      </li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/26-mac-constructions/ecbc.png" alt="תרשים ECBC: ארבעה בלוקים של הודעה עוברים בשרשרת CBC עם F(k,·), ובסוף עוד הפעלה של F(k1,·) שנותנת את התג" loading="lazy">
+      <figcaption>בניית <span dir="ltr">ECBC</span>: שרשרת <span dir="ltr">CBC</span> גולמית ואחריה <span dir="ltr">F(k<sub>1</sub>,·)</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 29</figcaption>
+    </figure>
+    <p>ההגדרה בשקף:</p>
+    <ul>
+      <li><span dir="ltr">F: K × X ⟶ X</span> הוא <span dir="ltr">PRP</span>.</li>
+      <li>מגדירים <span dir="ltr">PRF</span> חדשה: <span dir="ltr">F<sub>ECBC</sub> : K<sup>2</sup> × X<sup>≤L</sup> ⟶ X</span>.</li>
+    </ul>
+    <p>
+      איך קוראים את זה: <span dir="ltr">K<sup>2</sup></span> אומר שהמפתח הוא זוג <span dir="ltr">(k, k<sub>1</sub>)</span>; <span dir="ltr">X<sup>≤L</sup></span> אומר שהקלט הוא הודעה של עד
+      <span dir="ltr">L</span> בלוקים; ו-<span dir="ltr">X</span> בסוף אומר שהתג הוא בלוק אחד.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בתרשים הבלוקים מסומנים <span dir="ltr">m[0], m[1], m[3], m[4]</span>: המספר <span dir="ltr">m[2]</span> דולג. זו טעות מספור בשקף, ומדובר פשוט בארבעה בלוקים רצופים. אותה טעות חוזרת בשקפים 30 ו-34.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">ECBC</span> = שרשרת <span dir="ltr">CBC</span> עם המפתח <span dir="ltr">k</span>, ואז הצפנה אחת נוספת של התוצאה עם מפתח נפרד <span dir="ltr">k<sub>1</sub></span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא מסביר למה צריך את ההצפנה האחרונה עם <span dir="ltr">k<sub>1</sub></span>. בספרות ידוע ש-<span dir="ltr">CBC</span> גולמי לבד אינו <span dir="ltr">MAC</span> בטוח כשאורכי ההודעות משתנים, וההצפנה הנוספת היא מה שסוגר את הפרצה הזו.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. בנייה 2: NMAC, ‏MAC מקונן</h2>
+    <p>
+      הבנייה השנייה היא <span class="term" data-term="nmac">NMAC</span> (<span dir="ltr">nested MAC</span>, "MAC מקונן"). הרעיון כאן הפוך מ-<span dir="ltr">ECBC</span>:
+      בלוקי ההודעה הם הקלט של <span dir="ltr">F</span>, ו<strong>המפתח</strong> הוא מה שעובר בשרשרת. השקף קורא לחלק הזה מפל (<span dir="ltr">cascade</span>).
+    </p>
+    <ol>
+      <li>המפתח <span dir="ltr">k</span> נכנס כמפתח ל-<span dir="ltr">F</span> הראשונה, והקלט שלה הוא <span dir="ltr">m[0]</span>.</li>
+      <li>הפלט של כל <span dir="ltr">F</span> משמש <strong>כמפתח</strong> של ה-<span dir="ltr">F</span> הבאה, שהקלט שלה הוא הבלוק הבא.</li>
+      <li>בסוף המפל יוצא ערך <span dir="ltr">t</span>. מרפדים אותו לבלוק מלא: <span dir="ltr">t ‖ fpad</span>.</li>
+      <li>מפעילים <span dir="ltr">F</span> אחרונה עם המפתח <span dir="ltr">k<sub>1</sub></span> על <span dir="ltr">t ‖ fpad</span>, והפלט הוא התג.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/26-mac-constructions/nmac.png" alt="תרשים NMAC: המפתח k עובר בשרשרת של ארבע הפעלות F שכל אחת מקבלת בלוק הודעה; הפלט t מרופד ב-fpad ונכנס ל-F עם המפתח k1 שנותנת את התג" loading="lazy">
+      <figcaption>בניית <span dir="ltr">NMAC</span>: המפתח עובר במפל, והתוצאה נכנסת ל-<span dir="ltr">F</span> עם <span dir="ltr">k<sub>1</sub></span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 30</figcaption>
+    </figure>
+    <p>ההגדרה בשקף:</p>
+    <ul>
+      <li><span dir="ltr">F: K × X ⟶ K</span> הוא <span dir="ltr">PRF</span>. שימו לב: הפלט שלה הוא <strong>מפתח</strong> (מתוך <span dir="ltr">K</span>), כי הוא ישמש מפתח בצעד הבא.</li>
+      <li>מגדירים <span dir="ltr">PRF</span> חדשה: <span dir="ltr">F<sub>NMAC</sub> : K<sup>2</sup> × X<sup>≤L</sup> ⟶ K</span>.</li>
+    </ul>
+    <p>
+      למה צריך את <span dir="ltr">fpad</span>? הערך <span dir="ltr">t</span> הוא מפתח, כלומר באורך של מפתח, וה-<span dir="ltr">F</span> האחרונה מצפה לקלט באורך בלוק מ-<span dir="ltr">X</span>.
+      הריפוד הקבוע משלים אותו לבלוק.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">ECBC</span> הנתונים עוברים בשרשרת והמפתח קבוע; ב-<span dir="ltr">NMAC</span> המפתח עובר בשרשרת והבלוקים הם הקלט. בשתיהן יש צעד אחרון עם מפתח שני <span dir="ltr">k<sub>1</sub></span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הבעיה: שתי הבניות סדרתיות</h2>
+    <p>
+      השקף שואל: "<span dir="ltr">ECBC and NMAC are sequential. Can we build a parallel MAC??</span>".
+    </p>
+    <p>
+      למה הן סדרתיות? ב-<span dir="ltr">ECBC</span> אי אפשר להצפין את <span dir="ltr">m[1]</span> לפני שיודעים את הפלט של <span dir="ltr">m[0]</span>, כי צריך לעשות איתו <span dir="ltr">XOR</span>.
+      ב-<span dir="ltr">NMAC</span> אי אפשר לעבד את <span dir="ltr">m[1]</span> לפני שיודעים את המפתח שיצא מ-<span dir="ltr">m[0]</span>.
+      בשתיהן כל צעד מחכה לקודם, ולכן גם מחשב עם הרבה ליבות מעבד את הבלוקים אחד אחרי השני.
+    </p>
+    <aside class="callout callout-key">
+      <p>המוטיבציה ל-<span dir="ltr">PMAC</span>: לחשב את התרומה של כל בלוק בנפרד, כך שאפשר לעבד את כל הבלוקים במקביל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. בנייה 3: PMAC, ‏MAC מקבילי</h2>
+    <p>
+      <span class="term" data-term="pmac">PMAC</span> (<span dir="ltr">parallel MAC</span>) משתמש במפתח <span dir="ltr">key = (k, k<sub>1</sub>)</span>
+      ובפונקציה <span dir="ltr">P(k, i)</span>, שלפי השקף היא "פונקציה קלה לחישוב" (<span dir="ltr">an easy to compute function</span>) שתלויה במפתח <span dir="ltr">k</span> ובמיקום <span dir="ltr">i</span> של הבלוק.
+    </p>
+    <ol>
+      <li>לכל בלוק <span dir="ltr">m[i]</span> עושים <span dir="ltr">XOR</span> עם <span dir="ltr">P(k, i)</span>, כלומר מערבבים בו את המיקום שלו.</li>
+      <li>את התוצאה מכניסים ל-<span dir="ltr">F(k<sub>1</sub>,·)</span>. כל בלוק מחושב לבד, בלי לחכות לאחרים.</li>
+      <li>עושים <span dir="ltr">XOR</span> לכל התוצאות יחד.</li>
+      <li>מפעילים עוד פעם <span dir="ltr">F(k<sub>1</sub>,·)</span> על הסכום, והפלט הוא התג.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/26-mac-constructions/pmac.png" alt="תרשים PMAC: כל בלוק m[i] עובר XOR עם P(k,i) ואז F(k1,·), כל התוצאות מחוברות ב-XOR, ואחרי F(k1,·) נוסף יוצא התג" loading="lazy">
+      <figcaption>בניית <span dir="ltr">PMAC</span>: כל בלוק מעובד בנפרד, ואז <span dir="ltr">XOR</span> של כולם · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 32</figcaption>
+    </figure>
+    <p>ההגדרה בשקף:</p>
+    <ul>
+      <li><span dir="ltr">F: K × X ⟶ X</span> הוא <span dir="ltr">PRF</span>.</li>
+      <li>מגדירים <span dir="ltr">PRF</span> חדשה: <span dir="ltr">F<sub>PMAC</sub> : K<sup>2</sup> × X<sup>≤L</sup> ⟶ X</span>.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>בתרשים שבשקף הבלוק האחרון (<span dir="ltr">m[3] ⊕ P(k,3)</span>) לא עובר דרך <span dir="ltr">F(k<sub>1</sub>,·)</span>, אלא נכנס ישר ל-<span dir="ltr">XOR</span> הגדול. כך הוא מצויר, והשקף לא מסביר את הסיבה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף כתוב גם "<span dir="ltr">Padding similar to CMAC</span>" (ריפוד דומה ל-<span dir="ltr">CMAC</span>). <span dir="ltr">CMAC</span> מוזכר בשקפים רק במשפט הזה: לא מוסבר מה הוא ולא איך מרפדים בו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">PMAC</span> כל בלוק מקבל "סימן מיקום" <span dir="ltr">P(k, i)</span>, עובר <span dir="ltr">F(k<sub>1</sub>,·)</span> לבד, והכול מתחבר ב-<span dir="ltr">XOR</span>. לכן אפשר לחשב את הבלוקים במקביל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. כמה PMAC בטוח: משפט ה-PMAC</h2>
+    <p>השקף נותן את משפט ה-<span dir="ltr">PMAC</span> (<span dir="ltr">PMAC Theorem</span>):</p>
+    <ul>
+      <li>לכל <span dir="ltr">L &gt; 0</span>: אם <span dir="ltr">F</span> היא <span dir="ltr">PRF</span> בטוחה מעל <span dir="ltr">(K, X, X)</span>, אז <span dir="ltr">F<sub>PMAC</sub></span> היא <span dir="ltr">PRF</span> בטוחה מעל <span dir="ltr">(K, X<sup>≤L</sup>, X)</span>.</li>
+      <li>לכל יריב יעיל <span dir="ltr">A</span> ששואל <span dir="ltr">q</span> שאלות ותוקף את <span dir="ltr">F<sub>PMAC</sub></span>, יש יריב יעיל <span dir="ltr">B</span> נגד <span dir="ltr">F</span> כך ש:</li>
+    </ul>
+    <p><span dir="ltr">Adv<sub>PRF</sub>[A, F<sub>PMAC</sub>] ≤ Adv<sub>PRF</sub>[B, F] + 2q<sup>2</sup>L<sup>2</sup> / |X|</span></p>
+    <p>
+      איך לקרוא את זה: היתרון של התוקף נגד <span dir="ltr">PMAC</span> הוא לכל היותר היתרון שלו נגד הצופן עצמו, ועוד "קנס" של <span dir="ltr">2q<sup>2</sup>L<sup>2</sup> / |X|</span>.
+      הקנס גדל עם מספר השאלות <span dir="ltr">q</span> ועם אורך ההודעות <span dir="ltr">L</span>, וקטן ככל שמרחב הבלוקים <span dir="ltr">X</span> גדול יותר.
+    </p>
+    <p>
+      המסקנה בשקף: <span dir="ltr">PMAC</span> בטוח כל עוד <span dir="ltr">qL ≪ |X|<sup>1/2</sup></span>. כשהמכפלה <span dir="ltr">qL</span> קטנה בהרבה מהשורש של <span dir="ltr">|X|</span>, הקנס זניח.
+      כלומר, אחרי מספר מסוים של הודעות מתויגות צריך להחליף מפתח.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ש-<span dir="ltr">F<sub>PMAC</sub></span> בטוחה מעל <span dir="ltr">(K, X<sup>≤L</sup>, X)</span>, אבל לפי שקף 32 המפתח שלה הוא זוג <span dir="ltr">(k, k<sub>1</sub>)</span>, כלומר מתוך <span dir="ltr">K<sup>2</sup></span>. נראה שהכוונה ל-<span dir="ltr">K<sup>2</sup></span>, כמו בהגדרה שבשקף הקודם.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">PMAC</span> בטוח כל עוד <span dir="ltr">qL ≪ |X|<sup>1/2</sup></span>: מספר ההודעות כפול אורכן חייב להישאר קטן בהרבה מהשורש של גודל מרחב הבלוקים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 32–33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. יתרון נוסף: PMAC מתעדכן מהר (incremental)</h2>
+    <p>
+      שאלה מהשקף: נניח ש-<span dir="ltr">F</span> היא <span dir="ltr">PRP</span> (תמורה, ולכן יש לה הופכית <span dir="ltr">F<sup>-1</sup></span>).
+      שינינו בלוק אחד בהודעה: <span dir="ltr">m[1] ⟶ m'[1]</span>. האם אפשר לעדכן את התג מהר, בלי לחשב מחדש את כל ההודעה?
+    </p>
+    <p>האפשרויות בשקף:</p>
+    <ul>
+      <li>לא, אי אפשר.</li>
+      <li><span dir="ltr">F<sup>-1</sup>(k<sub>1</sub>, tag) ⊕ F(k<sub>1</sub>, m'[1] ⊕ P(k,1))</span></li>
+      <li><span dir="ltr">F<sup>-1</sup>(k<sub>1</sub>, tag) ⊕ F(k<sub>1</sub>, m[1] ⊕ P(k,1)) ⊕ F(k<sub>1</sub>, m'[1] ⊕ P(k,1))</span></li>
+      <li><span dir="ltr">tag ⊕ F(k<sub>1</sub>, m[1] ⊕ P(k,1)) ⊕ F(k<sub>1</sub>, m'[1] ⊕ P(k,1))</span></li>
+    </ul>
+    <p>ואחרי זה מפעילים <span dir="ltr">F(k<sub>1</sub>, ·)</span>. נסו לבחור לבד לפני שפותחים.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> התג הוא <span dir="ltr">F(k<sub>1</sub>, Σ)</span>, כש-<span dir="ltr">Σ</span> הוא ה-<span dir="ltr">XOR</span> של התרומות של כל הבלוקים. כי <span dir="ltr">F</span> היא תמורה, <span dir="ltr">F<sup>-1</sup>(k<sub>1</sub>, tag)</span> מחזיר בדיוק את <span dir="ltr">Σ</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> ב-<span dir="ltr">Σ</span> יש תרומה של הבלוק הישן: <span dir="ltr">F(k<sub>1</sub>, m[1] ⊕ P(k,1))</span>. ‏<span dir="ltr">XOR</span> עם אותו ערך מבטל אותה (כי <span dir="ltr">a ⊕ a = 0</span>).</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> מוסיפים ב-<span dir="ltr">XOR</span> את התרומה של הבלוק החדש <span dir="ltr">F(k<sub>1</sub>, m'[1] ⊕ P(k,1))</span>, ומקבלים את <span dir="ltr">Σ</span> החדש.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> מפעילים <span dir="ltr">F(k<sub>1</sub>, ·)</span> ומקבלים את התג החדש. זו האפשרות השלישית, שהמרצה סימן בשקף בחץ. היא דורשת רק ארבע הפעלות של <span dir="ltr">F</span> או <span dir="ltr">F<sup>-1</sup></span>, לא משנה כמה ארוכה ההודעה.</div>
+        <div class="reveal-step"><strong>למה האחרות לא:</strong> האפשרות השנייה שוכחת לבטל את התרומה של <span dir="ltr">m[1]</span> הישן; האפשרות הרביעית עובדת על <span dir="ltr">tag</span> עצמו במקום על <span dir="ltr">Σ</span>, אבל התג עבר כבר <span dir="ltr">F</span> אחרונה, ולכן ה-<span dir="ltr">XOR</span> לא "נכנס" פנימה.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">PMAC</span> הוא אינקרמנטלי (<span dir="ltr">incremental</span>): כשמשתנה בלוק אחד, מעדכנים את התג בכמה פעולות קבועות, בלי לעבור שוב על כל ההודעה. זה עובד כי התרומות מתחברות ב-<span dir="ltr">XOR</span>, ו-<span dir="ltr">F</span> הפיכה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. סיכום: שלוש הבניות זו מול זו</h2>
+    <table>
+      <thead><tr><th>בנייה</th><th>מה עובר בשרשרת</th><th>הדרישה מ-<span dir="ltr">F</span></th><th>סדרתי או מקבילי</th><th>צעד אחרון</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">ECBC</span></td><td>הפלט, ב-<span dir="ltr">XOR</span> עם הבלוק הבא</td><td><span dir="ltr">PRP</span>, ‏<span dir="ltr">K × X ⟶ X</span></td><td>סדרתי</td><td><span dir="ltr">F(k<sub>1</sub>,·)</span></td></tr>
+        <tr><td><span dir="ltr">NMAC</span></td><td>המפתח</td><td><span dir="ltr">PRF</span>, ‏<span dir="ltr">K × X ⟶ K</span></td><td>סדרתי</td><td><span dir="ltr">F</span> עם <span dir="ltr">k<sub>1</sub></span> על <span dir="ltr">t ‖ fpad</span></td></tr>
+        <tr><td><span dir="ltr">PMAC</span></td><td>שום דבר: כל בלוק לחוד, ואז <span dir="ltr">XOR</span></td><td><span dir="ltr">PRF</span>, ‏<span dir="ltr">K × X ⟶ X</span> (ו-<span dir="ltr">PRP</span> לעדכון מהיר)</td><td>מקבילי, ואינקרמנטלי</td><td><span dir="ltr">F(k<sub>1</sub>,·)</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס ("שאלות באבטחת מידע") שאלה 23 היא "הסבר את המושגים ויתרונם היחסי: <span dir="ltr">PMAC NMAC CMAC</span>", וברשימת המושגים שם מופיע <span dir="ltr">CMAC.NMAC.PMAC</span>. כדאי לדעת לתאר כל בנייה ואת היתרון של <span dir="ltr">PMAC</span>: מקבילי ומתעדכן מהר. על <span dir="ltr">CMAC</span> השקפים אומרים רק שהריפוד ב-<span dir="ltr">PMAC</span> דומה לשלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 29–34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שמוחקים מ-<span dir="ltr">PMAC</span> את <span dir="ltr">P(k, i)</span>, כך שכל בלוק נכנס ישר ל-<span dir="ltr">F(k<sub>1</sub>,·)</span>. תוקף מחזיק תג תקף להודעה של ארבעה בלוקים, ומחליף בה את המקומות של שני הבלוקים הראשונים. האם התג הישן מתאים להודעה החדשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בלי סימן המיקום, התרומה של בלוק לא יודעת איפה הוא עמד. עם P(k,i), אותו בלוק במקום אחר נותן תרומה אחרת, והתג הישן כבר לא מתאים. זה התפקיד של P(k,i).">כן. כל בלוק תורם <span dir="ltr">F(k<sub>1</sub>, m[i])</span>, ו-XOR לא תלוי בסדר, ולכן הסכום והתג לא משתנים</button></li>
+        <li><button data-feedback="זה נכון ל-ECBC ול-NMAC, שבהן כל צעד תלוי בקודם. ב-PMAC אין שרשרת: התרומות מחושבות בנפרד ומתחברות ב-XOR.">לא, כי הבלוקים מעובדים בשרשרת והסדר משנה את התוצאה</button></li>
+        <li><button data-feedback="התוקף לא צריך לחשב שום דבר עם k1: הוא משתמש בתג הקיים. השאלה היא אם התג הזה מתאים גם להודעה החדשה, ובלי P(k,i) הוא מתאים.">לא, כי התוקף לא יודע את <span dir="ltr">k<sub>1</sub></span></button></li>
+        <li><button data-feedback="אם הבלוקים זהים, ההחלפה לא משנה את ההודעה בכלל. הבעיה היא שגם בלוקים שונים אפשר להחליף בלי שהתג ישתנה.">כן, אבל רק אם שני הבלוקים זהים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת עם 16 ליבות צריך לחשב תג <span dir="ltr">ECBC</span> להודעה של מיליון בלוקים. האם אפשר לחלק את הבלוקים בין הליבות ולסיים בערך פי 16 מהר יותר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אותו מפתח לא מספיק. הקלט של כל הפעלה של F הוא XOR של הבלוק עם הפלט הקודם, ואותו פלט עוד לא ידוע.">כן, כי כל הבלוקים מוצפנים באותו מפתח <span dir="ltr">k</span></button></li>
+        <li><button data-feedback="זה כבר לא תג ECBC על ההודעה, אלא כמה תגים נפרדים על חלקים. הבנייה שבשקף היא שרשרת אחת.">כן, אם מחלקים את ההודעה לחלקים ומחשבים לכל חלק תג משלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-ECBC כל צעד מקבל את הפלט של הקודם, והליבות יעמדו ויחכו. ב-PMAC התרומה של כל בלוק תלויה רק בבלוק עצמו ובמיקום שלו.">לא: כל בלוק צריך את הפלט של הבלוק שלפניו</button></li>
+        <li><button data-feedback="שני המפתחות הם לא הסיבה. גם PMAC משתמש בזוג מפתחות, והוא מקבילי. הסיבה היא שהשרשרת סדרתית.">לא, כי <span dir="ltr">ECBC</span> משתמש בשני מפתחות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">NMAC</span> חישבו תג להודעה של חמישה בלוקים, <span dir="ltr">m[0]</span> עד <span dir="ltr">m[4]</span>. אחר כך משנים רק את <span dir="ltr">m[2]</span>. מה צריך לחשב מחדש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה תיאור של PMAC. ב-NMAC הפלט של F משמש מפתח לצעד הבא, ולכן השינוי ממשיך עד הסוף.">רק את ה-<span dir="ltr">F</span> שמעבדת את <span dir="ltr">m[2]</span>, כי כל בלוק מעובד לחוד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-NMAC הפלט של כל F הוא המפתח של הבאה. שינוי ב-m[2] משנה את המפתח שיוצא ממנה, ולכן את כל מה שאחריה. הצעדים של m[0] ו-m[1] לא תלויים ב-m[2].">את ה-<span dir="ltr">F</span> שמעבדת את <span dir="ltr">m[2]</span>, את כל ה-<span dir="ltr">F</span> שאחריה במפל, ואת הצעד האחרון עם <span dir="ltr">k<sub>1</sub></span></button></li>
+        <li><button data-feedback="k לא השתנה, רק בלוק הודעה. הצעדים של m[0] ו-m[1] מקבלים את אותם קלטים ונותנים את אותם מפתחות.">את כל המפל מההתחלה, כי המפתח <span dir="ltr">k</span> השתנה</button></li>
+        <li><button data-feedback="הצעד האחרון מקבל את t שיוצא מסוף המפל, ו-t השתנה כי הוא תלוי ב-m[2]. צריך קודם לחשב את המפל מ-m[2] והלאה.">רק את הצעד האחרון עם <span dir="ltr">k<sub>1</sub></span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי משפט ה-<span dir="ltr">PMAC</span>, הקנס הוא <span dir="ltr">2q<sup>2</sup>L<sup>2</sup> / |X|</span>. מערכת עוברת להודעות ארוכות פי 2, וכדי לפצות היא מתייגת חצי ממספר ההודעות. מה קורה לקנס?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. q²L² = (qL)². אם q קטן פי 2 ו-L גדל פי 2, המכפלה qL נשארת אותו דבר, וכך גם הקנס. בגלל זה התנאי בשקף מנוסח על qL.">הוא לא משתנה</button></li>
+        <li><button data-feedback="גם q מופיע בריבוע: q² קטן פי 4, לא פי 2. ארבע חלקי ארבע: אין שינוי.">הוא גדל פי 2, כי <span dir="ltr">L<sup>2</sup></span> גדל פי 4 ו-<span dir="ltr">q</span> קטן רק פי 2</button></li>
+        <li><button data-feedback="מספר ההודעות קטן, אבל כל אחת ארוכה פי 2. בקנס שניהם מופיעים בריבוע, ולכן ההשפעות מתבטלות.">הוא קטן פי 2, כי מתייגים פחות הודעות</button></li>
+        <li><button data-feedback="זה היה נכון אם רק L היה גדל. כאן גם q קטן, ו-q² קטן פי 4, כך שהגידול מתבטל.">הוא גדל פי 4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">PMAC</span> עם <span dir="ltr">F</span> שהיא PRP, משנים שני בלוקים באמצע הודעה ארוכה, <span dir="ltr">m[1]</span> ו-<span dir="ltr">m[2]</span>. בשיטת העדכון המהיר מהשקף, כמה הפעלות של <span dir="ltr">F</span> או <span dir="ltr">F<sup>-1</sup></span> צריך כדי לקבל את התג החדש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה כמו לעשות פעמיים את העדכון של בלוק אחד (4 + 4). אבל את F⁻¹ ואת ה-F האחרונה צריך רק פעם אחת: מבטלים ומוסיפים את שתי התרומות על אותו Σ.">8</button></li>
+        <li><button data-feedback="4 מספיק לבלוק אחד: F⁻¹, ביטול, הוספה ו-F. כאן יש שני בלוקים, ולכן צריך עוד ביטול ועוד הוספה.">4</button></li>
+        <li><button data-feedback="זה המחיר של חישוב מחדש מלא. היתרון של PMAC הוא שהתרומות מתחברות ב-XOR, ולכן מחליפים רק את התרומות שהשתנו.">כמספר הבלוקים בהודעה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. F⁻¹ אחת כדי לחזור לסכום Σ, שתי הפעלות כדי לבטל את התרומות הישנות של m[1] ו-m[2], שתיים כדי להוסיף את התרומות החדשות, ו-F אחת בסוף: 1 + 2 + 2 + 1 = 6, לא משנה כמה ארוכה ההודעה.">6</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שב-<span dir="ltr">PMAC</span> הפונקציה <span dir="ltr">F</span> היא PRF שאינה הפיכה, כלומר אין <span dir="ltr">F<sup>-1</sup></span>. משנים בלוק אחד. מה נשבר בשיטת העדכון המהיר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="משפט ה-PMAC דורש רק ש-F תהיה PRF בטוחה. ההפיכות נדרשת לעדכון המהיר, לא לביטחון."><span dir="ltr">PMAC</span> כבר לא בטוח</button></li>
+        <li><button data-feedback="XOR דווקא מבטל את עצמו: a ⊕ a = 0. מה שחסר הוא הדרך לחזור מהתג ל-Σ.">אי אפשר לבטל את התרומה הישנה, כי XOR אינו הפיך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. העדכון המהיר מתחיל מ-F⁻¹(k1, tag) = Σ. בלי הופכית אין דרך לחלץ את Σ מהתג, ונשאר רק לחשב את כל התרומות מחדש. לכן בטבלת הסיכום כתוב שצריך PRP לעדכון מהיר.">אי אפשר לחזור מהתג לסכום Σ, ולכן צריך לחשב הכול מחדש</button></li>
+        <li><button data-feedback="התג הוא F(k1, Σ), כלומר Σ אחרי F אחרונה. XOR על התג לא משנה את Σ שבפנים, ולכן לא נותן את התג הנכון.">כלום: אפשר לעשות את ה-XOR ישירות על התג</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת עמוס מתייג ב-<span dir="ltr">PMAC</span> מיליארדי בלוקים ביום עם אותו מפתח. מנהל המערכת שוקל צופן עם בלוק של 64 ביט במקום בלוק של 128 ביט, "כי הוא מהיר יותר". לפי משפט ה-<span dir="ltr">PMAC</span>, מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקנס במשפט, 2q²L²/|X|, תלוי בגודל מרחב הבלוקים X. מפתח חזק לא מבטל אותו.">אין בעיה, כי הביטחון תלוי רק במפתח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. PMAC בטוח רק כש-qL קטן בהרבה מהשורש של |X|. עם 128 ביט השורש הוא 2^64, ויש מרווח עצום. עם 64 ביט, מיליארדי בלוקים ביום כבר קרובים לגבול.">השורש של <span dir="ltr">|X|</span> יורד ל-2<sup>32</sup>, וכמות כזו של בלוקים מגיעה מהר</button></li>
+        <li><button data-feedback="גודל הבלוק לא משנה את המבנה: PMAC נשאר מקבילי. הבעיה היא בקנס של המשפט.">הבעיה היא ש-<span dir="ltr">PMAC</span> ייעשה סדרתי</button></li>
+        <li><button data-feedback="|X| הוא מספר הבלוקים האפשריים: 2^64 במקום 2^128. הקנס, שמחולק ב-|X|, גדל פי 2^64, לא פי 2.">הקנס יגדל רק פי 2, כי הבלוק קטן פי 2, וזה זניח</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 29–34</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

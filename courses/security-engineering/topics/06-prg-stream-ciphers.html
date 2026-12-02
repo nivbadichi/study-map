@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחוללים פסאודו-אקראיים וצופני זרם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="06-prg-stream-ciphers">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מפתח קצר שנמתח למפתח ארוך</h2>
+    <p>
+      ב<a href="05-one-time-pad.html">פרק הקודם</a> ראינו ש<span class="term" data-term="one-time-pad">הפנקס החד-פעמי</span> בטוח לגמרי, אבל דורש מפתח אקראי ארוך כמו ההודעה.
+      אף אחד לא רוצה להעביר בסוד מפתח של גיגה-בייט כדי לשלוח קובץ של גיגה-בייט.
+    </p>
+    <p>
+      הרעיון בשקף, תחת הכותרת ״צופני זרם: איך הופכים את OTP למעשי״: מחליפים את המפתח ה״אקראי״ במפתח ״פסאודו-אקראי״.
+      שני הצדדים מחזיקים מפתח קצר, ומכונה דטרמיניסטית מותחת אותו לרצף ארוך שנראה אקראי. עם הרצף הזה עושים XOR, בדיוק כמו ב-OTP.
+    </p>
+    <aside class="callout callout-key">
+      <p><span class="term" data-term="stream-cipher">צופן זרם</span> הוא OTP שבו המפתח הארוך לא נבחר באקראי, אלא מחושב ממפתח קצר בעזרת מחולל פסאודו-אקראי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 21, 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שלושה סוגים של מחוללי מספרים אקראיים</h2>
+    <p>
+      בשקף מופיע (מסובב על הצד) עמוד מתוך פרק 2 של הספר <span dir="ltr">Understanding Cryptography</span> של <span dir="ltr">Christof Paar</span> ו-<span dir="ltr">Jan Pelzl</span>.
+      הוא מחלק מחוללי מספרים אקראיים (<span dir="ltr">RNG, Random number generators</span>) לשלושה סוגים:
+    </p>
+    <ul>
+      <li>מחולל אקראי אמיתי (<span dir="ltr">True RNG</span>)</li>
+      <li>מחולל פסאודו-אקראי (<span dir="ltr">Pseudorandom NG</span>)</li>
+      <li>מחולל אקראי בטוח קריפטוגרפית (<span dir="ltr">Cryptographically Secure RNG</span>)</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>בשקף יש רק את שלושת השמות, בלי הסבר. ההבדל ביניהם מתברר בהמשך המצגת: מחולל פסאודו-אקראי רגיל יכול להיות ״חלש״ (בלוק 5), ולקריפטוגרפיה צריך מחולל שאי אפשר לנחש את הפלט שלו.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>בדרך כלל מחולל אמיתי מודד תופעה פיזיקלית (רעש חשמלי, זמנים בין אירועים), ולכן אי אפשר לשחזר את הפלט שלו. מחולל פסאודו-אקראי מחשב את הפלט מזרע התחלתי, ולכן אותו זרע תמיד נותן אותו פלט. מחולל בטוח קריפטוגרפית הוא מחולל פסאודו-אקראי שגם מי שראה חלק מהפלט לא יכול לנחש את ההמשך.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ההגדרה: מחולל פסאודו-אקראי (PRG)</h2>
+    <p>ההגדרה בשקף, בכתב יד:</p>
+    <aside class="callout callout-key">
+      <p><span class="term" data-term="prg">מחולל פסאודו-אקראי</span> (<span dir="ltr">PRG, Pseudorandom Generator</span>) הוא פונקציה <span dir="ltr">G: {0,1}<sup>s</sup> → {0,1}<sup>n</sup></span> עם <span dir="ltr">n ≫ s</span>, שאפשר לחשב ביעילות בעזרת אלגוריתם <strong>דטרמיניסטי</strong>.</p>
+    </aside>
+    <ul>
+      <li><span dir="ltr">{0,1}<sup>s</sup></span> הוא מרחב ה<span class="term" data-term="seed">זרעים</span> (<span dir="ltr">seed space</span>): הקלט הקצר.</li>
+      <li><span dir="ltr">{0,1}<sup>n</sup></span> הוא הפלט: מחרוזת ארוכה בהרבה (<span dir="ltr">n ≫ s</span>).</li>
+      <li>המילה ״דטרמיניסטי״ מודגשת בקו בשקף. היא חשובה: אותו זרע תמיד נותן אותו פלט. בזכות זה המקבל, שיש לו אותו מפתח, מחשב בדיוק את אותו רצף כמו השולח.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/06-prg-stream-ciphers/prg-definition.png" alt="שקף בכתב יד: PRG היא פונקציה G מ-{0,1} בחזקת s ל-{0,1} בחזקת n, כאשר n גדול בהרבה מ-s, מרחב הזרעים מסומן מתחת, ובתחתית: ניתנת לחישוב יעיל באלגוריתם דטרמיניסטי" loading="lazy">
+      <figcaption>הגדרת PRG · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף מוגדר רק מה PRG <em>הוא</em> (פונקציה שמותחת זרע), ולא מתי PRG <em>בטוח</em>. ובכל זאת בעמ׳ 26 חלק מהמחוללים נקראים ״חלשים״. הכוונה, כפי שעולה מהדוגמאות שם, היא שאפשר לנחש את הפלט שלהם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. צופן זרם: OTP עם מפתח פסאודו-אקראי</h2>
+    <p>עכשיו המפתח <span dir="ltr">k</span> הוא הזרע הקצר, ובמקום להשתמש בו ישירות עושים XOR עם <span dir="ltr">G(k)</span>:</p>
+    <ul>
+      <li>הצפנה: <span dir="ltr">c := E(k, m) = m ⊕ G(k)</span></li>
+      <li>פענוח: <span dir="ltr">D(k, c) = c ⊕ G(k)</span></li>
+    </ul>
+    <p>
+      הציור בשקף מראה את זה: המפתח הקצר <span dir="ltr">k</span> נכנס ל-<span dir="ltr">G</span>, יוצא רצף ארוך <span dir="ltr">G(k)</span> באורך ההודעה,
+      ועושים XOR בינו ל-<span dir="ltr">m</span> כדי לקבל את <span dir="ltr">c</span>.
+      הפענוח עובד מאותה סיבה כמו ב-OTP: <span dir="ltr">G(k) ⊕ G(k) = 0</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/06-prg-stream-ciphers/stream-cipher.png" alt="שקף בכתב יד: נוסחאות ההצפנה והפענוח של צופן זרם, ובצד ציור של מפתח קצר k שמורחב על ידי G לפס ארוך G(k), שעושים איתו XOR עם m ומקבלים c" loading="lazy">
+      <figcaption>מפתח קצר, רצף ארוך, ו-XOR עם ההודעה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>האם לצופן זרם יש סודיות מושלמת? לא יכולה להיות לו: לפי השקף בפרק הקודם, סודיות מושלמת מחייבת מפתח ארוך לפחות כמו ההודעה, וכאן המפתח קצר בהרבה. הביטחון של צופן זרם תלוי לכן בכך שהמחולל טוב, כלומר שאי אפשר לנחש את הפלט שלו.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד ב 2024 (שאלה 1): להסביר את עקרון הפעולה של צופן זרם בעזרת המושגים PRNG ו-XOR, ולמנות פרוטוקולים והחולשות שלהם. שאלה קרובה מאוד במבחן התרגול לדוגמה (שאלה 2) ובשאלה 4 ברשימת שאלות התרגול: שתי שיטות ההצפנה הסימטרית, זרם ובלוקים, והיתרונות והחסרונות של כל אחת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 23–25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מחוללים חלשים: לא להשתמש בהם לקריפטוגרפיה</h2>
+    <p>בשקף שתי דוגמאות למחוללים שנפוצים בתכנות רגיל, עם האזהרה ״לא להשתמש לקריפטוגרפיה״ (<span dir="ltr">do not use for crypto</span>).</p>
+    <p><strong>מחולל קונגרואנטי לינארי</strong> (<span class="term" data-term="linear-congruential-generator"><span dir="ltr">Linear congruential generator</span></span>) עם פרמטרים <span dir="ltr">a, b, p</span>:</p>
+<pre><code>seed = r[0]
+loop:
+    r[i] ← a·r[i-1] + b  mod p
+    output bits of r[i]
+    i++</code></pre>
+    <p><strong>הפונקציה <span dir="ltr">random()</span> של <span dir="ltr">glibc</span>:</strong></p>
+<pre><code>r[i] ← ( r[i-3] + r[i-31] ) % 2^32
+output r[i] &gt;&gt; 1</code></pre>
+    <p>ובכתב יד אדום על השקף: לעולם לא להשתמש ב-<span dir="ltr">random()</span> לקריפטוגרפיה, למשל ב-<span dir="ltr">Kerberos V4</span>.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/06-prg-stream-ciphers/weak-prgs.png" alt="שקף המחוללים החלשים: מחולל קונגרואנטי לינארי עם פרמטרים a, b, p והזרע r[0], תיבה עם נוסחת random() של glibc, והערה באדום: לעולם לא להשתמש ב-random() לקריפטוגרפיה, למשל Kerberos V4" loading="lazy">
+      <figcaption>שני מחוללים חלשים · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <p>
+      למה הם חלשים? בשני המקרים כל ערך חדש מחושב בנוסחה פשוטה מערכים קודמים. מי שרואה מספיק מהפלט יכול לשחזר את המצב הפנימי ולחשב את ההמשך, ואז הוא יודע את ״המפתח הארוך״ בלי לדעת את הזרע.
+      זה ההסבר שלנו לשקף; בשקף עצמו יש רק את האזהרה.
+    </p>
+    <aside class="callout callout-note">
+      <p>מחולל שלא קיבל זרע טוב הוא בעיה מאותו סוג. בפרק על מקרי הכשל ראינו שב-Android ה-<span dir="ltr">SecureRandom</span> של Java לפעמים לא קיבל זרע, המפתחות הפרטיים של ארנקי ביטקוין היו ניתנים לניחוש, והמטבעות נגנבו.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול מופיע המושג ״PRNG (weak)״, וגם ״Predictable PRNG״ כאחת ההתקפות שצריך להסביר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 26; <span dir="ltr">intro.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. דוגמה ותיקה בתוכנה: RC4</h2>
+    <p>
+      <span class="term" data-term="rc4">RC4</span> הוא צופן זרם מ-1987. לפי הציור בשקף: זרע של 128 ביטים נפרש למצב פנימי של 2048 ביטים, ואז לולאה מוציאה בית אחד (<span dir="ltr">1 byte</span>) בכל סבב.
+    </p>
+    <p>
+      2048 ביטים הם 256 בתים, וזה בדיוק המערך <span dir="ltr">S[0..255]</span> שבציור. הלולאה בשקף:
+    </p>
+<pre><code>i := 0
+j := 0
+while GeneratingOutput:
+    i := (i + 1) mod 256
+    j := (j + S[i]) mod 256
+    swap values of S[i] and S[j]
+    K := S[(S[i] + S[j]) mod 256]
+    output K
+endwhile</code></pre>
+    <p>במילים: בכל סבב מקדמים את <span dir="ltr">i</span>, מזיזים את <span dir="ltr">j</span> לפי הערך שבתא <span dir="ltr">S[i]</span>, מחליפים בין שני התאים, ומוציאים את התא שהאינדקס שלו הוא סכום שני הערכים. <span dir="ltr">K</span> הוא בית אחד של הרצף הפסאודו-אקראי, ועושים איתו XOR עם בית אחד של ההודעה.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/06-prg-stream-ciphers/rc4.png" alt="שקף RC4: זרע של 128 ביטים שנפרש למצב של 2048 ביטים ולולאה שמוציאה בית אחד בכל סבב, קוד הלולאה, וציור של המערך S מ-0 עד 255 עם המצביעים i ו-j והתא S[i]+S[j] שיוצא כ-K" loading="lazy">
+      <figcaption>מבנה RC4 ולולאת הפלט · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 27</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בשקף מופיע רק החלק שמייצר פלט. איך ממלאים את המערך <span dir="ltr">S</span> מתוך הזרע (החץ בין 128 ל-2048 ביטים) לא מוצג.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. החולשות של RC4</h2>
+    <p>לפי השקף, RC4 שימש ב-HTTPS וב-<span class="term" data-term="wep">WEP</span>, ויש לו שלוש חולשות:</p>
+    <table>
+      <thead><tr><th>חולשה</th><th>מה בשקף</th><th>למה זו בעיה</th></tr></thead>
+      <tbody>
+        <tr><td>1. הטיה בתחילת הפלט</td><td><span dir="ltr">Pr[2<sup>nd</sup> byte = 0] = 2/256</span></td><td>בבית אקראי באמת הסיכוי לאפס הוא <span dir="ltr">1/256</span>. כאן הוא כפול</td></tr>
+        <tr><td>2. הסתברות של הזוג <span dir="ltr">(0,0)</span></td><td><span dir="ltr">1/256<sup>2</sup> + 1/256<sup>3</sup></span></td><td>בזוג בתים אקראי הסיכוי הוא <span dir="ltr">1/256<sup>2</sup></span> בלבד. התוספת היא הטיה שאפשר למדוד</td></tr>
+        <tr><td>3. התקפות מפתחות קשורים</td><td><span dir="ltr">Related key attacks</span></td><td>כשמשתמשים במפתחות דומים זה לזה. נראה את זה ב-WEP</td></tr>
+      </tbody>
+    </table>
+    <p>
+      הטיה פירושה שהפלט לא נראה אקראי: מי שאוסף הרבה טקסטים מוצפנים יכול לנצל את זה שבמקומות מסוימים ערכים מסוימים מופיעים יותר מהצפוי.
+    </p>
+    <aside class="callout callout-key">
+      <p>RC4 מהיר ופשוט, אבל הפלט שלו מוטה וב-WEP הוא נשבר דרך <span class="term" data-term="related-key-attack">מפתחות קשורים</span>. הפרטים ב<a href="08-stream-cipher-attacks.html">פרק ההתקפות</a>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>RC4 מופיע כמושג ברשימת שאלות התרגול, ובפתרון של מבחן התרגול לדוגמה הוא מוזכר כצופן הזרם השימושי ביותר, עם החולשות של צופני זרם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">צופן זרם משתמש ב-PRG טוב, אבל הזרע (המפתח) הוא רק 16 ביטים, והוא מצפין מסמך באנגלית. למה תוקף שרואה רק את הטקסט המוצפן ישבור אותו, כשמול OTP אותו תוקף לא מצליח?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המחולל דטרמיניסטי, ולכן יש רק 2^16 רצפים אפשריים. התוקף מנסה את כולם ובודק איזה פענוח יוצא אנגלית. ב-OTP כל הודעה אפשרית באותה מידה, כי המפתח עצמו ארוך ואקראי.">יש רק 2<sup>16</sup> רצפים אפשריים; מנסים את כולם ובודקים איזה פענוח יוצא אנגלית</button></li>
+        <li><button data-feedback="לא. ה-PRG בשאלה טוב, והפלט שלו נראה אקראי. הבעיה היא כמה זרעים יש, לא איך נראה הפלט.">כי הפלט של ה-PRG נראה אקראי פחות מ-OTP</button></li>
+        <li><button data-feedback="לא. גם צופן זרם עושה XOR עם רצף באורך ההודעה. ההבדל הוא מאיפה בא הרצף: מזרע קצר, ולכן יש מעט רצפים אפשריים.">כי צופן זרם לא משתמש ב-XOR כמו OTP</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח רוצה "יותר אקראיות", ומשנה את ה-PRG כך שבכל הפעלה הוא מערבב גם את השעה הנוכחית לתוך החישוב. השולח מצפין בשעה 10:00, והמקבל מפענח ב-10:05. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההצפנה אולי נראית אקראית יותר, אבל המקבל כבר לא יקבל את אותו רצף, ולכן לא יוכל לפענח.">ההצפנה תהיה בטוחה יותר, והפענוח יעבוד כרגיל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צופן זרם עובד רק כי ה-PRG דטרמיניסטי: מאותו מפתח, המקבל מחשב בדיוק את אותו G(k). אם השעה נכנסת לחישוב, הרצפים שונים, G(k) לא מתבטל, והמקבל מקבל ג׳יבריש.">המקבל יחשב רצף אחר, ויקבל ג׳יבריש במקום ההודעה</button></li>
+        <li><button data-feedback="לא. ההבדל בשעה נכנס לחישוב של כל הרצף, לא רק לביטים האחרונים. כל הרצף יוצא שונה.">רק הביטים האחרונים של ההודעה ישתבשו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מחולל קונגרואנטי לינארי עם <span dir="ltr">a = 3</span>, <span dir="ltr">b = 1</span>, <span dir="ltr">p = 11</span> (הפרמטרים ידועים). תוקף ראה את הערך <span dir="ltr">r[i] = 4</span>. מה יהיה הערך הבא?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כמעט: 3·4 + 1 = 13, אבל שכחתם את המודולו. 13 mod 11 = 2.">13</button></li>
+        <li><button data-correct="true" data-feedback="נכון. r[i+1] = 3·4 + 1 mod 11 = 13 mod 11 = 2. התוקף לא צריך את הזרע: מערך אחד הוא מחשב את כל ההמשך, ולכן את כל המפתח הארוך מכאן והלאה.">2</button></li>
+        <li><button data-feedback="לא. הזרע הוא רק נקודת ההתחלה. כל ערך נגזר מהקודם בנוסחה, אז מי שראה ערך אחד ויודע את a, b ו-p ממשיך משם.">אי אפשר לדעת בלי הזרע r[0]</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קובץ מוצפן בצופן זרם שה-PRG שלו הוא <span dir="ltr">random()</span> של <span dir="ltr">glibc</span>. התוקף יודע את 200 הבתים הראשונים של הקובץ (כותרת קבועה). מה הוא יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-OTP זה היה נכון, כי כל ביט של המפתח אקראי ובלתי תלוי. כאן כל ערך מחושב מערכים קודמים, ולכן החלק שהתוקף ראה מגלה את ההמשך.">רק לקרוא את 200 הבתים שהוא ממילא יודע</button></li>
+        <li><button data-correct="true" data-feedback="נכון. XOR של הכותרת עם הטקסט המוצפן נותן את תחילת הרצף. ב-random() כל ערך חדש הוא סכום של ערכים קודמים, ולכן מספיק פלט כדי להמשיך את הרצף, ולפענח את כל הקובץ בלי לדעת את הזרע.">לחשב את תחילת הרצף, להמשיך אותו לפי הנוסחה ולפענח את כל הקובץ</button></li>
+        <li><button data-feedback="לא. הוא לא צריך לנחש את הזרע. מספיק לו לשחזר את המצב הפנימי מהפלט, ואת זה הוא מקבל מהכותרת הידועה.">לנסות את כל הזרעים האפשריים, כי בלי הזרע אין דרך אחרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אותה הודעה סודית נשלחת מוצפנת ב-RC4 אלפי פעמים, כל פעם עם מפתח אחר. לפי ההטיה שבשקף, הבית השני של הפלט של RC4 הוא 0 בסיכוי כפול מהרגיל. מה תוקף שאוסף את כל הטקסטים המוצפנים יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כל פעם המפתח אחר, אז אין מפתח אחד לשחזר. ההטיה נותנת לו משהו אחר: את ההודעה עצמה, במקום מסוים.">לשחזר את המפתח של RC4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בבית השני c = m ⊕ K. כש-K = 0, הטקסט המוצפן שווה לבית של ההודעה, וזה קורה בסיכוי כפול. לכן מבין אלפי הטקסטים, הערך השכיח ביותר בבית השני הוא כנראה הבית השני של ההודעה.">לנחש את הבית השני של ההודעה: זה הערך השכיח ביותר בבית השני של הטקסטים המוצפנים</button></li>
+        <li><button data-feedback="לא. ההטיה קטנה, אבל עם אלפי טקסטים מוצפנים היא נמדדת היטב. מי שאוסף הרבה טקסטים יכול לנצל אותה.">כלום, ההטיה קטנה מכדי להשפיע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-RC4 זרע של 128 ביטים נפרש למצב פנימי של 2048 ביטים. סטודנט מסיק: "יש <span dir="ltr">2<sup>2048</sup></span> רצפי פלט אפשריים". מה הטעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המחולל דטרמיניסטי: כל זרע נותן מצב התחלתי אחד ורצף אחד. לכן יש לכל היותר 2^128 רצפים, כמספר הזרעים, ולא משנה כמה גדול המצב הפנימי.">כל רצף נקבע לגמרי מהזרע, ולכן יש לכל היותר 2<sup>128</sup> רצפים</button></li>
+        <li><button data-feedback="לא. הבעיה היא לא ספירה בביטים או בבתים. המצב לא נבחר בחופשיות; הוא נקבע מהזרע.">צריך לספור בתים: יש 2<sup>256</sup> רצפים</button></li>
+        <li><button data-feedback="לא. דווקא ההפך: מספר הרצפים מוגבל על ידי מספר הזרעים, והמפתח קצר מכל הודעה ארוכה, אז אין כאן סודיות מושלמת.">אין טעות; המצב הגדול הוא מה שנותן ל-RC4 סודיות מושלמת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה צופן זרם לא יכול פשוט להשתמש במחולל אקראי אמיתי (<span dir="ltr">True RNG</span>) כדי לייצר את הרצף הארוך?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. רצף אקראי אמיתי הוא דווקא הטוב ביותר להצפנה (זה OTP). הבעיה היא בצד של המקבל.">כי רצף אקראי אמיתי בטוח פחות מרצף פסאודו-אקראי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. את הפלט של מחולל אמיתי אי אפשר לשחזר. המקבל לא יוכל לחשב אותו מהמפתח הקצר, אז השולח יצטרך להעביר לו את כל הרצף בסוד. זו בדיוק הבעיה של OTP שצופן הזרם בא לפתור.">כי המקבל לא יוכל לחשב את אותו רצף, ויהיה צריך להעביר לו אותו כולו, כמו ב-OTP</button></li>
+        <li><button data-feedback="לא. הבעיה לא במהירות. גם מחולל אקראי מהיר לא עוזר, כי המקבל לא יכול לייצר את אותו רצף בעצמו.">כי מחולל אקראי אמיתי איטי מדי</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -31,7 +31,11 @@ window.STUDY_HUB = {
         { slug: 'algorithm-design', title: 'שיטות בתכנון אלגוריתמים', titleEn: 'Methods in Algorithm Design',
           mark: 'א', color: 'sage', chapters: 18,
           desc: 'אלגוריתמי קירוב, קירוב בעזרת תכנון ליניארי ודואליות, ומציאת פריטים דומים עם Minhash ו-LSH.',
-          chips: ['פרופ׳ אביבית לוי', 'בהמשך הסמסטר: עוד 4 נושאים'] }
+          chips: ['פרופ׳ אביבית לוי', 'בהמשך הסמסטר: עוד 4 נושאים'] },
+        { slug: 'security-engineering', title: 'הנדסת אבטחה', titleEn: 'Security Engineering',
+          mark: 'ה', color: 'teal', chapters: 86,
+          desc: 'קריפטוגרפיה, תקיפות רשת ו-TLS, אבטחת אפליקציות ווב, קוד מאובטח, אבטחת מערכת ההפעלה ובידוד, ונוזקות, עם מבחני תרגול בשלוש רמות קושי.',
+          chips: ['ד״ר ערן קאופמן', 'בהמשך הסמסטר: עוד נושא 1'] }
       ]
     }
     // {

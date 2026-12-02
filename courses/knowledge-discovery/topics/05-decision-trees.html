@@ -206,6 +206,10 @@ Info_outlook(play) = Info(play | outlook) = Σ_j P(outlook = v_j) · Info(play |
       <li><span dir="ltr">sunny</span>: 5 ימים מעורבים (2 yes, 3 no). צריך לשאול עוד שאלה.</li>
       <li><span dir="ltr">rainy</span>: 5 ימים מעורבים (3 yes, 2 no). צריך לשאול עוד שאלה.</li>
     </ul>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="05-root-split"></div>
+      <figcaption>בחרו תכונה לשורש וראו לאן הולך כל אחד מ-14 הימים (עיגול מלא = <span dir="ltr">yes</span>, חלול = <span dir="ltr">no</span>); ענף טהור מסומן בירוק · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 9–15</figcaption>
+    </figure>
     <figure class="pdf-figure">
       <img src="../figures/05-decision-trees/tree-level1.png" alt="הרמה הראשונה של העץ: שורש Outlook, ענף overcast שמוביל לעלה Yes, וענפי sunny ו-rainy שמובילים כל אחד לטבלה של חמש שורות" loading="lazy">
       <figcaption>הרמה הראשונה של העץ, עם טבלאות <span dir="ltr">sunny</span> ו-<span dir="ltr">rainy</span> שעוד צריך לפצל · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 16</figcaption>
@@ -407,75 +411,77 @@ Info_outlook(play) = Info(play | outlook) = Σ_j P(outlook = v_j) · Info(play |
     <h2>12. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מהו <span dir="ltr">Info(play)</span> של כל 14 הימים בנתוני הגולף?</p>
+      <p class="quiz-q">בטבלה 8 שורות: 4 yes ו-4 no, כלומר Info = 1. התכונה X מחלקת אותן לשתי קבוצות של 4: בערך a יש 3 yes ו-1 no, ובערך b יש 1 yes ו-3 no. האנטרופיה של 3 מול 1 היא 0.811. מה Gain(X)?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.971 היא האנטרופיה של ענף sunny או rainy (5 ימים), לא של כל הנתונים.">0.971</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 9 yes ו-5 no: 0.64·0.644 + 0.36·1.474 = 0.94.">0.94</button></li>
-        <li><button data-feedback="0.242 הוא רווח המידע של outlook, לא האנטרופיה של עמודת play.">0.242</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ממוצע משוקלל: 0.5·0.811 + 0.5·0.811 = 0.811. הרווח: 1 − 0.811 = 0.189."><span dir="ltr">0.189</span></button></li>
+        <li><button data-feedback="0.811 היא האנטרופיה שנשארת אחרי השאלה. הרווח הוא כמה ירד: Info פחות הממוצע המשוקלל."><span dir="ltr">0.811</span></button></li>
+        <li><button data-feedback="שקללתם רק ענף אחד. בממוצע המשוקלל יש איבר לכל ערך: 0.5·0.811 + 0.5·0.811 = 0.811, והרווח 1 − 0.811."><span dir="ltr">0.59</span></button></li>
+        <li><button data-feedback="רווח 0 מתקבל רק כשבכל ענף יחס ה-yes וה-no זהה ליחס בכל הטבלה. כאן a נוטה ל-yes ו-b ל-no, אז השאלה כן מורידה אי-ודאות."><span dir="ltr">0</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו תכונה נבחרה לשורש העץ, ולמה?</p>
+      <p class="quiz-q">בענף מסוים Info = 0.918, ולתכונה W יש בענף הזה רווח מידע של 0.918 בדיוק. מה אפשר לומר על הענפים שיוצאים מ-W?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לחות קיבלה רווח 0.16 בשורש, פחות מ-outlook.">humidity, כי הרווח שלה 0.16</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 0.242 הוא הרווח הגבוה מבין ארבע התכונות (0.03, 0.16, 0.05).">outlook, כי הרווח שלה 0.242 הוא הגבוה ביותר</button></li>
-        <li><button data-feedback="0.03 הוא הרווח הנמוך ביותר. בוחרים את הגבוה ביותר, לא את הנמוך.">temperature, כי הרווח שלה 0.03 הוא הנמוך ביותר</button></li>
-        <li><button data-feedback="רוח קיבלה רווח 0.05 בשורש. היא נבחרה רק מאוחר יותר, בענף rainy.">windy, כי הרווח שלה 0.05</button></li>
+        <li><button data-feedback="ענף של חצי-חצי הוא בעל אנטרופיה 1, והוא היה משאיר אי-ודאות. אז הרווח היה קטן מ-0.918.">בכל ענף חצי yes וחצי no</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Gain = Info − Info_W. אם הרווח שווה ל-Info, הממוצע המשוקלל אחרי השאלה הוא 0, ולכן כל ענף טהור. כמו humidity בענף sunny.">כל ענף טהור: כל השורות בו באותה תשובה</button></li>
+        <li><button data-feedback="ההפך: רווח ששווה לכל האנטרופיה הוא הרווח הגדול ביותר האפשרי. W מסירה את כל האי-ודאות.">W לא מוסיפה מידע</button></li>
+        <li><button data-feedback="מספר הערכים לא נקבע מהרווח. מה שנקבע הוא שאחרי השאלה לא נשארת אי-ודאות.">ל-W יש בדיוק שני ערכים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה הענף <span dir="ltr">overcast</span> נגמר מיד בתשובה <span dir="ltr">Yes</span>?</p>
+      <p class="quiz-q">בטבלה 9 שורות: 6 yes ו-3 no. לתכונה V שני ערכים: ב-a יש 4 yes ו-2 no, וב-b יש 2 yes ו-1 no. בלי לחשב לוגריתמים: מה Gain(V)?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. 4 מתוך 4 ימים הם yes, ולכן Info(play | outlook = overcast) = 0 ואין מה לשאול יותר.">כי כל 4 הימים בו הם yes, והאנטרופיה שלו 0</button></li>
-        <li><button data-feedback="לא. ההסתברות של overcast (0.28) היא כמה ימים בענף, והיא לא קובעת אם הענף נגמר.">כי ההסתברות שלו הקטנה ביותר</button></li>
-        <li><button data-feedback="לא. גם בענף הזה היו נשארות תכונות לשאול עליהן; עוצרים כי אין בו אי-ודאות.">כי לא נשארו תכונות לשאול עליהן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשני הענפים היחס הוא 2/3 yes, בדיוק כמו בכל הטבלה. לכן האנטרופיה בכל ענף שווה ל-Info, הממוצע המשוקלל שווה ל-Info, והרווח 0. השאלה על V לא מלמדת כלום על התשובה."><span dir="ltr">0</span></button></li>
+        <li><button data-feedback="רווח ששווה ל-Info פירושו ענפים טהורים. כאן כל ענף מעורב בדיוק כמו הטבלה כולה.">כמו Info, כלומר בערך 0.918</button></li>
+        <li><button data-feedback="לא כל שאלה מורידה אי-ודאות. כשכל ענף מעורב באותו יחס כמו הטבלה כולה, האנטרופיה אחרי השאלה שווה לזו שלפניה.">מספר חיובי קטן, כי כל שאלה מורידה קצת אי-ודאות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הנוסחה של רווח המידע של תכונה <span dir="ltr">A</span>?</p>
+      <p class="quiz-q">באמצע בניית עץ, בענף מסוים נשארו 3 שורות, כולן no, ועוד שתי תכונות שלא נבחרו. מה האלגוריתם עושה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הסדר הפוך: כך יוצא מספר שלילי. מחסירים את האנטרופיה שאחרי מהאנטרופיה שלפני.">Info<sub>A</sub>(play) − Info(play)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Gain(A) = Info(play) − Info_A(play): כמה אי-ודאות ירדה בזכות השאלה על A.">Info(play) − Info<sub>A</sub>(play)</button></li>
-        <li><button data-feedback="לא. Info_A(play) הוא האי-ודאות שנשארת, לא הרווח.">Info<sub>A</sub>(play) בלבד</button></li>
+        <li><button data-feedback="אין חובה להשתמש בכל התכונות. ממשיכים לפצל רק ענף שעדיין מעורב.">ממשיך לפצל לפי התכונות שנשארו, עד שכולן ישמשו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האנטרופיה של הענף 0, אין אי-ודאות לגבי התשובה, ולכן הענף נגמר בעלה No. כמו overcast ← Yes בגולף.">עוצר: הענף נגמר בעלה no</button></li>
+        <li><button data-feedback="אפשר לחשב, אבל כל הרווחים יצאו 0: באנטרופיה 0 אין מה להוריד. לכן עוצרים ולא בוחרים תכונה.">בוחר את התכונה עם הרווח הגבוה מבין השתיים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בענף <span dir="ltr">sunny</span>, איזו תכונה נבחרה?</p>
+      <p class="quiz-q">אחרי ש-outlook נבחרה לשורש, למה בענף sunny לא מחשבים שוב את הרווח של outlook?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="temperature קיבלה 0.571 בענף הזה, פחות מלחות.">temperature</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Gain(humidity) = 0.971 − 0 = 0.971: לחות גבוהה תמיד no, רגילה תמיד yes.">humidity</button></li>
-        <li><button data-feedback="windy קיבלה רק 0.021 בענף sunny. היא נבחרה בענף rainy.">windy</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בענף sunny לכל השורות outlook = sunny, ולכן שאלה עליה לא מחלקת אותן בכלל, והרווח שלה 0. השיטה חוזרת בכל ענף רק עם התכונות שעוד לא נבחרו.">בכל שורות הענף outlook זהה, אז שאלה עליה לא מפצלת כלום</button></li>
+        <li><button data-feedback="0.242 הוא הרווח בשורש, על כל 14 הימים. בכל ענף מחשבים מחדש, רק עם השורות שלו.">כי הרווח שלה כבר ידוע: 0.242</button></li>
+        <li><button data-feedback="אפשר לשאול על כל תכונה בכל צומת. הסיבה היא שבענף הזה אין לה שום כוח הבחנה.">כי מותר לשאול על תכונה רק בשורש</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בענף <span dir="ltr">rainy</span>, מה רווח המידע של <span dir="ltr">windy</span>?</p>
+      <p class="quiz-q">לתכונה U שני ערכים: ב-a יש 2 שורות (1 yes, 1 no), וב-b יש 8 שורות (כולן yes). מה Info<sub>U</sub>(play), האנטרופיה הממוצעת אחרי השאלה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.021 הוא הרווח של temperature ושל humidity בענף הזה.">0.021</button></li>
-        <li><button data-feedback="0.05 הוא הרווח של windy בשורש, על כל 14 הימים.">0.05</button></li>
-        <li><button data-correct="true" data-feedback="נכון. FALSE תמיד yes ו-TRUE תמיד no, אז Info_windy(play) = 0 והרווח הוא 0.971 − 0 = 0.971.">0.971</button></li>
+        <li><button data-feedback="זה ממוצע פשוט של שני הענפים, (1 + 0)/2. אבל ענף b גדול פי 4, אז הוא צריך לקבל משקל גדול יותר."><span dir="ltr">0.5</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ממוצע משוקלל לפי גודל הקבוצה: 2/10·1 + 8/10·0 = 0.2. הענף המעורב קטן, ולכן אחרי השאלה נשארת מעט אי-ודאות."><span dir="ltr">0.2</span></button></li>
+        <li><button data-feedback="1 היא האנטרופיה של ענף a בלבד. צריך לשקלל את שני הענפים לפי מספר השורות בכל אחד."><span dir="ltr">1</span></button></li>
+        <li><button data-feedback="ענף b אכן טהור, אבל ענף a מעורב, והוא תורם לממוצע לפי החלק שלו."><span dir="ltr">0</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי העץ הסופי, מה התשובה ליום גשום (<span dir="ltr">rainy</span>) עם רוח (<span dir="ltr">windy = TRUE</span>)?</p>
+      <p class="quiz-q">יום חדש: <span dir="ltr">rainy, hot, humidity = high, windy = FALSE</span>. בטבלת האימון אין אף יום שהוא גם rainy וגם hot. מה העץ הסופי של הגולף יחזה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. rainy מוביל לצומת Windy, ו-TRUE מוביל ל-No.">No</button></li>
-        <li><button data-feedback="Yes הוא התשובה ליום גשום בלי רוח (FALSE).">Yes</button></li>
-        <li><button data-feedback="ביום גשום לא שואלים על לחות; העץ שואל שם על רוח.">צריך לבדוק גם את הלחות</button></li>
+        <li><button data-feedback="השאלה על לחות שייכת לענף sunny. בענף rainy העץ שואל רק על רוח.">No, כי הלחות גבוהה</button></li>
+        <li><button data-feedback="העץ לא צריך שילוב שראה בדיוק. הוא עובר מהשורש לעלה, ו-temperature לא נשאלת בכלל במסלול הזה.">אי אפשר לדעת, כי אין יום כזה בנתונים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. outlook = rainy, משם שואלים על windy, והוא FALSE, ולכן Yes. זה כל היתרון של עץ: הוא מכליל גם לימים שלא הופיעו בטבלה.">Yes, כי ביום גשום בודקים רק רוח, ואין רוח</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה נותנים השקפים כפתרון לשלבי ה-KDD בתרגילים 4 ו-5?</p>
+      <p class="quiz-q">בטבלת הדיאטה של תרגיל 5, בשורה 012 סוג הדיאטה הוא AA. סטודנט רוצה לבנות עץ החלטה ישר מהטבלה. מה צריך לקרות קודם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. השקפים לא מציגים עץ החלטה לתרגילים האלה.">עץ החלטה מלא לכל תרגיל</button></li>
-        <li><button data-feedback="לא. בשקפים אין חישובי אנטרופיה לתרגילים האלה.">חישוב רווח מידע לכל עמודה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בכל שלב יש רק שאלות לעבודה בכיתה. בתרגיל 4 המרצה גם סימנה בצהוב את התאים הבעייתיים.">רק שאלות לכל שלב, בלי תשובות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עץ ההחלטה הוא שלב הכרייה, ולפניו בא שלב הניקוי. AA בעמודת ההחלטה הוא ערך לא חוקי, ויחד עם סימני השאלה צריך לטפל בו לפני שבונים עץ.">שלב הניקוי: לטפל ב-AA ובערכים החסרים לפני הכרייה</button></li>
+        <li><button data-feedback="אם בונים ישר, AA ייראה לעץ כסוג דיאטה רביעי, והוא עלול ליצור לו עלה. הנתונים צריכים להיות נקיים לפני הכרייה.">כלום, האלגוריתם פשוט יתעלם מהערך החריג</button></li>
+        <li><button data-feedback="AA לא מייצג דיאטה אמיתית. התייחסות אליו כמחלקה תלמד את העץ דפוס מלאכותי.">להגדיר את AA כסוג דיאטה רביעי</button></li>
       </ul>
     </div>
   </section>
@@ -484,5 +490,6 @@ Info_outlook(play) = Info(play | outlook) = Σ_j P(outlook = v_j) · Info(play |
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/05-root-split.js" defer></script>
 </body>
 </html>

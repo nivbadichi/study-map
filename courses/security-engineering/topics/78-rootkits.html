@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רוטקיטים: תקיפת האנטי-וירוס ומערכת ההפעלה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="78-rootkits">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לעוור את מי שמחפש</h2>
+    <p>
+      ב<a href="77-polymorphic-metamorphic.html">פרק הקודם</a> ראינו מרוץ: <span class="term" data-term="virus">וירוסים</span> מתחבאים, ואנטי-וירוסים מחפשים.
+      הווירוס משנה צורה, האנטי-וירוס סורק בזיכרון; הווירוס כותב את הקוד שלו מחדש, האנטי-וירוס חותם על התנהגות.
+      כל הזמן הזה הווירוס ניסה רק להיראות אחרת.
+    </p>
+    <p>
+      לפי השקף, בשלב הזה הווירוסים פנו לדרך הסתתרות לא שגרתית: במקום להתחבא טוב יותר,
+      הם <strong>תוקפים את המחפש כדי לעוור אותו</strong>.
+    </p>
+    <p>הפרק מראה שתי רמות של התקפה כזו:</p>
+    <ol>
+      <li><strong>לתקוף את האנטי-וירוס:</strong> להיכנס לתוך תוכנת האנטי-וירוס ולשנות את מה שהיא רואה.</li>
+      <li><strong>לתקוף את מערכת ההפעלה:</strong> <span class="term" data-term="rootkit">רוטקיט</span> (<span dir="ltr">rootkit</span>), שמשנה את מה שמערכת ההפעלה עצמה מספרת לכולם.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>עד עכשיו הווירוס שינה את עצמו. מכאן והלאה הוא משנה את מי שמסתכל עליו: את האנטי-וירוס, ובסוף את מערכת ההפעלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. אנטי-וירוס הוא רק תוכנה</h2>
+    <p>השקף מבקש לחשוב: מה זה בעצם אנטי-וירוס? בסוף, זו פשוט תוכנה ש:</p>
+    <ul>
+      <li>סורקת קבצים בדיסק הקשיח, או עוקבת אחרי תהליכים בזיכרון;</li>
+      <li>משווה את הצורה או את ההתנהגות שלהם לחתימות ידועות;</li>
+      <li>ואם יש התאמה, מנסה למחוק אותם או מתריעה.</li>
+    </ul>
+    <p>
+      ומה אם וירוס מצליח <strong>להזריק את עצמו לתוך האנטי-וירוס</strong>? לפי השקף, עם הרשאות גבוהות מספיק זה אפשרי.
+      זה בדיוק מה ש<span class="term" data-term="debugger">מנפה שגיאות</span> (<span dir="ltr">debugger</span>) עושה, אם אי פעם השתמשתם באחד:
+      הוא עדיין מריץ את התוכנית שלכם, אבל יכול לעצור אותה בנקודות עצירה (<span dir="ltr">breakpoints</span>), לבדוק את הזיכרון שלה, אולי אפילו לשנות אותו,
+      ובסוף להמשיך את הריצה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/78-rootkits/attack-the-antivirus.png" alt="ציור: דמות הווירוס הגדולה, ובתוך הגוף שלה דמות האנטי-וירוס מכווצת ובולעת, עם הידיים על העיניים" loading="lazy">
+      <figcaption>הווירוס "בולע" את האנטי-וירוס · <span dir="ltr">malware.pdf</span>, עמ׳ 43</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>לאנטי-וירוס אין מעמד מיוחד: הוא תוכנה כמו כל תוכנה. מי שיש לו הרשאות גבוהות מספיק יכול להיכנס אליו כמו מנפה שגיאות, לעצור אותו ולשנות את הזיכרון שלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הדוגמה: רשימת הקבצים בלי הווירוס</h2>
+    <p>
+      השקף ממשיך: מה אם הווירוס משתמש בטכניקה דומה כדי לתפוס את האנטי-וירוס בכל פעם שהוא עומד לבדוק את הקובץ של הווירוס בדיסק?
+      נניח שהווירוס שמור בנתיב הזה:
+    </p>
+<pre><code>C:\\windows\system32\virus.exe</code></pre>
+    <p>
+      כדי לסרוק את מערכת הקבצים, האנטי-וירוס חייב לעבור על הקבצים בכל תיקייה, כולל <span dir="ltr">system32</span>, ולבדוק כל אחד מול החתימות.
+      השקף מראה איך זה נראה בפייתון:
+    </p>
+<pre><code>os.listdir(r'C:\\windows\system32\')</code></pre>
+    <p>
+      הקריאה הזו מחזירה רשימה, ו-<span dir="ltr">'virus.exe'</span> הוא אחד הפריטים בה. כאן נכנס הווירוס:
+      <strong>הוא מיירט את הקריאה ומחליף את הרשימה בעותק שלה שבו הפריט <span dir="ltr">'virus.exe'</span> הושמט</strong>.
+      האנטי-וירוס תמיד ידלג על הקובץ הזה, ולעולם לא יגלה שהווירוס יושב שם, ממש מתחת לאף שלו.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף הנתיב כתוב עם לוכסן הפוך כפול אחרי <span dir="ltr">C:</span> ולוכסן בודד בהמשך, וקוד הפייתון כפי שהוא כתוב לא ירוץ: מחרוזת <span dir="ltr">r'...'</span> לא יכולה להסתיים בלוכסן הפוך בודד. זה לא משנה את הרעיון; השורה רק מראה שהאנטי-וירוס מבקש את רשימת הקבצים בתיקייה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הקובץ עדיין בדיסק. מה שהשתנה הוא התשובה שהאנטי-וירוס מקבל כשהוא שואל מה יש בתיקייה. מי שלא רואה את הקובץ, לא בודק אותו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 44</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. רוטקיט: לתקוף את מערכת ההפעלה</h2>
+    <p>
+      לתקוף את האנטי-וירוס קל להגיד וקשה לעשות. לפי השקף, הווירוס יצטרך לדעת איך להתמודד עם <strong>כל אנטי-וירוס שקיים</strong>,
+      למקרה שדווקא הוא זה שמותקן במחשב ומחפש אותו.
+    </p>
+    <p>
+      אז הווירוס יכול לרדת עמוק יותר, במה שנקרא <strong>רוטקיט</strong> (<span dir="ltr">rootkit</span>),
+      <strong>ולרמות את מערכת ההפעלה עצמה</strong>. השקף מודה שזה מוביל אותנו לתוך מחילת הארנב, אבל שכדאי להבין:
+      גם מערכת ההפעלה, התוכנה הענקית והמסובכת שמפעילה את המחשב, נשענת בסוף על אלגוריתמים ומבני נתונים שאפשר להתעסק בהם.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/78-rootkits/rootkit-gears.png" alt="ציור: דמות הווירוס, ועל הגוף שלה שני גלגלי שיניים גדולים" loading="lazy">
+      <figcaption>רוטקיט: הווירוס נכנס לגלגלי השיניים של מערכת ההפעלה · <span dir="ltr">malware.pdf</span>, עמ׳ 45</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>רוטקיט לא מתמודד עם כל אנטי-וירוס בנפרד. הוא משנה את המקור שכולם שואלים: מערכת ההפעלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איך רוטקיט מעלים קובץ מתיקייה</h2>
+    <p>
+      השקף שואל: איך לדעתכם תיקייה ממומשת עמוק בתוך <span class="term" data-term="kernel">הליבה</span> (<span dir="ltr">kernel</span>) של מערכת ההפעלה?
+      כשלוחצים פעמיים על סמל של תיקייה ונפתח חלון עם כל הקבצים שבה, מאחורי הקלעים יש אלגוריתם שעובר על רשימה.
+      ברשימה יש מצביעים לקבצים ששייכים לתיקייה, והאלגוריתם מחזיר את התוצאות לממשק הגרפי, לאנטי-וירוס, או לכל מי שמתעניין בתוכן התיקייה.
+    </p>
+    <p>
+      אם הווירוס מנצל <span class="term" data-term="vulnerability">פגיעות</span> כלשהי כדי להעלות את ההרשאות שלו מספיק גבוה
+      (<span class="term" data-term="privilege-elevation">העלאת הרשאות</span>), כך שיוכל לחפור עמוק ולרדת נמוך מספיק, הוא יכול לשנות גם את זה.
+      אם האלגוריתם של מערכת ההפעלה, זה שאחראי להחזיר את תוכן התיקייה, נפרץ כך שהוא <strong>תמיד מדלג על קובץ הווירוס</strong>, איך תגלו?
+    </p>
+    <table>
+      <thead><tr><th>מי שואל</th><th>מה הוא מקבל במחשב עם רוטקיט</th></tr></thead>
+      <tbody>
+        <tr><td>המשתמש, בלחיצה כפולה על התיקייה</td><td>הממשק הגרפי שואל את מערכת ההפעלה, ומקבל הכול חוץ מ-<span dir="ltr">'virus.exe'</span></td></tr>
+        <tr><td>האנטי-וירוס, בקריאה כמו <span dir="ltr">os.listdir</span></td><td>רשימה, אבל בלי <span dir="ltr">'virus.exe'</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      האנלוגיה של השקף: פושעת מבוקשת שפורצת למערכת הרישומים של המשטרה ומוחקת את עצמה, כך שאין יותר רישום של הפנים שלה, של השם שלה,
+      או של העובדה שהיא מבוקשת. איך המשטרה תתפוס אותה?
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/78-rootkits/blinded-antivirus.png" alt="ציור: דמות האנטי-וירוס עם סימני שאלה מעל הראש מכוונת אלומה אל חלון תיקייה במחשב נייד, ומתחת למחשב, מחוברת אליו בקו מקווקו, דמות הווירוס עם גלגלי שיניים" loading="lazy">
+      <figcaption>האנטי-וירוס מסתכל על התיקייה ולא מבין, והווירוס מתחת למערכת · <span dir="ltr">malware.pdf</span>, עמ׳ 47</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>שתי ההתקפות בפרק דורשות הרשאות גבוהות: הזרקה לאנטי-וירוס "עם הרשאות גבוהות מספיק", ורוטקיט אחרי שהווירוס "העלה את ההרשאות שלו מספיק גבוה". זה הקשר לפרקים על אבטחת מערכת ההפעלה, כמו <a href="67-least-privilege-os.html">עקרון ההרשאה המינימלית</a>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>רוטקיט משנה את האלגוריתם או את מבני הנתונים של מערכת ההפעלה עצמה. מכיוון שכולם, גם המשתמש וגם האנטי-וירוס, שואלים את מערכת ההפעלה, כולם מקבלים את אותה תשובה שקרית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 46–47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שתי הרמות זו מול זו</h2>
+    <table>
+      <thead><tr><th></th><th>תקיפת האנטי-וירוס</th><th>רוטקיט: תקיפת מערכת ההפעלה</th></tr></thead>
+      <tbody>
+        <tr><td>איפה הווירוס נמצא</td><td>בתוך תוכנת האנטי-וירוס, כמו מנפה שגיאות</td><td>באלגוריתמים ובמבני הנתונים של מערכת ההפעלה</td></tr>
+        <tr><td>את מי הוא מרמה</td><td>את האנטי-וירוס שהוא נכנס אליו</td><td>את כל מי ששואל את מערכת ההפעלה: הממשק הגרפי, האנטי-וירוס ואחרים</td></tr>
+        <tr><td>מה הוא צריך</td><td>הרשאות גבוהות מספיק, ולדעת להתמודד עם כל אנטי-וירוס שקיים</td><td>פגיעות שמעלה את ההרשאות שלו מספיק גבוה</td></tr>
+        <tr><td>הדוגמה בשקף</td><td>מיירט את <span dir="ltr">os.listdir</span> של האנטי-וירוס</td><td>אלגוריתם התיקייה בליבה תמיד מדלג על <span dir="ltr">virus.exe</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="78-rootkit"></div>
+      <figcaption>העבירו את הווירוס מהאנטי-וירוס אל הליבה, וראו מי מקבל רשימה בלי <span dir="ltr">virus.exe</span> ומה נשאר בדיסק. קובץ 1–3 הם סתם קבצים אחרים בתיקייה · <span dir="ltr">malware.pdf</span>, עמ׳ 44, 46</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד ב 2024 (שאלה 3): לפרט את סוגי הנוזקות ולחלק אותן לפי דרכי התפשטות, מטרות ודרכי הסתתרות, ולפרט על דרכי הפעולה של אנטי-וירוסים. בפתרון שבקובץ המבחן, רוטקיטים מופיעים תחת "דרכי הסתרה". הפרק הזה הוא החלק של דרכי ההסתתרות שתוקפות את המחפש עצמו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ככל שהווירוס יורד עמוק יותר, הוא מרמה יותר צופים בבת אחת: קודם אנטי-וירוס אחד, ואז את מערכת ההפעלה, ודרכה את כולם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 43–46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. תרגיל הבית של מצגת הנוזקות</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong></p>
+      <p>
+        לפי <span dir="ltr">Panda Security</span>, אלה הנתונים הסטטיסטיים על נוזקות ברשת. הסבירו בקצרה כל אחת מהנוזקות האלה.
+        השתמשו בערך <span dir="ltr">https://en.wikipedia.org/wiki/Malware</span> וסכמו את סוגי הנוזקות.
+        סווגו אותן לפי מטרות, מנגנוני התפשטות ואסטרטגיות הסתרה. סכמו את אסטרטגיות ההגנה של האנטי-וירוסים.
+        <span dir="ltr">(HW assignments: According to panda security these are the statistics regarding malware in the Web. Explain shortly each of these malware. Use https://en.wikipedia.org/wiki/Malware And summarize types of malware. Categorize them according to purposes, spreading mechanisms and concealment strategies. Summarize the Anti-malware defence strategies.)</span>
+      </p>
+      <p>
+        ליד המשימה בשקף יש תרשים עוגה, <span dir="ltr">"Malware by categories, March 16, 2011"</span>:
+        <span dir="ltr">Trojan horses 69.99%</span>, <span dir="ltr">Viruses 16.82%</span>, <span dir="ltr">Worms 7.77%</span>, <span dir="ltr">Adware 2.27%</span>,
+        <span dir="ltr">Backdoor 1.89%</span>, <span dir="ltr">Spyware 0.08%</span>, <span dir="ltr">Others 1.18%</span>.
+      </p>
+      <p>
+        מה עוזר: סוגי הנוזקות ודרכי ההתפשטות בפרק <a href="74-malware-types.html">סוגי נוזקות</a>; המטרות בפרק <a href="75-malware-purposes.html">למה כותבים נוזקות</a>;
+        החתימות ודרכי ההסתתרות בפרק <a href="76-antivirus-signatures.html">אנטי-וירוס וחתימות</a>; המרוץ בין הסתתרות לגילוי ב<a href="77-polymorphic-metamorphic.html">פרק הקודם</a>; ותקיפת המחפש בפרק הזה.
+        <span dir="ltr">Adware</span> ו-<span dir="ltr">Backdoor</span> שבתרשים לא מוסברים בשקפים בכלל, ולכן התרגיל שולח לוויקיפדיה.
+      </p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>שאלה 3 במבחן התרגול מועד ב 2024 מבקשת כמעט בדיוק את הסיווג שבתרגיל הזה, וגם את דרכי הפעולה של האנטי-וירוסים. הפתרון בקובץ המבחן מתחיל במשפט שהמאמר בוויקיפדיה הוא מה שהיה צריך לסכם בשיעורי הבית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">malware.pdf</span>, עמ׳ 48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">וירוס יירט רק את הקריאה של אנטי-וירוס X לרשימת הקבצים, ולא נגע במערכת ההפעלה. המשתמש פותח את התיקייה <span dir="ltr">system32</span> בלחיצה כפולה. האם יראה את <span dir="ltr">virus.exe</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הווירוס שינה רק את התשובה ש-X מקבל. מי ששואל את מערכת ההפעלה בעצמו, כמו הממשק הגרפי, מקבל את הרשימה המלאה.">כן, כי הממשק הגרפי שואל את מערכת ההפעלה, והיא לא שונתה</button></li>
+        <li><button data-feedback="הווירוס לא מוחק את עצמו. הקובץ נשאר בדיסק, ורק התשובה ש-X מקבל שונתה.">לא, כי הקובץ נמחק מהדיסק</button></li>
+        <li><button data-feedback="זה מה שקורה עם רוטקיט, שמשנה את מערכת ההפעלה עצמה. כאן רק X עיוור.">לא, כי אף אחד לא יכול לראות את הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה מריצה אנטי-וירוס נדיר שפותח אצלה בבית. איזו משתי הרמות של ההתקפה תסתיר וירוס גם מפניו, בלי שהווירוס מכיר אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כדי לתקוף אנטי-וירוס, הווירוס צריך לדעת להתמודד עם האנטי-וירוס הספציפי. זה בדיוק החיסרון שהשקף מציין: צריך להכיר כל אנטי-וירוס שקיים.">תקיפת האנטי-וירוס, כי אנטי-וירוס הוא רק תוכנה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. רוטקיט לא מתמודד עם כל אנטי-וירוס בנפרד. הוא משנה את המקור שכולם שואלים, ולכן גם אנטי-וירוס שהווירוס לא שמע עליו מקבל רשימה בלי הקובץ.">רוטקיט, כי הוא משנה את מערכת ההפעלה, וגם האנטי-וירוס הנדיר שואל אותה</button></li>
+        <li><button data-feedback="כל תוכנה שרוצה לדעת מה יש בתיקייה מקבלת את התשובה מהאלגוריתם של מערכת ההפעלה, כולל אנטי-וירוס פרטי.">אף אחת, כי אנטי-וירוס פרטי לא שואל את מערכת ההפעלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">וירוס רץ כמשתמש רגיל, ואין לו שום פגיעות שתעלה את ההרשאות שלו. איזו משתי ההתקפות של הפרק הוא יכול לבצע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לפי השקף, הזרקה לאנטי-וירוס אפשרית רק &quot;עם הרשאות גבוהות מספיק&quot;. למשתמש רגיל אין אותן.">רק הזרקה לאנטי-וירוס</button></li>
+        <li><button data-feedback="רוטקיט צריך להעלות את ההרשאות שלו מספיק גבוה כדי להגיע לאלגוריתם של מערכת ההפעלה. בלי פגיעות שתעלה אותן, אין לו איך.">רק רוטקיט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שתי ההתקפות דורשות הרשאות גבוהות. זה הקשר לעקרון ההרשאה המינימלית: תוכנה שרצה בהרשאות נמוכות לא יכולה לעוור את המחפש.">אף אחת, כי שתיהן דורשות הרשאות גבוהות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במחשב יש רוטקיט שמסתיר את <span dir="ltr">virus.exe</span>. חברת האנטי-וירוס מוסיפה לרשימה חתימה מושלמת שמזהה בדיוק את הקובץ הזה. האם זה יעזור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="חתימה עובדת רק על מה שהאנטי-וירוס בודק בפועל. כאן הקובץ לא מגיע אליו בכלל.">כן, חתימה מדויקת תמיד תופסת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקובץ עדיין בדיסק, אבל מי שלא רואה את הקובץ לא בודק אותו. הבעיה היא לא באיכות החתימה, אלא בתשובה שמערכת ההפעלה נותנת.">לא, כי האנטי-וירוס לא מקבל את הקובץ ברשימה, ולכן אף פעם לא משווה אותו לחתימה</button></li>
+        <li><button data-feedback="שינוי קוד בכל עותק הוא התכונה של קוד מטמורפי. רוטקיט מסתתר בדרך אחרת: הוא משנה את מה שמערכת ההפעלה מחזירה.">לא, כי הרוטקיט משנה את הקוד של עצמו בכל עותק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל העקרוני בין הדרך שבה וירוס מטמורפי מסתתר לבין הדרך שבה רוטקיט מסתתר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רוטקיט לא צריך לשנות את הקוד שלו. הוא משנה את האלגוריתם של מערכת ההפעלה שמחזיר את תוכן התיקייה.">שניהם משנים את הקוד שלהם, רק בקצב שונה</button></li>
+        <li><button data-feedback="השקפים לא מתארים הצפנה ברוטקיט. מה שמייחד אותו הוא שהוא מרמה את מערכת ההפעלה.">רוטקיט משתמש בהצפנה, ווירוס מטמורפי לא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עד הפרק הזה הווירוס שינה את עצמו. רוטקיט עובר לתקוף את המחפש: הוא משנה את מערכת ההפעלה, וכולם מקבלים ממנה תשובה בלי הקובץ שלו.">וירוס מטמורפי משנה את עצמו כדי להיראות אחרת. רוטקיט משנה את מי שמסתכל, כך שלא רואים אותו בכלל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">וירוס יירט את הקריאה של אנטי-וירוס לרשימת הקבצים, כך שהקובץ שלו לא מופיע בה. אבל אותו אנטי-וירוס גם עוקב אחרי תהליכים בזיכרון ומשווה את ההתנהגות שלהם לחתימות. האם הווירוס מוגן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הקובץ מוסתר, אבל לפי השקף אנטי-וירוס יכול גם לעקוב אחרי תהליכים בזיכרון. ההסתרה כאן כיסתה דרך אחת בלבד.">כן, כי האנטי-וירוס לא רואה את הקובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אנטי-וירוס סורק קבצים או עוקב אחרי תהליכים. וירוס שעיוור רק את הדרך הראשונה עדיין חשוף לשנייה, אלא אם יתקוף גם אותה.">לא בהכרח: הוא הסתתר רק מסריקת הקבצים, והתהליך שלו עדיין יכול להיתפס במעקב</button></li>
+        <li><button data-feedback="כל תוכנית שרצה עושה משהו, וזה מה שחתימה על התנהגות מחפשת.">כן, כי וירוס שרץ בזיכרון לא משאיר שום התנהגות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במחשב עם רוטקיט שמסתיר את <span dir="ltr">virus.exe</span>, מנהלת מערכת מקלידה פקודה שמציגה את תוכן התיקייה, במקום לפתוח אותה בממשק הגרפי. מה היא תראה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הממשק הגרפי הוא רק אחד מאלה ששואלים. גם הפקודה מקבלת את התשובה מאותו אלגוריתם של מערכת ההפעלה, וזה האלגוריתם שנפרץ.">את כל הקבצים כולל virus.exe, כי היא לא משתמשת בממשק הגרפי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, האלגוריתם מחזיר את התוצאות לממשק הגרפי, לאנטי-וירוס או לכל מי שמתעניין בתוכן התיקייה. כולם מקבלים את אותה תשובה שקרית.">את כל הקבצים חוץ מ-virus.exe, כי גם הפקודה שואלת את אותה מערכת הפעלה</button></li>
+        <li><button data-feedback="הרוטקיט מדלג רק על הקובץ שלו. שאר הקבצים מוצגים כרגיל, וזה מה שהופך את ההסתרה לקשה לגילוי.">תיקייה ריקה, כי הרוטקיט מסתיר את כל התיקייה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/78-rootkit.js" defer></script>
+</body>
+</html>

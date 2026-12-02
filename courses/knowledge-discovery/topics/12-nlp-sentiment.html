@@ -485,77 +485,76 @@ highlight(df[['reviewText', 'reviewText_processed', 'Positive', 'sentiment']])</
     <h2>12. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">כמה טוקנים יש ב-<span dir="ltr">"Hello, world!"</span>?</p>
+      <p class="quiz-q">כמה טוקנים יש ב-<span dir="ltr">"Great food, slow service."</span> בטוקניזציה למילים?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="2 הוא מספר המילים בלבד. בטוקניזציה גם הפסיק וסימן הקריאה הם טוקנים.">2</button></li>
-        <li><button data-feedback="זו התשובה שהכלי סימן, והמרצה תיקנה אותה על השקף: יש ארבעה פריטים ברשימה.">3</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Hello, הפסיק, world וסימן הקריאה: 4 טוקנים, כמו שהמרצה כתבה.">4</button></li>
+        <li><button data-feedback="ספרתם רק מילים. סימני פיסוק הם טוקנים נפרדים, כמו הפסיק והנקודה כאן."><span dir="ltr">4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. &quot;Great&quot; &quot;food&quot; &quot;,&quot; &quot;slow&quot; &quot;service&quot; &quot;.&quot;: ארבע מילים ושני סימני פיסוק, בדיוק כמו ב-&quot;Hello, world!&quot;."><span dir="ltr">6</span></button></li>
+        <li><button data-feedback="ספרתם את הנקודה אבל לא את הפסיק. כל סימן פיסוק הוא טוקן משלו."><span dir="ltr">5</span></button></li>
+        <li><button data-feedback="2 הוא מספר הצירופים. בטוקניזציה למילים כל מילה וכל סימן פיסוק הם טוקן."><span dir="ltr">2</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה סוג טוקניזציה הופך את <span dir="ltr">"unhappiness"</span> ל-<span dir="ltr">["un", "happiness"]</span>?</p>
+      <p class="quiz-q">מודל מעולם לא ראה את המילה <span dir="ltr">unbelievable</span>, אבל מכיר את <span dir="ltr">un</span> ואת <span dir="ltr">believable</span>. איזה סוג טוקניזציה יעזור לו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="טוקניזציה למילים הייתה משאירה את unhappiness כמילה אחת שלמה.">טוקניזציה למילים</button></li>
-        <li><button data-feedback="טוקניזציה למשפטים חותכת בגבולות של משפטים, לא בתוך מילה.">טוקניזציה למשפטים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. טוקניזציה לתת-מילים מפרקת מילה ליחידות קטנות שיש להן משמעות.">טוקניזציה לתת-מילים</button></li>
+        <li><button data-feedback="בטוקניזציה למילים unbelievable נשארת טוקן אחד, שהמודל לא מכיר.">טוקניזציה למילים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. טוקניזציה לתת-מילים מפרקת מילה ליחידות קטנות בעלות משמעות, כמו unhappiness ל-un ו-happiness. כך גם מילה חדשה מורכבת מחלקים מוכרים.">טוקניזציה לתת-מילים</button></li>
+        <li><button data-feedback="טוקניזציה למשפטים עובדת ביחידה גדולה יותר, לא קטנה יותר. היא לא תפרק את המילה.">טוקניזציה למשפטים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי המילון בשקף, מה הציון של <span dir="ltr">"The food was excellent"</span>?</p>
+      <p class="quiz-q">עם המילון שבפרק (excellent +3, good +2, bad −2, terrible −3), מה הציון של <span dir="ltr">"The room was good but the service was terrible."</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="+2 הוא הציון של good, לא של excellent.">+2</button></li>
-        <li><button data-correct="true" data-feedback="נכון. excellent שווה +3, ולכן המשפט חיובי.">+3</button></li>
-        <li><button data-feedback="-3 הוא הציון של terrible. excellent היא מילה חיובית.">-3</button></li>
-        <li><button data-feedback="אף מילה במשפט לא מקבלת 0: excellent נמצאת במילון עם ציון +3.">0</button></li>
+        <li><button data-feedback="good היא רק אחת משתי מילות המילון במשפט. בגישת המילון מחברים את הציונים של כל המילים שנמצאות בו.">+2, חיובי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שתי מילים מהמילון: good (+2) ו-terrible (−3). הסכום −1, ולכן המשפט שלילי.">−1, שלילי</button></li>
+        <li><button data-feedback="לא לוקחים רק את המילה החזקה ביותר. מחברים את כל המילים שבמילון: +2 − 3.">−3, שלילי</button></li>
+        <li><button data-feedback="הציונים לא מבטלים זה את זה לגמרי: +2 ו-−3 נותנים −1. ניטרלי היה רק בסכום 0.">0, ניטרלי</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו גישה משתמשת במילונים לציון ראשוני ובלמידת מכונה כדי להבין הקשר?</p>
+      <p class="quiz-q">מכניסים למחברת של הפרק את הביקורת <span dir="ltr">"The battery is not good."</span> (תווית אמת: 0). מה צפוי לקרות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="גישת המילון משתמשת רק בציונים קבועים מראש, בלי לימוד מדוגמאות.">גישה מבוססת מילון</button></li>
-        <li><button data-feedback="גישת למידת המכונה לומדת מנתונים מתויגים, בלי מילון של ציונים.">גישת למידת מכונה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. הגישה המשולבת (Hybrid) מחברת בין השתיים.">גישה משולבת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. not נמצאת ברשימת מילות העצירה, ולכן העיבוד המקדים מוחק אותה (כמו בשורה 1 בפרק). נשאר משהו כמו &quot;battery good .&quot;, good חיובית, והביקורת תסווג 1: False Positive.">היא תסווג כחיובית בטעות, כי העיבוד המקדים מוחק את not</button></li>
+        <li><button data-feedback="הייתם צודקים אילו not הייתה נשארת. אבל היא ברשימת מילות העצירה, והעיבוד המקדים מוחק אותה לפני VADER.">היא תסווג כשלילית, כי not הופכת את good</button></li>
+        <li><button data-feedback="good נשארת אחרי העיבוד, והיא נושאת ציון חיובי. לכן ציון ה-pos גדול מאפס.">היא תסווג כשלילית, כי אין בה מילה חיובית</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מהו השלב השני מבין ארבעת השלבים של ניתוח סנטימנט?</p>
+      <p class="quiz-q">בהרצה אחרת של המחברת יצאה מטריצת הבלבול <span dir="ltr">[[3 0] [1 1]]</span> (שורה ראשונה = אמת 0, שנייה = אמת 1). מה ה-precision וה-recall של מחלקה 1?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="עיבוד מקדים (ניקוי ונרמול) הוא השלב הראשון.">עיבוד מקדים של הטקסט</button></li>
-        <li><button data-correct="true" data-feedback="נכון. אחרי הניקוי מפרקים את הטקסט לטוקנים, ורק אז מחלצים תכונות ומסווגים.">טוקניזציה</button></li>
-        <li><button data-feedback="חילוץ תכונות הוא השלב השלישי, והוא עובד על הטוקנים.">חילוץ תכונות</button></li>
-        <li><button data-feedback="סיווג הוא השלב האחרון, הרביעי.">סיווג</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לחיוביות באמת (שורה שנייה): אחת זוהתה ואחת פוספסה, אז recall = 1/2. בעמודה של 1 יש רק תחזית אחת, והיא נכונה, אז precision = 1/1."><span dir="ltr">precision = 1.00, recall = 0.50</span></button></li>
+        <li><button data-feedback="הפכתם. Recall מסתכל על השורה של האמת (1 מתוך 2), ו-Precision על העמודה של התחזית (1 מתוך 1)."><span dir="ltr">precision = 0.50, recall = 1.00</span></button></li>
+        <li><button data-feedback="0.80 הוא ה-accuracy, (3 + 1)/5. השאלה היא על מחלקה 1 בלבד."><span dir="ltr">precision = 0.80, recall = 0.80</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מתי הפונקציה <span dir="ltr">get_sentiment</span> במחברת מחזירה 1?</p>
+      <p class="quiz-q">חברה קטנה רוצה כלי ראשון לזיהוי סנטימנט בביקורות, אבל אין לה אף ביקורת מתויגת. איזו גישה מתאימה עכשיו?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. הקוד בודק אם scores['pos'] גדול מאפס, ואז מחזיר 1.">כשציון ה-<span dir="ltr">pos</span> גדול מאפס</button></li>
-        <li><button data-feedback="אין בקוד סף של חצי. כל ציון pos שגדול מאפס מספיק כדי להחזיר 1.">כשציון ה-<span dir="ltr">pos</span> גדול מ-0.5</button></li>
-        <li><button data-feedback="אין במחברת מודל מאומן. VADER הוא מנתח מבוסס מילון.">כשמודל למידת מכונה מאומן חוזה 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בגישת המילון הציונים של המילים קבועים מראש, ולא צריך נתונים מתויגים. כך עובד VADER במחברת.">גישה מבוססת מילון</button></li>
+        <li><button data-feedback="למידת מכונה מאמנת מודל על נתונים מתויגים, ואין לחברה כאלה. בלי דוגמאות מתויגות אין ממה ללמוד.">למידת מכונה</button></li>
+        <li><button data-feedback="הגישה המשולבת משתמשת גם בלמידת מכונה להבנת ההקשר, ולכן גם היא צריכה נתונים מתויגים.">גישה משולבת</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה <span dir="ltr">"Okay, nothing special"</span> סווגה כחיובית, למרות שתויגה ידנית כשלילית?</p>
+      <p class="quiz-q">במחברת, ביקורת מסווגת כחיובית כש-pos גדול מ-0. מה צפוי לקרות אם מעלים את הסף, למשל ל-pos גדול מ-0.5?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="העיבוד המקדים לא הסיר את המילים האלה: בפלט נשאר okay , nothing special .">כי העיבוד המקדים מחק את כל המילים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. okay ו-special נושאות ציון חיובי במילון, ושיטות מילון מתקשות עם ניסוח עמום.">כי <span dir="ltr">okay</span> ו-<span dir="ltr">special</span> נושאות ציון חיובי במילון</button></li>
-        <li><button data-feedback="התווית הידנית בעמודה Positive היא 0, כלומר שלילית. הטעות היא של VADER.">כי התווית הידנית שגויה</button></li>
+        <li><button data-feedback="הזזת סף לא משפרת את שני סוגי הטעויות יחד. היא מחליפה סוג אחד בשני.">שני סוגי הטעויות יקטנו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סף גבוה יותר מסמן פחות ביקורות כחיוביות. ביקורת כמו &quot;Okay, nothing special&quot; עשויה לרדת מתחת לסף (פחות False Positive), אבל ביקורות חיוביות עם ציון בינוני עלולות להיפסל (יותר False Negative).">פחות False Positive, אבל סיכון ליותר False Negative</button></li>
+        <li><button data-feedback="ההפך: סף גבוה יותר דורש יותר כדי להיחשב חיובי, ולכן פחות ביקורות יסווגו כחיוביות.">יותר ביקורות יסווגו כחיוביות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הדיוק (<span dir="ltr">accuracy</span>) שיצא במחברת?</p>
+      <p class="quiz-q">מכניסים למחברת ביקורת עובדתית, בלי שום מילה עם ציון חיובי: <span dir="ltr">"The package arrived on Tuesday."</span> איך היא תסווג?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.67 מופיע בדוח כ-recall של 0 וכ-precision של 1, לא כדיוק.">67%</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ארבע ביקורות מתוך חמש סווגו נכון: 0.80.">80%</button></li>
-        <li><button data-feedback="אחת הביקורות סווגה לא נכון, ולכן הדיוק לא מלא.">100%</button></li>
-        <li><button data-feedback="0.83 הוא ממוצע ה-precision וה-recall בשורת macro avg, לא הדיוק.">83%</button></li>
+        <li><button data-feedback="במחברת יש רק שתי תוויות, 1 ו-0. הפונקציה get_sentiment לא יכולה להחזיר &quot;ניטרלי&quot;.">ניטרלית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. get_sentiment מחזירה 1 רק אם pos גדול מאפס, ואחרת 0. ביקורת ניטרלית נדחפת ל-0 ונחשבת שלילית, כי המחברת בנויה לשתי מחלקות בלבד.">0, כלומר שלילית, כי ל-pos אין ערך מעל 0</button></li>
+        <li><button data-feedback="כדי לקבל 1 צריך pos גדול מאפס, כלומר לפחות מילה חיובית אחת. כאן אין אף אחת.">1, כי אין בה אף מילה שלילית</button></li>
       </ul>
     </div>
   </section>

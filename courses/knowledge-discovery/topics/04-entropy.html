@@ -83,6 +83,10 @@
     <aside class="callout callout-warn">
       <p>בשקף כתוב <span dir="ltr">~0.476</span> למטבע עם <span dir="ltr">p = 1/10</span>, אבל חישוב מדויק נותן בערך <span dir="ltr">0.469</span>. גם <span dir="ltr">~0.9</span> הוא עיגול של בערך <span dir="ltr">0.918</span>. הכיוון זהה: ככל שהמטבע מוטה יותר, האנטרופיה נמוכה יותר.</p>
     </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="04-binary-entropy"></div>
+      <figcaption>גררו את המחוון או בחרו מטבע מהשקף, ושימו לב: האנטרופיה הכי גבוהה ב-0.5 ויורדת ל-0 בקצוות · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
     <p><strong>נסו בעצמכם:</strong> מה האנטרופיה של מטבע הוגן, <span dir="ltr">p(head) = 1/2</span>?</p>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
@@ -166,75 +170,76 @@
     <h2>7. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">כשבסיס הלוגריתם בנוסחת האנטרופיה הוא 2, מהי יחידת המידה?</p>
+      <p class="quiz-q">מגרילים אחת מארבע עונות השנה, כולן באותה הסתברות (1/4). מה האנטרופיה, בבסיס 2?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, בבסיס b = 2 יחידת האנטרופיה היא ביט.">ביט</button></li>
-        <li><button data-feedback="לא. השקף לא משתמש ביחידה הזאת; בבסיס 2 היחידה היא ביט.">בייט</button></li>
-        <li><button data-feedback="לא. אנטרופיה היא מדד של אי-ודאות, לא אחוז. בבסיס 2 היחידה היא ביט.">אחוזים</button></li>
+        <li><button data-feedback="4 הוא מספר התוצאות, לא האנטרופיה. התקרה היא log של מספר התוצאות, כלומר log₂ 4.">4 ביט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהתפלגות אחידה הסכום מתקצר כמו בקובייה: H = −4·(1/4·log 1/4) = −log 1/4 = log 4 = 2 ביט. זו גם התקרה לארבע תוצאות.">2 ביט</button></li>
+        <li><button data-feedback="ביט אחד הוא התקרה של משתנה עם שתי תוצאות בלבד, כמו מטבע. עם ארבע תוצאות שוות האי-ודאות גדולה יותר.">1 ביט</button></li>
+        <li><button data-feedback="1/4 היא ההסתברות של כל תוצאה. האנטרופיה היא ממוצע משוקלל של −log p, ולכל עונה −log₂ 1/4 = 2.">0.25 ביט</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה האנטרופיה של הטלת קובייה הוגנת, לפי השקף?</p>
+      <p class="quiz-q">מטבע אחד נופל על עץ בהסתברות 0.3, ומטבע שני בהסתברות 0.7. למי אנטרופיה גבוהה יותר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="1 ביט הוא האנטרופיה של מטבע הוגן, עם שתי תוצאות בלבד.">1</button></li>
-        <li><button data-correct="true" data-feedback="נכון. H(X) = −6·(1/6·log 1/6) = −log 1/6 = 2.585.">2.585</button></li>
-        <li><button data-feedback="6 הוא מספר התוצאות, לא האנטרופיה. האנטרופיה היא log של 6, כלומר 2.585.">6</button></li>
-        <li><button data-feedback="1/6 היא ההסתברות של כל פאה, לא האנטרופיה.">1/6</button></li>
+        <li><button data-feedback="אנטרופיה לא מודדת כמה פעמים יוצא &quot;עץ&quot;, אלא כמה קשה לנחש. במטבע של 0.7 קל לנחש בדיוק כמו במטבע של 0.3, רק לצד השני.">למטבע של 0.7, כי הוא נופל על עץ יותר</button></li>
+        <li><button data-feedback="0.3 רחוק מ-0.5 באותה מידה כמו 0.7. אין סיבה שאחד מהם יהיה פחות צפוי מהשני.">למטבע של 0.3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשני המטבעות יש תוצאה אחת בהסתברות 0.3 ואחת ב-0.7, רק בסדר הפוך. הנוסחה מחברת את אותם שני איברים, והקשת בגרף סימטרית סביב 0.5.">לשניהם אותה אנטרופיה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מתי <span dir="ltr">H(X) = 0</span>?</p>
+      <p class="quiz-q">למשתנה יש 3 תוצאות אפשריות. סטודנט חישב וקיבל H(X) = 1.9 ביט. האם זה ייתכן?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה המצב ההפוך: כשכל התוצאות שוות האנטרופיה מקסימלית.">כשלכל התוצאות אותה הסתברות</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, H(X) = 0 אם ורק אם התוצאה דטרמיניסטית: כל ההסתברויות חוץ מאחת הן 0.">כשהתוצאה דטרמיניסטית, כלומר ידועה מראש</button></li>
-        <li><button data-feedback="לא. מטבע הוגן הוא בעל האנטרופיה הגבוהה ביותר בין המטבעות, 1 ביט.">כשמטילים מטבע הוגן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. H(X) ≤ log של מספר התוצאות, ו-log₂ 3 ≈ 1.585 (קטן מ-2, כי 2 בחזקת 2 הוא 4). 1.9 מעל התקרה, אז יש טעות בחישוב.">לא, כי התקרה לשלוש תוצאות היא log<sub>2</sub> 3, בערך 1.585</button></li>
+        <li><button data-feedback="התקרה היא לא מספר התוצאות עצמו אלא ה-log שלו. לשלוש תוצאות התקרה בערך 1.585.">כן, כי האנטרופיה קטנה ממספר התוצאות, 3</button></li>
+        <li><button data-feedback="ביט אחד הוא התקרה רק כשיש שתי תוצאות. עם שלוש תוצאות אפשר לעבור את 1, אבל לא את log₂ 3.">לא, כי אנטרופיה אף פעם לא עוברת 1</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה מטבע הוא בעל האנטרופיה הגבוהה ביותר?</p>
+      <p class="quiz-q">תחנת מזג אוויר במדבר רשמה "לא ירד גשם" בכל יום בשנה. מה האנטרופיה של עמודת "ירד גשם"?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לפי השקף האנטרופיה שלו בערך 0.9, פחות מ-1.">מטבע עם <span dir="ltr">p(head) = 1/3</span></button></li>
-        <li><button data-feedback="זה המטבע המוטה ביותר מבין האפשרויות, ולכן האנטרופיה שלו הנמוכה ביותר (בשקף ~0.476).">מטבע עם <span dir="ltr">p(head) = 1/10</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. בגרף שבשקף השיא, 1.0, הוא בהסתברות 0.5: שם הכי קשה לנחש.">מטבע הוגן, <span dir="ltr">p(head) = 1/2</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. התוצאה דטרמיניסטית: כל ההסתברות על תוצאה אחת. לפי התכונה הראשונה, H(X) = 0 בדיוק במקרה הזה. אין שום הפתעה."><span dir="ltr">0</span></button></li>
+        <li><button data-feedback="1 ביט מתקבל רק כששתי התוצאות שוות (חצי-חצי). כאן אחת מהן לא קרתה אף פעם.">1, כי יש שתי תוצאות אפשריות</button></li>
+        <li><button data-feedback="תוצאה בהסתברות 0 לא תורמת לסכום, והתוצאה בהסתברות 1 תורמת 1·log 1 = 0. האנטרופיה מוגדרת ושווה 0.">אי אפשר לחשב, כי log של 0 לא מוגדר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי תכונות האנטרופיה, מה הערך הגדול ביותר שיכול להיות לאנטרופיה של משתנה עם שתי תוצאות?</p>
+      <p class="quiz-q">לשני משתנים יש 3 תוצאות. ב-A ההסתברויות הן (1/3, 1/3, 1/3), וב-B הן (0.5, 0.25, 0.25). למי אנטרופיה גבוהה יותר?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. H(X) ≤ log [number of outcomes], ו-log₂ 2 = 1.">1</button></li>
-        <li><button data-feedback="2 הוא מספר התוצאות. התקרה היא log של מספר התוצאות, כלומר 1.">2</button></li>
-        <li><button data-feedback="0.5 היא ההסתברות שבה מגיעים לשיא, לא ערך השיא עצמו.">0.5</button></li>
+        <li><button data-feedback="0.5 הוא השיא במקרה הבינארי, כשההסתברות מתחלקת חצי-חצי בין שתי תוצאות. כאן יש שלוש תוצאות, והשיא הוא כשכולן שוות.">ל-B, כי יש בו הסתברות 0.5, כמו במטבע הוגן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האנטרופיה מקסימלית כשלכל התוצאות אותה הסתברות. A אחיד ולכן מגיע לתקרה log 3; B לא אחיד, ולכן נמוך ממנה.">ל-A, כי הוא אחיד</button></li>
+        <li><button data-feedback="מספר התוצאות קובע רק את התקרה. איך ההסתברות מתחלקת ביניהן קובע אם מגיעים אליה.">לשניהם אותה אנטרופיה, כי לשניהם 3 תוצאות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">כשלכל התוצאות אותה הסתברות ומוסיפים עוד תוצאות אפשריות, מה קורה לאנטרופיה?</p>
+      <p class="quiz-q">סדרו לפי האנטרופיה, מהגבוהה לנמוכה: (1) קובייה הוגנת עם 8 פאות, (2) קובייה הוגנת עם 6 פאות, (3) קובייה עם 6 פאות שבה 6 יוצא בחצי מהפעמים.</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. השקף אומר שהיא פונקציה מונוטונית עולה של מספר התוצאות.">יורדת</button></li>
-        <li><button data-feedback="לא. מטבע (1 ביט) מול קובייה (2.585 ביט) מראה שהיא משתנה.">נשארת זהה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, במקרה הזה H(X) היא פונקציה מונוטונית עולה של מספר התוצאות.">עולה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהתפלגות אחידה האנטרופיה עולה עם מספר התוצאות: log 8 = 3 מעל log 6 ≈ 2.585. הקובייה המוטה לא אחידה, ולכן מתחת לתקרה של 6 תוצאות."><span dir="ltr">1, 2, 3</span></button></li>
+        <li><button data-feedback="ל-(2) ול-(3) אותו מספר תוצאות, אבל רק (2) אחידה. הטיה מורידה את האנטרופיה מתחת לתקרה.">1, ואז 2 ו-3 שוות</button></li>
+        <li><button data-feedback="ב-(3) קל יותר לנחש (כדאי לנחש 6), ולכן יש בה פחות אי-ודאות, לא יותר."><span dir="ltr">3, 1, 2</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מייצג <span dir="ltr">I(x<sub>i</sub>)</span> בנוסחת האנטרופיה?</p>
+      <p class="quiz-q">מטבע נופל על עץ בהסתברות 1/4. מה האנטרופיה? (log<sub>2</sub> 4/3 ≈ 0.415)</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ההסתברות מסומנת p(x_i), ונכפלת ב-I(x_i).">את ההסתברות של התוצאה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, I(x_i) הוא תוכן המידע של x_i, ושווה ל-−log p(x_i).">את תוכן המידע של התוצאה</button></li>
-        <li><button data-feedback="n הוא מספר התוצאות; I(x_i) שייך לתוצאה אחת.">את מספר התוצאות</button></li>
+        <li><button data-feedback="0.5 הוא רק האיבר של עץ: 1/4 · 2. צריך להוסיף גם את האיבר של פלי: 3/4 · 0.415."><span dir="ltr">0.5</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. H = 1/4·log₂4 + 3/4·log₂(4/3) = 0.25·2 + 0.75·0.415 = 0.5 + 0.311 = 0.811. פחות מ-1, כי המטבע מוטה."><span dir="ltr">0.811</span></button></li>
+        <li><button data-feedback="0.311 הוא רק האיבר של פלי. האנטרופיה היא סכום על שתי התוצאות."><span dir="ltr">0.311</span></button></li>
+        <li><button data-feedback="1 ביט הוא האנטרופיה של מטבע הוגן בלבד. מטבע מוטה תמיד נמוך ממנו."><span dir="ltr">1</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בנתוני הגולף יש 9 ימים של <span dir="ltr">yes</span> ו-5 ימים של <span dir="ltr">no</span>. מהו <span dir="ltr">Info(play)</span>?</p>
+      <p class="quiz-q">איזו תוצאה בודדת נושאת יותר מידע (תוכן מידע I): קבלת 6 בקובייה הוגנת, או קבלת עץ במטבע הוגן?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. 0.64·0.644 + 0.36·1.474 = 0.94, כמו בשקף.">0.94</button></li>
-        <li><button data-feedback="1 היה יוצא רק אם היו בדיוק 7 ו-7. כאן יש יותר yes, ולכן קצת פחות אי-ודאות.">1</button></li>
-        <li><button data-feedback="0.64 היא ההסתברות של yes, לא האנטרופיה.">0.64</button></li>
+        <li><button data-correct="true" data-feedback="נכון. I(x) = −log p(x). ל-6 בקובייה: −log₂ 1/6 ≈ 2.585. לעץ: −log₂ 1/2 = 1. תוצאה פחות סבירה מפתיעה יותר ולכן נושאת יותר מידע.">6 בקובייה</button></li>
+        <li><button data-feedback="ההפך: תוכן המידע גדל כשההסתברות קטנה. עץ סביר יותר (1/2), ולכן מפתיע פחות.">עץ במטבע, כי הוא סביר יותר</button></li>
+        <li><button data-feedback="שתיהן תוצאה אחת, אבל בהסתברות שונה. I(x) = −log p(x) תלוי בהסתברות.">אותו מידע, כי בשני המקרים יצאה תוצאה אחת</button></li>
       </ul>
     </div>
   </section>
@@ -243,5 +248,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/04-binary-entropy.js" defer></script>
 </body>
 </html>

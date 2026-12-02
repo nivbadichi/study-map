@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול מושב ב-HTTP (Sessions)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="49-http-sessions">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: HTTP לא זוכר אתכם</h2>
+    <p>
+      המצגת פותחת במשפט אחד: <span dir="ltr">HTTP</span> הוא חסר מצב (<span dir="ltr">stateless</span>). המשמעות:
+    </p>
+    <ul>
+      <li>כל בקשה נחשבת ללא קשר לבקשות שלפניה.</li>
+      <li>השרת לא שומר מידע על <span class="term" data-term="session">המושב</span> (<span dir="ltr">session</span>). למשל, הוא לא יודע אם אתם מחוברים ליישום ווב או לא.</li>
+    </ul>
+    <p>
+      אז איך אתר יודע שהבקשה הבאה שלכם באה ממי שהתחבר לפני דקה? התשובה בשקף:
+      <span class="term" data-term="session-id">מזהה מושב</span> (<span dir="ltr">Session ID</span>), מזהה ייחודי שנשלח עם כל בקשה לאורך המושב.
+    </p>
+    <p>
+      זה פותר את הבעיה, ויוצר בעיה חדשה: מעכשיו כל ההתחברות שלכם תלויה במחרוזת אחת. הפרק עובר על מה שהמחרוזת הזו צריכה להיות, ועל
+      ארבע הדרכים להעביר אותה, כל אחת עם הדרך שלה לדלוף.
+    </p>
+    <aside class="callout callout-key">
+      <p>אחרי הכניסה, השרת לא בודק שוב את הסיסמה. הוא בודק רק את מזהה המושב. לכן המזהה שווה בדיוק כמו הסיסמה, כל עוד המושב פתוח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מזהה מושב: מפתח גישה לזמן קצר</h2>
+    <p>
+      המצגת משווה את מזהה המושב למפתח גישה קצר-מועד למשאב כלשהו, ומדגישה: <strong>מי שיודע את מזהה המושב מקבל גישה, גם בלי פרטי הזדהות!</strong>
+    </p>
+    <h3>דרישות</h3>
+    <ul>
+      <li>המזהה צריך להיבחר באקראי, להיות ייחודי, ולהגיע ממרחב מפתחות גדול.</li>
+      <li>הוא לא יכול להיות צפוי, ולא יכול להגיע ממחולל מספרים אקראיים חלש.</li>
+    </ul>
+    <p>
+      למה? כי אם אפשר לנחש מזהה, אין צורך לגנוב אותו. זה אותו לקח כמו ב-<span class="term" data-term="prg">מחוללים פסאודו-אקראיים</span>
+      בחלק ההצפנה של הקורס: אקראיות חלשה הופכת סוד לניחוש.
+    </p>
+    <h3>איך מעבירים מזהה מושב?</h3>
+    <ul>
+      <li>בכתובות משוכתבות: המזהה בתוך ה-<span dir="ltr">URL</span>.</li>
+      <li>בעוגיות: המזהה שמור בכותרות <span dir="ltr">HTTP</span>.</li>
+      <li>בתגיות נסתרות בדפי <span dir="ltr">HTML</span>.</li>
+      <li>באסימונים (<span dir="ltr">tokens</span>) שנשלחים בכותרת.</li>
+    </ul>
+    <p>השקף שואל איזו שיטה הכי טובה והכי בטוחה, ועונה: תלוי במימוש!</p>
+    <aside class="callout callout-key">
+      <p>מזהה מושב טוב הוא אקראי, ייחודי, ארוך מספיק ולא צפוי. מזהה שאפשר לנחש שווה לדלת פתוחה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שיטה 1: המזהה בתוך הכתובת (URL Rewriting)</h2>
+    <p>
+      הרעיון ב<span class="term" data-term="url-rewriting">שכתוב כתובות</span>: מקודדים את מזהה המושב כפרמטר בתוך ה-<span dir="ltr">URL</span>, והוא נשלח עם כל בקשה. הדוגמה בשקף:
+    </p>
+<pre><code>https://iaik.tugraz.at/admin.php?logout=0&amp;s=fa392522a05d07ed1512020627d976a2</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/49-http-sessions/url-rewriting.png" alt="שקף URL Rewriting: כתובת של iaik.tugraz.at עם הפרמטר s שמכיל את מזהה המושב, ורשימת ארבע הבעיות" loading="lazy">
+      <figcaption>מזהה המושב כפרמטר <span dir="ltr">s</span> בכתובת, וארבע הבעיות של השיטה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 44</figcaption>
+    </figure>
+    <p>הבעיה: כתובת היא דבר שמסתובב בהרבה מקומות. השקף מונה ארבע דרכים שבהן המזהה דולף:</p>
+    <ol>
+      <li>שרתי ווב שומרים יומן של הבקשות, ולכן גם של מזהי המושב.</li>
+      <li>היסטוריית הדפדפן מכילה את פרטי הכניסה.</li>
+      <li>משתמשים שמעתיקים כתובת (למשל כדי לשלוח לחבר) מעתיקים גם את מזהה המושב.</li>
+      <li>מזהה המושב נחשף בכותרת <span dir="ltr">HTTP referer</span> (הבלוק הבא).</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף כתוב שהמזהה בדרך כלל בפורמט של גיבוב <span dir="ltr">SHA-1</span>. אבל המזהה בדוגמה הוא 32 תווים הקסדצימליים, כלומר 128 ביט,
+        ונראה שפלט של <span dir="ltr">SHA-1</span> ארוך יותר (160 ביט, 40 תווים). כנראה שהכוונה הכללית היא ״מחרוזת שנראית כמו גיבוב״.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>כתובת נשמרת ביומנים, בהיסטוריה, בהעתקות ובכותרת <span dir="ltr">Referer</span>. סוד שגר בכתובת לא נשאר סוד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 44</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הדליפה דרך כותרת Referer</h2>
+    <p>
+      בקשות <span dir="ltr">HTTP</span> שולחות בדרך כלל שדה <span class="term" data-term="referer-header"><span dir="ltr">Referer</span></span> עם הכתובת שממנה הגעתם.
+      בדוגמה בשקף: לחיצה על קישור בדף <span dir="ltr">http://wetter.orf.at/steiermark</span> יוצרת בקשה ל-<span dir="ltr">news.orf.at</span>, ובבקשה יש
+      כותרת עם הכתובת הקודמת:
+    </p>
+<pre><code>GET / HTTP/1.1
+Host: news.orf.at
+...
+Referer: http://wetter.orf.at/steiermark/</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/49-http-sessions/referer-leak.png" alt="בקשה ל-news.orf.at עם כותרת Referer שמכילה את wetter.orf.at/steiermark, ותשובה מ-20 במאי 2016" loading="lazy">
+      <figcaption>הכותרת <span dir="ltr">Referer</span> מספרת לאתר הבא מאיפה באתם · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 45</figcaption>
+    </figure>
+    <p>
+      המסקנה בשקף: אם בכתובת המקורית יש מזהה מושב, כותרת ה-<span dir="ltr">Referer</span> מדליפה אותו לדף שלחצתם עליו. כלומר, אתר אחר לגמרי מקבל את
+      המפתח לחשבון שלכם, בלי לעשות שום דבר מיוחד.
+    </p>
+    <aside class="callout callout-key">
+      <p>הדפדפן שולח את הכתובת הקודמת לאתר הבא. אם המזהה בכתובת, הוא עובר לאתר הבא איתה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שיטה 2: שדות נסתרים (Hidden Fields)</h2>
+    <p>
+      בשיטה הזו יש טופס ששולח בקשת <span dir="ltr">POST</span> לשרת, ובתוכו <span class="term" data-term="hidden-field">שדה קלט נסתר</span>: המשתמש לא רואה אותו, והוא
+      מופיע רק בקוד המקור של הדף. מתוך הדוגמה בשקף:
+    </p>
+<pre><code>&lt;form action="admin_customers.php" method="post"
+      enctype="application/x-www-form-urlencoded"&gt;
+  &lt;input type="hidden" name="s" value="e2a60422bfce50f7791eea89b612bce3" /&gt;
+  &lt;input type="hidden" name="action" value="add" /&gt;
+  &lt;input type="hidden" name="send" value="send" /&gt;
+  ...</code></pre>
+    <p>מה השתנה לעומת שכתוב הכתובות:</p>
+    <ul>
+      <li>הכתובת כבר לא מכילה שום מידע על המושב.</li>
+      <li>המזהה נמצא בגוף בקשת ה-<span dir="ltr">POST</span>.</li>
+      <li>מצד שני, את המזהה צריך להכניס באופן דינמי לכל טופס.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>העברת המזהה מהכתובת לגוף הבקשה סוגרת את הדליפות דרך יומנים, היסטוריה, העתקה ו-<span dir="ltr">Referer</span>, במחיר של הכנסתו לכל טופס.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שיטה 3: עוגיות</h2>
+    <p>
+      הדרך הנפוצה היא לשמור את המזהה ב<span class="term" data-term="cookie">עוגייה</span>. בשקף ״<span dir="ltr">Cookies</span>״ של החלק הזה יש רשימת סוגים קצת שונה מהפרק הקודם:
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה כתוב בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>עוגיות מושב (<span dir="ltr">Session</span>)</td><td>בלי תאריך תפוגה; תקפות עד שהדפדפן נסגר</td></tr>
+        <tr><td>עוגיות קבועות (<span dir="ltr">Persistent</span>)</td><td>תקפות עד תאריך התפוגה</td></tr>
+        <tr><td>עוגיות צד שלישי (<span dir="ltr">Third-party</span>)</td><td>דף קובע עוגייה עבור דומיין אחר</td></tr>
+        <tr><td><span class="term" data-term="supercookie">עוגיות-על</span> (<span dir="ltr">Supercookies</span>)</td><td>נקבעות לסיומת שלמה (<span dir="ltr">TLD</span>), למשל <span dir="ltr">.at</span>, ולכן נשלחות גם ל-<span dir="ltr">app.at</span> וגם ל-<span dir="ltr">attacker.at</span>. פרצת אבטחה אפשרית, ולכן הן נחסמות לעיתים קרובות</td></tr>
+        <tr><td><span class="term" data-term="zombie-cookie">עוגיות זומבי</span> (<span dir="ltr">Zombie cookies</span>)</td><td>נוצרות מחדש אחרי מחיקה, מתוך אחסון אחר, למשל <span dir="ltr">Flash</span> או אחסון של <span dir="ltr">HTML5</span></td></tr>
+      </tbody>
+    </table>
+    <p>העוגייה נשלחת בכותרת <span dir="ltr">HTTP</span>. בדוגמה בשקף, בקשה ל-<span dir="ltr">orf.at</span> נושאת שורה כזו:</p>
+<pre><code>Cookie: vote-2293=cast; vote-2563=cast; HopSession=...; Vietnam2Session=...</code></pre>
+    <h3>מהלך העבודה ומבנה העוגייה</h3>
+    <ol>
+      <li>השרת קובע אותה בכותרת <span dir="ltr">Set-Cookie</span>.</li>
+      <li>הדפדפן שומר אותה ושולח אותה בחזרה כשחוזרים לאותו דומיין ונתיב.</li>
+      <li>המידע עצמו הוא זוגות של שם/ערך.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/49-http-sessions/cookie-structure.png" alt="שקף Cookies עם שלושת שלבי העבודה ומבנה העוגייה: Domain, Path, Expiration, Secure ו-Httponly" loading="lazy">
+      <figcaption>מהלך העבודה של עוגייה ומבנה השדות שלה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 48</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>שדה</th><th>בדוגמה</th><th>משמעות</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Domain</span></td><td><span dir="ltr">iaik.tugraz.at</span></td><td>לאיזה שרת העוגייה נשלחת</td></tr>
+        <tr><td><span dir="ltr">Path</span></td><td><span dir="ltr">/</span></td><td>לאיזה נתיב באתר</td></tr>
+        <tr><td><span dir="ltr">Expiration</span></td><td>תאריך מחיקה</td><td>אם לא נקבע: עוגיית מושב, תקפה עד סגירת הדפדפן</td></tr>
+        <tr><td><span class="term" data-term="secure-flag"><span dir="ltr">Secure</span></span></td><td>דגל</td><td>העוגייה תשמש רק בחיבורי <span dir="ltr">HTTPS</span></td></tr>
+        <tr><td><span class="term" data-term="httponly"><span dir="ltr">Httponly</span></span></td><td>דגל</td><td>סקריפטים לא יכולים לגשת לעוגייה; למשל <span dir="ltr">alert(document.cookie)</span> ב-<span dir="ltr">JavaScript</span> ייכשל</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>
+        ליד <span dir="ltr">Httponly</span> כתוב בשקף ״<span dir="ltr">Prevents XSS attacks!</span>״. זה חזק מדי: הדגל לא מונע <span dir="ltr">XSS</span>, הסקריפט הזדוני עדיין רץ.
+        הוא מונע מהסקריפט הזה לקרוא את העוגייה ולגנוב את מזהה המושב.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>עוגייה עם <span dir="ltr">Secure</span> ו-<span dir="ltr">Httponly</span> היא מקום טוב למזהה מושב: היא לא יושבת בכתובת, לא עוברת בלי הצפנה, וסקריפט לא יכול לקרוא אותה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 47–48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. דוגמה אמיתית: כניסה לפייסבוק</h2>
+    <p>שני השקפים האחרונים מראים את כל המהלך בכלי המפתחים של הדפדפן:</p>
+    <ol>
+      <li>
+        הדפדפן שולח בקשת <span dir="ltr">POST</span> עם פרטי הכניסה אל
+        <span dir="ltr">https://www.facebook.com/login.php?login_attempt=1&amp;lwv=110</span>.
+      </li>
+      <li>
+        אחרי כניסה מוצלחת מגיעה תשובה עם קוד <span dir="ltr">302</span> ועם הרבה שורות <span dir="ltr">set-cookie</span>. בשורות רואים את כל המאפיינים
+        שלמדנו: <span dir="ltr">expires</span>, <span dir="ltr">Max-Age=7776000</span>, <span dir="ltr">domain=.facebook.com</span>, ובחלק מהשורות גם
+        <span dir="ltr">secure</span> ו-<span dir="ltr">httponly</span>.
+      </li>
+      <li>
+        בבקשה הבאה, לדף אחר (<span dir="ltr">4-edge-chat.facebook.com</span>), הדפדפן מכניס את העוגיות לשדה הכותרת <span dir="ltr">cookie</span>. בתשובה מופיעות
+        הכותרות <span dir="ltr">access-control-allow-origin: https://www.facebook.com</span> ו-<span dir="ltr">access-control-allow-credentials: true</span>.
+      </li>
+    </ol>
+    <p>
+      שימו לב שהבקשה השלישית הולכת לשרת אחר מזה שהתחברתם אליו, ובכל זאת העוגיות מגיעות אליו: הן נקבעו עם <span dir="ltr">domain=.facebook.com</span>,
+      ולכן הן שייכות לכל השרתים תחת <span dir="ltr">facebook.com</span>.
+    </p>
+    <aside class="callout callout-exam">
+      <p>
+        במבחן התרגול מועד א 2024, שאלה 3, מתחברים לשרת ומתבקשים להסביר אילו פרוטוקולים רצים ואיך אפשר לתקוף כל אחד. בפתרון, אחרי הרעלות
+        <span dir="ltr">DHCP</span>, <span dir="ltr">ARP</span> ו-<span dir="ltr">DNS</span> וחטיפת <span dir="ltr">TCP</span>, ההתקפה החמישית ברשימה היא
+        ״<span dir="ltr">steal the session cookie</span>״: גניבת עוגיית המושב. כדאי לדעת להסביר למה מי שמחזיק בעוגייה הזו נכנס לחשבון.
+      </p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        הכותרות שמתחילות ב-<span dir="ltr">access-control-allow</span> שייכות למנגנון בשם <span dir="ltr">CORS</span>, שבו שרת מצהיר אילו מקורות אחרים רשאים
+        לקרוא את התשובות שלו. זו דרך מסודרת ״לפתוח״ את <span dir="ltr">SOP</span> לאתרים מסוימים. המצגת מראה את הכותרות בצילום מסך בלבד ולא מסבירה אותן.
+      </p>
+    </details>
+    <aside class="callout callout-key">
+      <p>אחרי <span dir="ltr">POST</span> אחד עם סיסמה, כל שאר הבקשות נשענות רק על העוגיות שהתקבלו ב-<span dir="ltr">set-cookie</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 49–50</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר נותן לכל משתמש <span class="term" data-term="session-id">מזהה מושב</span> שבנוי ממספר המשתמש ומשעת הכניסה בשניות. כל מזהה ייחודי. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ייחודיות היא רק אחת הדרישות. המזהה צריך גם להיבחר באקראי ולא להיות צפוי.">אין בעיה, המזהה ייחודי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המזהה צפוי: מי שיודע מספר משתמש ושעה בערך יכול לנסות כמה ערכים ולמצוא מזהה פעיל. אם אפשר לנחש מזהה, אין צורך לגנוב אותו, ומי שיודע אותו נכנס בלי פרטי הזדהות.">תוקף יכול לנחש מזהה של משתמש אחר בלי לגנוב אותו</button></li>
+        <li><button data-feedback="לא. האורך הוא לא העניין. מזהה ארוך שבנוי מנתונים צפויים עדיין צפוי.">המזהה ארוך מדי</button></li>
+        <li><button data-feedback="לא. גם בעוגייה עם כל הדגלים, מזהה שאפשר לנחש נשאר פתח. הבעיה היא באופן שבו המזהה נוצר.">הבעיה היחידה היא איפה מעבירים אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באתר שמעביר את מזהה המושב בכתובת, מנהל מחובר לוחץ בדף הניהול על קישור לאתר חדשות חיצוני. מי מקבל עכשיו את מזהה המושב שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. SOP חלה על סקריפטים בתוך הדפדפן. היא לא מונעת מהדפדפן לשלוח את הכותרת Referer לאתר הבא.">אף אחד, SOP חוסמת מעבר מידע לאתר אחר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבקשה לאתר החדשות כוללת כותרת Referer עם הכתובת שממנה הגיע, וזו כתובת דף הניהול עם המזהה בתוכה. אתר החדשות מקבל את המפתח בלי לעשות שום דבר מיוחד.">אתר החדשות, דרך כותרת ה-<span class="term" data-term="referer-header">Referer</span></button></li>
+        <li><button data-feedback="לא. אין צורך בסקריפט. הדפדפן שולח את הכותרת לבד עם הבקשה.">אתר החדשות, אבל רק אם הוא מריץ סקריפט שקורא אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר רוצה שמשתמשים ישתפו קישורים לתוצאות חיפוש. היום מזהה המושב יושב בכתובת. מה כדאי לשנות, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מי שמעתיק כתובת מעתיק גם את המזהה, וכל מי שמקבל את הקישור נכנס לחשבון. בעוגייה המזהה לא חלק מהכתובת, ולכן לא עובר בהעתקה, בהיסטוריה או ב-Referer.">להעביר את המזהה לעוגייה, כי מי שמעתיק את הכתובת מעתיק איתה את המזהה</button></li>
+        <li><button data-feedback="לא. גם מזהה ארוך ואקראי נותן גישה למי שמקבל אותו. הבעיה כאן היא לא ניחוש אלא שהמזהה נמסר יחד עם הקישור.">להאריך את המזהה כך שיהיה קשה לנחש</button></li>
+        <li><button data-feedback="לא. HTTPS מגן על הדרך, אבל המזהה עדיין יושב בכתובת שהמשתמש מעתיק ומדביק בצ׳אט.">להעביר את האתר ל-HTTPS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר העביר את מזהה המושב מהכתובת ל<span class="term" data-term="hidden-field">שדה נסתר</span> בטפסים. דף הדוחות שלו מגיעים אליו דרך קישור רגיל, לא דרך טופס. מה יקרה כשהמשתמש ילחץ על הקישור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. האתר כבר לא שם את המזהה בכתובת; זה כל השינוי.">המזהה יישלח בכתובת כמו קודם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שדה נסתר נשלח רק בגוף בקשת POST כשהטופס נשלח. קישור רגיל לא שולח את הטופס, ולכן השרת לא מקבל את המזהה. זה המחיר שבשקף: צריך להכניס את המזהה לכל טופס.">המזהה לא יישלח, כי שדה נסתר עובר רק כשהטופס נשלח, והשרת לא יזהה את המשתמש</button></li>
+        <li><button data-feedback="לא. כך עובדות עוגיות: הדפדפן מצרף אותן לבד. שדה נסתר הוא חלק מטופס מסוים ונשלח רק איתו.">הדפדפן יצרף את השדה הנסתר לבד לכל בקשה לאתר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציה בכתובת <span dir="ltr">app.co.il</span> קובעת את עוגיית המושב עם <span dir="ltr">Domain=.co.il</span>, כדי שהכניסה תעבוד בכל האתרים שלה. מה הסכנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. עוגייה שנקבעת לסיומת שלמה היא עוגיית-על: היא נשלחת לכל אתר תחת הסיומת, גם לאתר של תוקף. לכן דפדפנים חוסמים עוגיות כאלה לעיתים קרובות.">העוגייה תישלח לכל אתר שמסתיים ב-<span dir="ltr">.co.il</span>, כולל אתר של תוקף</button></li>
+        <li><button data-feedback="לא. זה תיאור של עוגיית זומבי. הבעיה כאן היא הדומיין הרחב, לא מחיקה.">העוגייה תיווצר מחדש גם אחרי שהמשתמש ימחק אותה</button></li>
+        <li><button data-feedback="לא. הדומיין לא קובע את התוקף. תוקף נקבע בתאריך התפוגה.">העוגייה לא תפוג לעולם</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף גנב מזהה מושב פעיל. בינתיים המשתמש מחליף סיסמה, אבל השרת לא נוגע במושבים שכבר פתוחים. האם התוקף עדיין יכול לפעול בחשבון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אחרי הכניסה השרת לא בודק שוב את הסיסמה. הוא בודק רק את מזהה המושב, והמזהה הזה עדיין תקף.">לא, הסיסמה החדשה חוסמת אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל עוד המושב פתוח, המזהה שווה בדיוק כמו סיסמה: מי שיודע אותו מקבל גישה, גם בלי פרטי הזדהות.">כן, כל עוד המושב פתוח, כי השרת בודק רק את מזהה המושב</button></li>
+        <li><button data-feedback="לא. התוקף לא צריך את הסיסמה הישנה בכלל. מזהה המושב לבדו נותן גישה.">רק אם הוא יודע גם את הסיסמה הישנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אחרי כניסה לאתר, חלק מהעוגיות נקבעו עם <span dir="ltr">domain=.example.com; secure</span> וחלק עם <span dir="ltr">domain=.example.com</span> בלבד. הדפדפן שולח בקשה ל-<span dir="ltr">http://chat.example.com</span>, בלי הצפנה. אילו עוגיות יישלחו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הדומיין מתאים לכולן, אבל לעוגיות עם secure יש תנאי נוסף: חיבור HTTPS.">כולן, כי כולן שייכות ל-.example.com</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Domain=.example.com מתאים לכל שרת תחתיו, כולל chat. אבל עוגייה עם Secure נשלחת רק בחיבורי HTTPS, ולכן בבקשה הלא מוצפנת יוצאות רק העוגיות בלי הדגל.">רק העוגיות בלי <span dir="ltr">secure</span></button></li>
+        <li><button data-feedback="לא. כש-Domain הוא .example.com, העוגייה שייכת לכל השרתים תחתיו, גם אם הכניסה הייתה בשרת אחר.">אף אחת, כי <span dir="ltr">chat.example.com</span> הוא לא השרת שבו נכנסו</button></li>
+        <li><button data-feedback="לא. httponly לא קשור לשאלה אם עוגייה נשלחת. הוא רק חוסם גישה מסקריפטים.">רק העוגיות שמסומנות <span dir="ltr">httponly</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -163,66 +163,65 @@
     <h2>6. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">באיזה מצב רצה העטיפה (<span dir="ltr">wrapper</span>) של <span dir="ltr">glibc</span> לפי השקף?</p>
+      <p class="quiz-q">במסלול של <span dir="ltr">fd = open("data.txt", O_RDWR);</span> יש שלושה רגעים: (א) העטיפה של <span dir="ltr">glibc</span> שמה את מספר הקריאה ב-<span dir="ltr">%rax</span>; (ב) ה-<span dir="ltr">VFS</span> מעביר את הבקשה למנהל ההתקן של <span dir="ltr">EXT4</span>; (ג) התוכנית בודקת אם <span dir="ltr">fd</span> שווה ל-<span dir="ltr">-1</span>. איזה מהם רץ ב-<span dir="ltr">Ring 0</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. בשקף היא בפס העליון, USER MODE (RING 3 — UNPRIVILEGED), יחד עם התוכנית של איציק.">מצב משתמש, <span dir="ltr">Ring 3</span></button></li>
-        <li><button data-feedback="לא. ב-Ring 0 נמצאים ה-VFS, מנהל ההתקן של EXT4, שכבת הבלוקים וה-NVMe. glibc היא ספרייה שרצה בתוך התוכנית, עוד לפני המעבר.">מצב גרעין, <span dir="ltr">Ring 0</span></button></li>
-        <li><button data-feedback="לא. העטיפה רצה לפני ההוראה SYSCALL ומפעילה אותה; היא כולה בצד של מצב המשתמש.">חצי ב-<span dir="ltr">Ring 3</span> וחצי ב-<span dir="ltr">Ring 0</span></button></li>
+        <li><button data-feedback="העטיפה של glibc רצה בתוך התוכנית, בפס של מצב המשתמש. היא מכינה את %rax ורק אז מבצעת SYSCALL, שהיא המעבר ל-Ring 0.">‏(א), כי מי שמכין את קריאת המערכת כבר חלק מה-<span dir="ltr">kernel</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. רק אחרי SYSCALL המעבד ב-Ring 0, ושם ה-VFS מעביר את הבקשה הלאה. העטיפה של glibc לפני כן, והבדיקה של התוכנית אחרי החזרה, רצות שתיהן ב-Ring 3.">רק (ב)</button></li>
+        <li><button data-feedback="אחרי שהקריאה חוזרת עם fd או -1, המעבד חזר ל-Ring 3, והבדיקה היא קוד רגיל של התוכנית.">‏(ב) ו-(ג), כי התוצאה מגיעה מה-<span dir="ltr">kernel</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה עושה ההוראה <span dir="ltr">SYSCALL</span> במסלול של <span dir="ltr">open()</span>?</p>
+      <p class="quiz-q">איציק כותב בדיקה אחרי <span dir="ltr">open</span>: <span dir="ltr">if (fd == 0) { /* נכשל */ }</span>. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. הקריאה מה-SSD נעשית בסוף השרשרת, אחרי ה-VFS, מנהל ההתקן ושכבת הבלוקים.">קוראת את הקובץ ישירות מה-SSD</button></li>
-        <li><button data-correct="true" data-feedback="נכון. זו הוראת x86_64 שעוברת מ-Ring 3 ל-Ring 0, כשב-%rax כבר נמצא מספר הקריאה (__NR_openat).">מעבירה את המעבד מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span>, עם מספר הקריאה ב-<span dir="ltr">%rax</span></button></li>
-        <li><button data-feedback="לא. ה-fd נקבע בתוך ה-kernel וחוזר בסוף; SYSCALL רק פותחת את הדלת ל-kernel.">מחזירה לתוכנית את ה-<span dir="ltr">fd</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהצלחה open מחזירה מספר אי-שלילי, ו-0 הוא מספר חוקי. כישלון מסומן במספר ‎-1, והסיבה ב-errno. הבדיקה הנכונה היא fd == -1 (או fd &lt; 0).">0 הוא <span dir="ltr">fd</span> חוקי של הצלחה; כישלון מסומן ב-<span dir="ltr">-1</span>, ולכן כישלון אמיתי לא ייתפס</button></li>
+        <li><button data-feedback="אין בעיה בהשוואה למספר: open מחזירה int. הבעיה היא באיזה מספר בוחרים לבדוק.">צריך לבדוק <span dir="ltr">fd == NULL</span>, כי <span dir="ltr">open</span> מחזירה מצביע</button></li>
+        <li><button data-feedback="errno לא מחליף את ערך ההחזרה: בודקים קודם אם חזר -1, ורק אז קוראים את errno כדי לדעת למה.">אין צורך לבדוק את <span dir="ltr">fd</span> בכלל; מספיק לבדוק את <span dir="ltr">errno</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הסדר הנכון של השכבות בתוך ה-<span dir="ltr">kernel</span> לפי השקף?</p>
+      <p class="quiz-q">סטודנט מציע: "שה-<span dir="ltr">open</span> תחזיר לתוכנית את הכתובת של <span dir="ltr">struct file</span> בתוך ה-<span dir="ltr">kernel</span>, ואז התוכנית תקרא את הקובץ בעצמה, בלי עוד קריאות מערכת." מה הפגם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הפוך. הבקשה נכנסת קודם ל-VFS, ורק בסוף מגיעה לכונן."><span dir="ltr">NVMe → Block Layer → EXT4 Driver → VFS</span></button></li>
-        <li><button data-feedback="לא. ה-VFS הוא הראשון: הוא מחליט לאיזה מנהל התקן להעביר את הבקשה."><span dir="ltr">EXT4 Driver → VFS → Block Layer → NVMe</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. VFS → EXT4 Driver → Block Layer → NVMe, כמו בפס KERNEL MODE בשקף."><span dir="ltr">VFS → EXT4 Driver → Block Layer → NVMe</span></button></li>
+        <li><button data-feedback="גודל המספר לא הבעיה. הבעיה היא שהמידע נמצא בזיכרון של ה-kernel, והתוכנית לא יכולה לגעת בו.">כתובת גדולה מדי להיכנס ב-<span dir="ltr">int</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. המידע על הקובץ הפתוח נשאר בזיכרון של ה-kernel, שהתוכנית ב-Ring 3 לא יכולה לגעת בו, ורק ה-kernel מדבר עם החומרה. בגלל זה מחזירים fd, &quot;מספר תור&quot; שהתוכנית מציגה בכל בקשה.">התוכנית רצה ב-<span dir="ltr">Ring 3</span>: היא לא יכולה לגשת לזיכרון של ה-<span dir="ltr">kernel</span> או לדבר עם הדיסק, ולכן היא מקבלת רק מספר שמציגים בכל בקשה</button></li>
+        <li><button data-feedback="ה-VFS עדיין יעבוד; הבעיה היא לפני כן: התוכנית לא יכולה לקרוא את הזיכרון של ה-kernel ולא לפנות ל-SSD בעצמה.">ההצעה טובה, רק שה-<span dir="ltr">VFS</span> לא יידע איזה מנהל התקן להפעיל</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איציק מריץ <span dir="ltr">fd = open("data.txt", O_RDWR);</span> והקריאה נכשלת. מה יש ב-<span dir="ltr">fd</span>?</p>
+      <p class="quiz-q">במעקב אחרי תוכנית שכתוב בה <span dir="ltr">open()</span>, רואים שה-<span dir="ltr">kernel</span> קיבל את <span dir="ltr">__NR_openat</span>. סטודנט מסיק שיש באג ב-<span dir="ltr">glibc</span>. מה נכון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0 הוא fd חוקי (בדרך כלל stdin), ולכן הוא לא יכול לסמן כישלון.">0</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף: Returns int fd (or -1 + errno). הסיבה לכישלון נמצאת ב-errno."><span dir="ltr">-1</span>, והסיבה ב-<span dir="ltr">errno</span></button></li>
-        <li><button data-feedback="לא. open מחזירה מספר שלם, לא מצביע. בהצלחה זה fd אי-שלילי, ובכישלון -1."><span dir="ltr">NULL</span></button></li>
+        <li><button data-feedback="זה לא באג: התוכנית קוראת לפונקציה של glibc, והעטיפה היא שבוחרת איזו קריאת מערכת לבצע.">הוא צודק: <span dir="ltr">open()</span> חייבת להגיע ל-<span dir="ltr">kernel</span> בתור קריאת המערכת <span dir="ltr">open</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. התוכנית לא קוראת ל-kernel ישירות אלא לפונקציה של glibc. העטיפה שמה ב-%rax את המספר של קריאת המערכת שהיא בחרה, וה-kernel מזהה את השירות לפי המספר הזה.">אין באג: התוכנית קוראת לעטיפה של <span dir="ltr">glibc</span>, והעטיפה בוחרת איזו קריאת מערכת לבצע ושמה את המספר שלה ב-<span dir="ltr">%rax</span></button></li>
+        <li><button data-feedback="ה-kernel לא משנה את המספר שהגיע. הוא מקבל ב-%rax את מה שהעטיפה שמה שם, ולפיו יודע איזה שירות התבקש.">ה-<span dir="ltr">kernel</span> המיר בעצמו את <span dir="ltr">open</span> ל-<span dir="ltr">openat</span> אחרי ה-<span dir="ltr">SYSCALL</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">התוכנית של איציק קוראת ל-<span dir="ltr">read()</span> על קובץ תחת <span dir="ltr">/proc</span>. למה היא לא צריכה קוד מיוחד בשביל זה?</p>
+      <p class="quiz-q">תוכנית קוראת ל-<span dir="ltr">read()</span> על קובץ תחת <span dir="ltr">/proc</span>. אילו שכבות בתוך ה-<span dir="ltr">kernel</span> משתתפות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. לפי השקף /proc נמצא בזיכרון (RAM), לא על ה-SSD.">כי <span dir="ltr">/proc</span> הוא חלק ממחיצת ה-<span dir="ltr">EXT4</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. זה בדיוק רעיון ה-VFS: אותן קריאות (open, read, write, lseek, close), וה-VFS מעביר את הבקשה למנהל ההתקן של procfs.">כי ה-<span dir="ltr">VFS</span> נותן ממשק אחד, ומעביר את הבקשה למנהל ההתקן של <span dir="ltr">procfs</span></button></li>
-        <li><button data-feedback="לא. glibc רק עוטפת את הקריאה ועוברת ל-kernel; את ההבדל בין מערכות הקבצים מסתיר ה-VFS בתוך ה-kernel.">כי <span dir="ltr">glibc</span> קוראת את <span dir="ltr">/proc</span> בעצמה בלי <span dir="ltr">kernel</span></button></li>
+        <li><button data-feedback="השרשרת עם EXT4, שכבת הבלוקים וה-NVMe שייכת לקבצים על ה-SSD. /proc לא נמצא על דיסק בכלל.">‏<span dir="ltr">VFS ← EXT4 ← Block Layer ← NVMe</span>, כמו לכל קובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-VFS מקבל את read() כמו תמיד, ומעביר אותה למנהל ההתקן של מערכת הקבצים המתאימה. /proc משורת על ידי procfs, שנמצא ב-RAM, ולכן אין צורך בשכבת הבלוקים או בכונן.">‏<span dir="ltr">VFS</span> ומנהל ההתקן של <span dir="ltr">procfs</span>, בלי שכבת הבלוקים ובלי ה-<span dir="ltr">NVMe</span></button></li>
+        <li><button data-feedback="גם לקובץ שבזיכרון התוכנית לא ניגשת לבד: היא עדיין מבקשת מה-kernel, וה-VFS הוא הכניסה לכל בקשה על קובץ.">אף אחת: <span dir="ltr">glibc</span> קוראת את <span dir="ltr">/proc</span> ישירות מהזיכרון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה מנהל התקן משרת את המחיצה <span dir="ltr">/boot/efi</span> אצל איציק?</p>
+      <p class="quiz-q">תוכנית מעתיקה קובץ מ-<span dir="ltr">/boot/efi</span> אל <span dir="ltr">/home/itzhak</span> בלולאה של <span dir="ltr">read()</span> ו-<span dir="ltr">write()</span>. מה נכון לגבי הקוד ומנהלי ההתקן?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="EXT4 משרת את תיקיית השורש / על ה-NVMe SSD.">EXT4</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בשקף: FAT32 Driver, /boot/efi Partition.">FAT32</button></li>
-        <li><button data-feedback="devtmpfs / pipefs משרתים התקנים, צינורות ושקעים.">devtmpfs / pipefs</button></li>
-        <li><button data-feedback="procfs / sysfs משרתים את /proc ו-/sys בזיכרון.">procfs / sysfs</button></li>
+        <li><button data-feedback="זה בדיוק מה שה-VFS חוסך: התוכנית לא צריכה לדעת באיזו מערכת קבצים יושב כל קובץ.">התוכנית צריכה קוד אחד לקריאה מ-<span dir="ltr">FAT32</span> וקוד אחר לכתיבה ל-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-VFS נותן ממשק אחד, read ו-write, ומאחוריו מימושים שונים. הקריאה מועברת למנהל ההתקן של FAT32 (/boot/efi), והכתיבה למנהל ההתקן של EXT4 (השורש).">אותן קריאות בשני הצדדים; ה-<span dir="ltr">VFS</span> מעביר את הקריאה למנהל ההתקן של <span dir="ltr">FAT32</span> ואת הכתיבה לזה של <span dir="ltr">EXT4</span></button></li>
+        <li><button data-feedback="/boot/efi היא מחיצת FAT32, ולכן היא משורתת על ידי מנהל ההתקן של FAT32, לא של EXT4.">הכל עובר דרך מנהל ההתקן של <span dir="ltr">EXT4</span>, כי שתי התיקיות על אותו <span dir="ltr">SSD</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">אילו שלושה אובייקטים אחידים מחזיק ה-<span dir="ltr">VFS</span> בזיכרון לפי השקף?</p>
+      <p class="quiz-q">נניח שמוסיפים ל-<span dir="ltr">kernel</span> מנהל התקן לסוג חדש של מערכת קבצים. מה צריך לשנות בתוכניות קיימות כדי שיקראו קבצים ממנה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. Uniform struct file, struct dentry, and struct inode objects in RAM."><span dir="ltr">struct file</span>, <span dir="ltr">struct dentry</span>, <span dir="ltr">struct inode</span></button></li>
-        <li><button data-feedback="לא. FILE הוא מבנה של ספריית ה-C במרחב המשתמש, לא אובייקט של ה-VFS."><span dir="ltr">FILE</span>, <span dir="ltr">struct inode</span>, <span dir="ltr">task_struct</span></button></li>
-        <li><button data-feedback="לא. superblock ו-bitmap לא מופיעים בשקף ה-VFS. השקף מונה file, dentry ו-inode."><span dir="ltr">superblock</span>, <span dir="ltr">bitmap</span>, <span dir="ltr">struct inode</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה הפולימורפיזם של ה-VFS: ממשק אחד (open, read, write, lseek, close) ומימושים רבים מתחתיו. מימוש חדש מצטרף מתחת לממשק, והתוכניות לא רואות את ההבדל.">כלום: הן ממשיכות לקרוא ל-<span dir="ltr">open</span> ו-<span dir="ltr">read</span>, וה-<span dir="ltr">VFS</span> יעביר את הבקשות למנהל ההתקן החדש</button></li>
+        <li><button data-feedback="קריאות המערכת לא תלויות במערכת הקבצים: חמש הקריאות זהות לכל הסוגים. ההבדל מוסתר בתוך ה-kernel.">צריך להוסיף להן קריאות מערכת חדשות, מיוחדות לסוג החדש</button></li>
+        <li><button data-feedback="glibc רק עוטפת את הקריאה ומבצעת SYSCALL. מי שמכיר את מערכות הקבצים הוא ה-VFS בתוך ה-kernel.">צריך לקמפל אותן מחדש מול <span dir="ltr">glibc</span> חדשה שמכירה את מערכת הקבצים</button></li>
       </ul>
     </div>
   </section>

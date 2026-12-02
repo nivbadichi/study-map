@@ -175,6 +175,10 @@
         <div class="reveal-step"><strong>הסבר שלנו, לא מהשקפים:</strong> האי-שוויון האמצעי נכון כי כל אחד מ-<span dir="ltr">|C*|</span> המחוברים הוא לכל היותר <span dir="ltr">H</span> של הקבוצה הגדולה ביותר. האחרון נכון כי כל קבוצה מוכלת ב-<span dir="ltr">X</span>, ולכן <span dir="ltr">max|S| ≤ n</span>, ו-<span dir="ltr">H(m) ≤ ln m + 1</span>.</div>
       </div>
     </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="05-greedy-set-cover"></div>
+      <figcaption>הריצו את החמדן צעד אחר צעד וראו את המחיר שכל נקודה משלמת. בסוף בחרו קבוצה ובדקו את אי-שוויון (2), או <span dir="ltr">C*</span> ובדקו את אי-שוויון (1) · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 28–33</figcaption>
+    </figure>
     <aside class="callout callout-key">
       <p>המבנה: <span dir="ltr">|C|</span> = סכום כל המחירים ≤ המחיר שמוקצה לקבוצות של <span dir="ltr">C*</span> ≤ <span dir="ltr">|C*|</span> פעמים <span dir="ltr">H</span> של הקבוצה הגדולה ביותר.</p>
     </aside>
@@ -227,66 +231,65 @@ u_0 = |S|</code></pre>
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה בוחר <span dir="ltr">Greedy-Set-Cover</span> בכל צעד?</p>
+      <p class="quiz-q"><span dir="ltr">X = {1, 2, 3, 4, 5, 6}</span>, והקבוצות <span dir="ltr">A = {1,2,3,4}</span>, <span dir="ltr">B = {1,2,5}</span>, <span dir="ltr">C = {3,4,6}</span>. מה מחזיר <span dir="ltr">Greedy-Set-Cover</span>, והאם זה אופטימלי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. גודל הקבוצה כולה לא מעניין את החמדן; מה שקובע הוא כמה איברים שעוד לא כוסו היא מכסה.">את הקבוצה הגדולה ביותר ב-F</button></li>
-        <li><button data-correct="true" data-feedback="נכון. שורה 4: Select an S ∈ F that maximizes |S ∩ U|, כש-U הם האיברים שעוד לא כוסו.">את הקבוצה שמכסה הכי הרבה איברים שעוד לא כוסו</button></li>
-        <li><button data-feedback="לא. החמדן לא יודע מה האופטימום; הוא מסתכל רק על האיברים שעוד לא כוסו.">קבוצה מתוך הכיסוי האופטימלי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צעד 1: A מכסה 4 איברים חדשים, ו-B ו-C רק 3, אז נבחרת A. נשארים 5 ו-6; B ו-C מכסות כל אחת איבר חדש אחד, אז צריך את שתיהן. 3 קבוצות, כשהאופטימום 2.">את שלוש הקבוצות, וזה לא אופטימלי: <span dir="ltr">{B, C}</span> מכסה הכול</button></li>
+        <li><button data-feedback="החמדן לא מחפש את הכיסוי הקטן ביותר. בצעד הראשון הוא בוחר את A, שמכסה 4 איברים חדשים, ואחריה הוא כבר לא יכול לסיים בשתי קבוצות.">את <span dir="ltr">{B, C}</span>, הכיסוי הקטן ביותר</button></li>
+        <li><button data-feedback="אחרי A נשארים 5 ו-6. 5 נמצא רק ב-B ו-6 רק ב-C, אז צריך את שתיהן.">את <span dir="ltr">A</span> ועוד אחת מ-<span dir="ltr">B</span> או <span dir="ltr">C</span>: שתי קבוצות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה של השקף, מה גודל הכיסוי שהחמדן מחזיר ומה גודל האופטימום?</p>
+      <p class="quiz-q">באותה ריצה (<span dir="ltr">A</span>, ואחריה <span dir="ltr">B</span> ו-<span dir="ltr">C</span>), מה המחיר <span dir="ltr">c<sub>x</sub></span> של האיבר 5?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. C = {S1, S4, S5, S3} בגודל 4, ו-C* = {S3, S4, S5} בגודל 3.">חמדן 4, אופטימום 3</button></li>
-        <li><button data-feedback="לא. בדוגמה החמדן לא מוצא את האופטימום: הוא בוחר 4 קבוצות.">שניהם 3</button></li>
-        <li><button data-feedback="לא. האופטימום בשקף הוא C* = {S3, S4, S5}, שלוש קבוצות.">חמדן 4, אופטימום 2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כש-B נבחרה, האיבר החדש היחיד שלה היה 5 (1 ו-2 כבר כוסו על ידי A), אז כל יחידת המחיר של B נופלת עליו: 1/1 = 1. סכום כל המחירים: 4·(1/4) + 1 + 1 = 3, בדיוק מספר הקבוצות.">1</button></li>
+        <li><button data-feedback="המכנה הוא מספר האיברים שהקבוצה כיסתה בפעם הראשונה, לא גודל הקבוצה. ב-B יש 3 איברים, אבל רק 5 חדש."><span dir="ltr">1/3</span></button></li>
+        <li><button data-feedback="1/4 הוא המחיר של כל אחד מארבעת האיברים ש-A כיסתה. 5 לא ב-A; הוא כוסה על ידי B, ושם הוא היחיד החדש."><span dir="ltr">1/4</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">החמדן בחר קבוצה שכיסתה 5 איברים חדשים. מה המחיר <span dir="ltr">c<sub>x</sub></span> של כל אחד מהם?</p>
+      <p class="quiz-q">סטודנט מחשב את <span dir="ltr">c<sub>x</sub></span> לכל האיברים בריצה של החמדן, ומקבל שהסכום הוא 4.5. מה אפשר לומר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. כל קבוצה עולה 1, והמחיר מתחלק בין האיברים החדשים, לא מוכפל.">5</button></li>
-        <li><button data-correct="true" data-feedback="נכון. c_x = 1 / (מספר האיברים החדשים) = 1/5.">1/5</button></li>
-        <li><button data-feedback="לא. מחיר 1 משלם איבר רק כשהוא האיבר החדש היחיד שהקבוצה כיסתה.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל קבוצה שנבחרת מחלקת בדיוק יחידה אחת בין האיברים החדשים שלה, ולכן Σ c_x = |C|. סכום שאינו שלם מראה שמשהו בחישוב שגוי.">יש טעות בחישוב: הסכום חייב להיות מספר הקבוצות שנבחרו, מספר שלם</button></li>
+        <li><button data-feedback="הריצה בוחרת מספר שלם של קבוצות, וסכום המחירים שווה לו בדיוק. 4.5 לא יכול לצאת.">שהחמדן בחר בממוצע 4.5 קבוצות</button></li>
+        <li><button data-feedback="סכום המחירים הוא עלות החמדן, |C|, לא חסם תחתון על האופטימום. וגם כך, הוא חייב להיות שלם.">שהאופטימום הוא לפחות 4.5</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הערך של <span dir="ltr">H(4)</span>?</p>
+      <p class="quiz-q">במופע יש <span dir="ltr">n = 100</span> איברים, בכל קבוצה לכל היותר 4 איברים, והאופטימום <span dir="ltr">|C*| = 6</span>. מה החסם <strong>החזק ביותר</strong> שהמשפט נותן על הכיסוי של החמדן?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה H(3) = 1 + 1/2 + 1/3. חסר המחובר 1/4.">בערך 1.83</button></li>
-        <li><button data-correct="true" data-feedback="נכון. H(4) = 1 + 1/2 + 1/3 + 1/4 = 25/12 ≈ 2.08.">בערך 2.08</button></li>
-        <li><button data-feedback="לא. ln 4 + 1 ≈ 2.39 הוא חסם עליון ל-H(4), לא הערך עצמו.">בערך 2.39</button></li>
-        <li><button data-feedback="לא. H(m) הוא סכום של 1/k, לא של k.">10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ρ = H(max|S|) = H(4) = 1 + 1/2 + 1/3 + 1/4 = 25/12, ולכן |C| ≤ 6·25/12 = 12.5. גודל הכיסוי שלם, אז לכל היותר 12.">לכל היותר 12</button></li>
+        <li><button data-feedback="6·(ln 100 + 1) ≈ 33.6 הוא חסם נכון, אבל חלש. המשפט נותן H של הקבוצה הגדולה ביותר, H(4), ו-ln n + 1 הוא רק חסם עליון עליו.">לכל היותר 33</button></li>
+        <li><button data-feedback="24 = 6·4 מבלבל בין H(4) לבין 4. H(4) הוא סכום של 1/k, בערך 2.08.">לכל היותר 24</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בכל הקבוצות של מופע מסוים יש לכל היותר 3 איברים, והאופטימום הוא <span dir="ltr">|C*| = 10</span>. מה המשפט מבטיח על הכיסוי של החמדן?</p>
+      <p class="quiz-q">מתי אי-שוויון (1), <span dir="ltr">∑<sub>S∈C*</sub> ∑<sub>x∈S</sub> c<sub>x</sub> ≥ ∑<sub>x∈X</sub> c<sub>x</sub></span>, מתקיים בשוויון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. החמדן לא תמיד אופטימלי; בדוגמה של השקף הוא מחזיר 4 מול 3.">שגודלו בדיוק 10</button></li>
-        <li><button data-correct="true" data-feedback="נכון. |C| ≤ |C*|·H(max|S|) = 10·H(3) = 10·(1 + 1/2 + 1/3) ≈ 18.3, כלומר לכל היותר 18 קבוצות.">שגודלו לכל היותר בערך 18.3, כלומר לכל היותר 18</button></li>
-        <li><button data-feedback="לא. יחס 2 לא מופיע במשפט; היחס הוא H(max|S|), וכאן H(3) ≈ 1.83.">שגודלו לכל היותר 20</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצד השמאלי סופר כל איבר פעם אחת לכל קבוצה של C* שמכילה אותו. אם הקבוצות זרות, כל איבר נספר בדיוק פעם אחת, והסכומים שווים.">כשהקבוצות של <span dir="ltr">C*</span> זרות זו לזו</button></li>
+        <li><button data-feedback="האי-שוויון לא משווה בין החמדן לאופטימום; הוא סופר מחירים. הוא תלוי רק בכמה פעמים כל איבר מופיע בקבוצות של C*.">כשהחמדן מוצא את האופטימום</button></li>
+        <li><button data-feedback="גודל הקבוצות לא משנה כאן. מה שיוצר את הפער הוא איבר שנמצא בשתי קבוצות של C* ונספר פעמיים.">כשכל הקבוצות באותו גודל</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזה מקום בהוכחת אי-שוויון (2) משתמשים בכך שהאלגוריתם חמדן?</p>
+      <p class="quiz-q">בהוכחת אי-שוויון (2) לוקחים קבוצה <span dir="ltr">S ∈ F</span> כלשהי, גם כזו שהחמדן אף פעם לא בחר. למה ההוכחה צריכה את זה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. ההגדרה u_0 = |S| היא רק נקודת התחלה ולא תלויה באלגוריתם.">בהגדרה <span dir="ltr">u<sub>0</sub> = |S|</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. בגלל הבחירה החמדנית S_i כיסתה לפחות כמה איברים חדשים ש-S הייתה מכסה, כלומר |S_i − (S_1 ∪ … ∪ S_{i−1})| ≥ u_{i−1}.">בכך שהמכנה <span dir="ltr">|S<sub>i</sub> − (S<sub>1</sub> ∪ … ∪ S<sub>i−1</sub>)|</span> הוא לפחות <span dir="ltr">u<sub>i−1</sub></span></button></li>
-        <li><button data-feedback="לא. הסכום הטלסקופי הוא חשבון טהור על H, ולא תלוי באלגוריתם.">בסכום הטלסקופי <span dir="ltr">∑(H(u<sub>i−1</sub>) − H(u<sub>i</sub>))</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשלב 4 סוכמים את (2) על כל S ∈ C*. הקבוצות של הכיסוי האופטימלי הן לא בהכרח אלה שהחמדן בחר, ולכן (2) צריך לעבוד לכל קבוצה.">כי את (2) סוכמים על הקבוצות של <span dir="ltr">C*</span>, והחמדן לא בהכרח בחר אותן</button></li>
+        <li><button data-feedback="החמדן לא 'זורק' קבוצות. הסיבה: את (2) סוכמים על הקבוצות של C*, שהחמדן לא בהכרח בחר.">כי צריך לחסום גם את הקבוצות שהחמדן זרק</button></li>
+        <li><button data-feedback="אז לא היה אפשר לחבר את (1) ו-(2): ב-(1) מופיעות הקבוצות של C*, ואין סיבה שהחמדן בחר אותן.">זה לא נחוץ; מספיק להוכיח את (2) לקבוצות שהחמדן בחר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בענן של חלק מהשקפים כתוב <span dir="ltr">H(m) = ln m + 1</span>. מה נכון?</p>
+      <p class="quiz-q">משנים את שורה 4: בוחרים <strong>כל</strong> קבוצה שמכסה לפחות איבר חדש אחד, לא בהכרח את הטובה ביותר. איזה צעד בהוכחה נשבר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. כבר ב-m = 2: H(2) = 1.5, אבל ln 2 + 1 ≈ 1.69.">השוויון נכון לכל <span dir="ltr">m</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. הקשר הנכון הוא H(m) ≤ ln m + 1, כמו בשקפים 31 ו-33. למשל H(2) = 1.5 < 1.69.">הקשר הנכון הוא <span dir="ltr">H(m) ≤ ln m + 1</span></button></li>
-        <li><button data-feedback="לא. H(m) לא גדול מ-ln m + 1; למשל H(2) = 1.5 קטן מ-1.69.">הקשר הנכון הוא <span dir="ltr">H(m) ≥ ln m + 1</span></button></li>
+        <li><button data-feedback="הלולאה עדיין רצה עד ש-U ריקה, ולכן מתקבל כיסוי. מה שנשבר הוא החסם על הגודל.">התוצאה כבר לא כיסוי</button></li>
+        <li><button data-feedback="השוויון עדיין נכון: כל קבוצה שנבחרת מחלקת יחידה אחת בין האיברים החדשים שלה, בלי קשר לאיך נבחרה.">השוויון <span dir="ltr">|C| = ∑ c<sub>x</sub></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. רק הבחירה החמדנית מבטיחה ש-S_i כיסתה לפחות כמה איברים חדשים ש-S הייתה מכסה. בלי זה המכנה יכול להיות קטן, המחירים גדולים, ו-(2) כבר לא מובטח.">האי-שוויון <span dir="ltr">|S<sub>i</sub> − (S<sub>1</sub> ∪ … ∪ S<sub>i−1</sub>)| ≥ u<sub>i−1</sub></span></button></li>
       </ul>
     </div>
   </section>
@@ -295,5 +298,6 @@ u_0 = |S|</code></pre>
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/05-greedy-set-cover.js" defer></script>
 </body>
 </html>

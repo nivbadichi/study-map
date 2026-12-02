@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תקיפות על TCP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="38-tcp-attacks">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שכבה שבה יש "חיבור"</h2>
+    <p>
+      עד עכשיו בהרצאה התוקף שיחק עם חבילות בודדות: זייף כתובת, הציף, הרעיל טבלה. בשכבת
+      <span class="term" data-term="tcp">TCP</span> יש משהו חדש: <strong>חיבור</strong>. לפני שמעבירים נתונים, הלקוח והשרת לוחצים ידיים,
+      ומאותו רגע כל צד זוכר את השיחה. החיבור הזה הוא גם הגנה וגם נקודת תורפה.
+    </p>
+    <p>בפרק נראה שלוש התקפות שכל אחת מנצלת חלק אחר של TCP:</p>
+    <table>
+      <thead><tr><th>התקפה</th><th>מה התוקף רוצה</th><th>על מה היא נשענת</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="port-scan">סריקת פורטים</span> (<span dir="ltr">TCP Scanning</span>)</td><td>לדעת אילו שירותים פתוחים בשרת</td><td>השרת עונה אחרת לפורט פתוח ולפורט סגור</td></tr>
+        <tr><td><span class="term" data-term="syn-flood">הצפת SYN</span> (<span dir="ltr">SYN Flooding</span>)</td><td>להפיל את השרת (מניעת שירות)</td><td>השרת שומר זיכרון לכל חיבור שנפתח ולא הושלם</td></tr>
+        <tr><td><span class="term" data-term="tcp-hijacking">חטיפת TCP</span> (<span dir="ltr">TCP Hijacking</span>)</td><td>להכניס חבילות לתוך חיבור של מישהו אחר</td><td>ניחוש או ידיעה של מספרי הרצף</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>ב-TCP כל חיבור נפתח בלחיצת יד ומלווה במספרי רצף. שלוש ההתקפות בפרק מנצלות את לחיצת היד ואת מספרי הרצף האלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 46, 50, 52–53</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. תזכורת: TCP מול UDP</h2>
+    <p>
+      שקף התזכורת (מתוך שקפים של <span dir="ltr">IAIK, TU Graz</span>) מתחיל ב<span class="term" data-term="port">פורטים</span>:
+      שכבת התעבורה נותנת שירות לשכבות שמעליה דרך מספרי פורט. הדוגמאות בשקף:
+      פורט <span dir="ltr">80</span> ל-<span dir="ltr">HTTP</span>, פורט <span dir="ltr">443</span> ל-<span dir="ltr">HTTPS / TLS</span>, פורט <span dir="ltr">21</span> ל-<span dir="ltr">FTP</span>.
+    </p>
+    <p>
+      שיחה (<span dir="ltr">Session</span>) בין לקוח לשרת מתקיימת דרך זוג שקעים (<span dir="ltr">socket pair</span>). כאן מתחיל ההבדל בין שני הפרוטוקולים:
+    </p>
+    <table>
+      <thead><tr><th></th><th>TCP</th><th><span class="term" data-term="udp">UDP</span></th></tr></thead>
+      <tbody>
+        <tr><td>איך נוצרת השיחה</td><td>נוצרת אחרי שמשלימים לחיצת יד (<span dir="ltr">handshake</span>)</td><td>מזוהה בשכבה גבוהה יותר, למשל בעזרת עוגיות שיחה (<span dir="ltr">session cookies</span>)</td></tr>
+        <tr><td>חיבור</td><td>מבוסס חיבור (<span dir="ltr">Connection-oriented</span>)</td><td>ללא חיבור (<span dir="ltr">Connection-less</span>)</td></tr>
+        <tr><td>אמינות</td><td>אמין: גילוי שגיאות, בקרת זרימה ובקרת עומס</td><td>לא אמין: השולח לא יודע אם החבילה הגיעה</td></tr>
+        <tr><td>בקרת עומס</td><td>יש</td><td>אין (<span dir="ltr">No congestion control</span>)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף, ליד שורת UDP שמדברת על עוגיות שיחה, מודבקת מדבקה צהובה "<span dir="ltr">HTTP!</span>". נראה שהכוונה היא שהשיחה לא מזוהה ב-UDP עצמו אלא בשכבת היישום, למשל בעוגיות של HTTP. UDP לא מנהל עוגיות בעצמו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>TCP בונה חיבור אמין אחרי לחיצת יד. UDP שולח חבילות בלי חיבור ובלי לדעת אם הגיעו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. לחיצת היד המשולשת</h2>
+    <p>
+      לפני שמעבירים נתונים ב-TCP, הלקוח <span dir="ltr">C</span> והשרת <span dir="ltr">S</span> מחליפים שלוש הודעות:
+      <span class="term" data-term="three-way-handshake">לחיצת יד משולשת</span> (<span dir="ltr">3 way handshake</span>). כך היא מופיעה בשקף:
+    </p>
+<pre><code>C: SRC=C, DST=S, SYN(SNc)
+S: SRC=S, DST=C, SYN(SNs), ACK(SNc)
+C: SRC=C, DST=S, ACK(SNs)
+C: SRC=C, DST=S, data(SNc), ACK(SNs)</code></pre>
+    <p>שורה אחרי שורה:</p>
+    <ol>
+      <li><strong><span dir="ltr">SYN</span>:</strong> הלקוח מבקש לפתוח חיבור ושולח את <span class="term" data-term="sequence-number">מספר הרצף</span> שלו, <span dir="ltr">SNc</span>.</li>
+      <li><strong><span dir="ltr">SYN + ACK</span>:</strong> השרת עונה עם מספר רצף משלו, <span dir="ltr">SNs</span>, ומאשר (<span dir="ltr">ACK</span>) את המספר של הלקוח.</li>
+      <li><strong><span dir="ltr">ACK</span>:</strong> הלקוח מאשר את <span dir="ltr">SNs</span>. החיבור פתוח.</li>
+      <li><strong>נתונים:</strong> מכאן כל חבילה של הלקוח נושאת את מספר הרצף שלו ומאשרת את של השרת.</li>
+    </ol>
+    <p>
+      הנקודה החשובה לאבטחה: בשורה 3 הלקוח מחזיר את <span dir="ltr">SNs</span>. כדי לעשות את זה הוא חייב <strong>לראות</strong> את התשובה של השרת.
+      מספר הרצף של השרת הוא מעין "הוכחה" שהלקוח באמת קיבל את מה שהשרת שלח לכתובת שלו.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף מפשט: הוא כותב <span dir="ltr">ACK(SNc)</span> ו-<span dir="ltr">ACK(SNs)</span>. ב-TCP עצמו מאשרים את המספר הבא, כלומר <span dir="ltr">SNc+1</span> ו-<span dir="ltr">SNs+1</span>. להבנת ההתקפות בפרק זה לא משנה: מה שחשוב הוא שצריך לדעת את המספר של הצד השני.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול מועד א 2024 נשאלה שאלה על התחברות לשרת: אילו חבילות יוצאות ונכנסות ובאיזה סדר (DHCP, ARP, DNS, לחיצת היד של TCP, HTTP), ואיך אפשר לתקוף כל פרוטוקול. החלק של TCP הוא לחיצת היד שבבלוק הזה, וההתקפה שמתאימה לו היא חטיפת TCP (בלוק 7).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>לחיצת היד: <span dir="ltr">SYN</span> ← <span dir="ltr">SYN/ACK</span> ← <span dir="ltr">ACK</span>. כל צד שולח מספר רצף, והצד השני חייב להחזיר אותו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ומה אם התוקף מזייף את הלקוח?</h2>
+    <p>
+      זוכרים את <span class="term" data-term="ip-spoofing">זיוף IP</span>? ההרצאה הציגה אותו בכותרת "<span dir="ltr">you're not getting the response</span>":
+      מי ששולח בשם כתובת אחרת לא מקבל את התשובה, כי היא נשלחת לכתובת המזויפת.
+      השקף הבא מראה מה זה אומר ב-TCP. תוקף <span dir="ltr">A</span> מנסה לפתוח חיבור לשרת בשם הלקוח <span dir="ltr">C</span>:
+    </p>
+<pre><code>A: SRC=C, DST=S, SYN(SNc)
+   S: SRC=S, DST=C, SYN(SNs), ACK(SNc)
+   A: SRC=C, DST=S, ACK(SNs)    -- but how to guess SNs?</code></pre>
+    <ol>
+      <li>התוקף שולח <span dir="ltr">SYN</span> עם כתובת המקור של <span dir="ltr">C</span>.</li>
+      <li>השרת עונה, אבל ל-<span dir="ltr">C</span> (<span dir="ltr">DST=C</span>), לא לתוקף. את <span dir="ltr">SNs</span> התוקף לא רואה.</li>
+      <li>כדי להשלים את לחיצת היד התוקף צריך לשלוח <span dir="ltr">ACK(SNs)</span>. והשאלה של השקף: איך ינחש את <span dir="ltr">SNs</span>?</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>מספר הרצף של השרת הוא מה שעוצר תוקף שמזייף כתובת IP: הוא לא רואה את התשובה, ולכן לא יודע איזה מספר להחזיר.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף התוקף נקרא פשוט <span dir="ltr">A</span> ולא מוצג בשם. בשאר השקפים של הפרק התוקפת נקראת <span dir="ltr">Malory</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 22, 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. סריקת פורטים: אילו דלתות פתוחות?</h2>
+    <p>
+      לפני שתוקפים שרת, רוצים לדעת אילו שירותים רצים עליו. <strong>סריקת פורטים</strong> (<span dir="ltr">Portscan</span>) היא בדיקה אילו פורטים פתוחים במחשב מסוים.
+      השקף מציג שתי שיטות, ושתיהן נשענות על כך שהשרת מגיב אחרת לפורט פתוח ולפורט סגור.
+    </p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מה התוקף שולח</th><th>פורט פתוח</th><th>פורט סגור</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="syn-scan">סריקת SYN</span> (<span dir="ltr">TCP SYN Scan</span>, "<span dir="ltr">Half-open</span>")</td><td><span dir="ltr">SYN</span></td><td>השרת עונה <span dir="ltr">SYN/ACK</span></td><td>השרת עונה <span dir="ltr">RST</span></td></tr>
+        <tr><td><span class="term" data-term="fin-scan">סריקת FIN</span> (<span dir="ltr">TCP FIN Scan</span>)</td><td><span dir="ltr">FIN</span></td><td>השרת מתעלם</td><td>השרת עונה <span dir="ltr">RST</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה סריקת SYN נקראת "חצי פתוחה"? כי התוקף מתחיל לחיצת יד ולא מסיים אותה: אחרי שהשרת עונה <span dir="ltr">SYN/ACK</span>,
+      התוקף שולח <span dir="ltr">RST</span> במקום <span dir="ltr">ACK</span>. הוא כבר למד מה שרצה (הפורט פתוח), ואין לו צורך בחיבור.
+    </p>
+    <h3>הכלי Nmap</h3>
+    <p>השקף הבא מציג את <span dir="ltr">Nmap</span>, "הכלי המוביל לסריקת פורטים". היכולות שהשקף מונה:</p>
+    <ul>
+      <li>סריקות כתובות ופורטים, ב-<span dir="ltr">UDP</span> וב-<span dir="ltr">TCP</span> (סריקות <span dir="ltr">SYN</span> ו-<span dir="ltr">FIN</span>).</li>
+      <li><span class="term" data-term="os-fingerprinting">זיהוי מערכת ההפעלה</span> (<span dir="ltr">OS Fingerprinting</span>): מגלים איזו מערכת הפעלה רצה לפי התגובה לחבילות לא שגרתיות:
+        <ul>
+          <li>שימוש בדגלים שמורים בכותרת TCP (<span dir="ltr">reserved flags</span>);</li>
+          <li>צירופי דגלים מוזרים;</li>
+          <li>האופן שבו נבחרים מספרי הרצף ההתחלתיים (<span dir="ltr">initial SEQ numbers</span>);</li>
+          <li>ניתוח תשובות <span dir="ltr">ICMP</span>.</li>
+        </ul>
+      </li>
+    </ul>
+    <p>
+      למה זה עובד? כי, כלשון השקף, כל מימוש של <span dir="ltr">TCP/IP</span> שונה באופן שבו הוא מטפל במקרי קצה.
+      צילום המסך בשקף מראה סריקה של מחשב אחד ברשת מקומית שהסתיימה ב-<span dir="ltr">1.43</span> שניות.
+    </p>
+    <aside class="callout callout-key">
+      <p>סריקת SYN: <span dir="ltr">SYN/ACK</span> = פתוח, <span dir="ltr">RST</span> = סגור, והתוקף לא משלים את לחיצת היד. סריקת FIN: שתיקה = פתוח, <span dir="ltr">RST</span> = סגור.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 50–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הצפת SYN: לפתוח ולא לסגור</h2>
+    <p>
+      השקף מציג את הצפת SYN כ"מתקפת <span class="term" data-term="dos">מניעת שירות</span> נפוצה מאוד" (<span dir="ltr">Very common DoS attack!</span>). הרעיון בשלושה צעדים:
+    </p>
+    <ol>
+      <li>התוקף מתחיל לחיצת יד עם <span dir="ltr">SYN</span>.</li>
+      <li>הקורבן עונה <span dir="ltr">SYN-ACK</span>, ו<strong>מקצה מבני נתונים</strong> לחיבור החדש (<span dir="ltr">reassembly buffer</span> ועוד).</li>
+      <li>התוקף שותק. הוא לא שולח את ה-<span dir="ltr">ACK</span> האחרון.</li>
+    </ol>
+    <p>
+      <strong>הבעיה</strong> (כלשון השקף): מחשב יכול להחזיק רק מספר מוגבל של חיבורי TCP במצב
+      <span class="term" data-term="half-open-connection">חצי פתוח</span> (<span dir="ltr">half-open</span>), כדי להגביל את צריכת הזיכרון.
+      אחרי שמגיעים לגבול, הוא לא מקבל חיבורים חדשים. כלומר, משתמש אמיתי שינסה להתחבר יידחה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/38-tcp-attacks/syn-flooding.png" alt="שקף Attack: SYN Flooding: הרעיון בשלושה צעדים, הבעיה שמחשב מחזיק רק מספר מוגבל של חיבורים חצי פתוחים, והפתרון Drop half-open connections (FIFO), SYN cookies; בתרשים התוקף שולח הרבה SYN לשרת, השרת מחזיר SYN-ACK ומחכה, ומשתמשת אמיתית ששולחת SYN נדחית" loading="lazy">
+      <figcaption>הצפת SYN: השרת מחכה לחיבורים שלא יושלמו, ומשתמשת אמיתית נדחית · <span dir="ltr">n1-network.pdf</span>, עמ׳ 52</figcaption>
+    </figure>
+    <p>
+      בתרשים שבשקף רואים את זה: התוקף שולח הרבה <span dir="ltr">SYN</span>, השרת עונה לכולם ומחכה (שעון וסימן שאלה),
+      ומשתמשת שמגיעה אחר כך ושולחת <span dir="ltr">SYN</span> נתקלת בשרת שמסרב (סימן אדום), ונשארת עם סימן שאלה.
+    </p>
+    <p><strong>הפתרון</strong> לפי השקף, עם ההסתייגות "לא תמיד" (<span dir="ltr">not always</span>):</p>
+    <ul>
+      <li>לזרוק חיבורים חצי פתוחים לפי סדר הגעה (<span dir="ltr">FIFO</span>): הישן ביותר יוצא ראשון.</li>
+      <li><span class="term" data-term="syn-cookies">עוגיות SYN</span> (<span dir="ltr">SYN cookies</span>).</li>
+    </ul>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="38-syn-flood"></div>
+      <figcaption>מלאו את הזיכרון בחיבורים חצי פתוחים של התוקף ונסו לחבר משתמשת אמיתית; אחר כך הדליקו את הזריקה לפי סדר הגעה ונסו שוב. מספר המקומות בציור הוא לדוגמה בלבד · <span dir="ltr">n1-network.pdf</span>, עמ׳ 52</figcaption>
+    </figure>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה עוגיות SYN? (לא נדרש למבחן)</summary>
+      <p>השקף רק מזכיר את השם. הרעיון הכללי: במקום לשמור זיכרון לכל <span dir="ltr">SYN</span> שמגיע, השרת מקודד את המידע שהוא צריך בתוך מספר הרצף שהוא שולח בתשובה. רק כשמגיע <span dir="ltr">ACK</span> אמיתי עם המספר הנכון, השרת משחזר ממנו את פרטי החיבור. כך הצפה של <span dir="ltr">SYN</span> לא ממלאת לו את הזיכרון.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>הצפת SYN מנצלת את הזיכרון שהשרת שומר לכל חיבור חצי פתוח: הרבה <span dir="ltr">SYN</span> בלי <span dir="ltr">ACK</span> ממלאים את המכסה, ומשתמשים אמיתיים נדחים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. חטיפת TCP: מי יודע את מספרי הרצף?</h2>
+    <p>
+      השקף הראשון של הנושא אומר: <span dir="ltr">TCP OFFERS SOME PROTECTION AGAINST IP SPOOFING</span>, כלומר TCP נותן הגנה מסוימת מפני זיוף IP.
+      ראינו למה בבלוק 4: מי שמזייף כתובת לא רואה את התשובות, ולכן לא יודע את מספרי הרצף.
+      אבל "מסוימת" היא מילה חשובה. ההגנה תלויה <strong>במקום</strong> שבו התוקף יושב. ההרצאה מבחינה בין שני מקומות:
+    </p>
+    <h3>תוקף מחוץ לנתיב (<span dir="ltr">"OFF-PATH" POSITION</span>)</h3>
+    <p>
+      <span class="term" data-term="off-path-attacker">תוקף מחוץ לנתיב</span> לא יושב על הדרך בין הלקוח לשרת. לפי השקף, הוא יודע:
+    </p>
+    <table>
+      <thead><tr><th>פרט על החיבור</th><th>התוקף מחוץ לנתיב יודע?</th></tr></thead>
+      <tbody>
+        <tr><td>כתובות ה-IP (<span dir="ltr">IP ADDRESSES</span>)</td><td>כן</td></tr>
+        <tr><td>פורט ה-TCP של השרת (<span dir="ltr">SERVER TCP PORT</span>)</td><td>כן</td></tr>
+        <tr><td>פורט ה-TCP של הלקוח (<span dir="ltr">CLIENT TCP PORT</span>)</td><td>כן</td></tr>
+        <tr><td>מספרי הרצף (<span dir="ltr">SEQUENCE NUMBERS</span>)</td><td><strong>לא</strong></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/38-tcp-attacks/off-path.png" alt="שקף OFF-PATH POSITION: התוקפת MALORY יושבת מעל הקו שמחבר מחשב נייד, שני נתבים ושרת, ולא עליו; ברשימה מימין סימני וי ליד IP ADDRESSES, SERVER TCP PORT ו-CLIENT TCP PORT, ואיקס אדום ליד SEQUENCE NUMBERS" loading="lazy">
+      <figcaption>תוקף מחוץ לנתיב: יודע כתובות ופורטים, לא יודע מספרי רצף · <span dir="ltr">n1-network.pdf</span>, עמ׳ 54</figcaption>
+    </figure>
+    <h3>אדם בתווך (<span dir="ltr">MitM ADVERSARY</span>)</h3>
+    <p>
+      בשקף הבא <span dir="ltr">Malory</span> כבר יושבת <strong>על</strong> הקו, בין שני הנתבים, באמצע הדרך בין הלקוח לשרת:
+      <span class="term" data-term="mitm">אדם בתווך</span> (<span dir="ltr">Man in the Middle</span>). כל חבילה עוברת דרכה, כולל מספרי הרצף.
+    </p>
+    <h3>השורה התחתונה</h3>
+    <p>שקף הסיכום (<span dir="ltr">TCP INJECTION – SUMMARY</span>) מציג שני מגנים:</p>
+    <ul>
+      <li>מגן שלם: TCP מגן מפני <strong>זיוף IP</strong> ומפני <strong>תוקפים מחוץ לנתיב</strong> (<span dir="ltr">IP SPOOFING, OFF-PATH ATTACKERS</span>).</li>
+      <li>מגן סדוק: TCP <strong>לא</strong> מגן מפני <strong>יריב שבתווך</strong> (<span dir="ltr">MitM ADVERSARIES</span>).</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/38-tcp-attacks/injection-summary.png" alt="שקף TCP INJECTION – SUMMARY: משמאל מגן שלם וזוהר מעל המילים IP SPOOFING ו-OFF-PATH ATTACKERS, מימין מגן עם סדק אדום מעל המילים MitM ADVERSARIES, ובתחתית השאלה What happens if you can guess the SNs ??" loading="lazy">
+      <figcaption>סיכום הזרקה ל-TCP: הגנה מפני תוקף מחוץ לנתיב, לא מפני אדם בתווך · <span dir="ltr">n1-network.pdf</span>, עמ׳ 56</figcaption>
+    </figure>
+    <p>
+      בתחתית שקף הסיכום נשארת שאלה פתוחה: <span dir="ltr">What happens if you can guess the SNs ??</span> (מה קורה אם אפשר לנחש את מספרי הרצף?).
+      ההרצאה לא עונה עליה. נסו לענות בעצמכם לפני שאתם פותחים:
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הכיוון">כיוון לתשובה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>כיוון שלנו, לא מהשקפים.</strong> בטבלה של התוקף מחוץ לנתיב חסר פרט אחד בלבד: מספרי הרצף. כל ההגנה של TCP עומדת על הפרט הזה.</div>
+        <div class="reveal-step">אם אפשר לנחש אותם, התוקף מחוץ לנתיב יודע את כל ארבעת הפרטים, בדיוק כמו בניסיון של בלוק 4: הוא יכול להשלים לחיצת יד בשם לקוח אחר, או להכניס חבילות לחיבור קיים. ההגנה נעלמת.</div>
+        <div class="reveal-step">זו גם הסיבה שאופן הבחירה של מספרי הרצף ההתחלתיים מעניין, ו-<span dir="ltr">Nmap</span> אף משתמש בו כדי לזהות מערכות הפעלה (בלוק 5).</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>מקומו של התוקף ברשת חוזר בשאלות: במבחן התרגול מועד ב 2024 ובמבחן התרגול לדוגמה נשאל באילו עמדות התוקף יכול להיות ומה הוא יכול לעשות בכל אחת, וברשימת שאלות התרגול: "רשום כמה דרכים בהם התקפת MitM חמורה יותר מהתקפת off-path". ההבחנה בבלוק הזה, מי רואה את מספרי הרצף ומי לא, היא אחת התשובות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>TCP מגן מפני תוקף מחוץ לנתיב כי הוא לא יודע את מספרי הרצף. אדם בתווך רואה אותם, ולכן TCP לא מגן מפניו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 53–56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. תרגיל הבית של ההרצאה</h2>
+    <p>
+      סריקת TCP, הצפת SYN וחטיפת TCP מופיעות שלושתן ברשימת תרגיל הבית של ההרצאה (עמ׳ 66).
+      את המשימה המלאה תמצאו <a href="39-nation-state-cases.html">בסוף הפרק על המקרים האמיתיים</a>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 66</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת בוחר תמיד <span dir="ltr">SNs = 1000</span> בכל חיבור חדש. תוקף מחוץ לנתיב שולח <span dir="ltr">SYN</span> עם כתובת המקור של הלקוח <span dir="ltr">C</span>. מה זה משנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שהתשובה הולכת ל-C, אבל התוקף לא צריך לראות אותה: הוא כבר יודע ש-SNs הוא 1000.">כלום, כי תשובת השרת עדיין נשלחת ל-C ולא לתוקף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגנה של TCP מפני זיוף IP עומדת על כך שהתוקף לא יודע את SNs. כשאפשר לנחש אותו, ההגנה נעלמת, וזו בדיוק השאלה הפתוחה בשקף הסיכום.">התוקף יכול לשלוח <span dir="ltr">ACK(1000)</span> ולהשלים את לחיצת היד בשם C בלי לראות את התשובה</button></li>
+        <li><button data-feedback="השרת יכול לבדוק רק שהמספר שחזר נכון. הוא לא יודע אם הלקוח ראה אותו או ניחש אותו.">השרת יזהה שהלקוח לא ראה את התשובה ויסרב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף שולח <span dir="ltr">FIN</span> לפורט <span dir="ltr">443</span> ומקבל <span dir="ltr">RST</span>. אחר כך הוא שולח <span dir="ltr">SYN</span> לאותו פורט. איזו תשובה צפויה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="RST על FIN אומר שהפורט סגור, ופורט סגור עונה גם על SYN ב-RST. SYN/ACK היה מגיע מפורט פתוח.">SYN/ACK</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בסריקת FIN, RST פירושו פורט סגור. גם בסריקת SYN פורט סגור עונה RST, ולכן שתי השיטות אמורות להסכים.">RST</button></li>
+        <li><button data-feedback="שתיקה היא מה שפורט פתוח עושה כשמקבל FIN. על SYN, פורט סגור עונה RST.">שום תשובה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סורק פורטים "שוכח" לשלוח <span dir="ltr">RST</span> אחרי ה-<span dir="ltr">SYN/ACK</span>, ושולח <span dir="ltr">SYN</span> לאלפי פורטים של שרת אחד תוך שנייה. מה עלול לקרות לשרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכוונה של הסורק לא משנה לשרת. כל SYN שלא נסגר משאיר אצלו חיבור חצי פתוח.">כלום, כי הסורק רק אוסף מידע</button></li>
+        <li><button data-feedback="השרת לא סוגר פורטים בגלל סריקה. מה שמתמלא הוא המקום לחיבורים חצי פתוחים.">השרת יסגור את כל הפורטים שנסרקו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בסריקה רגילה ה-RST משחרר את המקום. בלי RST, כל SYN משאיר חיבור חצי פתוח שתופס זיכרון, בדיוק כמו בהצפה.">הסריקה תפעל כמו הצפת SYN: החיבורים החצי פתוחים ימלאו את המכסה, ומשתמשים אמיתיים עלולים להידחות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת מחזיק לכל היותר 300 חיבורים חצי פתוחים, וכל חיבור כזה נזרק אחרי 60 שניות אם לא הגיע <span dir="ltr">ACK</span>. כמה <span dir="ltr">SYN</span> בשנייה צריך התוקף לשלוח כדי שהמכסה תישאר מלאה כל הזמן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="300 SYN ממלאים את המכסה פעם אחת. כל חיבור נשאר בה 60 שניות, אז בכל שנייה צריך להחליף רק את אלה שנזרקו.">300 בשנייה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בכל רגע צריכים להיות 300 חיבורים חצי פתוחים, וכל אחד מחזיק 60 שניות. 300 ÷ 60 = 5 חיבורים חדשים בשנייה מחליפים את אלה שנזרקים. הצפת SYN לא צריכה הרבה תעבורה; היא צריכה מכסה מלאה.">5 בשנייה</button></li>
+        <li><button data-feedback="זה 300 × 60: הכפלה במקום חלוקה. כל חיבור תופס מקום 60 שניות, ולכן צריך פחות חיבורים בשנייה, לא יותר.">18,000 בשנייה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת מתגונן מהצפת SYN: כשהמכסה מלאה הוא זורק את החיבור החצי פתוח הישן ביותר (<span dir="ltr">FIFO</span>). משתמשת עם חיבור איטי שולחת <span dir="ltr">SYN</span>, וה-<span dir="ltr">ACK</span> שלה מגיע אחרי זמן רב. למה ההגנה עלולה לא לעזור לה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לכן השקף מסייג: not always. FIFO מפנה מקום לחדשים, אבל משתמשת שמשלימה לאט עלולה להיזרק לפני שהספיקה.">אם התוקף שולח SYN מהר, החיבור שלה הופך לישן ביותר ונזרק לפני שה-ACK שלה מגיע</button></li>
+        <li><button data-feedback="FIFO זורק את הישן ביותר, לא את החדש. ודווקא זה פוגע בה: החיבור שלה מתיישן בזמן שהיא מחכה.">כי FIFO זורק דווקא את החיבורים החדשים</button></li>
+        <li><button data-feedback="אין קשר ל-NAT. מה שקובע הוא כמה זמן החיבור שלה מחכה במכסה, לעומת הקצב שבו התוקף שולח SYN.">כי FIFO מפריע רק למשתמשים שמאחורי NAT</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה למי שמזייף כתובת IP קל יותר לשלוח לשירות שרץ על <span dir="ltr">UDP</span> חבילה שתתקבל, מאשר לפתוח שיחת TCP בשם מישהו אחר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אף אחד מהם לא מצפין. ההבדל הוא בלחיצת היד.">כי UDP מצפין פחות מ-TCP</button></li>
+        <li><button data-feedback="הפוך: UDP לא אמין ולא מוודא כלום. דווקא זה מה שהופך אותו לקל יותר לזיוף.">כי UDP מוודא שהחבילה הגיעה, ולכן אין צורך בתשובה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-TCP הלקוח חייב להחזיר את SNs, וזה מה שעוצר מזייף שלא רואה את התשובה. UDP הוא ללא חיבור: חבילה בודדת מתקבלת בלי שום הוכחה כזו.">כי ב-UDP אין לחיצת יד, ולכן אין מספר רצף שצריך להחזיר כדי להוכיח שראו את התשובה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איב מחוברת לרכזת ברשת המקומית של הלקוח, במצב מתירני, ורואה את כל החבילות של חיבור TCP שלו. היא לא יושבת על הנתיב ולא יכולה לעצור חבילות. האם TCP מגן מפני חבילות שהיא תזריק לחיבור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההגנה של TCP לא תלויה בשם העמדה, אלא במה שהתוקף יודע. איב רואה את מספרי הרצף.">כן, כי היא לא אדם בתווך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לתוקף מחוץ לנתיב חסר פרט אחד בלבד: מספרי הרצף. מי שרואה אותם, גם בלי לשבת על הנתיב, יכול לשלוח חבילה עם המספרים הנכונים.">לא, כי היא רואה את מספרי הרצף, ובדיוק הם חסרים לתוקף מחוץ לנתיב</button></li>
+        <li><button data-feedback="מצב מתירני רק מוסיף קבלה של מסגרות. הכרטיס שלה עדיין שולח חבילות כרגיל, כמו כל מחשב ברשת.">כן, כי במצב מתירני אפשר רק לקבל ולא לשלוח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשני שרתים פורט 80 פתוח, ושניהם עונים אותו דבר לסריקת SYN. <span dir="ltr">Nmap</span> שולח לשניהם חבילה עם דגלים שמורים בכותרת TCP: שרת א׳ עונה <span dir="ltr">RST</span>, ושרת ב׳ מתעלם. מה אפשר להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="סריקת ה-SYN כבר הראתה שהפורט פתוח בשניהם. החבילה המוזרה בודקת משהו אחר: איך המימוש מגיב למקרה קצה.">שבשרת ב׳ פורט 80 בעצם סגור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל מימוש של TCP/IP מטפל אחרת במקרי קצה, כמו דגלים שמורים. ההבדל בתגובה הוא בדיוק מה ש-Nmap משתמש בו כדי לזהות מערכת הפעלה.">שכנראה רצים בהם מימושי TCP/IP שונים, כלומר מערכות הפעלה שונות</button></li>
+        <li><button data-feedback="התגובה לחבילה עם דגלים שמורים לא קשורה למכסת החיבורים החצי פתוחים. היא מראה איך המימוש בנוי.">ששרת א׳ נמצא כרגע תחת הצפת SYN</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/38-syn-flood.js" defer></script>
+</body>
+</html>

@@ -191,68 +191,66 @@ dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     <h2>7. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה הקוד היחיד שיכול לרוץ במחשב של יצחק ברגע שמדליקים אותו לראשונה?</p>
+      <p class="quiz-q">יצחק מציע: "אחבר את הדיסק-און-קי למחשב החדש ואריץ עליו <span dir="ltr">dd</span> כדי לצרוב את ה-<span dir="ltr">ISO</span>." למה זה לא יעבוד?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ה-SSD במצב RAW: אין עליו טבלת מחיצות, מערכת קבצים או kernel, אז אין ממנו מה להריץ.">ה-kernel שעל ה-SSD</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, קושחת UEFI ששמורה בשבב SPI Flash על לוח האם היא הקוד הרץ היחיד שקיים בהדלקה.">קושחת UEFI בשבב ה-SPI Flash שעל לוח האם</button></li>
-        <li><button data-feedback="ה-RAM נדיף: התוכן שלו נמחק כשמכבים את המחשב, אז בהדלקה אין בו קוד.">תוכנית שנשארה ב-RAM מההדלקה הקודמת</button></li>
-        <li><button data-feedback="GRUB2 מגיע עם ההפצה, על מדיית ההתקנה. הוא לא קיים במחשב לפני שמכניסים את הדיסק-און-קי.">מנהל האתחול GRUB2</button></li>
+        <li><button data-feedback="UEFI יודעת לקרוא GPT ו-FAT32 ולבדוק את החומרה, אבל היא לא מערכת הפעלה עם תוכניות כמו dd. התוכנית dd מגיעה עם מערכת הפעלה מותקנת, ובמחשב הזה אין כזו.">זה יעבוד: קושחת <span dir="ltr">UEFI</span> יודעת להריץ <span dir="ltr">dd</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה מחשב ברזל חשוף: ה-SSD במצב RAW, וה-RAM ריק בהדלקה. הקוד היחיד שקיים הוא קושחת UEFI, ואין מערכת הפעלה שתריץ dd. לכן מכינים את הדיסק-און-קי על מחשב שני.">במחשב אין מערכת הפעלה שתריץ את <span dir="ltr">dd</span>: הקוד היחיד שיכול לרוץ בו הוא קושחת <span dir="ltr">UEFI</span></button></li>
+        <li><button data-feedback="ה-RAM נדיף: מה שהיה בו נמחק בכיבוי, ובמחשב חדש מהמפעל לא היה בו כלום מלכתחילה. אין שם dd.">זה יעבוד, כי <span dir="ltr">dd</span> נשאר ב-<span dir="ltr">RAM</span> מהבדיקות במפעל</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזו שכבה של ההפצה, ובאיזה מצב מעבד, רצה glibc?</p>
+      <p class="quiz-q">נניח שמתחזקים מחליפים את ה-<span dir="ltr">kernel</span> בגרסה שבה מספרי קריאות המערכת שונים, אבל שוכחים לקמפל מחדש את <span dir="ltr">glibc</span>. מה צפוי לקרות כשתוכנית קוראת ל-<span dir="ltr">open</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="במצב גרעין (Ring 0) רץ רק ה-kernel עם המודולים שלו. glibc היא ספרייה של תוכניות משתמש.">בשכבת ה-kernel, במצב גרעין (Ring 0)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. glibc (libc.so.6) רצה במצב משתמש, חושפת את ממשק POSIX ב-C ומבצעת את הוראת SYSCALL כדי לעבור ל-kernel.">בשכבה משלה, במצב משתמש (Ring 3), והיא מבצעת את הוראת SYSCALL</button></li>
-        <li><button data-feedback="לפני ה-kernel רצים רק מנהל האתחול וקובצי ה-EFI (shimx64.efi, grubx64.efi).">לפני שה-kernel עולה, יחד עם GRUB2</button></li>
+        <li><button data-feedback="glibc לא שואלת את ה-kernel איזה מספר להשתמש. המספר נקבע כשמקמפלים אותה מול קובצי הכותרת, ולכן היא תשלח את המספר הישן.">שום דבר מיוחד: <span dir="ltr">glibc</span> תברר בזמן ריצה את המספר הנכון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. glibc מבצעת SYSCALL עם המספר שקיבלה כשקומפלה מול הכותרות הישנות. ה-kernel מחפש את המספר הזה בטבלה שלו, ושם הוא כבר לא בהכרח open. בגלל זה מקמפלים את glibc מול הכותרות של אותו kernel בדיוק.">‏<span dir="ltr">glibc</span> תשלח את המספר הישן, וה-<span dir="ltr">kernel</span> עלול לבצע שירות אחר מזה שהתבקש</button></li>
+        <li><button data-feedback="glibc לא רצה בתוך ה-kernel; היא ספרייה במצב משתמש שמבצעת SYSCALL. הבעיה היא אי-התאמה במספרים, לא ריצה במצב הלא נכון.">‏<span dir="ltr">glibc</span> תנסה לרוץ במצב גרעין ותיעצר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה מתחזקי ההפצה מקמפלים את glibc מול קובצי הכותרת המדויקים של ה-kernel (‎/usr/include/linux)?</p>
+      <p class="quiz-q">מישהו השתלט על אתר המראה, והחליף גם את קובץ ה-<span dir="ltr">ISO</span> וגם את רשימת התקצירים שלידו כך שיתאימו. איזו בדיקה של יצחק תגלה את זה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="גודל הקובץ לא קשור לזה. הסיבה בשקף היא התאמה בין שני הצדדים של קריאת המערכת.">כדי ש-glibc תהיה קטנה יותר</button></li>
-        <li><button data-feedback="glibc רצה במצב משתמש, לא בתוך ה-kernel, גם אחרי הקומפילציה.">כדי ש-glibc תרוץ בתוך ה-kernel</button></li>
-        <li><button data-correct="true" data-feedback="נכון. מספרי קריאות המערכת שבצד המשתמש חייבים להתאים לטבלת קריאות המערכת של ה-kernel.">כדי שמספרי קריאות המערכת ב-glibc יתאימו לטבלת קריאות המערכת של ה-kernel</button></li>
-        <li><button data-feedback="אימות ההורדה נעשה עם SHA-256 וחתימת GPG, לא בזמן הקומפילציה.">כדי לאמת שקובץ ה-ISO לא זויף</button></li>
+        <li><button data-feedback="התקציר מוכיח רק שהקובץ זהה לערך ברשימה. אם התוקף החליף גם את הרשימה, התקציר יתאים. זה מבטיח שלמות, לא את מקור הקובץ.">השוואת תקציר ה-<span dir="ltr">SHA-256</span> לרשימה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התקציר בודק שלמות, אבל רק החתימה של המתחזק בודקת אמינות המקור. התוקף יכול לשנות את רשימת התקצירים, אבל לא לייצר את חתימת ה-GPG של המתחזק עליה.">בדיקת חתימת ה-<span dir="ltr">GPG</span> של המתחזק על רשימת התקצירים</button></li>
+        <li><button data-feedback="HTTPS לא עוזר כאן: האתר עצמו הוא שמגיש את הקובץ המזויף, והוא יגיע בדיוק כמו שהאתר שלח אותו. מה שמוכיח מי יצר את הרשימה הוא חתימת המתחזק.">העובדה שההורדה נעשתה ב-<span dir="ltr">HTTPS</span></button></li>
+        <li><button data-feedback="dd מעתיק בלוקים כמו שהם ולא בודק מה בתוכם. קובץ מזויף ייצרב בדיוק כמו קובץ אמיתי.">‏<span dir="ltr">dd</span>, שיסרב לצרוב קובץ מזויף</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">יצחק הוריד את קובץ ה-ISO ובדק את תקציר ה-SHA-256 ואת חתימת ה-GPG. מה הבדיקה הזו נותנת לו?</p>
+      <p class="quiz-q">יצחק הוריד בטעות את גרסת ה-<span dir="ltr">ISO</span> שנבנתה למעבדי <span dir="ltr">ARM</span>. למה זו בעיה במחשב שלו?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. לפי השקפים הבדיקה מבטיחה שלמות ואמינות, כלומר מונעת קובץ פגום או קובץ שמישהו שינה בדרך.">ביטחון שהקובץ שלם ושהוא באמת מהמתחזק, ולא פגום או מזויף</button></li>
-        <li><button data-feedback="הבדיקה לא משנה את הקובץ ולא כותבת כלום על הדיסק-און-קי. הצריבה היא צעד נפרד.">הקובץ נצרב אוטומטית על הדיסק-און-קי</button></li>
-        <li><button data-feedback="התאמה לארכיטקטורה נקבעת כשבוחרים מה להוריד (amd64 / x86_64), בצעד 1.">התאמה של הקובץ למעבד x86-64</button></li>
+        <li><button data-correct="true" data-feedback="נכון. vmlinuz הוא קובץ בינארי מקומפל, כלומר הוראות מכונה של ארכיטקטורה מסוימת. ה-CU של מעבד Intel x86-64 מתוכננת לזהות את ההוראות של ה-ISA שלה, לא של ARM. לכן מורידים את הגרסה שמתאימה לארכיטקטורה.">ה-<span dir="ltr">kernel</span> והכלים הם קוד מכונה מקומפל, וגרסת <span dir="ltr">ARM</span> בנויה מהוראות שמעבד <span dir="ltr">x86-64</span> לא מזהה</button></li>
+        <li><button data-feedback="גודל הקובץ לא הבעיה. גם קובץ באותו גודל בדיוק לא ירוץ, כי ההוראות שבו שייכות לארכיטקטורה אחרת.">הקובץ גדול מדי לדיסק-און-קי</button></li>
+        <li><button data-feedback="אימות בודק שהקובץ שלם ושהגיע מהמתחזק. קובץ ARM אמיתי יעבור את האימות, ועדיין לא יתאים למעבד של יצחק.">זו לא בעיה, כי בדיקת ה-<span dir="ltr">SHA-256</span> תתקן את ההתאמה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: סטודנטית מריצה <span dir="ltr">cp image.iso /mnt/usb/</span>, רואה את הקובץ על הדיסק-און-קי, ומנסה לאתחל ממנו. מה יקרה, ולמה?</p>
+      <p class="quiz-q">סטודנט שמע ש-<span dir="ltr">UEFI</span> קוראת <span dir="ltr">FAT32</span>. הוא מפרמט את הדיסק-און-קי ל-<span dir="ltr">FAT32</span>, מריץ <span dir="ltr">cp image.iso /mnt/usb/</span>, ומאתחל. מה יקרה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="אין קשר למהירות. גם אחרי העתקה מלאה, הקובץ יושב בתוך מערכת הקבצים ולא בתחילת ההתקן.">המחשב יעלה, רק לאט יותר מאשר עם dd</button></li>
-        <li><button data-correct="true" data-feedback="נכון. cp כתב קובץ רגיל דרך מערכת הקבצים הקיימת, ב-LBA 0 נשארה טבלת המחיצות הישנה, ו-UEFI לא מוצאת מנהל אתחול EFI.">המחשב לא יעלה ממנו: ב-LBA 0 נשארה טבלת המחיצות הישנה, ו-UEFI לא מוצאת מנהל אתחול</button></li>
-        <li><button data-feedback="UEFI לא פותחת קבצי ISO מתוך תיקיות. היא מחפשת טבלת מחיצות ומחיצת EFI בתחילת ההתקן.">UEFI תמצא את קובץ ה-ISO בתיקייה ותפתח אותו</button></li>
-        <li><button data-feedback="cp לא נוגע ב-LBA 0. הוא כותב דרך מנהל מערכת הקבצים, כקובץ אחד בתוך עץ התיקיות.">הדיסק-און-קי יימחק כולו, כי cp דורס את LBA 0</button></li>
+        <li><button data-feedback="UEFI לא פותחת קובץ ISO שיושב בתוך תיקייה. היא מחפשת בתחילת ההתקן טבלת מחיצות ומחיצה עם מנהל אתחול EFI.">המחשב יעלה, כי עכשיו <span dir="ltr">UEFI</span> יכולה לקרוא את הקובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הפרמוט לא שינה את העיקר: cp כתב קובץ אחד דרך מערכת הקבצים. על ההתקן יש מחיצה עם קובץ ISO, לא מנהל אתחול EFI במקום ש-UEFI מחפשת. רק צריבה ברמת הבלוק מ-LBA 0 חושפת את המבנה שבתוך ה-Hybrid ISO.">המחשב עדיין לא יעלה: על ההתקן יש קובץ <span dir="ltr">ISO</span> אחד, ולא מנהל האתחול שבתוכו במקום ש-<span dir="ltr">UEFI</span> מחפשת</button></li>
+        <li><button data-feedback="cp לא כותב ל-LBA 0. הוא עובר דרך מנהל מערכת הקבצים, והמבנה שבתוך ה-ISO נשאר סגור בתוך הקובץ.">המחשב יעלה, כי <span dir="ltr">cp</span> לתוך <span dir="ltr">FAT32</span> מעתיק את המבנה ל-<span dir="ltr">LBA 0</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בפקודה <span dir="ltr">dd if=image.iso of=/dev/sdb bs=4M</span>, מה זה <span dir="ltr">/dev/sdb</span>?</p>
+      <p class="quiz-q">מאוחר יותר, יצחק מריץ <span dir="ltr">mkfs.ext4</span> כדי ליצור מערכת קבצים. באיזה מצב רצה התוכנית, ואיך הנתונים מגיעים לדיסק?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה בדיוק מה ש-cp עושה, ולכן הוא נכשל. dd לא כותב לתוך תיקייה.">תיקייה על הדיסק-און-קי שאליה מעתיקים את הקובץ</button></li>
-        <li><button data-correct="true" data-feedback="נכון. זה קובץ ההתקן המיוחד של הדיסק-און-קי כולו; dd פותח אותו ב-open(&quot;/dev/sdb&quot;, O_WRONLY) וכותב סקטורים מ-LBA 0 עם write().">קובץ ההתקן המיוחד של התקן הבלוק הגולמי, כלומר הדיסק-און-קי כולו</button></li>
-        <li><button data-feedback="ה-SSD של יצחק נקרא בהמשך /dev/nvme0n1, והצריבה נעשית בכלל על מחשב אחר.">ה-SSD של המחשב של יצחק</button></li>
+        <li><button data-feedback="mkfs.ext4 היא חלק מ-util-linux, שכבת כלי המערכת. רק ה-kernel והמודולים שלו רצים במצב גרעין, גם כשכלי עוסק בדיסקים.">במצב גרעין, כי זה כלי שכותב ישירות לדיסק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כלי המערכת רצים ב-Ring 3. כדי לכתוב, התוכנית קוראת לפונקציות של glibc, ש-glibc מבצעת עבורן את הוראת SYSCALL. ה-kernel, ב-Ring 0, הוא שכותב בפועל להתקן.">במצב משתמש; היא מבקשת כתיבה דרך <span dir="ltr">glibc</span>, שמבצעת <span dir="ltr">SYSCALL</span>, וה-<span dir="ltr">kernel</span> כותב להתקן</button></li>
+        <li><button data-feedback="GRUB2 שייך לשכבה שרצה לפני ה-kernel, בזמן האתחול. כלי שמריצים אחרי שהמערכת עלתה לא עובר דרכו.">במצב משתמש, והכתיבה עוברת דרך <span dir="ltr">GRUB2</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: למה דווקא קובץ <span dir="ltr">Hybrid ISO</span> הופך לדיסק-און-קי שאפשר לאתחל ממנו אחרי צריבה עם dd?</p>
+      <p class="quiz-q">על הדיסק-און-קי יש מערכת קבצים <span dir="ltr">exFAT</span> עם תמונות. מה ההבדל בגורל התמונות בין <span dir="ltr">cp image.iso /mnt/usb/</span> לבין <span dir="ltr">dd if=image.iso of=/dev/sdb bs=4M</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="dd לא מוסיף כלום משלו; הוא מעתיק את הבלוקים כמו שהם. המבנה כבר נמצא בתוך הקובץ.">כי dd מוסיף לו מנהל אתחול בזמן הצריבה</button></li>
-        <li><button data-feedback="הדיסק-און-קי כן מכיל מחיצת FAT32, אבל היא מגיעה מתוך ה-ISO עצמו, לא מפרמוט נפרד.">כי צריך לפרמט קודם את הדיסק-און-קי ל-FAT32</button></li>
-        <li><button data-correct="true" data-feedback="נכון. אחרי הצריבה, LBA 0 מכיל טבלת מחיצות GPT/MBR תקינה ומחיצת EFI בפורמט FAT32 שקושחת UEFI יודעת לקרוא.">כי בתחילתו כבר יש טבלת מחיצות ומחיצת EFI בפורמט FAT32, וצריבה מ-LBA 0 שמה אותן בדיוק איפה ש-UEFI מחפשת</button></li>
+        <li><button data-feedback="dd לא מכיר את מערכת הקבצים הישנה ולא מחפש בה מקום פנוי. הוא כותב סקטורים ברצף מ-LBA 0 ודורס את מה שהיה שם.">בשני המקרים התמונות נשמרות, כי שתי הפקודות מוסיפות קובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. cp כותב קובץ חדש דרך מנהל מערכת הקבצים הקיימת, והתמונות נשארות. dd פותח את ההתקן הגולמי וכותב מ-LBA 0, ודורס גם את טבלת המחיצות וגם את מערכת הקבצים הישנה.">אחרי <span dir="ltr">cp</span> התמונות נשארות; אחרי <span dir="ltr">dd</span> הן נדרסות, כי הוא כותב על ההתקן כולו מ-<span dir="ltr">LBA 0</span></button></li>
+        <li><button data-feedback="הפוך: cp עובד בתוך מערכת הקבצים ומשאיר את התמונות. dd הוא שדורס את ההתקן מההתחלה.">אחרי <span dir="ltr">cp</span> התמונות נמחקות, ואחרי <span dir="ltr">dd</span> הן נשמרות</button></li>
       </ul>
     </div>
 

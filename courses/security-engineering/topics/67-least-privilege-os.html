@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עקרון ההרשאה המינימלית ותפקיד מערכת ההפעלה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="67-least-privilege-os">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אם אי אפשר למנוע כל באג, מגבילים את הנזק</h2>
+    <p>
+      ביחידה הקודמת ראינו כמה קל לכתוב קוד עם באג שתוקף יכול לנצל, וכמה קשה להגן על כל שורה.
+      ההרצאה הזו מתחילה מהמסקנה המתבקשת: אם אי אפשר לכתוב קוד בלי באגים, צריך לתכנן את המערכת כך
+      שגם כשתוקף מצליח, הוא יוכל לעשות מעט ככל האפשר.
+    </p>
+    <p>שקף הפתיחה (<span dir="ltr">Motivation</span>) נותן ארבע סיבות:</p>
+    <ul>
+      <li>קשה מאוד לכתוב קוד בלי באגים (<span dir="ltr">Bug-free code is hard to write</span>).</li>
+      <li>לכן צריך <strong>למזער את ההשפעה</strong> של ניצול מוצלח (<span dir="ltr">Impact of exploits should be minimized</span>).</li>
+      <li>לפעמים אין ברירה וחייבים להריץ קוד שאנחנו לא סומכים עליו (<span dir="ltr">untrusted code</span>), למשל קוד שאתר שולח לדפדפן.</li>
+      <li>המסקנה: <strong>להגביל גישה ככל האפשר</strong> (<span dir="ltr">Restrict access as much as possible</span>).</li>
+    </ul>
+    <p>
+      בפרק הזה נראה את העיקרון שמאחורי ההגבלה, ואת הגורם שאוכף אותה בפועל: <span class="term" data-term="operating-system">מערכת ההפעלה</span>.
+      בפרקים הבאים נראה את הכלים עצמם: הרשאות ביוניקס, החלפת זהות, <span dir="ltr">chroot</span> ו<span class="term" data-term="sandbox">ארגזי חול</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>המטרה כאן היא לא למנוע את הפריצה אלא לצמצם את מה שהתוקף יכול לעשות אחריה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. עקרון ההרשאה המינימלית (PoLP)</h2>
+    <p>
+      העיקרון המרכזי של כל ההרצאה הוא <span class="term" data-term="least-privilege">עקרון ההרשאה המינימלית</span>
+      (<span dir="ltr">Principle of Least Privilege, PoLP</span>). השקף מביא את הניסוח של ג׳רום זלצר (<span dir="ltr">Jerome Saltzer</span>),
+      מתוך <span dir="ltr">Communications of the ACM</span>:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/67-least-privilege-os/polp-quote.png" alt="שקף Principle of Least Privilege (PoLP) עם הציטוט: Every program and every privileged user of the system should operate using the least amount of privilege necessary to complete the job, מאת Jerome Saltzer, Communications of the ACM" loading="lazy">
+      <figcaption>ההגדרה של זלצר · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <p>
+      בעברית: כל תוכנית וכל משתמש בעל הרשאות צריכים לפעול עם <strong>הכמות הקטנה ביותר של הרשאות</strong> שמספיקה כדי לבצע את העבודה.
+      לא "מה שנוח", ולא "מה שאולי יידרש פעם", אלא בדיוק מה שהמשימה צריכה.
+    </p>
+    <p>השקף הבא מפרט מה זה אומר בפועל:</p>
+    <ul>
+      <li>זו <strong>החלטת תכנון חשובה</strong> (<span dir="ltr">Important design decision</span>): מחליטים עליה כשמתכננים את המערכת, לא אחרי.</li>
+      <li>נותנים רק הרשאות שבאמת נחוצות (<span dir="ltr">Only give permissions that are actually needed</span>).</li>
+      <li>פחות הרשאות פירושן פחות משטחי תקיפה (<span dir="ltr">Fewer permissions → fewer attack surfaces</span>).</li>
+      <li>הדוגמה המוכרת: <strong>חשבון משתמש רגיל מול חשבון מנהל</strong> (<span dir="ltr">User account vs. admin account</span>).</li>
+    </ul>
+    <p>
+      הדוגמה של חשבון המשתמש ממחישה את הרעיון: מי שגולש ברשת ופותח מסמכים מחשבון רגיל, ותוכנה זדונית רצה אצלו,
+      התוכנה מקבלת את ההרשאות של החשבון הרגיל בלבד. אילו עבד כל הזמן כמנהל, אותה תוכנה הייתה מקבלת שליטה מלאה.
+    </p>
+    <aside class="callout callout-key">
+      <p>PoLP: כל תוכנית וכל משתמש מקבלים את המינימום שצריך למשימה. פחות הרשאות → פחות משטח תקיפה → פחות נזק כשמשהו נפרץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 3–4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דוגמה מהחומרה: טבעות ההגנה של x86</h2>
+    <p>
+      עקרון ההרשאה המינימלית לא קיים רק בתוכנה. המעבד עצמו מחלק קוד לרמות הרשאה. במעבדי <span dir="ltr">x86</span> יש ארבע
+      <span class="term" data-term="protection-rings">טבעות הגנה</span> (<span dir="ltr">Protection Rings</span>), ממוספרות 0 עד 3:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/67-least-privilege-os/protection-rings.png" alt="שקף Example: x86 Protection Rings: ארבעה עיגולים זה בתוך זה. במרכז טבעת 0 Kernel, סביבה טבעת 1 Drivers, אחריה טבעת 2 Drivers, ובחוץ טבעת 3 Applications. מקרא: 3 Least privileged, 0 Most privileged" loading="lazy">
+      <figcaption>טבעות ההגנה של x86 · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>טבעת</th><th>מה רץ בה (לפי השקף)</th><th>רמת הרשאה</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>הגרעין (<span class="term" data-term="kernel"><span dir="ltr">Kernel</span></span>)</td><td>הכי מורשית (<span dir="ltr">Most privileged</span>)</td></tr>
+        <tr><td>1</td><td>דרייברים (<span dir="ltr">Drivers</span>)</td><td>גבוהה</td></tr>
+        <tr><td>2</td><td>דרייברים (<span dir="ltr">Drivers</span>)</td><td>נמוכה יותר</td></tr>
+        <tr><td>3</td><td>אפליקציות (<span dir="ltr">Applications</span>)</td><td>הכי פחות מורשית (<span dir="ltr">Least privileged</span>)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      ככל שמספר הטבעת קטן יותר, הקוד קרוב יותר לחומרה ומותר לו יותר. אפליקציה רגילה רצה בטבעת 3, הרחוקה ביותר,
+      וזה בדיוק PoLP: לתוכנה של משתמש אין סיבה לגשת ישירות לחומרה, ולכן היא לא מקבלת את היכולת הזו.
+    </p>
+    <aside class="callout callout-warn">
+      <p>השקף מציג את המודל של המעבד, שבו דרייברים יושבים בטבעות 1 ו-2. נראה שמערכות הפעלה נפוצות כמו לינוקס ו-Windows בפועל מריצות את הדרייברים בטבעת 0 יחד עם הגרעין, ומשתמשות רק בטבעות 0 ו-3. למבחן, זכרו את הטבעות כפי שהן בשקף.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>טבעת 0 = הגרעין, הכי מורשה. טבעת 3 = אפליקציות, הכי פחות מורשה. החומרה עצמה אוכפת הפרדת הרשאות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חתימות דרייברים: לא כל קוד נכנס לגרעין</h2>
+    <p>
+      מטבעות ההגנה נובעת בעיה. אפליקציה רגילה, בהרשאות נמוכות, אפשר פשוט להריץ: גם אם היא זדונית, היא תקועה בטבעת 3.
+      אבל לדרייבר יש הרשאות גבוהות (לפי השקף, טבעות 2 עד 0). דרייבר זדוני הוא בעצם קוד של התוקף בתוך הגרעין.
+    </p>
+    <p>
+      לכן <strong>לא מקבלים כל דרייבר</strong> (<span dir="ltr">Don't accept all drivers</span>). הפתרון בשקף:
+      טוענים דרייבר רק אם הוא <strong>חתום</strong> על ידי ספק מהימן (<span dir="ltr">signed by trusted vendor</span>).
+      זה שימוש ב<span class="term" data-term="digital-signature">חתימה דיגיטלית</span> שלמדנו ביחידת השלמות: מערכת ההפעלה בודקת שהקוד הגיע מהספק ולא שונה בדרך.
+    </p>
+    <p>
+      התוצאה, לפי השקף: <strong>גם תוקף שהשיג <span dir="ltr">root</span> לא יכול פשוט להחדיר קוד לגרעין</strong>
+      (<span dir="ltr">Root attacker cannot simply inject code into kernel</span>), כי הדרייבר שלו לא חתום.
+      <span class="term" data-term="driver-signature">חתימת דרייברים</span> (<span dir="ltr">Driver Signatures</span>) מוסיפה עוד שכבה מעל המשתמש החזק ביותר במערכת.
+    </p>
+    <aside class="callout callout-key">
+      <p>אפליקציה בהרשאות נמוכות מריצים בחופשיות; דרייבר, שמקבל הרשאות גבוהות, נטען רק אם הוא חתום בידי ספק מהימן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מהי מערכת הפעלה?</h2>
+    <p>
+      מי אוכף את כל ההגבלות האלה? מערכת ההפעלה. ההרצאה מגדירה אותה כך: מערכת הפעלה (<span dir="ltr">OS</span>) היא
+      <strong>מנהלת משאבים</strong> (<span dir="ltr">resource manager</span>). היא אוסף של שגרות תוכנה שמאפשרות למשתמשים ולתוכניות לגשת
+      למשאבי המערכת (מעבד, זיכרון, דיסקים, מודמים, מדפסות, כרטיסי רשת ועוד) בדרך <strong>בטוחה, יעילה ומופשטת</strong>.
+    </p>
+    <table>
+      <thead><tr><th>תכונה</th><th>מה זה אומר</th><th>הדוגמה מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td>בטוחה (<span dir="ltr">safe</span>)</td><td>גישה מסודרת למשאב משותף</td><td>רק תוכנית אחת שולחת נתונים ישירות למדפסת בכל רגע</td></tr>
+        <tr><td>יעילה (<span dir="ltr">efficient</span>)</td><td>ניצול טוב של המעבד</td><td>תוכנית שמחכה לסיום פעולת קלט/פלט (<span dir="ltr">I/O</span>) מושעית, כדי לפנות את המעבד לתוכנית שיכולה להשתמש בו</td></tr>
+        <tr><td>מופשטת (<span dir="ltr">abstract</span>)</td><td>הסתרת פרטי החומרה מהמתכנת ומהמשתמש</td><td>קבצים במקום מיקומים על הדיסק</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לתכונה הראשונה: "בטוחה" כבר מתוך ההגדרה. מערכת ההפעלה היא זו שמחליטה מי ניגש לאיזה משאב ומתי,
+      ולכן היא המקום הטבעי לאכוף את עקרון ההרשאה המינימלית.
+    </p>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול של הקורס (שאלה 10): "מה זה מערכת הפעלה? מה תפקידה בהגנה על משאבי המחשב?". התשובה נבנית מהבלוק הזה ומהבא: מנהלת משאבים בטוחה, יעילה ומופשטת, שכל גישה לחומרה עוברת דרך הגרעין שלה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מערכת הפעלה = מנהלת משאבים שנותנת גישה בטוחה, יעילה ומופשטת למעבד, לזיכרון, לדיסקים ולהתקנים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 7–8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הגרעין וקריאות המערכת</h2>
+    <p>השקף השני על מערכת ההפעלה מתאר שלוש שכבות:</p>
+    <ol>
+      <li>
+        <strong>הגרעין</strong> (<span dir="ltr">kernel</span>) שולט ישירות בחומרה. הוא מספק את פונקציות הניהול הנמוכות:
+        טיפול בפסיקות (<span dir="ltr">interrupts</span>) מהתקני חומרה, חלוקת המעבד בין כמה תוכניות, והקצאת זיכרון לתוכניות.
+      </li>
+      <li>
+        <strong>קריאות מערכת</strong> (<span class="term" data-term="system-call"><span dir="ltr">system calls</span></span>): השירותים הבסיסיים של הגרעין,
+        שאינם תלויים בחומרה, נחשפים לתוכניות דרך ספרייה של קריאות מערכת. הדוגמאות בשקף: יצירת קובץ, הפעלת תוכנית, ופתיחת חיבור רשת לוגי למחשב אחר.
+      </li>
+      <li>
+        <strong>אפליקציות ותוכניות שירות</strong> (למשל מעבד תמלילים, גיליון אלקטרוני, או תוכנית שמחפשת טקסט בקבצים) משתמשות בקריאות המערכת.
+        מפעילים אותן דרך מעטפת (<span dir="ltr">shell</span>, ממשק שורת פקודה) או דרך ממשק גרפי.
+      </li>
+    </ol>
+<pre><code>Applications / utilities   (shell or GUI)
+        |   system calls
+        v
+Kernel  ->  CPU, memory, devices (hardware)</code></pre>
+    <p>
+      למה זה חשוב לאבטחה? כי אפליקציה בטבעת 3 לא נוגעת בחומרה בעצמה. כל פעם שהיא רוצה קובץ, זיכרון או חיבור רשת,
+      היא מבקשת מהגרעין בקריאת מערכת. זו נקודת מעבר אחת שבה אפשר לבדוק כל בקשה.
+      על הרעיון הזה בנוי כל ההמשך: הגרעין בודק הרשאות של קבצים ברגע הפתיחה (פרק <a href="68-unix-access-control.html">הרשאות ביוניקס</a>),
+      ובפרק <a href="70-sandbox-types-seccomp.html">ארגזי חול</a> נראה תוכנית שמבקשת מהגרעין לחסום לה את רוב קריאות המערכת.
+    </p>
+    <aside class="callout callout-key">
+      <p>הגרעין שולט בחומרה, והאפליקציות ניגשות למשאבים רק דרך קריאות מערכת. לכן הגרעין הוא השומר בשער.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">עובדת גולשת ופותחת קבצים מצורפים כל יום מחשבון מנהל, "כי זה נוח". יום אחד היא פותחת קובץ זדוני. מה היה משתנה אילו עבדה מחשבון רגיל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="חשבון רגיל לא מונע הרצה של קובץ; הוא מגביל את מה שהקובץ יכול לעשות אחרי שרץ. המטרה היא לצמצם נזק, לא למנוע כל באג.">הקובץ הזדוני לא היה רץ בכלל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עקרון ההרשאה המינימלית לא מונע את הפריצה; הוא קובע כמה היא שווה. תוכנה זדונית מקבלת את ההרשאות של מי שהריץ אותה.">הקובץ הזדוני היה מקבל רק את ההרשאות של החשבון הרגיל, ולא שליטה מלאה במחשב</button></li>
+        <li><button data-feedback="תוכנה מקבלת את ההרשאות של החשבון שהריץ אותה. בגלל זה הדוגמה בשקף היא חשבון משתמש מול חשבון מנהל.">שום דבר, כי לתוכנה זדונית תמיד יש הרשאות מלאות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אותו באג בדיוק נמצא פעם אחת באפליקציה רגילה ופעם אחת בדרייבר. למה הוא מסוכן יותר בדרייבר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הנזק של באג תלוי בהרשאות של הקוד שבו הוא נמצא. זה הרעיון של הרשאה מינימלית: אותו באג עם פחות הרשאות שווה פחות לתוקף.">הוא לא מסוכן יותר: באג הוא באג</button></li>
+        <li><button data-feedback="מהירות לא קשורה לעניין. ההבדל הוא באיזו טבעת הקוד רץ, ולכן כמה מותר לו.">כי דרייברים רצים לאט יותר, ולכן קל יותר לתקוף אותם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. באפליקציה בטבעת 3 הקוד של התוקף נשאר הכי פחות מורשה. בדרייבר אותו באג נותן לו קוד בצד המורשה, ליד הגרעין.">דרייבר רץ בטבעות הקרובות לגרעין, ולכן מי שמנצל אותו מריץ קוד עם הרשאות גבוהות בהרבה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף השיג <span dir="ltr">root</span> ורוצה להכניס לגרעין דרייבר שכתב בעצמו, כדי להסתתר שם. מה עוצר אותו, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. החתימה היא שכבה מעל root: גם המשתמש החזק ביותר במערכת לא יכול פשוט להחדיר קוד לגרעין.">מערכת ההפעלה טוענת רק דרייברים חתומים בידי ספק מהימן, והדרייבר שלו לא חתום</button></li>
+        <li><button data-feedback="זו בדיוק הנקודה של השקף: root לא יכול פשוט להחדיר קוד לגרעין, כי דרייבר חייב חתימה של ספק מהימן.">שום דבר: <span dir="ltr">root</span> יכול לעשות הכול</button></li>
+        <li><button data-feedback="דרייבר שנטען רץ בטבעות המורשות (בשקף, 2 עד 0), ולכן אין לו הגבלה כזו. בגלל זה דורשים חתימה עוד לפני הטעינה.">הדרייבר שלו יקבל רק את ההרשאות של טבעת 3, כמו אפליקציה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית מבקשת "פתח חיבור למחשב X ושלח לו הודעה", בלי לדעת איזה כרטיס רשת יש במחשב. איזו מהתכונות בהגדרה של מערכת הפעלה זה ממחיש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בטיחות עוסקת בגישה מסודרת למשאב משותף, כמו שרק תוכנית אחת שולחת למדפסת בכל רגע. כאן העניין הוא שהתוכנית לא צריכה להכיר את החומרה.">בטוחה (<span dir="ltr">safe</span>)</button></li>
+        <li><button data-feedback="יעילות עוסקת בניצול המעבד, כמו השעיה של תוכנית שמחכה לקלט/פלט. כאן לא מדובר בזמן מעבד.">יעילה (<span dir="ltr">efficient</span>)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מערכת ההפעלה מסתירה את פרטי החומרה: חיבור רשת לוגי במקום פקודות לכרטיס מסוים, כמו קבצים במקום מיקומים על הדיסק.">מופשטת (<span dir="ltr">abstract</span>)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שמערכת הפעלה הייתה מרשה לאפליקציות לכתוב ישירות לדיסק, בלי קריאת מערכת, "כדי שיהיה מהר יותר". מה היה קורה להגנה על קבצים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההרשאות שמורות, אבל מישהו צריך לאכוף אותן. האוכף הוא הגרעין, והוא בודק רק בקשות שמגיעות אליו.">שום דבר, כי ההרשאות שמורות בקבצים עצמם</button></li>
+        <li><button data-feedback="בתסריט הזה כל אפליקציה ניגשת לדיסק ישירות, ואף אחד לא בודק מי היא. ההבחנה בין root למשתמש רגיל נאכפת בגרעין, וכאן הוא בכלל לא נשאל.">רק <span dir="ltr">root</span> היה יכול לעשות את זה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. קריאות המערכת הן נקודת המעבר שבה אפשר לבדוק כל בקשה. מי שניגש לחומרה בלי לעבור שם לא נבדק בכלל.">היא הייתה מאבדת את הכוח שלה: הגרעין בודק הרשאות רק כשהבקשה עוברת דרכו, ואפליקציה כזו עוקפת אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: שרת ווב צריך רק לקרוא קבצים מתיקייה אחת ולשלוח אותם ברשת. מה מתאים לעקרון ההרשאה המינימלית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה ההפך מ-PoLP: אם השרת ייפרץ, התוקף יקבל את כל ההרשאות של מנהל.">להריץ אותו כמנהל, כדי שלא ייתקע על הרשאות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. נותנים רק את מה שנחוץ למשימה. פחות הרשאות → פחות משטח תקיפה, ופריצה לשרת תיתן לתוקף מעט.">להריץ אותו בחשבון שמותר לו רק לקרוא את התיקייה הזו ולהשתמש ברשת</button></li>
+        <li><button data-feedback="לא. PoLP עוסק בהרשאות, לא בכמות הבדיקות של הקוד. גם קוד שנבדק היטב עלול להכיל באג.">לבדוק את הקוד שלו היטב ואז לתת לו הכול</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: תוקף הצליח להריץ קוד בתוך אפליקציה רגילה בטבעת 3. מה הכי סביר שהוא לא יוכל לעשות ישירות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. קוד בטבעת 3 הוא הכי פחות מורשה. כדי לגעת בחומרה הוא צריך לבקש מהגרעין, שבודק את הבקשה.">לשלוט ישירות בחומרה ובזיכרון של הגרעין</button></li>
+        <li><button data-feedback="לא. קריאות מערכת הן בדיוק הדרך שבה אפליקציות מבקשות שירותים. הוא יכול לקרוא להן, אבל הגרעין יבדוק אותן.">לקרוא לקריאות מערכת</button></li>
+        <li><button data-feedback="לא. הקוד רץ בתוך האפליקציה, ולכן יש לו לפחות את מה שמותר לאפליקציה עצמה.">לגשת לנתונים שהאפליקציה עצמה רשאית לגשת אליהם</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

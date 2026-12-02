@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מודל הדפדפן ומדיניות אותו מקור (Same Origin Policy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="47-same-origin-policy">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: דף אחד, הרבה בעלי בית</h2>
+    <p>
+      כשאתם פותחים דף אינטרנט, נדמה שהוא מגיע מאתר אחד. בפועל, הדף אוסף חלקים מהרבה שרתים: פרסומת משרת אחד, קוד מדידה
+      משני, ספרייה משלישי, ולפעמים חלון שלם של אתר אחר בתוך הדף. כל החלקים האלה רצים יחד באותו דפדפן, ולצידם אולי פתוחה גם
+      לשונית של הבנק שלכם.
+    </p>
+    <p>
+      אז מי רשאי לגשת למה? אם כל סקריפט היה יכול לקרוא כל דבר בדפדפן, כל אתר שנכנסתם אליו היה יכול לקרוא את חשבון הבנק שלכם.
+      התשובה של הדפדפן היא <span class="term" data-term="same-origin-policy">מדיניות אותו מקור</span>
+      (<span dir="ltr">Same Origin Policy, SOP</span>): סקריפט ניגש רק למה שבא מאותו
+      <span class="term" data-term="origin">מקור</span> (<span dir="ltr">origin</span>) כמו שלו.
+    </p>
+    <aside class="callout callout-note">
+      <p>במצגת כותרת הפרק היא ״<span dir="ltr">Java script injection</span>״, אבל השקפים שתחתיה (עמ׳ 12–24) עוסקים במודל הדפדפן ובמדיניות אותו מקור. ההזרקה של סקריפטים עצמה (<span dir="ltr">XSS</span>) מגיעה בהמשך המצגת.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>דף אינטרנט הוא אוסף של חלקים מבעלים שונים. SOP היא הכלל שקובע איזה חלק רשאי לגעת באיזה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 11–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה יש בדף אינטרנט</h2>
+    <p>
+      התשובה הקצרה היא <span dir="ltr">HTML</span>, <span dir="ltr">JS</span> ו-<span dir="ltr">CSS</span>. אבל המצגת מראה שבפועל דף יכול הרבה יותר:
+    </p>
+    <table>
+      <thead><tr><th>יכולת</th><th>מה היא נותנת לדף (לפי השקף)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Cookies</span></td><td>עוגיות: מידע שהאתר שומר בדפדפן (נושא הפרק הבא)</td></tr>
+        <tr><td><span dir="ltr">IFrames</span></td><td>״חלון״ נוסף בתוך החלון שלכם</td></tr>
+        <tr><td><span dir="ltr">JavaScript</span></td><td>הרצת קוד בצד הלקוח</td></tr>
+        <tr><td><span dir="ltr">Ajax()</span></td><td>בקשות לשרת מתוך הקוד</td></tr>
+        <tr><td><span dir="ltr">Angular</span></td><td>בניית הדף באופן דינמי מתוך בקשה</td></tr>
+        <tr><td><span dir="ltr">Web sockets</span></td><td>תקשורת דו-כיוונית מלאה בין לקוח לשרת מעל <span dir="ltr">TCP</span></td></tr>
+        <tr><td><span dir="ltr">Web workers</span></td><td>תמיכה בריבוי תהליכונים</td></tr>
+        <tr><td>מיקרופון</td><td>גישה למיקרופון שלכם</td></tr>
+        <tr><td><span dir="ltr">Web storage</span></td><td>אחסון מידע בדפדפן</td></tr>
+        <tr><td>מולטימדיה</td><td><span dir="ltr">&lt;video&gt;</span>, מצלמות רשת, שיתוף מסך</td></tr>
+        <tr><td><span dir="ltr">Geolocation</span></td><td>הדפדפן יכול לקבוע את המיקום שלכם בעזרת רכיבי GPS</td></tr>
+        <tr><td><span dir="ltr">Nacl</span></td><td>הדפדפן מריץ קוד מכונה (<span dir="ltr">native code</span>)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      השקף ״<span dir="ltr">Typical web page</span>״ מצייר דף של <span dir="ltr">foo.com</span> שבנוי מחלקים של שרתים רבים:
+      תמונת פרסומת <span dir="ltr">ad.gif</span> מ-<span dir="ltr">ads.com</span>, קוד מדידה <span dir="ltr">Analytics.js</span> מ-<span dir="ltr">google.com</span>,
+      ספריית <span dir="ltr">jQuery.js</span> מ-<span dir="ltr">cdn.foo.com</span>, שדות וכפתורים של <span dir="ltr">HTML</span>, קוד של
+      <span dir="ltr">foo.com</span> עצמו, ומסגרת שלמה של <span dir="ltr">facebook.com</span> עם קוד ותמונה משלה. החצים מהדף יוצאים אל
+      <span dir="ltr">Google</span>, <span dir="ltr">Cdn</span>, <span dir="ltr">Facebook</span>, <span dir="ltr">Ads</span>, <span dir="ltr">Bank</span> ו-<span dir="ltr">Attacker</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/47-same-origin-policy/typical-page.png" alt="ציור של דף אינטרנט שבנוי מחלקים של ads.com, google.com, cdn.foo.com, foo.com ו-facebook.com, עם חצים אל Google, Cdn, Facebook, Ads, Bank ו-Attacker" loading="lazy">
+      <figcaption>דף טיפוסי: חלקים מהרבה מקורות, וחלקם יכולים לדבר עם הבנק או עם התוקף · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ככל שהדף יכול יותר (קוד, מצלמה, מיקום, אחסון), כך חשוב יותר להגביל מי מתוך החלקים שלו רשאי להשתמש בזה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 12–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מודל האיום וארגז החול של הדפדפן</h2>
+    <p>
+      <span class="term" data-term="threat-model">מודל האיום</span> בשקף פשוט: התוקף מחזיק אתר, <span dir="ltr">a.com</span>. הקורבן נכנס לאתר
+      של התוקף. מעכשיו <span dir="ltr">a.com</span> מריץ קוד מהמחשב שלכם אל אתר אחר, <strong>בתור אתם</strong>. התוקף לא צריך לפרוץ
+      למחשב; מספיק שתבקרו אצלו.
+    </p>
+    <p>
+      הקו הראשון של ההגנה (שקף ״<span dir="ltr">Browser Security</span>״): הדפדפן מריץ סקריפטים ב״ארגזי חול״ נפרדים
+      (<span dir="ltr">sandboxes</span>). זו סביבה מבודדת, בלי גישה ישירה לקבצים ועם גישה מוגבלת לרשת. השקף שואל: האם זה תמיד מספיק?
+    </p>
+    <p>
+      לא. ארגז החול מגן על המחשב, אבל לא עונה על השאלה החשובה: איך מוודאים שהמידע של יישום ווב, למשל
+      <span dir="ltr">https://iaik.tugraz.at</span>, עובר רק אליו ולא לדומיין אחר, ושלא נכלל בו תוכן מ-<span dir="ltr">https://www.evil.com</span>?
+      התשובה בשקף: מנגנון האבטחה <span dir="ltr">Same Origin Policy</span>.
+    </p>
+    <h3>ההגדרה</h3>
+    <p>
+      לפי ההגדרה שהמצגת מצטטת: מדיניות אותו מקור מגבילה את האופן שבו מסמך או סקריפט שנטען ממקור אחד יכולים לפעול מול משאב
+      ממקור אחר. זה מנגנון אבטחה קריטי לבידוד מסמכים שעלולים להיות זדוניים.
+    </p>
+    <ul>
+      <li>היא מוסיפה דרגה נוספת של בידוד.</li>
+      <li>סקריפטים ניגשים רק לתכונות של מסמכים וחלונות <strong>מאותו מקור</strong>.</li>
+      <li>אפשר היה לחשוב על איסור מוחלט על כל בקשה לדומיין אחר, אבל השקף מסמן זאת כ-״<span dir="ltr">Not usable</span>״: במציאות צריך
+        בקשות בין מקורות כל הזמן, לסקריפטים חיצוניים, למשאבים, ולממשקים קיימים כמו מפות, <span dir="ltr">Dropbox</span> ו-<span dir="ltr">Facebook</span>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>האיום הוא לא שהאתר הזר יפרוץ למחשב, אלא שהוא ישתמש בדפדפן שלכם, שמחובר לאתרים אחרים, כדי לפעול בשמכם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 15–17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מהו מקור (origin)</h2>
+    <p>
+      המצגת מפנה ל-<span dir="ltr">RFC 6454</span>. מבנה כתובת הוא:
+    </p>
+<pre><code>scheme://domain:port/path?params</code></pre>
+    <p>
+      המקור הוא השלישייה <strong>(<span dir="ltr">scheme, host, port</span>)</strong>: הפרוטוקול, שם השרת והפורט. מקור A יכול לגשת ל-<span class="term" data-term="dom"><span dir="ltr">DOM</span></span>
+      (מבנה הדף) של מקור B רק אם שלושתם זהים. הנתיב והפרמטרים <strong>לא</strong> נחשבים.
+    </p>
+    <p>
+      הטבלה בשקף משווה כתובות שונות למקור <span dir="ltr">http://www.example.com/dir/page.html</span>:
+    </p>
+    <table>
+      <thead><tr><th>הכתובת שמשווים</th><th>תוצאה</th><th>הסיבה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">http://www.example.com/dir/page2.html</span></td><td>הצלחה</td><td>אותו פרוטוקול, שרת ופורט</td></tr>
+        <tr><td><span dir="ltr">http://www.example.com/dir2/other.html</span></td><td>הצלחה</td><td>אותו פרוטוקול, שרת ופורט</td></tr>
+        <tr><td><span dir="ltr">http://username:password@www.example.com/dir2/other.html</span></td><td>הצלחה</td><td>אותו פרוטוקול, שרת ופורט</td></tr>
+        <tr><td><span dir="ltr">http://www.example.com:81/dir/other.html</span></td><td>כישלון</td><td>אותו פרוטוקול ושרת, פורט אחר</td></tr>
+        <tr><td><span dir="ltr">https://www.example.com/dir/other.html</span></td><td>כישלון</td><td>פרוטוקול אחר</td></tr>
+        <tr><td><span dir="ltr">http://en.example.com/dir/other.html</span></td><td>כישלון</td><td>שרת אחר</td></tr>
+        <tr><td><span dir="ltr">http://example.com/dir/other.html</span></td><td>כישלון</td><td>שרת אחר (נדרשת התאמה מדויקת)</td></tr>
+        <tr><td><span dir="ltr">http://v2.www.example.com/dir/other.html</span></td><td>כישלון</td><td>שרת אחר (נדרשת התאמה מדויקת)</td></tr>
+        <tr><td><span dir="ltr">http://www.example.com:80/dir/other.html</span></td><td>תלוי</td><td>הפורט כתוב במפורש; תלוי במימוש הדפדפן</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/47-same-origin-policy/origin-table.png" alt="שקף RFC 6454 עם מבנה כתובת, טבלת השוואה של תשע כתובות מול www.example.com, וההערה שנתיב ופרמטרים לא נחשבים" loading="lazy">
+      <figcaption>מתי שני דפים הם מאותו מקור · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p>
+      שימו לב לשתי השורות עם ״התאמה מדויקת״: גם תת-דומיין (<span dir="ltr">v2.www</span>) וגם דומיין ״הורה״ (<span dir="ltr">example.com</span>) הם
+      שרת אחר. ולשורה האחרונה: <span dir="ltr">:80</span> הוא הפורט הרגיל של <span dir="ltr">http</span>, אבל כשהוא כתוב במפורש, הדפדפנים לא בהכרח
+      מתייחסים לכתובת כאותו מקור.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="47-origin-check"></div>
+      <figcaption>לחצו על שורה מהטבלה, או כתבו כתובת משלכם, וראו איזה חלק של הכתובת קובע. שימו לב שהנתיב אף פעם לא משנה את התוצאה · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <h3>ועוגיות?</h3>
+    <p>
+      בתחתית השקף: לעוגיות יש כלל משלהן. הגישה מותרת אם יש התאמה ב-<strong>(<span dir="ltr">[scheme], domain, path</span>)</strong>. הפרוטוקול
+      בסוגריים מרובעים, וחץ ״<span dir="ltr">Secure flag!</span>״ מצביע עליו: נראה שהכוונה היא שהפרוטוקול משנה רק כשלעוגייה יש דגל
+      <span dir="ltr">Secure</span> (עליו בפרק הבא). ולעומת הכלל לדפים, כאן דווקא הנתיב כן נחשב, והפורט לא מופיע.
+    </p>
+    <aside class="callout callout-key">
+      <p>מקור = פרוטוקול + שרת + פורט. שינוי באחד מהם הוא מקור אחר; שינוי בנתיב או בפרמטרים לא משנה את המקור.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. עולם בלי SOP, ועולם איתה</h2>
+    <p>המצגת מראה שני תרחישים שהיו קורים אילו לא הייתה מדיניות כזו:</p>
+    <h3>תרחיש 1</h3>
+    <ol>
+      <li>המשתמש מפותה להיכנס ל-<span dir="ltr">login.mybank.al</span>, למשל דרך מייל פישינג.</li>
+      <li>הדף של התוקף כולל בתוך מסגרת את <span dir="ltr">login.mybank.at</span>, הבנק האמיתי.</li>
+      <li>המשתמש מקליד את פרטי הכניסה, והתוקף מקבל גישה למשאבים של <span dir="ltr">login.mybank.at</span>.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>שימו לב להבדל בין <span dir="ltr">mybank.al</span> ל-<span dir="ltr">mybank.at</span>. זה לא שגיאת הקלדה בשקף: זה דומיין של התוקף שנראה כמעט כמו של הבנק, וזה כל הטריק של הפישינג.</p>
+    </aside>
+    <h3>תרחיש 2</h3>
+    <ol>
+      <li>המשתמש נכנס לחשבון ב-<span dir="ltr">login.mybank.at</span> ושוכח להתנתק.</li>
+      <li>כשהוא עדיין מחובר, הוא מבקר בדף בשליטת התוקף. הדף כולל את דף הבנק, וסקריפט שולף ממנו מידע.</li>
+      <li>לתוקף יש גישה לכל המידע של המשתמש.</li>
+    </ol>
+    <h3>עם SOP</h3>
+    <p>
+      בשקף ״<span dir="ltr">With SOP</span>״ רואים את אותו ניסיון בדפדפן אמיתי: דף של <span dir="ltr">attacker.com</span> מנסה לקרוא את
+      <span dir="ltr">bankWindow.authKey</span> מחלון של <span dir="ltr">Bank.com</span>. הדפדפן חוסם ומדפיס בקונסול שגיאת
+      <span dir="ltr">SecurityError</span>: מסגרת מהמקור <span dir="ltr">http://attacker.com</span> נחסמה מגישה למסגרת ממקור אחר.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/47-same-origin-policy/with-sop.png" alt="קונסול של דפדפן עם SecurityError שחוסם את attacker.com מלקרוא את bankWindow.authKey, ולצידו קוד הדף של Bank.com עם המשתנה authKey" loading="lazy">
+      <figcaption>הדפדפן חוסם קריאה בין מקורות · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בלי SOP, כל אתר שאתם מבקרים בו יכול לקרוא כל אתר אחר שאתם מחוברים אליו. SOP היא שמפרידה בין הלשוניות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 19–20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מה אסור ומה מותר כברירת מחדל</h2>
+    <p>
+      SOP לא חוסמת כל קשר עם מקור אחר. היא מבחינה בין <strong>טעינה</strong> של משאב (מותר) לבין <strong>קריאה</strong> של התוכן של מקור אחר (אסור):
+    </p>
+    <table>
+      <thead><tr><th>אסור כברירת מחדל</th><th>מותר מול מקורות אחרים</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>גישה ישירה ל-<span dir="ltr">DOM</span>, לעוגיות ולחלון של מקורות אחרים</td>
+          <td><span dir="ltr">&lt;img&gt;</span>: כולל תמונות משרתים מרוחקים</td>
+        </tr>
+        <tr>
+          <td>בקשות <span dir="ltr">HTTP(S)</span> ישירות למקורות אחרים (למשל <span class="term" data-term="xmlhttprequest"><span dir="ltr">XMLHttpRequest</span></span>)</td>
+          <td><span dir="ltr">&lt;script&gt;</span>: ספריות <span dir="ltr">JavaScript</span> מדומיינים אחרים</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><span dir="ltr">&lt;iframe&gt;</span>: דף אחר בתוך <span class="term" data-term="iframe">מסגרת</span></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><span class="term" data-term="postmessage"><span dir="ltr">HTML5 postMessage</span></span>: הודעות לחלונות ולמסגרות אחרים</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>שאר תגיות ה-<span dir="ltr">HTML</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      הציור בשקף מראה את זה עם שתי לשוניות. לשונית A (<span dir="ltr">login.mybank.at</span>) טוענת סקריפט, תמונה ומסגרת מ-<span dir="ltr">otherorigin.net</span>
+      בחצים ירוקים. בקשת <span dir="ltr">AJAX</span> אל <span dir="ltr">otherorigin.net</span> וגישה ישירה ל-<span dir="ltr">DOM</span> של לשונית B מסומנות באדום.
+      בין שתי הלשוניות עובר רק <span dir="ltr">postMessage</span>, בחץ ירוק דו-כיווני: ערוץ מסודר שבו הצד השני בוחר מה לקבל.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/47-same-origin-policy/allowed-blocked.png" alt="ציור של שתי לשוניות דפדפן: מלשונית A חצים ירוקים לטעינת script, img ו-iframe מ-otherorigin.net, חצים אדומים לבקשת AJAX ולגישה ישירה ל-DOM של לשונית B, וחץ ירוק של postMessage בין הלשוניות" loading="lazy">
+      <figcaption>ירוק מותר, אדום חסום · <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 21</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>מותר להציג ולטעון ממקור אחר; אסור לקרוא את התוכן שלו. החריג המסודר לתקשורת בין חלונות הוא <span dir="ltr">postMessage</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 21–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. סקריפט ממקור אחר רץ כאילו הוא שלכם</h2>
+    <p>
+      נקודה שקל לפספס. כשדף כולל סקריפט ממקור אחר, למשל:
+    </p>
+<pre><code>&lt;script type="text/javascript" src="https://otherorigin.at/demo.js"&gt;&lt;/script&gt;</code></pre>
+    <p>
+      SOP <strong>לא</strong> חלה על הסקריפט הזה. הוא נטען כאילו הדף עצמו סיפק אותו, ורץ עם המקור של הדף. הדוגמה בשקף: האתר
+      <span dir="ltr">iaik.tugraz.at</span> כולל את קוד המדידה של <span dir="ltr">Google Analytics</span> (המזהה <span dir="ltr">UA-49131988-1</span>),
+      והקוד הזה רץ בתוך הדף של האתר.
+    </p>
+    <p>
+      המשמעות: כשאתר כולל סקריפט של מישהו אחר, הוא נותן לסקריפט הזה את כל מה שהדף שלו יכול. SOP מגינה בין מקורות, לא מפני
+      קוד שהאתר עצמו בחר להכניס. זה גם הבסיס להזרקת סקריפטים (<span dir="ltr">XSS</span>), שתופיע בהמשך: אם התוקף מצליח להכניס
+      קוד לתוך הדף, הקוד רץ כאילו הוא של האתר.
+    </p>
+    <aside class="callout callout-key">
+      <p>המקור של סקריפט הוא הדף שטען אותו, לא השרת שממנו הוא הגיע.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. המדיניות בשורה אחת</h2>
+    <p>השקף ״<span dir="ltr">Policy</span>״ מסכם:</p>
+    <ul>
+      <li>לסקריפטים ולמשאבים יש מקור.</li>
+      <li>סקריפט ניגש רק למשאבים מאותו מקור.</li>
+    </ul>
+    <p>
+      ובציור שמתחת: ״רק בקשות שיצאו מתוך האתר עצמו צריכות להיות מכובדות״, עם דף של <span dir="ltr">bank.com</span>, דף של
+      <span dir="ltr">evil.com</span>, ותמרור ״אין כניסה״ ביניהם.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ״<span dir="ltr">Script can only access the same origin policy</span>״, משפט שנראה שנשבר בעריכה. הכוונה: סקריפט ניגש רק למשאבים מאותו מקור.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        <span dir="ltr">SOP</span> מופיעה כמושג ברשימת שאלות התרגול של הקורס. היא גם הבסיס לפתרון שאלה 5 במבחן התרגול לדוגמה (על <span dir="ltr">CSRF</span>):
+        לפי הפתרון שם, ההגנה בעזרת מספר אקראי עובדת כי בגלל SOP האתר הזדוני לא יכול לקרוא את המספר שנשלח לדף. כדאי לדעת להסביר
+        מהו מקור, מה אסור ומה מותר.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n4-network-4.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">דף ב-<span dir="ltr">https://app.example.com:8443/home</span> מנסה לקרוא את ה-<span dir="ltr">DOM</span> של <span dir="ltr">https://app.example.com/home</span>. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אותו שרת ואותו נתיב לא מספיקים. המקור הוא פרוטוקול, שרת ופורט, ו-8443 הוא לא הפורט הרגיל של https.">מותר, אותו שרת ואותו נתיב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המקור הוא השלישייה פרוטוקול, שרת ופורט. הכתובת השנייה משתמשת בפורט הרגיל של https, והראשונה ב-8443. פורט אחר הוא מקור אחר, והגישה ל-DOM נחסמת.">נחסם, כי הפורט שונה ולכן זה מקור אחר</button></li>
+        <li><button data-feedback="לא. הסימון ״תלוי״ שייך למקרה שבו כותבים במפורש את הפורט הרגיל עצמו. כאן מדובר בפורט אחר לגמרי.">תלוי בדפדפן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באותו אתר יש שני דפים: <span dir="ltr">http://site.com/blog</span> ו-<span dir="ltr">http://site.com/shop</span>. סקריפט בדף ה-<span dir="ltr">blog</span> מנסה לקרוא את ה-<span dir="ltr">DOM</span> של דף ה-<span dir="ltr">shop</span>. בנוסף, יש עוגייה שנקבעה ל-<span dir="ltr">Path=/shop</span>. מה נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לגבי ה-DOM, הנתיב לא חלק מהמקור, ושני הדפים הם מאותו מקור.">שתי הפעולות נחסמות, כי הנתיבים שונים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לדפים, המקור הוא פרוטוקול, שרת ופורט, והנתיב לא נחשב. לעוגיות יש כלל משלהן: (scheme), domain, path, ושם הנתיב כן נחשב. לכן העוגייה של /shop לא שייכת לבקשות של /blog.">קריאת ה-DOM מותרת (אותו מקור), אבל העוגייה של <span dir="ltr">/shop</span> לא נשלחת עם בקשות ל-<span dir="ltr">/blog</span></button></li>
+        <li><button data-feedback="לא. לעוגיות הכלל שונה מהכלל לדפים: הנתיב כן נחשב, ולכן העוגייה של /shop לא שייכת ל-/blog.">שתי הפעולות מותרות, כי זה אותו שרת</button></li>
+        <li><button data-feedback="זה הפוך. דווקא ה-DOM לא מתחשב בנתיב, והעוגייה כן.">קריאת ה-DOM נחסמת, אבל העוגייה נשלחת לשני הדפים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">דף ב-<span dir="ltr">evil.com</span> כולל תמונה מ-<span dir="ltr">https://bank.com/logo.png</span>, ובנוסף מנסה בעזרת <span dir="ltr">XMLHttpRequest</span> לקרוא את התוכן של <span dir="ltr">https://bank.com/account</span>. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. SOP לא חוסמת כל קשר עם מקור אחר. טעינת תמונה ממקור אחר מותרת.">שתי הפעולות ייחסמו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. SOP מבחינה בין טעינה של משאב, שמותרת (תמונה, סקריפט, מסגרת), לבין קריאה של התוכן של מקור אחר, שאסורה. בקשת XMLHttpRequest ישירה למקור אחר היא ברשימת האסור.">התמונה תוצג, אבל קריאת דף החשבון תיחסם</button></li>
+        <li><button data-feedback="לא. אם כל דף היה יכול לקרוא את התוכן של כל מקור, כל אתר היה יכול לקרוא את חשבון הבנק שלכם. בקשה ישירה כזו חסומה.">שתיהן יצליחו, כי שתיהן בקשות רגילות לבנק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר חדשות כולל בתגית <span dir="ltr">script</span> קוד מדידה משרת של חברה אחרת. השרת של החברה נפרץ, והקוד מוחלף בקוד שקורא את שדה הסיסמה בטופס הכניסה של אתר החדשות. האם <span class="term" data-term="same-origin-policy">SOP</span> מגינה על הקוראים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. סקריפט שנטען לדף לא נשאר עם המקור של השרת שממנו הגיע. הוא רץ כאילו הדף עצמו סיפק אותו.">כן, כי הסקריפט בא ממקור אחר ולכן לא יכול לגעת בדף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. SOP לא חלה על סקריפט שהדף כלל בעצמו: הוא רץ עם המקור של הדף, ויכול כל מה שהדף יכול. SOP מגינה בין מקורות, לא מפני קוד שהאתר בחר להכניס.">לא, כי הסקריפט רץ עם המקור של אתר החדשות, ולכן יכול לקרוא כל דבר שהדף יכול</button></li>
+        <li><button data-feedback="לא. HTTPS מגן על הדרך, לא על התוכן של הסקריפט. אם הסקריפט עצמו זדוני, הוא רץ עם המקור של הדף בכל מקרה.">כן, אבל רק אם האתר ב-HTTPS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לשונית של חנות ולשונית של ספק תשלומים, משני מקורות שונים, צריכות להעביר ביניהן אישור שהתשלום עבר. איזו דרך מתאימה ל-SOP?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. גישה ישירה ל-DOM של חלון ממקור אחר אסורה, וזה בדיוק מה שנחסם בשקף With SOP.">החנות תקרא ישירות את ה-DOM של חלון התשלום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. postMessage הוא הערוץ המסודר בין חלונות ומסגרות ממקורות שונים: הצד השני בוחר מה לקבל, ואף צד לא קורא את הדף של השני."><span class="term" data-term="postmessage">postMessage</span> בין שתי הלשוניות</button></li>
+        <li><button data-feedback="לא. בקשת XMLHttpRequest ישירה למקור אחר אסורה כברירת מחדל.">החנות תשלח <span dir="ltr">XMLHttpRequest</span> ותקרא את דף האישור של ספק התשלומים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הדפדפן מריץ כל סקריפט בארגז חול, בלי גישה לקבצים במחשב. למה זה לא מספיק כדי להגן על משתמש שמחובר לבנק בלשונית אחרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ארגז החול מגן על המחשב, אבל לפי מודל האיום התוקף לא צריך לפרוץ למחשב. מספיק לו לפעול דרך הדפדפן, שכבר מחובר לבנק.">זה מספיק: בלי גישה לקבצים התוקף לא יכול לעשות כלום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האיום הוא שאתר זר ישתמש בדפדפן שלכם, שמחובר לאתרים אחרים, כדי לפעול ולקרוא בשמכם. ארגז החול לא מפריד בין אתרים בתוך הדפדפן; את זה עושה SOP.">כי ארגז החול מגן על המחשב, אבל לא מפריד בין אתר אחד למידע של אתר אחר בתוך הדפדפן</button></li>
+        <li><button data-feedback="לא. ארגז החול אכן חוסם גישה ישירה לקבצים. הבעיה היא במה שהוא לא מכסה: הנתונים של אתרים אחרים בדפדפן.">כי ארגז החול נותן לסקריפטים גישה לקבצים של הבנק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אתר שם בדף הטופס שלו מספר אקראי, ובודק אותו כשהטופס נשלח. אתר זדוני יכול לגרום לדפדפן של המשתמש לטעון את דף הטופס. למה הוא בכל זאת לא משיג את המספר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המספר נמצא בדף כרגיל. מה שמגן עליו הוא שהאתר הזדוני לא רשאי לקרוא את הדף.">כי המספר מוצפן בתוך הדף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. SOP מרשה לטעון ולשלוח ממקור אחר, אבל אוסרת לקרוא את התוכן שלו. זו הסיבה שבפתרון שאלת ה-CSRF במבחן התרגול ההגנה במספר אקראי עובדת.">כי SOP אוסרת עליו לקרוא את התוכן של דף ממקור אחר, גם כשהדף נטען</button></li>
+        <li><button data-feedback="לא. SOP לא חוסמת שליחת בקשות לאתר אחר; היא חוסמת את קריאת התשובה. בגלל זה ההגנה צריכה סוד שהתוקף לא יכול לקרוא.">כי SOP לא מרשה לו לשלוח בקשות לאתר בכלל</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/47-origin-check.js" defer></script>
+</body>
+</html>

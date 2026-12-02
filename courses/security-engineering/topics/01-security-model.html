@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מהי אבטחה: מטרות, מודל איום, מדיניות ופגיעויות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="01-security-model">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מה מגינים, ממי, ואיך</h2>
+    <p>
+      "מערכת מאובטחת" היא לא תכונה שיש או אין. לפני שאפשר לשאול אם מערכת בטוחה, צריך לשאול: בטוחה <strong>ממה</strong>? מי מנסה לפגוע בה, ומה הוא יכול לעשות?
+      לכן הפרק הראשון של הקורס לא מתחיל בהצפנה או ברשתות, אלא בשפה שבה מתארים כל בעיית אבטחה.
+    </p>
+    <p>
+      לפי השקפים, כדי לענות על השאלה "מהי אבטחה?" מסתכלים על ארבעה דברים:
+      <strong>מטרות</strong> (<span dir="ltr">Goals</span>), <strong>מודל איום</strong> (<span dir="ltr">Threat model</span>), <strong>מדיניות</strong> (<span dir="ltr">Policy</span>),
+      ו<strong>פגיעויות וניצולן</strong> (<span dir="ltr">Vulnerabilities and Exploits</span>).
+      כל שאר הקורס, מהקריפטוגרפיה ועד אבטחת מערכות, הוא בעצם כלים למלא את ארבעת הרכיבים האלה.
+    </p>
+    <aside class="callout callout-key">
+      <p>אבטחה תמיד נמדדת מול מטרה ומול תוקף מסוים. בלי לומר מה מגינים וממי, אי אפשר לומר אם מערכת בטוחה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 2, 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ארבעת הרכיבים של דוח אבטחה</h2>
+    <p>
+      בשקף, ארבעת הרכיבים מסודרים כ"דוח אבטחה" (<span dir="ltr">Security report</span>): ארבע שאלות שעונים עליהן כשמנתחים מערכת.
+    </p>
+    <table>
+      <thead><tr><th>רכיב</th><th>השאלה שהוא עונה עליה (לפי השקף)</th></tr></thead>
+      <tbody>
+        <tr><td>מטרות (<span dir="ltr">Goals</span>)</td><td>מה מנסים להגן עליו?</td></tr>
+        <tr><td><span class="term" data-term="threat-model">מודל איום</span> (<span dir="ltr">Threat model</span>)</td><td>ממי מנסים להגן? מה הפרופיל של התוקף ומה היכולות שלו?</td></tr>
+        <tr><td><span class="term" data-term="security-policy">מדיניות</span> (<span dir="ltr">Policy</span>)</td><td>איזו מדיניות נאכוף כדי לענות על המטרות האלה ועל היכולות של התוקף?</td></tr>
+        <tr><td>ניצול (<span dir="ltr">exploits</span>)</td><td>אילו פגיעויות יש במערכת שלנו?</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לסדר: קודם מחליטים מה חשוב, אחר כך מתארים את התוקף, ורק אז בוחרים מדיניות שמתאימה לשניהם.
+      מדיניות שמתאימה לתוקף חלש לא תעזור מול תוקף חזק, ולכן מודל האיום הוא חלק מהותי בניתוח ולא תוספת.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המושג <span dir="ltr">threat model</span> נשאל במבחן התרגול מועד א 2024 (חלק ב׳, הסבר מושגים). בפתרון שבקובץ המבחן הוא מוגדר כתיאור היכולות של התוקף, כפי שהן מוערכות בדוח האבטחה: בדיוק השורה השנייה בטבלה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מטרות: מה מגינים. מודל איום: ממי, ומה התוקף יכול לעשות. מדיניות: מה אוכפים. פגיעויות: איפה המערכת עלולה להיכשל.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 6–7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מטרות ומתקפות: כל מטרה וההתקפה שמולה</h2>
+    <p>
+      השקף מציג שש מטרות אבטחה, ולכל אחת את סוג ההתקפה שמנסה לשבור אותה. כך קל לזכור את המטרה: היא ההפך של ההתקפה.
+    </p>
+    <table>
+      <thead><tr><th>מטרה (<span dir="ltr">Goal</span>)</th><th>ההתקפה שמולה (<span dir="ltr">Attack</span>)</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="confidentiality">סודיות</span> (<span dir="ltr">Confidentiality</span>)</td><td>חשיפה (<span dir="ltr">exposure</span>)</td></tr>
+        <tr><td><span class="term" data-term="availability">זמינות</span> (<span dir="ltr">Availability</span>)</td><td><span class="term" data-term="dos">מניעת שירות</span> (<span dir="ltr">D.o.S</span>)</td></tr>
+        <tr><td><span class="term" data-term="integrity">שלמות</span> (<span dir="ltr">Integrity</span>)</td><td>שינויים (<span dir="ltr">modifications</span>)</td></tr>
+        <tr><td><span class="term" data-term="privilege-separation">הפרדת הרשאות</span> (<span dir="ltr">Privilege separation</span>)</td><td><span class="term" data-term="privilege-elevation">העלאת הרשאות</span> (<span dir="ltr">privilege elevation</span>)</td></tr>
+        <tr><td><span class="term" data-term="authentication">אימות משתמש</span> (<span dir="ltr">User authentication</span>)</td><td><span class="term" data-term="masquerading">התחזות</span> (<span dir="ltr">masquerading</span>)</td></tr>
+        <tr><td>הגנה על משאבים (<span dir="ltr">Resource protection</span>)</td><td>גניבת משאבים (<span dir="ltr">Resource theft</span>)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שלוש המטרות הראשונות מצוירות בשקף כמשולש סביב "אבטחת מידע" (<span dir="ltr">Data Security</span>): סודיות, שלמות וזמינות.
+      סודיות אומרת שרק מי שמורשה רואה את המידע; שלמות אומרת שאף אחד לא שינה אותו בלי שנדע; זמינות אומרת שהמידע והשירות שם כשצריך אותם.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-security-model/goals-attacks.png" alt="שקף עם שתי עמודות: מטרות משמאל (Confidentiality, Availability, Integrity, Privilege separation, User authentication, Resource protection) וההתקפה שמול כל אחת מימין (exposure, D.o.S, modifications, privilege elevation, masquerading, Resource theft), ובמרכז משולש של Confidentiality, Integrity ו-Availability סביב Data Security" loading="lazy">
+      <figcaption>שש המטרות, ההתקפה שמול כל אחת, ומשולש סודיות-שלמות-זמינות · <span dir="ltr">intro.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>במשולש מופיעות רק שלוש המטרות הראשונות. את שלוש האחרות (הפרדת הרשאות, אימות משתמש, הגנה על משאבים) השקף רק מונה, בלי להגדיר אותן. נפגוש אותן שוב בחלק של אבטחת מערכות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>כל מטרה מוגדרת מול התקפה: סודיות מול חשיפה, זמינות מול מניעת שירות, שלמות מול שינוי, הפרדת הרשאות מול העלאת הרשאות, אימות מול התחזות, הגנה על משאבים מול גניבת משאבים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מהי פגיעות</h2>
+    <p>ההגדרה בשקף, מתוך <span dir="ltr">IETF RFC 4949</span>:</p>
+    <aside class="callout callout-key">
+      <p><span class="term" data-term="vulnerability">פגיעות</span> (<span dir="ltr">Vulnerability</span>) היא פגם בתכנון (<span dir="ltr">design</span>), במימוש (<span dir="ltr">implementation</span>) או בתפעול ובניהול (<span dir="ltr">operation and management</span>) של המערכת, שאפשר לנצל כדי להפר את מדיניות האבטחה של המערכת.</p>
+    </aside>
+    <p>שלושה דברים חשובים בהגדרה הזאת:</p>
+    <ul>
+      <li><strong>פגם יכול להיות בכל שלב.</strong> לא רק באג בקוד: גם החלטה לא טובה בתכנון, או מערכת תקינה שמופעלת בצורה לא בטוחה.</li>
+      <li><strong>"שאפשר לנצל".</strong> פגיעות היא פוטנציאל. ה<span class="term" data-term="exploit">ניצול</span> (<span dir="ltr">exploit</span>) הוא מה שהתוקף עושה בפועל כדי להשתמש בה.</li>
+      <li><strong>"להפר את המדיניות".</strong> פגיעות מוגדרת ביחס למדיניות: היא מה שמאפשר לעשות משהו שהמדיניות אמרה שאסור.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בשקף "דוח האבטחה" (עמ׳ 7) השורה האחרונה כתובה <span dir="ltr">exploits: what Vulnerabilities do we have</span>, כאילו ניצול ופגיעות הם אותו דבר. לפי ההגדרה בעמ׳ 9 הם שונים: הפגיעות היא הפגם, והניצול הוא השימוש בפגם כדי לתקוף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 7, 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. דוגמה: הגנה על קובץ הציונים</h2>
+    <p>השקף מראה איך ממלאים את ארבעת הרכיבים לדוגמה פשוטה: קובץ ציונים <span dir="ltr">F</span>.</p>
+    <table>
+      <thead><tr><th>רכיב</th><th>בדוגמה</th></tr></thead>
+      <tbody>
+        <tr><td>מטרה</td><td>רק <span dir="ltr">alice</span> יכולה לקרוא את הקובץ <span dir="ltr">F</span>. בשקף זה מסומן כהפרדת הרשאות.</td></tr>
+        <tr><td>מדיניות</td><td>הרשאות (<span dir="ltr">permission</span>), סיסמה, ו<span class="term" data-term="two-factor-authentication">אימות דו-שלבי</span> (<span dir="ltr">2FA</span>).</td></tr>
+        <tr><td>מודל איום</td><td>המשתמש יכול לגשת רק דרך האתר. הוא לא יכול לשלוח שאילתות שרירותיות, ולא יכול לעבור על השלבים שלא לפי הסדר.</td></tr>
+        <tr><td>פגיעויות</td><td>באגים בשרת; ניחוש הסיסמה; לקחת את המחשב הנייד אחרי שהמשתמש כבר התחבר; האזנה לרשת ה-<span dir="ltr">WIFI</span>; חיפוש בפח האשפה.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב שרשימת הפגיעויות מגוונת מאוד: יש בה באג תוכנה, חולשה של סיסמאות, גישה פיזית למחשב, האזנה לרשת, ואפילו ניירות בפח.
+      זה הלקח: התוקף לא חייב לתקוף את המקום שבו שמנו את ההגנה. הוא יחפש את הדרך הקלה ביותר.
+    </p>
+    <p><strong>נסו בעצמכם:</strong> מודל האיום בדוגמה אומר שהמשתמש ניגש רק דרך האתר. איזו פגיעות ברשימה לא מתאימה בכלל למודל האיום הזה, ומה זה אומר על המודל?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">הצגת ההסבר</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הסבר שלנו, לפי השקף.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> "לקחת את המחשב אחרי ההתחברות", "האזנה ל-<span dir="ltr">WIFI</span>" ו"חיפוש בפח" לא עוברים דרך האתר בכלל.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> כלומר, תוקף אמיתי יכול לעשות דברים שמודל האיום לא לקח בחשבון. אם המדיניות נבנתה רק מול "משתמש באתר", היא לא תגן מפני התקפות כאלה.</div>
+        <div class="reveal-step"><strong>מסקנה:</strong> מודל איום צר מדי הוא בעצמו סיבה לכשל. נראה מקרים אמיתיים כאלה בפרק הבא.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מי מתעניין בניצול פגיעויות</h2>
+    <p>
+      לפי השקף, שלושה סוגי גורמים מתעניינים בניצול (<span dir="ltr">Exploitation</span>): <strong>פושעים</strong> (<span dir="ltr">Criminals</span>), <strong>ספקים</strong> (<span dir="ltr">Vendors</span>) ו<strong>ממשלות</strong> (<span dir="ltr">Governments</span>).
+      זו עוד סיבה שמודל האיום חשוב: לכל אחד מהם יש מטרות ויכולות אחרות.
+    </p>
+    <p>
+      דוגמה מהשקף לשימוש של פושעים: <span class="term" data-term="zero-day">Zero-Days</span> לצורך פיראטיות.
+      מדובר בפריצות (<span class="term" data-term="jailbreak">Jailbreaks</span>, למשל השגת הרשאות <span dir="ltr">root</span>) למכשירים שונים:
+    </p>
+    <ul>
+      <li><span dir="ltr">iOS</span>: כמה ניצולים שונים.</li>
+      <li><span dir="ltr">Wii</span>: גלישת חוצץ (<span dir="ltr">buffer overflow</span>) במשחק <span dir="ltr">The Legend of Zelda: Twilight Princess</span>.</li>
+      <li><span dir="ltr">PS2</span>: גלישת חוצץ ב-<span dir="ltr">BIOS</span>.</li>
+      <li><span dir="ltr">PS3</span>: גלישת ערימה (<span dir="ltr">heap overflow</span>).</li>
+      <li><span dir="ltr">Xbox</span>: גלישת חוצץ בקובצי שמירה של משחקים (<span dir="ltr">savegames</span>).</li>
+    </ul>
+    <p>
+      ויש לפגיעויות האלה מחיר. השקף מציג טבלת מחירים של <span dir="ltr">ZERODIUM</span>: כמה משלמים על ניצול לפי המערכת שהוא תוקף.
+      הסכום הגבוה ביותר, עד <span dir="ltr">$1,500,000</span>, הוא ל-<span dir="ltr">Apple iOS</span>. אחריו <span dir="ltr">Android</span> עד <span dir="ltr">$200,000</span>,
+      ו-<span dir="ltr">Windows Phone</span> ו-<span dir="ltr">Flash Player with SBX</span> עד <span dir="ltr">$100,000</span>. בתחתית, עד <span dir="ltr">$10,000</span>, מערכות כמו <span dir="ltr">WordPress</span>, <span dir="ltr">Joomla</span> ו-<span dir="ltr">phpBB</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-security-model/zerodium-payouts.png" alt="טבלת ZERODIUM Payout Ranges: שורות לפי סכום, מ-Up to $1,500,000 (Apple iOS) דרך $200,000 (Android), $100,000, $80,000, $50,000, $40,000, $30,000 ועד $10,000 (IP.Suite, phpBB, WordPress, Joomla, Drupal ועוד)" loading="lazy">
+      <figcaption>טווחי התשלום של <span dir="ltr">ZERODIUM</span> לפי מערכת · <span dir="ltr">intro.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>השקף נקרא <span dir="ltr">Bug Bounty Programs</span>, אבל הטבלה היא של <span dir="ltr">ZERODIUM</span>, חברה שקונה ניצולים, ולא תוכנית פרסים של יצרן התוכנה עצמו. הטבלה גם לא מתוארכת, והקיצורים על האריחים (<span dir="ltr">RCE, SBX, LPE</span> ועוד) לא מוסברים בשקף.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה Zero-Day (לא נדרש למבחן)</summary>
+      <p>המונח מופיע בשקף בלי הגדרה. בשימוש המקובל, <span dir="ltr">zero-day</span> היא פגיעות שהיצרן עוד לא יודע עליה, ולכן אין לה תיקון: ליצרן היו "אפס ימים" להתכונן. זו הסיבה שהיא שווה כל כך הרבה כסף.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>פושעים, ספקים וממשלות מתעניינים בניצול פגיעויות, ולפגיעויות יש שוק עם מחירים. במערכות נפוצות כמו <span dir="ltr">iOS</span> המחיר הגבוה ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 11–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. איך בנוי הקורס ומה נדרש</h2>
+    <p>לפי השקפים, הקורס מחולק לשלושה חלקים, ארבעה שיעורים בכל אחד:</p>
+    <table>
+      <thead><tr><th>חלק</th><th>נושאים</th></tr></thead>
+      <tbody>
+        <tr><td>קריפטוגרפיה (<span dir="ltr">Cryptography</span>)</td><td>צפנים סימטריים, צפנים אסימטריים, שלמות ואימות</td></tr>
+        <tr><td>אבטחת רשת (<span dir="ltr">Network Security</span>)</td><td>התקפות רשת, רשתות אנונימיות, התקפות על הדפדפן</td></tr>
+        <tr><td>אבטחת מערכות (<span dir="ltr">System Security</span>)</td><td>מבנה הזיכרון, וירטואליזציה וארגזי חול, ארכיטקטורת צד שרת, חומת אש</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>החלוקה באתר הזה הולכת לפי הסילבוס ולפי מצגות ההרצאה עצמן, ולכן היא לא זהה בדיוק לשקף הזה: למשל, חומות אש מופיעות באתר ביחידה "אנונימיות ומנגנוני הגנה ברשת", ולא בחלק של אבטחת מערכות.</p>
+    </aside>
+    <p>דרישות הקורס לפי השקף:</p>
+    <ul>
+      <li><strong>20%</strong> מהציון: תרגילי בית בכל שבוע, הצגת תרגיל וסיכום שיעור (חובה).</li>
+      <li><strong>80%</strong> מהציון: מבחן סיום.</li>
+      <li>התרגילים שבועיים, ביחידים, ובעיקר שאלות על ההרצאה (מותר לוותר על אחד). מגישים מוקלד (<span dir="ltr">docx</span>), לא בכתב יד.</li>
+      <li>שני תרגילים "רטובים" (<span dir="ltr">Wet</span>), מעשיים, הם חובה.</li>
+    </ul>
+    <aside class="callout callout-exam">
+      <p>לפי השקף, המבחן הוא על חומר ההרצאות <strong>ועל תרגילי הבית</strong>. לכן כדאי לעבור על התרגילים שמופיעים בסוף הפרקים באתר, גם אחרי שהגשתם אותם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">intro.pdf</span>, עמ׳ 3–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות של בית חולים כותב: "מטרה: רק רופאים קוראים תיקים רפואיים. מדיניות: סיסמה ואימות דו-שלבי." ועוצר שם. יועץ אומר שאי אפשר עדיין לדעת אם המדיניות טובה. למה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. גם רשימת פגיעויות לא תעזור לשפוט את המדיניות בלי לדעת מי התוקף. הבעיה היא שהמדיניות נבחרה לפני שתוארו התוקף והיכולות שלו.">כי חסרה רשימת הפגיעויות, ובלעדיה אין דוח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המדיניות צריכה להתאים גם למטרות וגם ליכולות של התוקף. בלי מודל איום אי אפשר לדעת אם סיסמה ואימות דו-שלבי עוצרים את מי שבאמת ינסה לפרוץ, למשל עובד מבפנים או מישהו שניגש פיזית למחשב.">כי לא תואר מודל איום: לא ידוע ממי מגינים ומה הוא יכול לעשות</button></li>
+        <li><button data-feedback="לא. הסדר בשקף הוא מטרות, מודל איום, ורק אז מדיניות. הבעיה היא לא שהמטרה מוקדמת מדי, אלא שחסר השלב שביניהן.">כי צריך לבחור מדיניות לפני שמגדירים מטרה</button></li>
+        <li><button data-feedback="לא. אין מדיניות &quot;חזקה מספיק&quot; באופן כללי. חזקה מספיק מול מי? זו בדיוק השאלה שמודל האיום עונה עליה.">כי סיסמה ואימות דו-שלבי חלשים מדי בכל מקרה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט נכנס למערכת הציונים עם הסיסמה <strong>שלו</strong>, ומוצא באג שמאפשר לחשבון שלו לבצע פעולות שרק לחשבון המנהל מותרות. איזו מטרה הוא שבר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הוא נכנס בזהות האמיתית שלו, כך שלא הייתה התחזות. אימות המשתמש עבד כמו שצריך.">אימות משתמש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. משתמש רגיל קיבל כוח של מנהל: זו העלאת הרשאות, וההתקפה הזאת עומדת מול הפרדת הרשאות.">הפרדת הרשאות</button></li>
+        <li><button data-feedback="לא בהכרח. ייתכן שבהמשך יקרא מידע סודי, אבל ההתקפה עצמה היא קבלת הרשאות שלא מגיעות לו. החשיפה היא אולי תוצאה, לא המהות.">סודיות</button></li>
+        <li><button data-feedback="לא. השירות ממשיך לעבוד לכולם; שום דבר לא נמנע מאחרים.">זמינות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף משיג את הסיסמה של חבר לכיתה, נכנס לחשבון שלו, ורק קורא את הציונים של אותו חבר. איזו התקפה איפשרה לו להיכנס, ומול איזו מטרה היא עומדת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. העלאת הרשאות היא קבלת יותר כוח ממה שמגיע לחשבון. כאן התוקף קיבל בדיוק את ההרשאות של החבר, לא יותר; הבעיה היא שהוא לא החבר.">העלאת הרשאות, מול הפרדת הרשאות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התוקף נכנס בזהות של מישהו אחר: זו התחזות, וההתקפה הזאת עומדת מול אימות המשתמש. קריאת הציונים היא מה שעשה אחרי שהאימות כבר נעקף.">התחזות, מול אימות משתמש</button></li>
+        <li><button data-feedback="חלקית. בסוף אכן נחשף מידע, אבל זו התוצאה. השאלה היא מה איפשר את הכניסה: המערכת קיבלה אותו כאילו הוא החבר.">חשיפה, מול סודיות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חוקרת מצאה באג שמאפשר לקרוא את קובץ הציונים, אבל עדיין אף אחד לא השתמש בו. עמית שלה טוען: "כל עוד לא הייתה התקפה, אין כאן פגיעות". מי צודק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כאן העמית מבלבל בין פגיעות לבין ניצול. הפגם קיים במערכת גם אם אף אחד עוד לא השתמש בו.">העמית: פגיעות קיימת רק אחרי שמנצלים אותה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פגיעות היא פגם שאפשר לנצל. הניצול הוא מה שהתוקף עושה בפועל, וזה שלב נפרד. לכן דוח אבטחה מונה פגיעויות לפני שמישהו תקף.">החוקרת: יש פגיעות, כי הפגם קיים ואפשר לנצל אותו; ניצול הוא שלב נפרד</button></li>
+        <li><button data-feedback="לא. הבאג מאפשר לקרוא קובץ שהמדיניות אוסרת לקרוא, ולכן הוא עונה בדיוק על ההגדרה של פגיעות. הוא עדיין לא ניצול.">אף אחד: זה ניצול ולא פגיעות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באג במערכת הציונים מאפשר לכל משתמש לראות את רשימת שמות הקורסים. לפי המדיניות, הרשימה הזאת פתוחה לכולם ממילא. האם הבאג הוא פגיעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לא כל באג הוא פגיעות. פגיעות מוגדרת ביחס למדיניות: היא מה שמאפשר לעשות משהו שהמדיניות אוסרת.">כן, כל באג במימוש הוא פגיעות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגדרה דורשת פגם &quot;שאפשר לנצל כדי להפר את מדיניות האבטחה&quot;. כאן הבאג לא מאפשר לעשות שום דבר שהמדיניות אסרה, ולכן הוא לא פגיעות (גם אם כדאי לתקן אותו).">לא, כי הוא לא מאפשר לעשות משהו שהמדיניות אוסרת</button></li>
+        <li><button data-feedback="לא. זה שאף אחד לא ניצל אותו לא משנה את התשובה. הסיבה שהוא לא פגיעות היא שאין כאן הפרה של המדיניות.">לא, כי אף אחד עוד לא ניצל אותו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת קובץ הציונים המדיניות כוללת אימות דו-שלבי. מול איזו מהפגיעויות ברשימה של השקף האימות הדו-שלבי <strong>לא</strong> עוזר בכלל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כאן הוא דווקא עוזר: גם מי שניחש את הסיסמה עדיין צריך את השלב השני כדי להיכנס.">ניחוש הסיסמה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האימות קורה בזמן הכניסה. מי שלוקח את המחשב אחרי שהמשתמש כבר התחבר לא עובר שום אימות. ההגנה נמצאת במקום אחד, והתוקף פשוט עוקף אותו.">לקחת את המחשב הנייד אחרי שהמשתמש כבר התחבר</button></li>
+        <li><button data-feedback="לא. אם בפח נמצא דף עם הסיסמה, התוקף עדיין צריך את השלב השני. הסיסמה לבדה לא מספיקה.">חיפוש סיסמה כתובה בפח האשפה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מודל האיום של מערכת הציונים אומר שהמשתמש "לא יכול לשלוח שאילתות שרירותיות". סטודנט מגלה שאם הוא משנה ידנית את כתובת הבקשה, הוא שולח לשרת בקשות שהטפסים של האתר אף פעם לא יוצרים. מה זה אומר על הניתוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מודל האיום הוא הנחה על התוקף, לא חוק שהתוקף מציית לו. אם תוקף אמיתי יכול יותר, ההנחה פשוט שגויה.">שום דבר, כי לפי מודל האיום זה לא יכול לקרות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התוקף האמיתי חזק ממה שמודל האיום הניח, והמדיניות נבנתה מול התוקף החלש. צריך להרחיב את מודל האיום ולבדוק מחדש אם המדיניות עדיין מגינה. מודל צר מדי הוא בעצמו סיבה לכשל.">שמודל האיום צר מדי, ולכן גם המדיניות שנבנתה מולו עלולה לא להגן</button></li>
+        <li><button data-feedback="לא. שינוי כתובת לא מפסיק את השירות לאף אחד. הבעיה היא פער בין התוקף שהנחנו לבין התוקף האמיתי.">שהסטודנט פגע בזמינות של האתר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צריך לכתוב מודל איום לשתי מערכות: פורום של חוג קטן, ומערכת הפעלה של טלפון שמשמשת מיליוני אנשים. למה למערכת הטלפון נכון להניח תוקף חזק בהרבה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הדף לא אומר שיש בה יותר באגים. ההבדל הוא מי מתעניין בניצול שלה וכמה הוא מוכן להשקיע.">כי במערכת הפעלה בהכרח יש יותר פגיעויות מאשר בפורום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ניצול למערכת נפוצה שווה הרבה כסף (טבלת המחירים בדף מראה את זה), ולכן פושעים, ספקים וממשלות מוכנים להשקיע בו. מי שמשקיע יותר הוא תוקף עם יכולות גבוהות יותר, ומודל האיום צריך לשקף את זה.">כי ניצול למערכת נפוצה שווה הרבה, ולכן גורמים עם משאבים רבים ישקיעו בו</button></li>
+        <li><button data-feedback="לא. גם לפורום יש מטרות (למשל שלמות ההודעות). ההבדל הוא לא בקיום המטרות אלא בתוקף שמולן.">כי לפורום אין מטרות אבטחה בכלל</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

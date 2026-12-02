@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מקרים אמיתיים: מדינות ותקלות רשת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="39-nation-state-cases">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: כשהתוקף הוא ספק האינטרנט, או המדינה</h2>
+    <p>
+      בכל הפרקים של ההרצאה התוקפת הייתה <span dir="ltr">Malory</span>: מישהי שצריכה להתאמץ כדי להגיע לעמדה טובה ברשת.
+      אבל יש שחקן שכבר יושב בעמדה הכי טובה שיש: <span class="term" data-term="isp">ספק האינטרנט</span> (<span dir="ltr">ISP</span>), ומעליו המדינה שיכולה לתת לו הוראות.
+      הוא נמצא על הנתיב של כל החבילות שלכם, מפעיל את שרתי ה-DNS שלכם, ומכריז על נתיבים ברשת.
+    </p>
+    <p>
+      סוף ההרצאה עובר על מקרים אמיתיים. בכל אחד מהם תזהו פרוטוקול שכבר למדתם:
+    </p>
+    <table>
+      <thead><tr><th>מקרה</th><th>שנה</th><th>מה רצו</th><th>במה השתמשו (לפי השקפים)</th><th>עמ׳</th></tr></thead>
+      <tbody>
+        <tr><td>טוניסיה</td><td>2011/2012</td><td>לגנוב סיסמאות פייסבוק של בלוגרים</td><td>הזרקת JavaScript לדף כניסה שהגיע ב-HTTP</td><td>57–58</td></tr>
+        <tr><td>טורקיה</td><td>2014</td><td>לחסום את טוויטר, ואחר כך את ה-DNS של Google</td><td>חסימת DNS אצל הספקים, ואחר כך <span dir="ltr">BGP Hijacking</span></td><td>59–60</td></tr>
+        <tr><td>קזחסטן</td><td>2019</td><td>לראות תעבורה מוצפנת</td><td>חובה להתקין תעודת שורש (<span dir="ltr">trust anchor</span>)</td><td>61</td></tr>
+        <tr><td>בלארוס</td><td>2020</td><td>לנתק את האינטרנט ביום הבחירות, ואחר כך לסנן</td><td>כיבוי, ואחר כך <span dir="ltr">Deep Packet Inspection</span></td><td>62–63</td></tr>
+        <tr><td>פייסבוק</td><td>2021</td><td>(לא תקיפה: פייסבוק התנתקה בעצמה)</td><td>הפסקת הכרזת הנתיבים ב-BGP</td><td>64–65</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>החולשות שלמדנו בהרצאה אינן תיאורטיות: ספקים ומדינות השתמשו בהן בפועל, בשכבת היישום (HTTP, DNS), בניתוב (BGP) ובאמון בתעודות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 57–65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. טוניסיה: בלוגר מול ספק של המדינה</h2>
+    <p>
+      השקף מבקש מכם להיכנס לתפקיד: אתם בלוגרים בטוניסיה, והממשלה לא אוהבת את התגובות הביקורתיות שלכם בפייסבוק.
+      השקף מדגיש שזה "סיפור אמיתי" מתקופת "האביב הערבי" (<span dir="ltr">Arab Spring</span>).
+    </p>
+    <p>
+      השאלה הראשונה שהשקף שואל היא שאלת שכבת הקו: <strong>איפה אתם?</strong> בבית, בבית קפה עם WiFi, או בטלפון חכם?
+      הטכנולוגיות שהשקף מונה:
+    </p>
+    <ul>
+      <li>קווי: <span dir="ltr">LAN</span></li>
+      <li>WiFi: <span dir="ltr">802.11a, 802.11b, ..., 802.11ax</span></li>
+      <li>רשתות סלולריות: <span dir="ltr">GPRS, ..., HSPA(+), LTE, LTE+, 5G</span></li>
+    </ul>
+    <p>בכל אחת מהדרכים האלה, בסוף התעבורה עוברת דרך ספק האינטרנט.</p>
+    <p><strong>המצב ב-2011/2012</strong>, לפי השקף:</p>
+    <ul>
+      <li>פייסבוק עבד ברובו ב-<span dir="ltr">HTTP</span>, בלי הצפה.</li>
+      <li><span class="term" data-term="https">HTTPS</span> שימש רק לכניסה (הגנה על הסיסמה), או אם המשתמש ביקש אותו במפורש (<span dir="ltr">https://www.facebook.com</span>).</li>
+      <li>לטוניסיה היה ספק אינטרנט לאומי, בבעלות המדינה.</li>
+    </ul>
+    <p><strong>התרחיש</strong> בארבעה צעדים, כמו בשקף:</p>
+    <ol>
+      <li>לספק יש גישה לתעבורת ה-HTTP של פייסבוק.</li>
+      <li>הוא מזריק קוד <span dir="ltr">JavaScript</span> לתוך דף הכניסה של פייסבוק.</li>
+      <li>הקוד, שרץ בדפדפן שלכם, קורא את שם המשתמש והסיסמה שהקלדתם ושולח אותם לכתובת שלא קיימת, למשל <span dir="ltr">http://www.facebook.com/fake/user/password</span>.</li>
+      <li>הספק תופס את כתובות ה-HTTP שעוברות דרכו וקורא מתוכן את שם המשתמש והסיסמה.</li>
+    </ol>
+    <p>
+      שימו לב לתחבולה: הסיסמה עצמה הייתה אמורה להישלח מוגנת, אבל הדף שבו הקלדתם אותה הגיע לא מוצפן, ולכן הספק יכול היה לשנות אותו.
+      הכתובת "שלא קיימת" לא צריכה לעבוד: מספיק שהיא תעבור, גלויה, דרך הספק.
+    </p>
+    <aside class="callout callout-key">
+      <p>בטוניסיה, הספק של המדינה ישב על הנתיב, שינה דף שהגיע ב-HTTP, והכניס לתוכו קוד שהדליף את הסיסמה בתוך כתובת גלויה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 57–58</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. טורקיה: חסימה ב-DNS, ואז חטיפה ב-BGP</h2>
+    <p><strong>תרחיש 1 (2014): הממשלה מחליטה לחסום את טוויטר.</strong> איך?</p>
+    <ul>
+      <li>שולחים הוראות לכל ספק אינטרנט במדינה.</li>
+      <li>המשימה: כל בקשת DNS לשם <span dir="ltr">*.twitter.com</span> לא תקבל תשובה (<span dir="ltr">should not be resolved</span>).</li>
+    </ul>
+    <p>
+      <strong>התרופה</strong> לפי השקף: לא להשתמש בשרתי ה-DNS של הספק, אלא בחלופות, למשל של Google או של <span dir="ltr">OpenDNS</span>.
+      בשקף יש תמונה של גרפיטי על קיר בטורקיה: <span dir="ltr">DNS: 8.8.8.8</span>, ומתחת <span dir="ltr">Alternatif: 8.8.4.4</span>: כתובות של שרתי DNS חלופיים שאנשים הפיצו זה לזה. מהשקף הבא עולה ש-<span dir="ltr">8.8.8.8</span> הוא שרת ה-DNS של Google.
+    </p>
+    <p><strong>המשך (2014): מצב חדש. הממשלה מחליטה לחסום את שרתי ה-DNS של Google.</strong> איך?</p>
+    <ul>
+      <li>ב-<span dir="ltr">AS 9121</span> (<span dir="ltr">TurkTelecom</span>) מנתבים את כל התעבורה ל-<span dir="ltr">8.8.8.8</span> אל <span dir="ltr">212.156.253.130</span> במקום.</li>
+      <li>השקף קורא לזה בשם: <span class="term" data-term="bgp-hijacking">חטיפת BGP</span> (<span dir="ltr">BGP Hijacking</span>).</li>
+      <li>למה לא פשוט לזרוק את התעבורה (<span dir="ltr">Null routing</span>)? כי לפי השקף זה היה שובר את החיבור לכל המשתמשים של <span dir="ltr">8.8.8.8</span>.</li>
+    </ul>
+    <p>
+      ההוכחה בשקף היא פלט של נתב ב-<span dir="ltr">AS 9121</span>: הנתיב ל-<span dir="ltr">8.8.8.8/32</span> מוביל ל-<span dir="ltr">212.156.253.130</span>, בלי נתיב <span dir="ltr">AS</span> (<span dir="ltr">No As-Path</span>).
+      החץ בשקף מסביר: "היינו מצפים לראות כאן את <span dir="ltr">8.8.8.0/24</span> מוכרז על ידי <span dir="ltr">AS 15169</span>. זו ההוכחה לכך ש-<span dir="ltr">Turk Telekom</span> חוטפת את ה-DNS של Google."
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/39-nation-state-cases/turkey-bgp.png" alt="שקף Turkey cont. (2014): משמאל ההסבר On AS 9121 (TurkTelecom) re-route all traffic to 8.8.8.8 to 212.156.253.130 instead, BGP Hijacking, ו-Null routing would break connectivity for all users of 8.8.8.8; מימין פלט נתב BGP עם שני נתיבים ל-8.8.8.8/32 דרך 212.156.253.130 בלי As-Path, וחצים עם ההערה We would expect to see 8.8.8.0/24 here originated by AS 15169. This is the proof of Turk Telekom hijacking Google DNS" loading="lazy">
+      <figcaption>טורקיה 2014: הנתיב ל-<span dir="ltr">8.8.8.8</span> מוסט לכתובת של הספק · <span dir="ltr">n1-network.pdf</span>, עמ׳ 60</figcaption>
+    </figure>
+    <p>
+      מה ההבדל בין שני השלבים? בשלב הראשון הספק פשוט לא ענה על שאלות DNS בשרתים <strong>שלו</strong>, ולכן היה קל לעקוף אותו עם שרת אחר.
+      בשלב השני הספק שינה את <strong>הניתוב</strong>: גם מי שפונה ל-<span dir="ltr">8.8.8.8</span> מגיע למקום אחר. זה הקשר לפרוטוקול
+      <span class="term" data-term="bgp">BGP</span>, שבו, כפי שראינו בפרק על הרעלת DHCP, BGP ו-DNS, כל נתב שמשתתף יכול להכריז על נתיב.
+    </p>
+    <aside class="callout callout-key">
+      <p>טורקיה 2014: קודם חסמו בשרתי ה-DNS של הספקים, וכשאנשים עברו ל-<span dir="ltr">8.8.8.8</span>, הסיטו ב-BGP את הנתיב אל הכתובת הזו (<span dir="ltr">BGP Hijacking</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 30, 59–60</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. קזחסטן: המדינה מבקשת שתסמכו עליה</h2>
+    <p>
+      <strong>תרחיש 2 (2019).</strong> הממשלה מחייבת את האזרחים להתקין <span class="term" data-term="trust-anchor">עוגן אמון</span> (<span dir="ltr">trust anchor</span>),
+      במסגרת חוק "לשיפור הביטחון של המדינה" (<span dir="ltr">improve nation's security</span>).
+      ביולי 2019 (<span dir="ltr">07/2019</span>) משתמשים קיבלו SMS שמבקש מהם להיכנס ל-<span dir="ltr">qca.kz</span> ולהתקין
+      <span class="term" data-term="certificate">תעודה</span> מ-<span dir="ltr">"Qaznet Trust Network"</span>.
+    </p>
+    <p>בתחתית השקף מצויירת <span class="term" data-term="chain-of-trust">שרשרת האמון</span> שנוצרת אחרי ההתקנה:</p>
+<pre><code>Qaznet root certificate
+  → 'Security Certificate' intermediate
+    → Forged website certificate
+      → www.google.com: "Secure Connection", Verified by: Security Certificate</code></pre>
+    <p>
+      כלומר: תעודת השורש של <span dir="ltr">Qaznet</span> חותמת על תעודת ביניים בשם <span dir="ltr">'Security Certificate'</span>,
+      וזו חותמת על תעודת אתר מזויפת (<span dir="ltr">Forged website certificate</span>). התוצאה בצילום המסך: הדפדפן מציג עבור
+      <span dir="ltr">www.google.com</span> "חיבור מאובטח" (<span dir="ltr">Secure Connection</span>), כשמי שאימת אותו הוא <span dir="ltr">Security Certificate</span>.
+      המנעול נראה תקין, אבל התעודה לא של Google.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/39-nation-state-cases/kazakhstan-cert.png" alt="שקף Scenario 2 – Kazakhstan (2019): Government requires citizens to install trust anchor, In 07/2019 users receive SMS with request to visit qca.kz and install certificate from Qaznet Trust Network, ושאלה באדום How to prevent/bypass this attack?; בתחתית שרשרת Qaznet root certificate, Security Certificate intermediate, Forged website certificate, וחץ אל צילום דפדפן של www.google.com עם Secure Connection, Verified by: Security Certificate; מימין צילום מסך של הודעת SMS ברוסית מהספק Tele2" loading="lazy">
+      <figcaption>קזחסטן 2019: תעודת שורש של המדינה, ותעודה מזויפת ל-<span dir="ltr">google.com</span> שנראית מאובטחת · <span dir="ltr">n1-network.pdf</span>, עמ׳ 61</figcaption>
+    </figure>
+    <p>
+      השקף מסתיים בשאלה פתוחה באדום: <span dir="ltr">How to prevent/bypass this attack? :-)</span> (איך מונעים או עוקפים את ההתקפה הזו?).
+      ההרצאה לא עונה עליה. כדאי לחשוב עליה אחרי הפרק על HTTPS ותעודות, שמסביר איך הדפדפן מחליט במי לבטוח.
+    </p>
+    <aside class="callout callout-key">
+      <p>בקזחסטן המדינה לא שברה את ההצפנה: היא ביקשה מהאזרחים להוסיף את תעודת השורש שלה לרשימת האמון, וכך יכלה להנפיק תעודות מזויפות שנראות תקינות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. בלארוס: לכבות, ואז לסנן</h2>
+    <p><strong>תרחיש 3 (2020).</strong> לפי השקף:</p>
+    <ul>
+      <li>כלי תקשורת דיווחו על תוכניות שדלפו לכבות את האינטרנט הסלולרי והקווי ביום הבחירות.</li>
+      <li>ההסבר הרשמי המתוכנן: "זו לא אשמתנו, היו מתקפות <span class="term" data-term="ddos">DDoS</span> (<span dir="ltr">UDP &amp; DNS flooding</span>)".</li>
+      <li>יום הבחירות היה 9 באוגוסט 2020 (<span dir="ltr">August 9, 2020</span>).</li>
+    </ul>
+    <p>
+      הגרף בשקף (<span dir="ltr">Online Platform Reachability, Belarus (All Providers; 2020-08-09 UTC)</span>, של <span dir="ltr">NetBlocks</span>) מראה את אחוז הזמינות של שירותים לאורך הבוקר:
+      שרת ה-DNS הציבורי של <span dir="ltr">Cloudflare</span> צונח ל-0% קצת אחרי 07:00, ורוב האתרים והאפליקציות (פייסבוק, טלגרם, טוויטר, יוטיוב, ויבר ועוד) צונחים לסביבות 20% קצת אחרי 09:00.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/39-nation-state-cases/belarus-shutdown.png" alt="שקף Scenario 3 – Belarus (2020): Media reports about leaked plans to shutdown mobile + fixed Internet on election day, Planned official explanation: Not our fault, there were DDoS attacks (UDP & DNS flooding), August 9, 2020 was election day; גרף NetBlocks Online Platform Reachability, Belarus מ-06:00 עד 10:00 UTC, שבו הקו של Cloudflare DNS יורד ל-0% קצת אחרי 07:00 ורוב הפלטפורמות יורדות לכ-20% קצת אחרי 09:00" loading="lazy">
+      <figcaption>בלארוס, 9 באוגוסט 2020: הזמינות של שירותים צונחת במהלך הבוקר · <span dir="ltr">n1-network.pdf</span>, עמ׳ 62</figcaption>
+    </figure>
+    <p><strong>המשך (2020).</strong> אחרי שהאינטרנט חזר, עברו ל<span class="term" data-term="deep-packet-inspection">בדיקת חבילות עמוקה</span> (<span dir="ltr">Deep Packet Inspection</span>, DPI):</p>
+    <ul>
+      <li>המערכת נקנתה מהחברה האמריקאית <span dir="ltr">Sandvine Inc.</span> ב-2018, ב-2.5 מיליון דולר.</li>
+      <li>האינטרנט עבד אבל לאט: לפי השקף, ה-DPI לא הצליח לסנן יותר נתונים במקביל.</li>
+      <li>בשקף מופיעה רשימה של דומיינים חסומים, ובהם <span dir="ltr">facebook.com</span>, <span dir="ltr">instagram.com</span>, <span dir="ltr">twitter.com</span>, <span dir="ltr">viber.com</span> ו-<span dir="ltr">youtube</span>.</li>
+    </ul>
+    <p>
+      השם אומר את העיקר: DPI לא מסתפק בכתובות שבכותרת החבילה, אלא מסתכל לעומק, בתוכן, כדי להחליט מה לחסום.
+      זו עבודה כבדה, וזה מתאים למה שהשקף מתאר: האינטרנט האט כי המערכת לא עמדה בכמות.
+    </p>
+    <aside class="callout callout-note">
+      <p>שימו לב לתירוץ המתוכנן: מתקפות מניעת שירות מבוזרות (<span dir="ltr">DDoS</span>) והצפת UDP ו-DNS הן מאותה משפחה של ההתקפות מהפרק על זיוף IP ומניעת שירות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בבלארוס המדינה, שמחזיקה בספקים, פשוט כיבתה את האינטרנט ביום הבחירות, ואחר כך סיננה אותו בעזרת <span dir="ltr">Deep Packet Inspection</span>, עד שהמערכת לא עמדה בעומס.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 62–63</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. פייסבוק 2021: איך חברה נעלמת מהאינטרנט</h2>
+    <p>
+      המקרה האחרון הוא לא התקפה. ב-4 באוקטובר 2021 פייסבוק התנתקה בעצמה מהאינטרנט. השקף הראשון מציג שני צילומי מסך מהכלי
+      <span dir="ltr">BGPlay</span>, שמצייר את הנתיבים שנתבים ברחבי העולם מכירים אל הרשת של פייסבוק (מסומנת <span dir="ltr">&lt;facebook&gt;</span>):
+    </p>
+    <ul>
+      <li>משמאל: עשרות קווים יוצאים מהנקודה של פייסבוק לכל עבר. כולם יודעים איך להגיע אליה. (בכותרת: <span dir="ltr">2021-10-04 14:59:54</span>, 233 נקודות איסוף, <span dir="ltr">12879</span> אירועים.)</li>
+      <li>מימין: כמעט כל הקווים נעלמו. כמעט אף אחד כבר לא מכיר נתיב לפייסבוק.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/39-nation-state-cases/facebook-bgplay.png" alt="שקף Facebook 2021: שני צילומי מסך של BGPlay; בשמאלי נקודה אדומה מסומנת facebook ממנה יוצאים קווים רבים בצבעים שונים אל עשרות צמתים, ובימני אותה נקודה כמעט בלי קווים, רק שניים" loading="lazy">
+      <figcaption>הנתיבים לרשת של פייסבוק, לפני ואחרי · <span dir="ltr">n1-network.pdf</span>, עמ׳ 64</figcaption>
+    </figure>
+    <p>השקף השני (<span dir="ltr">Facebook disconnect (4th October 2021)</span>) אומר, בתרגום חופשי:</p>
+    <ul>
+      <li>פייסבוק ניתקה את עצמה לגמרי מהאינטרנט, כולל עובדים שלא הצליחו להיכנס לבניינים.</li>
+      <li>שרתי ה-DNS של פייסבוק נותקו, וכך פייסבוק נותקה בפועל מהאינטרנט.</li>
+      <li>בעקבות "<span dir="ltr">The adaptation to BGP 4.0</span>" הם הפסיקו להכריז על הנתיב שלהם ונותקו בהדרגה מהאינטרנט.</li>
+      <li>המחשבים מעולם לא נותקו פיזית מהאינטרנט.</li>
+    </ul>
+    <p><strong>הסדר הנכון של האירועים</strong>, כפי שעולה מהשקף ומצילומי המסך:</p>
+    <ol>
+      <li>פייסבוק הפסיקה להכריז ב-BGP על הנתיבים לרשת שלה.</li>
+      <li>נתבים בעולם "שכחו" איך מגיעים לכתובות של פייסבוק (הקווים שנעלמו בצילום הימני).</li>
+      <li>בין הכתובות האלה גם שרתי ה-DNS של פייסבוק, ולכן אף אחד לא הצליח לתרגם את השם <span dir="ltr">facebook.com</span> לכתובת.</li>
+      <li>השרתים עצמם עבדו ונשארו מחוברים בכבלים, אבל מבחינת שאר העולם הם נעלמו.</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>בשקף של פייסבוק כמעט בכל שורה יש שגיאות כתיב, והסדר הפוך: השורה השנייה מדברת על ניתוק שרתי ה-DNS לפני שהשורה השלישית נותנת את הסיבה, הפסקת ההכרזה ב-BGP. הסדר בפועל הוא BGP קודם ו-DNS אחריו, כמו ברשימה למעלה. גם הביטוי "<span dir="ltr">The adaptation to BGP 4.0</span>" לא מוסבר בשקף, ולא ברור ממנו למה הכוונה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>BGP הוא מה שמאפשר לשאר האינטרנט למצוא אותך. פייסבוק הפסיקה להכריז על הנתיבים שלה, ולכן גם שרתי ה-DNS שלה נעשו בלתי נגישים, למרות ששום מחשב לא נותק פיזית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 64–65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מה חוזר בכל המקרים</h2>
+    <p>
+      שימו לב שבאף מקרה לא נדרשה פריצה מתוחכמת. בכל פעם מישהו ניצל מקום שכבר היה לו ברשת: ספק שיושב על הנתיב, ספק שמפעיל את שרתי ה-DNS,
+      רשת שמכריזה על נתיבים ב-BGP, או מדינה שיכולה לחייב אזרחים להתקין תעודה. זה בדיוק מודל האיום מתחילת ההרצאה: מאזין, מי שמזריק חבילות, אדם בתווך ומניעת שירות.
+    </p>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול מועד ב 2024 ובמבחן התרגול לדוגמה נשאלה אותה שאלה: מנו 4 דרכים להפוך ל"אדם שבתווך", הסבירו כל פרוטוקול, ומהי ההגנה. בפתרון שבקבצים: הרעלת ARP, DHCP, DNS ו-BGP, וההגנה היא תעודות ושרשרת אמון. טורקיה היא דוגמה אמיתית לדרך של BGP, וקזחסטן מראה מה קורה להגנה הזו כשמי שבתווך שולט גם בתעודת השורש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 3, 57–65</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. תרגיל הבית של ההרצאה</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong></p>
+      <p>
+        <strong>חלק 1:</strong> הסבירו בקצרה את הפרוטוקולים הבאים ואת החולשות שלהם:
+        הרעלת ARP, הצפת MAC, זיוף MAC, זיוף IP, התקפות SMURF, NTP, DHCP, BGP, DNS, NAT, סריקת TCP, הצפת SYN, חטיפת TCP.
+        <br><span dir="ltr">Explain briefly the following protocols and their weaknesses: ARP poisoning, MAC flooding, MAC spoofing, IP spoofing, SMURF attacks, NTP, DHCP, BGP, DNS, NAT, TCP scanning, SYN flooding, TCP hijacking</span>
+      </p>
+      <p>
+        <strong>חלק 2:</strong> עברו על ההתקפות האחרונות שהוסברו בשיעור, והסבירו איך הן התאפשרו.
+        <br><span dir="ltr">Go over recent attacks (explained in the lesson) and explain how they where made possible.</span>
+      </p>
+      <p>
+        <strong>איפה באתר:</strong> ARP ו-MAC בפרק על תקיפות בשכבת הקו; זיוף IP, SMURF ו-NTP בפרק על זיוף IP ומניעת שירות;
+        DHCP, BGP ו-DNS בפרק על הרעלת DHCP, BGP ו-DNS; NAT ב<a href="37-nat.html">פרק על NAT</a>;
+        סריקת TCP, הצפת SYN וחטיפת TCP ב<a href="38-tcp-attacks.html">פרק על תקיפות TCP</a>; וחלק 2 בפרק הזה.
+        הפרק הזה מביא את מה שהשקפים אומרים על כל מקרה. ההסבר איך החולשה בפרוטוקול איפשרה אותו הוא שלכם לכתוב.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 66</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בלוגר במדינה עם ספק לאומי, כמו בטוניסיה, מקפיד שכל הגלישה שלו לרשת החברתית תהיה ב-<span dir="ltr">HTTPS</span>, כולל הדף שבו הוא מקליד את הסיסמה. הוא לא התקין שום תעודת שורש נוספת. האם הספק יכול לגנוב את הסיסמה בשיטה של טוניסיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לשבת על הנתיב לא מספיק. בטוניסיה הספק יכול היה לשנות את הדף רק כי הוא הגיע גלוי. דף מוצפן הוא לא יכול לשנות בלי שהדפדפן יבחין.">כן, כי כל החבילות שלו עוברות דרך הספק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השיטה נשענה על דף כניסה שהגיע ב-HTTP, כך שאפשר היה להזריק לתוכו קוד. כשהדף מגיע מוצפן, נשאר לספק מה שספק תמיד יכול: לחסום או להאט, כמו בבלארוס.">לא, כי אין דף גלוי להזריק אליו קוד. הספק עדיין יכול לחסום את האתר</button></li>
+        <li><button data-feedback="הכתובת המזויפת היא רק הדרך להוציא את הסיסמה. כדי שמישהו ישלח אותה, הקוד המוזרק צריך קודם לרוץ בדף, ובדף מוצפן אין לספק איך להכניס אותו.">כן, כי הכתובת המזויפת עוברת גלויה גם כשהאתר ב-HTTPS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">במדינה Z הספקים מפסיקים לענות לשאלות DNS על אתר חדשות, ומשתמשת עוברת לשרת DNS בחוץ לארץ. מתי הצעד הזה יפסיק לעזור לה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההצפנה של האתר לא קשורה לשלב שבו מתרגמים את השם לכתובת. החסימה כאן הייתה בשאלות DNS.">כשאתר החדשות יעבור ל-HTTPS</button></li>
+        <li><button data-feedback="מרחק לא משנה. כל עוד החבילות שלה מגיעות לשרת האמיתי, היא מקבלת תשובה נכונה.">כשהשרת בחוץ לארץ יהיה רחוק מדי והתשובות יאטו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשלב הראשון החסימה הייתה בשרתים של הספק, ולכן שרת אחר עקף אותה. מי ששולט בניתוב יכול לשלוח גם את הכתובת של השרת החלופי למקום אחר, וזה מה שקרה עם 8.8.8.8 בטורקיה.">כשהספק ינתב את הכתובת של השרת החלופי אל מחשב משלו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה מחייבת את העובדים להתקין במחשבי העבודה תעודת שורש של החברה. מה יכולה קופסה ברשת של החברה לעשות לחיבור של עובד לאתר הבנק שלו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. זה מה שקרה בקזחסטן: ההצפנה לא נשברה, אבל מי ששולט בתעודת שורש שהמשתמש סומך עליה יכול לחתום על תעודה לכל שם. הדפדפן מאמת את השרשרת ומראה מנעול תקין.">להנפיק תעודה מזויפת לשם של הבנק, לשבת באמצע ולקרוא הכול, והדפדפן יראה מנעול תקין</button></li>
+        <li><button data-feedback="ההצפנה אכן מקצה לקצה, אבל הקצה שהדפדפן מגיע אליו הוא הקופסה, כי הוא מקבל ממנה תעודה שנראית לו אמיתית.">כלום, כי חיבור HTTPS מוצפן מקצה לקצה</button></li>
+        <li><button data-feedback="אין צורך לשבור מפתח. תעודת השורש שהעובד התקין נותנת לקופסה דרך קלה בהרבה: לחתום על תעודה משלה.">לשבור את המפתח של הבנק בעזרת תעודת השורש</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באותה חברה, עובדת אחת סירבה להתקין את תעודת השורש. הקופסה מציגה לה את אותה תעודה מזויפת לאתר הבנק. מה היא תראה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השם בתעודה נכון, אבל הדפדפן בודק גם מי חתם. השרשרת שלה לא מגיעה לאף תעודת שורש שהיא סומכת עליה.">מנעול תקין, כי השם בתעודה הוא שם הבנק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התעודה המזויפת נשענת על תעודת שורש שאינה ברשימה שלה. המנעול התקין בקזחסטן הגיע רק אצל מי שהתקין את תעודת השורש של המדינה.">אזהרה שהתעודה לא אמינה, כי השרשרת לא מגיעה לתעודת שורש שבדפדפן שלה</button></li>
+        <li><button data-feedback="הקופסה יכולה להציג לה את התעודה כמו לכולם. ההבדל הוא רק במה שהדפדפן שלה חושב עליה.">שום דבר, כי הקופסה לא יכולה לשלוח לה תעודה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מדינה קנתה מערכת <span dir="ltr">DPI</span> שמסננת בקושי את התעבורה של היום. בשנה הבאה מספר המשתמשים מוכפל, והמערכת לא מוחלפת. מה צפוי לקרות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. DPI מסתכל בתוכן של כל חבילה, וזו עבודה כבדה. בבלארוס המערכת לא עמדה בכמות והאינטרנט האט; כפליים תעבורה יחמירו את זה.">האינטרנט יאט עוד יותר, כי המערכת צריכה לבדוק את התוכן של כל חבילה</button></li>
+        <li><button data-feedback="DPI לא מסתפק בכותרת. הוא קורא את התוכן, ולכן כל נתון נוסף מוסיף לו עבודה.">שום שינוי, כי DPI קורא רק את הכתובות שבכותרת</button></li>
+        <li><button data-feedback="מספר המשתמשים לא משנה את רשימת האתרים החסומים. מה שמשתנה הוא הכמות שהמערכת צריכה לבדוק.">המערכת תחסום יותר אתרים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מדינה רוצה רק לדעת לאילו אתרים האזרחים נכנסים, בלי לשנות כלום ובלי שמישהו ירגיש. הספקים שלה מפעילים את שרתי ה-DNS שהאזרחים משתמשים בהם. מה מספיק לה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="תעודת שורש נדרשת כדי לקרוא או לשנות תוכן מוצפן. כאן היא רוצה רק את שמות האתרים, והם כבר מגיעים אליה.">לחייב התקנה של תעודת שורש</button></li>
+        <li><button data-feedback="הסטה ב-BGP נדרשת כשהאזרחים פונים לשרת שאינו בשליטתה. כאן הם פונים לשרתים שלה.">להסיט ב-BGP את התעבורה לשרתים שלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל שאלת DNS אומרת לאיזה שם המשתמש רוצה להגיע, והיא מגיעה ישר לשרת של הספק. זה תפקיד המאזין במודל האיום: לא צריך להזריק, לשבת באמצע או לחסום.">לרשום את שאלות ה-DNS שמגיעות לשרתים של הספקים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ביום שבו חברה הפסיקה להכריז על הנתיבים שלה ב-BGP, כמו פייסבוק ב-2021, משתמש יודע בעל פה את כתובת ה-IP של האתר ומקליד אותה ישירות. האם זה עוזר לו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="DNS היה רק אחד הנפגעים. הבעיה היסודית היא שאין נתיב לכתובות של החברה, כולל לכתובת שהוא הקליד.">כן, כי הבעיה הייתה רק בתרגום השם לכתובת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הנתבים בעולם שכחו איך מגיעים לכתובות של החברה. כתובת IP בלי נתיב לא מובילה לשום מקום. היא הייתה עוזרת אם רק שרת ה-DNS היה נופל, למשל בהצפה.">לא, כי הנתבים בעולם לא יודעים איך להגיע לכתובת הזו</button></li>
+        <li><button data-feedback="השרתים דווקא עבדו ונשארו מחוברים. הם לא היו נגישים כי לא היה אליהם נתיב.">לא, כי השרתים של החברה כבויים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקפת בבית קפה רוצה לעשות מה שהספק עשה בטוניסיה לאורח באותה רשת WiFi: דף הכניסה מגיע ב-HTTP, והסיסמה עצמה נשלחת ב-HTTPS. מה היא צריכה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסיסמה עצמה נשלחת מוצפנת, ולכן האזנה לבדה לא תראה אותה. השיטה של טוניסיה צריכה לשנות את הדף, לא רק לקרוא אותו.">רק להאזין, כי דף הכניסה עובר גלוי</button></li>
+        <li><button data-feedback="הצפה רק תפיל את הרשת. היא לא תכניס קוד לדף ולא תביא את הסיסמה.">להציף את הנתב של בית הקפה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הספק בטוניסיה כבר ישב על הנתיב. תוקפת בבית קפה צריכה להגיע לשם קודם, למשל בהרעלת ARP, ורק אז היא יכולה לשנות את הדף בדרך ולהזריק את הקוד.">להפוך לאדם בתווך, למשל בהרעלת ARP, כדי לשנות את הדף בדרך</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

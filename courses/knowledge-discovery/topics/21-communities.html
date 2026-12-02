@@ -465,76 +465,75 @@ BK(empty, V(G), empty)</code></pre>
     <h2>12. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה המודולריות <span dir="ltr">Q</span> כשכל הרשת היא קהילה אחת?</p>
+      <p class="quiz-q">בגרף קו של ארבעה צמתים, <span dir="ltr">A–B–C–D</span>, מה התיווך של הקשת האמצעית <span dir="ltr">B–C</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="1 היה אומר חלוקה מושלמת. בשקף כתוב שקהילה אחת נותנת Q = 0.">1</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בשקף: Single community - Q = 0, ומודולריות גבוהה יותר פירושה קהילה טובה יותר.">0</button></li>
-        <li><button data-feedback="ערך שלילי לא מוזכר בשקף לקהילה אחת; הערך שם הוא 0."><span dir="ltr">−1</span></button></li>
+        <li><button data-feedback="8 הוא סכום המשקלים על כל ארבעת עצי ה-BFS (2 בכל עץ). כל מסלול נספר שם פעמיים, פעם מכל קצה, ולכן מחלקים ב-2.">8</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המסלולים שעוברים בקשת הם בין {A, B} ל-{C, D}: A–C, A–D, B–C, B–D, ארבעה. בשיטת ה-BFS: הקשת מקבלת 2 מכל אחד מארבעת העצים, (2+2+2+2)/2 = 4.">4</button></li>
+        <li><button data-feedback="2 הוא המשקל של הקשת בעץ BFS אחד בלבד. צריך לסכם את כל העצים ולחלק ב-2.">2</button></li>
+        <li><button data-feedback="כאן נספרו רק המסלולים מ-A (A–C, A–D) ועוד אחד. כל זוג שצד אחד שלו ב-{A,B} והשני ב-{C,D} עובר בקשת: ארבעה זוגות.">3</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו קשת <span dir="ltr">Newman-Girvan</span> מסיר בכל סבב?</p>
+      <p class="quiz-q">שתי קהילות מחוברות זו לזו בשתי קשתות גשר בלבד, <span dir="ltr">e1</span> ו-<span dir="ltr">e2</span>. למה <span dir="ltr">Newman-Girvan</span> מחשב את התיווך מחדש אחרי שהוא מסיר את <span dir="ltr">e1</span>, ולא פשוט מסיר את כל הקשתות לפי הדירוג הראשון?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ההפך: קשת עם תיווך נמוך נמצאת בדרך כלל בתוך קהילה, ולא אותה רוצים לחתוך.">את הקשת עם התיווך הנמוך ביותר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. דרך קשת עם תיווך גבוה עוברים הרבה מסלולים קצרים, וזה סימן שהיא גשר בין קהילות.">את הקשת עם התיווך הגבוה ביותר, ואחר כך מחשבים מחדש</button></li>
-        <li><button data-feedback="האלגוריתם לא בוחר באקראי; הוא בוחר לפי תיווך של קשת.">קשת אקראית</button></li>
-        <li><button data-feedback="האלגוריתם עובד על קשתות לפי תיווך, לא על צמתים לפי דרגה.">את הקשת של הצומת עם הדרגה הגבוהה ביותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהתחלה המסלולים בין הקהילות מתחלקים בין שני הגשרים, ולכל אחד תיווך בינוני. אחרי שמסירים את e1, כל המסלולים האלה עוברים דרך e2, והתיווך שלו קופץ. בלי חישוב מחדש e2 היה נראה פחות חשוב ממה שהוא.">כי הסרת קשת משנה את המסלולים הקצרים: אחרי <span dir="ltr">e1</span> כל המסלולים בין הקהילות עוברים דרך <span dir="ltr">e2</span></button></li>
+        <li><button data-feedback="החישוב מחדש הוא דווקא החלק היקר (O(nm) לכל סבב). עושים אותו כי הסרת קשת משנה את התיווך של הקשתות האחרות.">כי חישוב מחדש מהיר יותר מאשר לזכור את הדירוג</button></li>
+        <li><button data-feedback="התיווך של קשת תלוי בכל המסלולים הקצרים בגרף. כשמסירים קשת, המסלולים שעברו בה מוצאים דרך אחרת, וקשתות אחרות מקבלות אותם.">אין צורך אמיתי; התיווך של שאר הקשתות לא משתנה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף <span dir="ltr">A</span> עד <span dir="ltr">F</span> (שני משולשים וקשת <span dir="ltr">C-D</span>), מה התיווך של <span dir="ltr">C-D</span>?</p>
+      <p class="quiz-q">מריצים <span dir="ltr">Newman-Girvan</span> על רשת, ובודקים את המודולריות בכל חיתוך של הדנדרוגרמה: 2 קבוצות <span dir="ltr">Q = 0.30</span>, 3 קבוצות <span dir="ltr">Q = 0.41</span>, 5 קבוצות <span dir="ltr">Q = 0.38</span>, וכל צומת לבד <span dir="ltr">Q</span> שלילי. איזו חלוקה לבחור?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="18 הוא הסכום לפני החלוקה ב-2. כל מסלול נספר פעמיים, פעם מכל קצה.">18</button></li>
-        <li><button data-feedback="4 הוא התיווך של A-C ושל B-C.">4</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בכל אחד משישת עצי ה-BFS הקשת מקבלת 3, ו-(3+3+3+3+3+3)/2 = 9.">9</button></li>
-        <li><button data-feedback="3 הוא המשקל של הקשת בעץ BFS אחד בלבד. צריך לסכם על כל העצים ולחלק ב-2.">3</button></li>
+        <li><button data-feedback="חלוקה עדינה יותר היא לא בהכרח טובה יותר. כאן ה-Q של צמתים בודדים שלילי, כלומר החלוקה הזו גרועה.">כל צומת לבד, כי זו החלוקה המפורטת ביותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מודולריות גבוהה יותר פירושה חלוקה טובה יותר, וחותכים את הדנדרוגרמה בגובה שבו Q מגיע לשיא: 0.41, בשלוש קבוצות.">3 קבוצות, כי שם המודולריות הכי גבוהה</button></li>
+        <li><button data-feedback="יותר קבוצות זה לא המטרה. ב-5 קבוצות Q כבר יורד ל-0.38, כלומר הפיצול הנוסף פוגע באיכות החלוקה.">5 קבוצות, כי נמצאו יותר קהילות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה זמן הריצה של הרצה מלאה של <span dir="ltr">Newman-Girvan</span> במקרה הגרוע?</p>
+      <p class="quiz-q">ברשת יש 10 צמתים ו-12 קשתות. קבוצה <span dir="ltr">S</span> של 4 צמתים מכילה 5 קשתות בתוכה, ויש רק 2 קשתות בינה לבין שאר הרשת. האם <span dir="ltr">S</span> עומדת בתנאי של קהילה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="O(m) הוא זמן של BFS וצבירה ממקור אחד בלבד."><span dir="ltr">O(m)</span></button></li>
-        <li><button data-feedback="O(nm) הוא זמן של סבב הסרה אחד. במקרה הגרוע יש סבב לכל קשת."><span dir="ltr">O(nm)</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. כל סבב עולה O(nm), ובמקרה הגרוע מסירים קשת אחת בכל סבב, כלומר m סבבים."><span dir="ltr">O(nm²)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ρ = 2·12/(10·9) ≈ 0.27. בפנים: δ_int = 2·5/(4·3) ≈ 0.83, גבוה מ-ρ. בחוץ: δ_ext = 2/(4·6) ≈ 0.08, נמוך מ-ρ. שני התנאים מתקיימים.">כן: הצפיפות בפנים (בערך 0.83) מעל צפיפות הרשת (בערך 0.27), והצפיפות בחוץ (בערך 0.08) מתחתיה</button></li>
+        <li><button data-feedback="δ_ext מחלקים במספר הזוגות האפשריים בין S לשאר, 4·6 = 24, לא במספר הקשתות ברשת. 2/24 ≈ 0.08, נמוך מ-ρ.">לא: הצפיפות החיצונית (2/12) גבוהה מצפיפות הרשת</button></li>
+        <li><button data-feedback="ההגדרה של קהילה בשקף נבדקת בצפיפויות: δ_int &gt; ρ ו-δ_ext &lt; ρ. אפשר לחשב את שלושתן מהנתונים, בלי מודולריות.">אי אפשר לדעת בלי לחשב מודולריות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מאפיין את <span dir="ltr">CONGO</span>?</p>
+      <p class="quiz-q">מריצים הפצת תוויות פעמיים על אותה רשת, וכל פעם מתקבלת חלוקה קצת שונה. מה הסיבה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. CONGO מוסיף תיווך פיצול לצמתים, ולפי השקף הוא הכללה טבעית של Newman-Girvan אבל יקר בחישוב.">הוא יכול גם לפצל צמתים לפי תיווך פיצול, ולכן מוצא חפיפות; אבל החישוב יקר</button></li>
-        <li><button data-feedback="זה מתאר את Louvain, שמזיז צמתים כדי להעלות את Q.">הוא מזיז צמתים לקהילה שכנה אם זה מעלה את המודולריות</button></li>
-        <li><button data-feedback="זו הפצת תוויות. CONGO עובד עם תיווך.">כל צומת לוקח את התווית השכיחה אצל שכניו</button></li>
+        <li><button data-feedback="לא חייבת להיות טעות במימוש. השונות היא חלק מהשיטה עצמה.">יש טעות במימוש, כי האלגוריתם דטרמיניסטי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עוברים על הצמתים בסדר אקראי, ושוויון בין תוויות נשבר באקראי. סדר אחר יכול לתת לתווית אחרת &quot;להתפשט&quot; ראשונה. השקף אומר זאת גם על SLPA: מהיר ופשוט, אבל אקראי.">הסדר שבו עוברים על הצמתים אקראי, ושוויון בין תוויות נשבר באקראי</button></li>
+        <li><button data-feedback="הפצת תוויות לא משתמשת במודולריות. כל צומת פשוט לוקח את התווית השכיחה אצל שכניו.">כי בכל ריצה היא ממקסמת מודולריות אחרת</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מתי שתי <span dir="ltr">k</span>-קליקות נקראות שכנות?</p>
+      <p class="quiz-q">ברשת שיחות טלפון, רוב האנשים שייכים בו-זמנית למשפחה, לעבודה ולחברים, והקבוצות האלה חופפות הרבה. איזו שיטה מהפרק מתאימה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="צומת משותף אחד לא מספיק. למשל שני משולשים עם צומת משותף אחד אינם שכנים.">כשהן חולקות לפחות צומת אחד</button></li>
-        <li><button data-correct="true" data-feedback="נכון. למשל ל-k = 3, שני משולשים שחולקים קשת (2 צמתים).">כשהן חולקות <span dir="ltr">k − 1</span> צמתים</button></li>
-        <li><button data-feedback="אם הן חולקות k צמתים, הן אותה קליקה.">כשהן חולקות <span dir="ltr">k</span> צמתים</button></li>
+        <li><button data-feedback="Newman-Girvan מסיר קשתות ומשייך כל צומת לקהילה אחת בלבד, ולכן מתאים למקרה הלא חופף.">‏<span dir="ltr">Newman-Girvan</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בחלחול k-קליקות צומת יכול להיות בכמה קליקות שלא מחוברות זו לזו, ולכן בכמה קהילות. הוא נועד לחפיפות חזקות, כמו ברשת שיחות הטלפון שבשקפים.">חלחול <span dir="ltr">k</span>-קליקות</button></li>
+        <li><button data-feedback="אשכול היררכי מצרף מאחד קבוצות עד שהכול קבוצה אחת, וכל צומת נמצא בקבוצה אחת בכל חיתוך. אין בו חפיפה.">אשכול היררכי מצרף לפי <span dir="ltr">Jaccard</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">במטריצת החפיפה מהשקף, אחרי סף עם <span dir="ltr">k = 4</span>, אילו קליקות נשארות ביחד בקהילה אחת?</p>
+      <p class="quiz-q">גרף &quot;פפיון&quot;: שני משולשים, <span dir="ltr">A–B–X</span> ו-<span dir="ltr">X–C–D</span>, שחולקים רק את הצומת <span dir="ltr">X</span>. אילו קהילות של 3-קליקות יתקבלו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לירוק ולמג׳נטה יש רק 3 צמתים, ולכן הן נושרות כשהסף הוא k = 4.">ירוק ומג׳נטה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כחול חולק 3 צמתים גם עם אדום וגם עם צהוב, ולכן שלושתן ברכיב קשירות אחד. החום נשאר לבד.">כחול, אדום וצהוב</button></li>
-        <li><button data-feedback="חום וצהוב חולקים רק 2 צמתים, פחות מ-k − 1 = 3.">צהוב וחום</button></li>
+        <li><button data-feedback="כדי להיות שכנים, שני משולשים צריכים לחלוק k − 1 = 2 צמתים, כלומר קשת. כאן הם חולקים צומת אחד בלבד, אז אין שרשרת ביניהם.">קהילה אחת של כל חמשת הצמתים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המשולשים חולקים רק צומת אחד, פחות מ-k − 1 = 2, אז הם לא שכנים, וכל אחד הוא קהילה לעצמו. X נמצא בשתי הקליקות, ולכן בשתי הקהילות: זו בדיוק חפיפה.">שתי קהילות, <span dir="ltr">{A,B,X}</span> ו-<span dir="ltr">{X,C,D}</span>, שחופפות ב-<span dir="ltr">X</span></button></li>
+        <li><button data-feedback="X שייך לשתי הקליקות. בחלחול k-קליקות צומת לא חייב לבחור קהילה אחת; הוא בכל קהילה שאחת הקליקות שלו נמצאת בה.">שתי קהילות, ו-X לא שייך לאף אחת מהן</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-<span dir="ltr">BigCLAM</span>, מה ההסתברות לקשת בין <span dir="ltr">u</span> ל-<span dir="ltr">v</span>?</p>
+      <p class="quiz-q">ב-<span dir="ltr">BigCLAM</span> ההסתברות לקשת היא <span dir="ltr">1 − exp(−F<sub>u</sub> · F<sub>v</sub>)</span>. מה המודל אומר על שני צמתים בלי אף שייכות משותפת, ועל שניים עם הרבה שייכויות משותפות?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. ככל שהשייכויות המשותפות גדלות, F_u · F_v גדל וההסתברות מתקרבת ל-1."><span dir="ltr">1 − exp(−F_u · F_v)</span></button></li>
-        <li><button data-feedback="זו לא הנוסחה מהשקף. בנוסחה הזו מכפלה גדולה הייתה מורידה את ההסתברות, וזה הפוך מהרעיון."><span dir="ltr">exp(−F_u · F_v)</span></button></li>
-        <li><button data-feedback="p_ij הוא מהמודל של הבלוקים הסטוכסטי, לא מ-BigCLAM."><span dir="ltr">p_ij</span> לפי האשכולות של <span dir="ltr">u</span> ו-<span dir="ltr">v</span></button></li>
+        <li><button data-feedback="exp(0) = 1, אבל ההסתברות היא 1 פחות זה. בלי שייכות משותפת המכפלה 0, וההסתברות 1 − 1 = 0.">בלי שייכות משותפת ההסתברות 1, כי <span dir="ltr">exp(0) = 1</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בלי שייכות משותפת F_u · F_v = 0, ו-1 − exp(0) = 0. ככל שיש יותר שייכויות משותפות המכפלה גדלה, exp(−F_u · F_v) קטן, וההסתברות מתקרבת ל-1. שייכויות משותפות מסבירות קשתות.">בלי שייכות משותפת ההסתברות 0; ככל שיש יותר שייכויות משותפות היא מתקרבת ל-1</button></li>
+        <li><button data-feedback="ההסתברות לא נשארת קבועה. היא עולה עם המכפלה F_u · F_v, כלומר עם השייכויות המשותפות.">ההסתברות תמיד חצי, ורק הסף בסוף קובע</button></li>
       </ul>
     </div>
   </section>

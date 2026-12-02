@@ -185,67 +185,65 @@
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">איזה סוג <span dir="ltr">IDS</span> לא רק מנטר אלא גם חוסם איומים?</p>
+      <p class="quiz-q">תוקפים משתמשים בשיטת תקיפה חדשה לגמרי, שעוד לא נראתה בשום מקום. איזו שיטת זיהוי יכולה לתפוס אותה, ולמה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="NIDS מנטר תעבורה ברשת, אבל לפי השקף הוא לא חוסם.">NIDS</button></li>
-        <li><button data-feedback="HIDS מנטר פעילות במחשב מסוים, בלי חסימה.">HIDS</button></li>
-        <li><button data-correct="true" data-feedback="נכון. HIPS הוא Host-based Prevention: מנטר וחוסם איומים.">HIPS</button></li>
+        <li><button data-feedback="זיהוי לפי חתימות מחפש דפוסים שכבר מכירים. לתקיפה חדשה עוד אין חתימה, אז אין לו מה למצוא.">זיהוי לפי חתימות, כי הוא מחפש את כל סוגי התקיפות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זיהוי לפי חריגות לא צריך להכיר את התקיפה מראש. הוא משווה להתנהגות הרגילה, ותקיפה חדשה בדרך כלל נראית שונה ממנה.">זיהוי לפי חריגות, כי הוא משווה להתנהגות הרגילה ולא לרשימה של תקיפות מוכרות</button></li>
+        <li><button data-feedback="אחת השיטות כן יכולה: זיהוי לפי חריגות לא תלוי בהיכרות מוקדמת עם התקיפה, רק בכך שהיא סוטה מהנורמלי.">אף אחת, כי שתיהן צריכות לראות את התקיפה קודם</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה ההבדל בין זיהוי לפי חתימות לזיהוי לפי חריגות?</p>
+      <p class="quiz-q">עובד שתמיד עובד בבוקר נשאר פעם אחת עד חצות ומוריד קובץ גיבוי ענק, לגמרי ברשות. איזו מערכת צפויה להתריע עליו בטעות?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. Signature-based מחפש דפוסים ידועים; Anomaly-based מזהה סטייה מהנורמלי.">חתימות מחפשות דפוסים ידועים; חריגות מזהות סטייה מההתנהגות הרגילה</button></li>
-        <li><button data-feedback="ההפך: את הדפוסים הידועים מחפשים בחתימות, ואת הסטייה מהנורמלי בחריגות.">חתימות מזהות סטייה מהנורמלי; חריגות מחפשות דפוסים ידועים</button></li>
-        <li><button data-feedback="שתי השיטות יכולות לעבוד על נתוני רשת; ההבדל הוא במה שהן מחפשות.">חתימות עובדות רק על מחשב אחד, חריגות רק על רשת</button></li>
+        <li><button data-feedback="המערכת לפי חתימות מתריעה רק על דפוס תקיפה מוכר. הורדת גיבוי בלילה היא לא דפוס כזה, אז היא לא צפויה להתריע.">מערכת לפי חתימות, כי הורדה גדולה היא דפוס של תקיפה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המערכת לפי חריגות מסמנת כל סטייה מהרגיל, והיא לא יודעת אם הסטייה תמימה. זה המחיר של היכולת לתפוס דברים חדשים: גם פעולה חוקית אבל חריגה נראית לה חשודה.">מערכת לפי חריגות, כי הפעולה שונה מההתנהגות הרגילה של העובד, גם אם היא חוקית</button></li>
+        <li><button data-feedback="אחת מהן צפויה להתריע: מערכת לפי חריגות משווה להתנהגות הרגילה, ולילה עם הורדה ענקית שונה מאוד מהבקרים הרגילים של העובד.">אף אחת, כי הפעולה חוקית</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו מהתכונות הבאות היא תכונת <b>התנהגות</b> לפי השקף, ולא תכונת רשת?</p>
+      <p class="quiz-q">נוזקה נכנסת למחשב נייד אחד מדיסק-און-קי, ופועלת בתוכו בלי לשלוח כמעט שום תעבורה ברשת. איזה סוג <span dir="ltr">IDS</span> מתאים יותר לגלות אותה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Protocol type היא תכונת רשת.">Protocol type</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Failed logins שייכת לתכונות ההתנהגות, יחד עם Root shell, Urgent packets, Hot login ו-Compromised.">Failed logins</button></li>
-        <li><button data-feedback="Source bytes היא תכונת רשת.">Source bytes</button></li>
-        <li><button data-feedback="Duration היא תכונת רשת.">Duration</button></li>
+        <li><button data-feedback="NIDS מנטר את התעבורה ברשת. אם הנוזקה כמעט לא מתקשרת, הוא כמעט לא רואה אותה.">‏<span dir="ltr">NIDS</span>, כי הוא רואה את כל הארגון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. HIDS מנטר את הפעילות בתוך מחשב מסוים, ולכן רואה מה הנוזקה עושה שם גם בלי תעבורת רשת.">‏<span dir="ltr">HIDS</span>, כי הוא מנטר את הפעילות בתוך המחשב עצמו</button></li>
+        <li><button data-feedback="לסוגים יש תפקיד שונה: NIDS יושב על הרשת ו-HIDS על מחשב. כשאין כמעט תעבורה, רק המערכת שעל המחשב רואה את הפעולה.">אין הבדל, שניהם רואים אותו דבר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי השקף, לאיזו מטרה משמש <span dir="ltr">Isolation Forest</span> בזיהוי חדירות?</p>
+      <p class="quiz-q">צוות התקין <span dir="ltr">NIDS</span> והודיע להנהלה: &quot;מעכשיו תקיפות על השרת ייחסמו אוטומטית&quot;. מה לא נכון בהבטחה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה התיאור של Decision Trees.">סיווג מהיר על בסיס כללים</button></li>
-        <li><button data-feedback="זה התיאור של K-Means Clustering.">חלוקה לקבוצות של התנהגות דומה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בשקף: Isolation Forest - זיהוי חריגות בקצב גבוה.">זיהוי חריגות בקצב גבוה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. NIDS מנטר ומאתר, אבל לא חוסם. מערכת שגם חוסמת היא HIPS, והיא יושבת על המחשב עצמו ולא על הרשת.">‏<span dir="ltr">NIDS</span> רק מנטר ומתריע. כדי לחסום צריך מערכת מניעה כמו <span dir="ltr">HIPS</span> על השרת</button></li>
+        <li><button data-feedback="NIDS דווקא כן רואה תעבורה שמגיעה לשרת, כי הוא מנטר את הרשת. הבעיה היא לא מה שהוא רואה, אלא שהוא לא חוסם.">‏<span dir="ltr">NIDS</span> לא רואה תעבורה שמגיעה לשרת</button></li>
+        <li><button data-feedback="ההבטחה לא נכונה: NIDS מנטר ומאתר פעילות חשודה, אבל החסימה היא מה שמבדיל את HIPS.">אין בעיה, כל <span dir="ltr">IDS</span> חוסם את מה שהוא מגלה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה סוג נוזקה משתמש בהצפנה כדי לסחוט?</p>
+      <p class="quiz-q">מישהו מנסה מאות סיסמאות שונות כדי להיכנס לשרת אחד. איזו תכונה של החיבורים תבלוט הכי הרבה ותעזור לאלגוריתם לזהות את זה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Spyware עוקב אחרי משתמשים, לא מצפין לסחיטה.">Spyware</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Ransomware הוא קוד שמשתמש בהצפנה לסחיטה.">Ransomware</button></li>
-        <li><button data-feedback="Worms מתפשטות דרך הרשת.">Worms</button></li>
-        <li><button data-feedback="Trojans מתחפשים לתוכנה לגיטימית.">Trojans</button></li>
+        <li><button data-feedback="סוג הפרוטוקול נשאר זהה בכל הניסיונות, כמו בחיבור רגיל. הוא לא מבדיל בין ניסיון כושל לכניסה תקינה.">סוג הפרוטוקול <span dir="ltr">(Protocol type)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל ניסיון עם סיסמה שגויה הוא כניסה כושלת, ולכן המספר הזה קופץ הרבה מעל הרגיל. זו תכונת התנהגות, שמתארת מה קרה בחיבור ולא רק את הנתונים הטכניים שלו.">מספר הכניסות הכושלות <span dir="ltr">(Failed logins)</span></button></li>
+        <li><button data-feedback="כמות הבתים בכל ניסיון קטנה ודומה לכניסה רגילה. היא לא מראה שהסיסמה הייתה שגויה.">כמות הבתים שנשלחו <span dir="ltr">(Source bytes)</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו טכניקה שייכת לניתוח <b>דינמי</b> של נוזקה?</p>
+      <p class="quiz-q">חוקרת קוראת את הקוד של קובץ חשוד ולא מוצאת בו שום מחרוזת או דפוס מוכר. כשמריצים אותו, הוא מתחבר לשרת חיצוני ומשנה את הרישום (<span dir="ltr">Registry</span>). מה זה מלמד על שתי דרכי הניתוח?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="Hashing לא דורש להריץ את הקוד, ולכן הוא ניתוח סטטי.">Hashing</button></li>
-        <li><button data-feedback="Pattern matching נעשה על הקוד בלי להריץ אותו: ניתוח סטטי.">Pattern matching</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ב-Sandboxing מריצים את הקוד בסביבה סגורה ומתבוננים בו, וזו בחינת קוד בזמן ריצה.">Sandboxing</button></li>
+        <li><button data-feedback="הניתוח הסטטי לא מצא כלום, אבל הקובץ כן עשה דברים חשודים. היעדר דפוס מוכר לא אומר שהקובץ נקי.">הניתוח הסטטי הוכיח שהקובץ נקי, והריצה היא כנראה טעות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ניתוח סטטי רואה רק את מה שכתוב בקוד, בלי להריץ. ניתוח דינמי מריץ ומתבונן במה שהקוד עושה למערכת, לרשת ולרישום, ולכן תפס את מה שהקריאה פספסה.">ניתוח דינמי תופס התנהגות שלא נראית בקריאת הקוד, ולכן כאן רק הוא גילה את הנוזקה</button></li>
+        <li><button data-feedback="שינוי ברישום ותקשורת עם שרת חיצוני נראים רק בזמן ריצה. אלה בדיוק הדברים שהניתוח הדינמי בודק, לא הסטטי.">הניתוח הסטטי היה צריך לגלות את השינוי ברישום, אז הוא בוצע לא נכון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה כולל שלב ה-<span dir="ltr">Transformation</span> בתהליך <span dir="ltr">KDD</span>?</p>
+      <p class="quiz-q">צוות שבונה <span dir="ltr">IDS</span> לוקח יומני חיבורים בטקסט חופשי והופך אותם לטבלה: שורה לכל חיבור, ועמודות כמו משך, פרוטוקול וכמות בתים. באיזה שלב של <span dir="ltr">KDD</span> הם נמצאים?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ניקוי הנתונים הוא שלב ה-Preprocessing.">ניקוי הנתונים וטיפול בהם</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Transformation הוא הפיכת הנתונים לפורמט מתאים, לפני שמפעילים עליהם אלגוריתמים ב-Data Mining.">הפיכת הנתונים לפורמט מתאים</button></li>
-        <li><button data-feedback="הפעלת האלגוריתמים היא שלב ה-Data Mining.">הפעלת אלגוריתמים</button></li>
+        <li><button data-feedback="ניקוי (Preprocessing) הוא טיפול בנתונים פגומים או חסרים. כאן הנתונים לא מתוקנים, אלא מקבלים צורה חדשה.">‏<span dir="ltr">Preprocessing</span>: ניקוי הנתונים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הפיכת הנתונים לפורמט מתאים היא Transformation. הטבלה עם התכונות היא מה שאלגוריתם יוכל לעבוד עליו בשלב הבא.">‏<span dir="ltr">Transformation</span>: הפיכת הנתונים לפורמט שהאלגוריתם יכול לעבוד עליו</button></li>
+        <li><button data-feedback="עוד לא הופעל שום אלגוריתם. בניית הטבלה היא ההכנה לשלב ה-Data Mining, לא השלב עצמו.">‏<span dir="ltr">Data Mining</span>: כי כבר יש תכונות</button></li>
       </ul>
     </div>
   </section>

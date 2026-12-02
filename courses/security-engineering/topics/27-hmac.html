@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HMAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="27-hmac">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: MAC מפונקציית גיבוב</h2>
+    <p>
+      בפרק הקודם בנינו <span class="term" data-term="mac">MAC</span> מצופן בלוקים. אבל יש לנו כבר עוד כלי חזק ונפוץ:
+      <span class="term" data-term="hash-function">פונקציית גיבוב</span> (<span dir="ltr">hash function</span>) כמו <span dir="ltr">SHA-256</span>.
+      הכותרת של החלק הזה בשקפים: "<span dir="ltr">HMAC: a MAC from SHA-256</span>".
+    </p>
+    <p>
+      הבעיה: פונקציית גיבוב היא בלי מפתח, ולכן כל אחד יכול לחשב אותה. כדי לקבל <span dir="ltr">MAC</span> צריך לערבב בה מפתח סודי.
+      בפרק הזה נראה שהדרך הפשוטה ביותר לעשות את זה שבורה, ואיך <span class="term" data-term="hmac">HMAC</span> מתקן אותה.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">HMAC</span> הופך פונקציית גיבוב (בלי מפתח) ל-<span dir="ltr">MAC</span> (עם מפתח). צריך לעשות את זה בזהירות, כי השילוב הפשוט של מפתח והודעה לא בטוח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 35</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. תזכורת: בניית Merkle-Damgård</h2>
+    <p>
+      כדי להבין למה הניסיון הראשון נכשל, צריך לזכור איך בנויה פונקציית הגיבוב. בשקף חוזר התרשים של
+      <span class="term" data-term="merkle-damgard">בניית Merkle-Damgård</span> (<span dir="ltr">Merkle-Damgard iterated construction</span>):
+    </p>
+    <ul>
+      <li>מתחילים מ-<span dir="ltr">IV</span> קבוע (<span dir="ltr">fixed</span>), שכולם יודעים.</li>
+      <li>פונקציית דחיסה קטנה <span dir="ltr">h</span> מקבלת את הערך הנוכחי ובלוק אחד של ההודעה, ומחזירה ערך חדש.</li>
+      <li>הבלוק האחרון מקבל בלוק ריפוד: <span dir="ltr">m[3] ‖ PB</span>.</li>
+      <li>הערך שיוצא אחרי הבלוק האחרון הוא הגיבוב <span dir="ltr">H(m)</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/27-hmac/merkle-damgard.png" alt="שרשרת Merkle-Damgård: IV קבוע ואחריו ארבע הפעלות של פונקציית הדחיסה h, כל אחת על בלוק הודעה, והאחרון עם בלוק ריפוד PB; הפלט הוא H(m)" loading="lazy">
+      <figcaption>בניית <span dir="ltr">Merkle-Damgård</span>: הפלט <span dir="ltr">H(m)</span> הוא הערך האחרון בשרשרת · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 36</figcaption>
+    </figure>
+    <p>
+      המשפט בשקף: אם <span dir="ltr">h</span> עמידה להתנגשויות, גם <span dir="ltr">H</span> עמידה להתנגשויות
+      (<span dir="ltr">h collision resistant ⇒ H collision resistant</span>). השקף מציג את המשפט בלי הוכחה.
+    </p>
+    <p>והשאלה שהשקף שואל: "<span dir="ltr">Can we use H(.) to directly build a MAC?</span>", האם אפשר לבנות ממנה <span dir="ltr">MAC</span> ישירות?</p>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">Merkle-Damgård</span> הגיבוב <span dir="ltr">H(m)</span> הוא פשוט המצב האחרון של השרשרת. מי שיודע אותו יכול להמשיך את השרשרת עם בלוקים נוספים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ניסיון 1: ‏S(k, m) = H(k ‖ m), ולמה הוא שבור</h2>
+    <p>
+      נתונה <span dir="ltr">H: X<sup>≤L</sup> ⟶ T</span>, פונקציית גיבוב <span dir="ltr">Merkle-Damgård</span>
+      <span class="term" data-term="collision-resistance">עמידה להתנגשויות</span> (<span dir="ltr">C.R.</span>).
+      הניסיון הראשון בשקף: לשים את המפתח לפני ההודעה ולגבב, <span dir="ltr">S(k, m) = H(k ‖ m)</span>.
+    </p>
+    <p>השקף אומר שה-<span dir="ltr">MAC</span> הזה לא בטוח, ושואל למה. האפשרויות, בסדר שבו הן מופיעות בשקף:</p>
+    <ol>
+      <li>בהינתן <span dir="ltr">H(k ‖ m)</span> אפשר לחשב <span dir="ltr">H(w ‖ k ‖ m ‖ PB)</span> לכל <span dir="ltr">w</span>.</li>
+      <li>בהינתן <span dir="ltr">H(k ‖ m)</span> אפשר לחשב <span dir="ltr">H(k ‖ m ‖ w)</span> לכל <span dir="ltr">w</span>.</li>
+      <li>בהינתן <span dir="ltr">H(k ‖ m)</span> אפשר לחשב <span dir="ltr">H(k ‖ m ‖ PB ‖ w)</span> לכל <span dir="ltr">w</span>.</li>
+      <li>כל אחד יכול לחשב <span dir="ltr">H(k ‖ m)</span> לכל <span dir="ltr">m</span>.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>התשובה:</strong> אפשרות 3, שהמרצה סימן בשקף בחץ.</div>
+        <div class="reveal-step"><strong>למה:</strong> <span dir="ltr">H(k ‖ m)</span> הוא המצב של השרשרת אחרי שעובדו <span dir="ltr">k</span>, <span dir="ltr">m</span> והריפוד <span dir="ltr">PB</span>. התוקף לוקח את הערך הזה ומכניס אותו ל-<span dir="ltr">h</span> יחד עם בלוקים חדשים <span dir="ltr">w</span>, כאילו השרשרת פשוט ממשיכה. הוא לא צריך את <span dir="ltr">k</span> בשביל זה. התוצאה היא גיבוב של ההודעה הארוכה <span dir="ltr">k ‖ m ‖ PB ‖ w</span>.</div>
+        <div class="reveal-step"><strong>אפשרות 1 לא:</strong> <span dir="ltr">w</span> בהתחלה משנה את השרשרת מהבלוק הראשון, ואז צריך לעבד את <span dir="ltr">k</span> מחדש, והתוקף לא יודע אותו.</div>
+        <div class="reveal-step"><strong>אפשרות 2 לא:</strong> הערך <span dir="ltr">H(k ‖ m)</span> כבר כולל את בלוק הריפוד <span dir="ltr">PB</span>, ולכן ההמשך שלו הוא של <span dir="ltr">k ‖ m ‖ PB</span>, לא של <span dir="ltr">k ‖ m</span>.</div>
+        <div class="reveal-step"><strong>אפשרות 4 לא:</strong> <span dir="ltr">k</span> סודי, ולכן לא כל אחד יכול לחשב את התג. הבעיה עדינה יותר: מתג אחד אפשר לייצר עוד תגים.</div>
+      </div>
+    </div>
+    <p>
+      למה זה שובר את ה-<span dir="ltr">MAC</span>? לפי הגדרת ה-<span dir="ltr">MAC</span> הבטוח, התוקף מנצח אם הוא מייצר זוג חדש של הודעה ותג תקף
+      (<span class="term" data-term="existential-forgery">זיוף קיומי</span>, <span dir="ltr">existential forgery</span>). כאן, מתג אחד של <span dir="ltr">m</span> הוא מקבל תג תקף להודעה חדשה <span dir="ltr">m ‖ PB ‖ w</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">H(k ‖ m)</span> לא בטוח, כי בגיבוב <span dir="ltr">Merkle-Damgård</span> מי שיודע את התג יכול להמשיך את השרשרת: ממנו מחשבים <span dir="ltr">H(k ‖ m ‖ PB ‖ w)</span> לכל <span dir="ltr">w</span>, בלי המפתח.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>בספרות קוראים להתקפה הזו התקפת הרחבת אורך (<span dir="ltr">length extension attack</span>). היא פוגעת בכל גיבוב שבנוי בשיטת <span dir="ltr">Merkle-Damgård</span> ומשמש בצורה <span dir="ltr">H(k ‖ m)</span>.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 27, 37</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. השיטה התקנית: HMAC</h2>
+    <p>
+      הפתרון שהשקף מציג הוא <span dir="ltr">HMAC</span> (<span dir="ltr">Hash-MAC</span>), "השיטה התקנית" (<span dir="ltr">Standardized method</span>).
+      לפי השקף זה ה-<span dir="ltr">MAC</span> הנפוץ ביותר באינטרנט (<span dir="ltr">Most widely used MAC on the Internet</span>).
+    </p>
+    <ul>
+      <li><span dir="ltr">H</span> היא פונקציית גיבוב. הדוגמה בשקף: <span dir="ltr">SHA-256</span>, שהפלט שלה 256 ביטים.</li>
+    </ul>
+    <p>ההגדרה:</p>
+<pre><code>HMAC:   S(k, m) = H( k⊕opad ‖ H( k⊕ipad ‖ m ) )</code></pre>
+    <p>קוראים אותה מבפנים החוצה:</p>
+    <ol>
+      <li><strong>גיבוב פנימי:</strong> מערבבים את המפתח עם קבוע אחד (<span dir="ltr">k ⊕ ipad</span>), שמים אותו לפני ההודעה, ומגבבים: <span dir="ltr">H(k⊕ipad ‖ m)</span>.</li>
+      <li><strong>גיבוב חיצוני:</strong> מערבבים את המפתח עם קבוע אחר (<span dir="ltr">k ⊕ opad</span>), שמים אותו לפני התוצאה של הגיבוב הפנימי, ומגבבים שוב. זה התג.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>השקף לא נותן את הערכים של הקבועים <span dir="ltr">ipad</span> ו-<span dir="ltr">opad</span>. מה שחשוב להבנה: אלה שני קבועים שונים, ולכן מאותו מפתח <span dir="ltr">k</span> יוצאים שני "מפתחות" שונים לשני הגיבובים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>בתקן של <span dir="ltr">HMAC</span>, ‏<span dir="ltr">ipad</span> הוא הבית <span dir="ltr">0x36</span> חוזר על עצמו, ו-<span dir="ltr">opad</span> הוא הבית <span dir="ltr">0x5C</span> חוזר על עצמו, לאורך בלוק שלם.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">HMAC: S(k, m) = H(k⊕opad ‖ H(k⊕ipad ‖ m))</span>. שני גיבובים: פנימי על ההודעה, וחיצוני על התוצאה, כל אחד עם המפתח מעורבב בקבוע אחר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. HMAC בתמונה, והדמיון ל-NMAC</h2>
+    <p>השקף מצייר את <span dir="ltr">HMAC</span> כשתי שרשראות <span dir="ltr">Merkle-Damgård</span>:</p>
+    <ul>
+      <li><strong>השרשרת הפנימית:</strong> מתחילה מ-<span dir="ltr">IV</span> קבוע. הבלוק הראשון שלה הוא <span dir="ltr">k⊕ipad</span>, ואחריו <span dir="ltr">m[0]</span>, <span dir="ltr">m[1]</span>, <span dir="ltr">m[2] ‖ PB</span>. בכתב יד המרצה סימן את הערך שיוצא אחרי הבלוק <span dir="ltr">k⊕ipad</span> בשם <span dir="ltr">k<sub>1</sub></span>.</li>
+      <li><strong>השרשרת החיצונית:</strong> גם היא מתחילה מ-<span dir="ltr">IV</span> קבוע, ובלוק הראשון שלה הוא <span dir="ltr">k⊕opad</span>. הערך שיוצא ממנו מסומן בכתב יד <span dir="ltr">k<sub>2</sub></span>. אחריו נכנס הפלט של השרשרת הפנימית, ומה שיוצא הוא התג.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/27-hmac/hmac-pictures.png" alt="HMAC בתמונה: שרשרת פנימית מ-IV קבוע עם k⊕ipad ובלוקי ההודעה, ושרשרת חיצונית מ-IV קבוע עם k⊕opad שאליה נכנס הפלט הפנימי ויוצא התג; בכתב יד מסומנים k1 ו-k2" loading="lazy">
+      <figcaption><span dir="ltr">HMAC</span> בתמונה, עם הסימונים <span dir="ltr">k<sub>1</sub></span>, <span dir="ltr">k<sub>2</sub></span> בכתב יד · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 39</figcaption>
+    </figure>
+    <p>
+      מה רואים מהתמונה: אחרי הבלוק הראשון, כל שרשרת מתנהגת כאילו התחילה ממפתח סודי (<span dir="ltr">k<sub>1</sub></span> או <span dir="ltr">k<sub>2</sub></span>).
+      זה בדיוק המבנה של <span class="term" data-term="nmac">NMAC</span> מהפרק הקודם: מפל עם מפתח <span dir="ltr">k<sub>1</sub></span> על ההודעה, ואז צעד אחרון עם מפתח <span dir="ltr">k<sub>2</sub></span>.
+    </p>
+    <p>
+      לכן השקף אומר: "<span dir="ltr">Similar to the NMAC PRF</span>". ההבדל העיקרי לפי השקף: שני המפתחות <span dir="ltr">k<sub>1</sub></span>, <span dir="ltr">k<sub>2</sub></span> <strong>תלויים</strong> זה בזה, כי שניהם נגזרים מאותו <span dir="ltr">k</span>. ב-<span dir="ltr">NMAC</span> הם שני מפתחות נפרדים.
+    </p>
+    <p>
+      ולמה זה מונע את ההתקפה מסעיף 3? התג כבר לא המצב האחרון של השרשרת שעיבדה את ההודעה. הפלט הפנימי עובר עוד גיבוב עם <span dir="ltr">k<sub>2</sub></span> הסודי,
+      ולכן מי שרואה את התג לא יודע מאיפה להמשיך את השרשרת הפנימית.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">HMAC</span> דומה ל-<span dir="ltr">NMAC</span>: גיבוב פנימי עם <span dir="ltr">k<sub>1</sub></span> וגיבוב חיצוני עם <span dir="ltr">k<sub>2</sub></span>. ההבדל: ב-<span dir="ltr">HMAC</span> שני המפתחות תלויים, כי שניהם באים מאותו <span dir="ltr">k</span>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p><span dir="ltr">HMAC</span> מופיע ברשימת שאלות התרגול של הקורס ("שאלות באבטחת מידע") כשאלה 29, וגם ברשימת המושגים שם. כדאי לדעת לכתוב את הנוסחה, להסביר למה <span dir="ltr">H(k ‖ m)</span> לבד לא בטוח, ולהשוות ל-<span dir="ltr">NMAC</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת מאשר בקשות לפי תג <span dir="ltr">t = H(k ‖ m)</span>, כש-<span dir="ltr">H</span> היא גיבוב <span dir="ltr">Merkle-Damgård</span>. תוקף ראה בקשה <span dir="ltr">m</span> אחת עם התג שלה. לאיזו בקשה חדשה הוא יכול לחשב תג תקף בלי <span dir="ltr">k</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בלוקים בהתחלה משנים את השרשרת כבר מהצעד הראשון, ואז צריך לעבד את k מחדש. את k התוקף לא יודע."><span dir="ltr">w ‖ m</span>, לכל <span dir="ltr">w</span></button></li>
+        <li><button data-feedback="שינוי בתוך m משנה מצב שרשרת שנמצא לפני t, ומשם התוקף לא יכול לחשב. הוא יכול רק להמשיך מהסוף."><span dir="ltr">m</span> עם בית אחד ששונה באמצע</button></li>
+        <li><button data-correct="true" data-feedback="נכון. t הוא המצב של השרשרת אחרי k, m והריפוד. התוקף ממשיך משם עם בלוקים חדשים w בעזרת h הציבורית, ומקבל את הגיבוב של k ‖ m ‖ PB ‖ w. זה זיוף קיומי."><span dir="ltr">m ‖ PB ‖ w</span>, לכל <span dir="ltr">w</span> שיבחר</button></li>
+        <li><button data-feedback="התוקף לא לומד את k. ההתקפה עובדת דווקא בלי k, אבל רק בכיוון אחד: המשך השרשרת מ-t.">כל בקשה שירצה, כי מ-<span dir="ltr">t</span> אפשר לחשב את <span dir="ltr">k</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהתקפה על <span dir="ltr">H(k ‖ m)</span>, למה התוקף לא צריך את <span dir="ltr">k</span> כדי להוסיף בלוקים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההתקפה לא מנחשת את k בכלל. היא עובדת גם עם מפתח ארוך מאוד, כי היא מתחילה מהתג.">כי <span dir="ltr">k</span> קצר מהגיבוב, ואפשר לנחש אותו בכמה ניסיונות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-Merkle-Damgård המפתח משפיע רק דרך המצב שהוא יצר. אחרי שהמצב הזה יוצא החוצה בתור התג, כל אחד יכול להמשיך ממנו.">כי התג הוא המצב האחרון של השרשרת, ו-<span dir="ltr">h</span> ציבורית</button></li>
+        <li><button data-feedback="אין כאן שום התנגשות. התוקף מחשב גיבוב של הודעה חדשה וארוכה יותר, לא שתי הודעות עם אותו גיבוב.">כי התוקף מוצא התנגשות ב-<span dir="ltr">H</span> ומשתמש בה כדי להאריך</button></li>
+        <li><button data-feedback="ה-IV קבוע וידוע לכולם. k נמצא בתחילת הקלט, והשפעתו נבלעת במצב שבסוף יוצא בתור התג.">כי ה-<span dir="ltr">IV</span> של <span dir="ltr">H</span> מכיל את <span dir="ltr">k</span>, וה-<span dir="ltr">IV</span> ידוע</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עכשיו השרת משתמש ב-<span dir="ltr">HMAC</span>. תוקף מנסה את אותו טריק: לוקח את התג, מכניס אותו ל-<span dir="ltr">h</span> בתור המצב של השרשרת הפנימית, ומוסיף בלוקים להודעה. למה זה לא עובד?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ב-H(k ‖ m) התג היה בדיוק המצב שאפשר להמשיך ממנו. ב-HMAC המצב הזה מוסתר בתוך הגיבוב החיצוני, ובלי k התוקף לא יכול לשחזר אותו וגם לא לחשב את הגיבוב החיצוני להודעה חדשה.">כי התג הוא פלט הגיבוב החיצוני, לא המצב של השרשרת הפנימית</button></li>
+        <li><button data-feedback="בתרשים של HMAC שתי השרשראות הן Merkle-Damgård. ההגנה באה מהמבנה של HMAC, לא מגיבוב מסוג אחר.">כי <span dir="ltr">HMAC</span> משתמש ב-<span dir="ltr">SHA-256</span>, שאינה בנויה בשיטת <span dir="ltr">Merkle-Damgård</span></button></li>
+        <li><button data-feedback="ipad ו-opad הם קבועים. מה שסודי הוא k, ולכן גם המצבים k1 ו-k2 שנגזרים ממנו.">כי <span dir="ltr">ipad</span> ו-<span dir="ltr">opad</span> סודיים</button></li>
+        <li><button data-feedback="כדי להמשיך, התוקף צריך את המצב שבסוף השרשרת הפנימית. התג הוא כבר גיבוב חיצוני של המצב הזה עם k2, ולכן אין לו מאיפה להמשיך.">זה כן עובד, ולכן <span dir="ltr">HMAC</span> שבור באותה צורה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח מציע "HMAC מקוצר": רק <span dir="ltr">S(k, m) = H(k⊕opad ‖ m)</span>, בלי הגיבוב הפנימי. מה דעתכם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="opad הוא קבוע ידוע, וההתקפה בכלל לא צריכה את המפתח. היא ממשיכה את השרשרת מהתג.">זה בטוח, כי <span dir="ltr">opad</span> מסתיר את המפתח</button></li>
+        <li><button data-feedback="הגיבוב החיצוני מגן כי הוא עוטף את הפלט של הגיבוב הפנימי. כשהוא מגבב את m עצמה, הוא חוזר להיות גיבוב רגיל של &quot;מפתח ואחריו הודעה&quot;.">זה בטוח, כי זה החלק החיצוני של <span dir="ltr">HMAC</span>, והוא זה שמגן</button></li>
+        <li><button data-feedback="הבעיה היא לא באיזה קבוע משתמשים. גם H(k⊕ipad ‖ m) לבדו שבור. מה שחסר הוא הגיבוב השני.">זה שבור, אבל רק כי חסר <span dir="ltr">ipad</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. XOR עם קבוע לא משנה את המבנה: זה עדיין &quot;מפתח ואחריו הודעה&quot; בגיבוב אחד. מה שמגן ב-HMAC הוא הגיבוב השני, מעל הפלט הפנימי.">שבור כמו <span dir="ltr">H(k ‖ m)</span>: התג הוא עדיין המצב האחרון של השרשרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הודעה תופסת 1000 בלוקים, והריפוד נכנס בבלוק האחרון. הניחו שכל אחד מ-<span dir="ltr">k</span>, <span dir="ltr">k⊕ipad</span>, <span dir="ltr">k⊕opad</span> ופלט הגיבוב הפנימי עם הריפוד שלו תופס בלוק אחד. כמה הפעלות של <span dir="ltr">h</span> צריך <span dir="ltr">HMAC</span> <strong>יותר</strong> מהניסיון השבור <span dir="ltr">H(k ‖ m)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="רק הגיבוב הפנימי עובר על ההודעה. החיצוני מקבל את הפלט הפנימי, שהוא קצר, ולא את ההודעה.">בערך 1000, כי <span dir="ltr">HMAC</span> מגבב את ההודעה פעמיים</button></li>
+        <li><button data-feedback="בשרשרת החיצונית יש שני בלוקים: k⊕opad, ואחריו פלט הגיבוב הפנימי. כל אחד מהם הוא הפעלה של h.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השרשרת הפנימית עושה את אותה עבודה כמו H(k ‖ m): בלוק מפתח ועוד 1000 בלוקים. השרשרת החיצונית מעבדת רק שני בלוקים, k⊕opad והפלט הפנימי, ולכן התוספת קבועה ולא תלויה באורך ההודעה.">2</button></li>
+        <li><button data-feedback="הבלוק k⊕ipad תופס את המקום של הבלוק k ב-H(k ‖ m), ולכן הוא לא תוספת. התוספת היא רק השרשרת החיצונית.">3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט כותב: "<span dir="ltr">SHA-256</span> עמידה להתנגשויות, ולכן <span dir="ltr">H(k ‖ m)</span> עם <span dir="ltr">SHA-256</span> הוא MAC בטוח". מה הטעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בדיוק בגלל זה השקף מראה ש-H(k ‖ m) שבור, אף ש-H עמידה להתנגשויות. צריך מבנה כמו HMAC.">אין טעות: גיבוב עמיד להתנגשויות עם מפתח בפנים הוא תמיד MAC בטוח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המשפט מבטיח ש-H עמידה להתנגשויות, וזה נכון גם כאן. אבל ביטחון של MAC הוא דבר אחר: שתוקף לא ייצר זוג חדש ותקף. ההמשך מהתג נותן זוג כזה בלי שום התנגשות.">הזיוף לא צריך התנגשות, רק המשך של השרשרת מהתג</button></li>
+        <li><button data-feedback="לפי השקפים SHA-256 נותנת 128 ביט ביטחון מול התנגשויות ונחשבת טובה. הבעיה איננה בגיבוב אלא באופן השימוש בו.">הטעות היא ש-<span dir="ltr">SHA-256</span> לא עמידה להתנגשויות</button></li>
+        <li><button data-feedback="אורך המפתח לא משנה: ההתקפה לא מנחשת את k אלא ממשיכה את השרשרת מהתג. הבעיה במבנה, והפתרון בשקף הוא HMAC.">הטעות היא שצריך מפתח ארוך יותר</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 35–39</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

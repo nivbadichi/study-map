@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התקפות על צופני זרם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="08-stream-cipher-attacks">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: צופן טוב, שימוש לא נכון</h2>
+    <p>
+      <span class="term" data-term="one-time-pad">הפנקס החד-פעמי</span> ו<span class="term" data-term="stream-cipher">צופני הזרם</span> בטוחים רק כשמשתמשים בהם כמו שצריך.
+      הפרק הזה מראה שתי דרכים שבהן שימוש לא נכון שובר אותם, גם כשהמחולל עצמו טוב:
+    </p>
+    <ul>
+      <li><strong>התקפה 1:</strong> משתמשים באותו מפתח פעמיים (<span dir="ltr">two time pad</span>). כך נפלה הצפנת הרשת האלחוטית WEP.</li>
+      <li><strong>התקפה 2:</strong> אין שלמות. אפשר לשנות את הטקסט המוצפן, והשינוי עובר לטקסט הגלוי בלי שאיש ישים לב.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>שני הכללים של הפרק: אף פעם לא משתמשים במפתח של צופן זרם יותר מפעם אחת, וצופן זרם לבדו לא מגן מפני שינוי של ההודעה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 36–37, 42</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. התקפה 1: ״פנקס דו-פעמי״ אינו בטוח</h2>
+    <p>
+      הכותרת בשקף: <span class="term" data-term="two-time-pad">פנקס דו-פעמי</span> (<span dir="ltr">two time pad</span>) אינו בטוח, ולעולם לא משתמשים במפתח של צופן זרם יותר מפעם אחת.
+      נניח ששתי הודעות הוצפנו עם אותו מפתח:
+    </p>
+<pre><code>C1 ← m1 ⊕ PRG(k)
+C2 ← m2 ⊕ PRG(k)</code></pre>
+    <p>מצותת שרואה את שני הטקסטים המוצפנים עושה ביניהם XOR:</p>
+<pre><code>C1 ⊕ C2 = m1 ⊕ PRG(k) ⊕ m2 ⊕ PRG(k) = m1 ⊕ m2</code></pre>
+    <p>
+      הרצף <span dir="ltr">PRG(k)</span> מופיע פעמיים ומבטל את עצמו. המצותת לא צריך לדעת את המפתח בכלל: הוא מקבל את ה-XOR של שתי ההודעות הגלויות.
+    </p>
+    <p>
+      ומשם, לפי השקף, יש מספיק יתירות (<span dir="ltr">redundancy</span>) באנגלית ובקידוד ASCII כדי לשחזר מ-<span dir="ltr">m1 ⊕ m2</span> את שתי ההודעות, <span dir="ltr">m1</span> ו-<span dir="ltr">m2</span>.
+      טקסט אמיתי אינו אקראי: יש מילים שכיחות ואותיות שכיחות, ואת זה מנצלים.
+    </p>
+    <aside class="callout callout-note">
+      <p>בקובץ ה-PDF התשובה <span dir="ltr">m1 ⊕ m2</span> מכוסה במלבן כחול (בהצגה היא נחשפת בלחיצה). הטקסט שמתחת למלבן הוא <span dir="ltr">m1 ⊕ m2</span>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>נשאל במבחן התרגול מועד ב 2024 (שאלה 1): למנות פרוטוקולים של צופני זרם ואת החולשות שלהם. ברשימת המושגים של שאלות התרגול: ״Stream cipher and attacks – two time pad, bit flipping״.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 37</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. דוגמה מהעולם: WEP ב-802.11b</h2>
+    <p>
+      <span class="term" data-term="wep">WEP</span> היא ההצפנה של רשתות אלחוטיות בתקן <span dir="ltr">802.11b</span>. לפי הציור בשקף, למחשב הנייד ולנקודת הגישה יש אותו מפתח <span dir="ltr">k</span>, וכל מסגרת (<span dir="ltr">frame</span>) נשלחת כך:
+    </p>
+    <ol>
+      <li>להודעה <span dir="ltr">m</span> מצמידים את <span dir="ltr"><span class="term" data-term="crc">CRC</span>(m)</span>, ערך בדיקה שמחושב מההודעה.</li>
+      <li>עושים XOR עם <span dir="ltr">PRG(IV || k)</span>: הקלט למחולל הוא <span class="term" data-term="iv">וקטור אתחול</span> (<span dir="ltr">IV</span>) ששורשר לפני המפתח.</li>
+      <li>שולחים את ה-IV גלוי, ואחריו את הטקסט המוצפן.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/08-stream-cipher-attacks/wep-frame.png" alt="שקף WEP: מחשב נייד ונתב, לשניהם מפתח k; ההודעה m עם CRC(m), מתחתיה PRG של IV משורשר ל-k, והמסגרת שנשלחת היא IV גלוי ואחריו הטקסט המוצפן; מתחת: אורך ה-IV 24 ביטים, IV חוזר אחרי 2 בחזקת 24, כ-16 מיליון מסגרות, ובחלק מהכרטיסים ה-IV מתאפס בכיבוי והדלקה" loading="lazy">
+      <figcaption>מבנה מסגרת WEP ובעיית ה-IV · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 38</figcaption>
+    </figure>
+    <p>הבעיה, לפי השקף:</p>
+    <ul>
+      <li>אורך ה-IV הוא 24 ביטים בלבד.</li>
+      <li>לכן ה-IV חוזר על עצמו אחרי <span dir="ltr">2<sup>24</sup> ≈ 16M</span> מסגרות, כלומר כ-16 מיליון.</li>
+      <li>בחלק מכרטיסי 802.11 ה-IV מתאפס ל-0 אחרי כיבוי והדלקה (<span dir="ltr">power cycle</span>).</li>
+    </ul>
+    <p>
+      למה זה נורא? המפתח <span dir="ltr">k</span> קבוע. אם ה-IV חוזר, גם <span dir="ltr">IV || k</span> חוזר, ואז <span dir="ltr">PRG(IV || k)</span> חוזר בדיוק. שתי מסגרות מוצפנות עם אותו רצף: זה פנקס דו-פעמי, ההתקפה מהבלוק הקודם.
+      וכרטיס שמתאפס ל-0 חוזר על אותם רצפים בכל הדלקה.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-WEP ה-IV של 24 ביטים קצר מדי, ולכן הרצף <span dir="ltr">PRG(IV || k)</span> חוזר על עצמו. זה שימוש חוזר במפתח של צופן זרם.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת שאלות התרגול, שאלה 2: לפרט טעויות ובאגים בגרסאות השונות של WEP. WEP מופיע גם ברשימת המושגים שם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. להימנע ממפתחות קשורים</h2>
+    <p>
+      יש ב-WEP בעיה נוספת, גם כשה-IV לא חוזר. המפתח של כל מסגרת הוא ה-IV ששורשר למפתח הקבוע:
+    </p>
+<pre><code>key for frame #1:  (1 || k)
+key for frame #2:  (2 || k)
+...</code></pre>
+    <p>
+      בכתב יד בשקף: החלק הראשון הוא 24 ביטים (ה-IV), והחלק השני, <span dir="ltr">k</span>, הוא 104 ביטים.
+      כל המפתחות כמעט זהים: הם נבדלים רק בחלק הקטן שבהתחלה. אלה <span class="term" data-term="related-key-attack">מפתחות קשורים</span> (<span dir="ltr">related keys</span>), וזו בדיוק החולשה השלישית של <span class="term" data-term="rc4">RC4</span> שראינו ב<a href="06-prg-stream-ciphers.html">פרק על RC4</a>.
+    </p>
+    <p>לפי השקף, כשהמחולל הוא RC4:</p>
+    <ul>
+      <li>ההתקפה <span dir="ltr">FMS2001</span> משחזרת את <span dir="ltr">k</span> אחרי <span dir="ltr">10<sup>6</sup></span> מסגרות (מיליון).</li>
+      <li>התקפות חדשות יותר צריכות כ-40,000 מסגרות בלבד.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/08-stream-cipher-attacks/wep-related-keys.png" alt="שקף מפתחות קשורים: אותו ציור של WEP, המפתח למסגרת 1 הוא 1 משורשר ל-k והמפתח למסגרת 2 הוא 2 משורשר ל-k, בכתב יד 24 ביטים ו-104 ביטים, ובמסגרת ורודה: עבור RC4, FMS2001 משחזרת את k אחרי 10 בחזקת 6 מסגרות, והתקפות חדשות בכ-40,000 מסגרות" loading="lazy">
+      <figcaption>מפתחות קשורים ב-WEP · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 39</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>שימו לב להבדל: בבלוק הקודם התוקף קורא הודעות כי רצף חזר. כאן המצב חמור יותר: הוא משחזר את המפתח <span dir="ltr">k</span> עצמו, ואז קורא את כל התעבורה.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא מסביר את השם FMS. אלה ראשי התיבות של שלושת החוקרים שפרסמו את ההתקפה ב-2001: <span dir="ltr">Fluhrer, Mantin, Shamir</span>.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. איך עושים את זה טוב יותר</h2>
+    <p>
+      הבנייה הטובה יותר בשקף: מריצים את ה-PRG על המפתח <span dir="ltr">k</span> ומקבלים רצף ארוך אחד. חותכים אותו לחתיכות: החתיכה הראשונה היא המפתח למסגרת 1, השנייה למסגרת 2, וכן הלאה.
+    </p>
+    <p>
+      התוצאה לפי השקף: עכשיו לכל מסגרת יש מפתח פסאודו-אקראי. המפתחות כבר לא נבדלים רק במונה קטן, ולכן הם לא ״קשורים״.
+      והפתרון הטוב עוד יותר: להשתמש בשיטת הצפנה חזקה יותר, כמו ב-<span class="term" data-term="wpa2">WPA2</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-stream-cipher-attacks/better-construction.png" alt="שקף הבנייה הטובה יותר: המפתח k נכנס ל-PRG ויוצא רצף אדום ארוך מחולק לחתיכות, עם חצים בכתב יד: מפתח למסגרת 1, מפתח למסגרת 2, 3; מתחת: עכשיו לכל מסגרת מפתח פסאודו-אקראי, ופתרון טוב יותר הוא הצפנה חזקה יותר כמו ב-WPA2" loading="lazy">
+      <figcaption>מפתח נפרד לכל מסגרת, מתוך רצף אחד · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <p><strong>דוגמה נוספת: הצפנת דיסק.</strong> הציור בשקף מראה קובץ שמתחיל ב-״<span dir="ltr">To: Bob</span>״ ונשמר בדיסק מוצפן. מאוחר יותר משנים בו רק את השורה ל-״<span dir="ltr">To: Eve</span>״ ושומרים שוב.</p>
+    <p>
+      אם שתי הגרסאות מוצפנות עם אותו רצף, אז בכל מקום שבו הטקסט הגלוי לא השתנה, גם הטקסט המוצפן לא השתנה. השינוי היחיד בטקסט המוצפן (<span dir="ltr">only change</span>) הוא בדיוק במקום של ״Bob״ ו-״Eve״.
+      מי שמשווה בין שתי הגרסאות בדיסק לומד בדיוק איפה הקובץ שונה, בלי לפענח כלום.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-stream-cipher-attacks/disk-encryption.png" alt="ציור בכתב יד של הצפנת דיסק: קובץ עם To: Bob מוצפן לדיסק, מאוחר יותר אותו קובץ עם To: Eve מוצפן שוב, וחץ בין שתי הגרסאות המוצפנות שמסמן שהשינוי היחיד הוא במקום של השם" loading="lazy">
+      <figcaption>הצפנת דיסק עם אותו רצף מגלה איפה הקובץ השתנה · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 41</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 40–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. התקפה 2: אין שלמות (OTP ״גמיש״)</h2>
+    <p>
+      הכותרת בשקף: אין <span class="term" data-term="integrity">שלמות</span> (<span dir="ltr">no integrity</span>), ה-OTP הוא <span class="term" data-term="malleability">גמיש</span> (<span dir="ltr">malleable</span>).
+      התוקף לא צריך לקרוא את ההודעה כדי לשנות אותה:
+    </p>
+<pre><code>m  --enc (⊕k)-->  m ⊕ k
+attacker XORs p:  (m ⊕ k) ⊕ p
+(m ⊕ k) ⊕ p  --dec (⊕k)-->  m ⊕ p</code></pre>
+    <p>
+      המקבל מפענח ומקבל <span dir="ltr">m ⊕ p</span> במקום <span dir="ltr">m</span>. המשפט שבשקף:
+      שינויים בטקסט המוצפן לא מתגלים, ויש להם השפעה <strong>צפויה</strong> על הטקסט הגלוי.
+    </p>
+    <aside class="callout callout-note">
+      <p>גם כאן, בקובץ ה-PDF התוצאה של הפענוח מכוסה במלבן כחול. הטקסט שמתחתיו הוא <span dir="ltr">m ⊕ p</span>.</p>
+    </aside>
+    <p><strong>הדוגמה בשקף:</strong> הודעה שמתחילה ב-״<span dir="ltr">From: Bob</span>״. התוקף יודע איפה כתוב השם, ורוצה שהמקבל יקרא ״<span dir="ltr">From: Eve</span>״.</p>
+    <table>
+      <thead><tr><th></th><th>אות 1</th><th>אות 2</th><th>אות 3</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Bob</span> (hex)</td><td><span dir="ltr">42</span></td><td><span dir="ltr">6F</span></td><td><span dir="ltr">62</span></td></tr>
+        <tr><td><span dir="ltr">Eve</span> (hex)</td><td><span dir="ltr">45</span></td><td><span dir="ltr">76</span></td><td><span dir="ltr">65</span></td></tr>
+        <tr><td><span dir="ltr">Bob ⊕ Eve</span></td><td><span dir="ltr">07</span></td><td><span dir="ltr">19</span></td><td><span dir="ltr">07</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      התוקף עושה XOR של <span dir="ltr">07 19 07</span> בדיוק במקום של השם בטקסט המוצפן. בפענוח:
+      <span dir="ltr">Bob ⊕ (Bob ⊕ Eve) = Eve</span>. המקבל רואה ״<span dir="ltr">From: Eve</span>״, ואין לו שום סימן שמשהו השתנה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-stream-cipher-attacks/bob-to-eve.png" alt="שקף הגמישות: From: Bob מוצפן ב-XOR עם k, התוקף עושה XOR עם ערך במקום של השם, והפענוח נותן From: Eve; בכתב יד: Bob הוא 42 6F 62, Eve הוא 45 76 65, וה-XOR ביניהם 07 19 07" loading="lazy">
+      <figcaption>משנים את השולח בלי לדעת את המפתח · <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 43</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הצפנה בצופן זרם שומרת על סודיות, אבל לא על שלמות. מי שמכיר חלק מהטקסט הגלוי יכול להחליף אותו בכל טקסט אחר באותו אורך, בלי המפתח ובלי שיתגלה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>ברשימת המושגים של שאלות התרגול מופיע ״Bit flipping attack״, ובפתרון של מבחן התרגול לדוגמה (שאלה 2) החשיפה לשינוי המידע מוזכרת כאחד החסרונות של צופן זרם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 42–43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. סיכום, ומתרגיל הבית</h2>
+    <p>שקף הסיכום חוזר על הכלל ונותן שתי עצות מעשיות:</p>
+    <table>
+      <thead><tr><th>מצב</th><th>מה עושים לפי השקף</th></tr></thead>
+      <tbody>
+        <tr><td>הכלל</td><td>לעולם לא משתמשים במפתח של צופן זרם יותר מפעם אחת</td></tr>
+        <tr><td>תעבורת רשת</td><td>מסכמים על מפתח חדש בכל שיחה (<span dir="ltr">session</span>), למשל ב-TLS</td></tr>
+        <tr><td>הצפנת דיסק</td><td>בדרך כלל לא משתמשים בצופן זרם</td></tr>
+      </tbody>
+    </table>
+    <p>
+      הסיבה לשורה האחרונה היא הדוגמה מבלוק 5: בדיסק אותו מקום נכתב שוב ושוב, ואם הוא מוצפן בכל פעם עם אותו רצף, זה פנקס דו-פעמי.
+    </p>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (<span dir="ltr">HW assignment (1 – stream cypher)</span>):</p>
+      <ul>
+        <li>להסביר מהי התקפה סטטיסטית, ולפענח בפירוט את ההודעה מהשקף (<span dir="ltr">Explain what is a statistical attack - decode in detail message in slide 9</span>). ההודעה היא הדוגמה של צופן ההחלפה, והחומר בפרק על הצפנים ההיסטוריים.</li>
+        <li>בעזרת השיעור ודף הוויקיפדיה <span dir="ltr">Stream cipher attacks</span>, להסביר ביותר ממשפט אחד את ההתקפות: <span dir="ltr">Reused key attack</span>, <span dir="ltr">Bit-flipping attack</span>, <span dir="ltr">Chosen-IV attack</span>, <span dir="ltr">Predictable PRNG</span>.</li>
+        <li>בעזרת השיעור ודף הוויקיפדיה על WEP (<span dir="ltr">Wired Equivalent Privacy, Weak security</span>), להסביר בפירוט את החולשות של WEP (<span dir="ltr">Explain in detail the vulnerabilities of WEP</span>).</li>
+      </ul>
+      <p>מה בפרקים עוזר: בלוקים 2 ו-5 כאן (מפתח שחוזר), בלוק 6 (שינוי הטקסט המוצפן), בלוקים 3–4 (ה-IV והמפתח ב-WEP), ובלוק 5 ב<a href="06-prg-stream-ciphers.html">פרק על PRG</a> (מחוללים חלשים).</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף של התרגיל כתוב ״message in slide 9״, אבל ההודעה המוצפנת נמצאת בעמ׳ 11 של ה-PDF (בעמ׳ 9 יש רק את השאלה ״מהי האות השכיחה ביותר באנגלית״). הכוונה היא להודעה הארוכה בדוגמה של צופן ההחלפה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c1-crypto-1.pdf</span>, עמ׳ 9, 11, 44–45</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שתי הודעות הוצפנו בצופן זרם עם אותו מפתח, <span dir="ltr">C1</span> ו-<span dir="ltr">C2</span>. ההודעה הראשונה, <span dir="ltr">m1</span>, היא הודעה שפורסמה אחר כך לכולם. מה מצותת שראה את <span dir="ltr">C1</span> ו-<span dir="ltr">C2</span> יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כאן הוא כבר לא צריך יתירות: כש-m1 ידועה, צעד XOR אחד מפריד בין ההודעות.">רק לקבל את m1 ⊕ m2, ולנחש בעזרת יתירות של השפה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. C1 ⊕ C2 = m1 ⊕ m2, כי הרצף מתבטל. עוד XOR עם m1 הידועה נותן את m2 בדיוק, בלי לדעת את המפתח.">לחשב את m2 בדיוק: C1 ⊕ C2 ⊕ m1</button></li>
+        <li><button data-feedback="לא. המפתח מתבטל ב-C1 ⊕ C2, ולכן הוא לא צריך אותו. כל מה שהוא צריך הוא m1, שכבר פורסמה.">כלום, כל עוד המפתח k לא נחשף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפתח רוצה "ביטחון כפול", ומצפין כל הודעה פעמיים באותו צופן זרם עם אותו מפתח: <span dir="ltr">c = (m ⊕ PRG(k)) ⊕ PRG(k)</span>. מה נשלח בפועל ברשת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. XOR עם אותו רצף פעמיים לא מחזק את ההצפנה; הוא מבטל אותה.">הודעה שמוצפנת חזק יותר מהרגיל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. PRG(k) ⊕ PRG(k) = 0, ולכן c = m. ההצפנה השנייה היא בדיוק הפענוח, וההודעה נשלחת גלויה. זו אותה תכונה שהופכת את הפנקס הדו-פעמי למסוכן.">ההודעה הגלויה עצמה, כי שתי ההצפנות מבטלות זו את זו</button></li>
+        <li><button data-feedback="לא. אין כאן הודעה שנייה; יש הודעה אחת שעשו לה XOR פעמיים עם אותו רצף. התוצאה היא m עצמה.">m ⊕ m, כלומר אפסים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן מציע לתקן פרוטוקול בסגנון WEP: להגדיל את ה-IV ל-48 ביטים, אבל להמשיך עם <span dir="ltr">RC4(IV || k)</span> ומפתח קבוע <span dir="ltr">k</span>. מה התיקון פותר, ומה נשאר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ה-IV הגדול פותר את החזרה, אבל המפתחות עדיין נבדלים רק ב-IV שבהתחלה. הם עדיין קשורים, ו-RC4 חלש מול מפתחות קשורים.">פותר הכול: IV ארוך אומר שאין שום חולשה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. עם 2^48 ערכים ה-IV כמעט לא יחזור, אז הפנקס הדו-פעמי נדיר. אבל המפתחות של המסגרות עדיין קשורים (אותו k, רק התחלה אחרת), וזו החולשה שבה RC4 מאפשר לשחזר את k עצמו. הבנייה הטובה בדף נותנת לכל מסגרת מפתח פסאודו-אקראי.">ה-IV כמעט לא יחזור, אבל המפתחות עדיין קשורים, ו-RC4 עדיין מגלה את k</button></li>
+        <li><button data-feedback="לא. דווקא את החזרה ה-IV הארוך פותר. מה שנשאר הוא הבעיה של המפתחות הקשורים.">שום דבר: ה-IV עדיין יחזור באותו קצב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כרטיס אלחוטי מאפס את ה-IV ל-0 בכל הדלקה, והמפתח הקבוע לא משתנה. עובד מדליק את המחשב כל בוקר. מה תוקף שמקליט כל יום יכול לנצל?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כל בוקר IV = 0, 1, 2… חוזרים, ועם אותו k גם הרצפים חוזרים. המסגרת הראשונה של היום מוצפנת באותו רצף כמו הראשונה של אתמול: פנקס דו-פעמי, בלי לחכות ל-16 מיליון מסגרות.">המסגרות הראשונות של כל יום מוצפנות באותם רצפים כמו אתמול</button></li>
+        <li><button data-feedback="לא. האיפוס לא חושף את המפתח ישירות. הוא גורם לחזרה של רצפים, וזה מספיק כדי לקרוא הודעות.">ה-IV שמתאפס חושף את המפתח בכל הדלקה</button></li>
+        <li><button data-feedback="לא. ה-IV אכן חוזר אחרי 2^24 מסגרות, אבל איפוס בכל הדלקה גורם לחזרה מהר הרבה יותר: כבר בבוקר השני.">כלום, כל עוד אין יותר מ-16 מיליון מסגרות ביום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהודעה מוצפנת בצופן זרם, במקום ידוע יש בית שערכו <span dir="ltr">4E</span> (hex, האות <span dir="ltr">N</span>). התוקף רוצה שהמקבל יקרא שם <span dir="ltr">59</span> (האות <span dir="ltr">Y</span>). עם איזה ערך הוא עושה XOR באותו מקום בטקסט המוצפן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אז המקבל יקבל 4E ⊕ 59 = 17, ולא Y. צריך לעשות XOR עם ההפרש ב-XOR, לא עם הערך הרצוי.">59</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 4E ⊕ 59 = 17. בפענוח: 4E ⊕ 17 = 59. בדיוק כמו Bob ⊕ Eve בדף: עושים XOR עם (הישן ⊕ החדש).">17</button></li>
+        <li><button data-feedback="זה חיסור (59 − 4E = 0B), אבל הפעולה בצופן זרם היא XOR, לא חיבור.">0B</button></li>
+        <li><button data-feedback="דווקא אפשר: המפתח לא נדרש, כי הרצף נשאר במקומו ומתבטל בפענוח. מספיק לדעת מה כתוב שם בטקסט הגלוי.">אי אפשר בלי לדעת את הרצף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מקבל מפענח הודעה שהוצפנה בצופן זרם, והתוצאה היא טקסט תקין לגמרי באנגלית. הוא מסיק: "אילו מישהו היה משנה את הטקסט המוצפן, הייתי מקבל ג׳יבריש". האם הוא צודק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. שינוי בטקסט המוצפן לא הופך את הפענוח לג׳יבריש. הוא משנה את הטקסט הגלוי בדיוק כמו שהתוקף בחר.">כן, כל שינוי בטקסט המוצפן הורס את הפענוח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צופן זרם גמיש: שינוי בטקסט המוצפן עובר לטקסט הגלוי באופן צפוי. תוקף יכול להחליף מילה במילה אחרת, והתוצאה נראית תקינה לגמרי. הצפנה כאן נותנת סודיות, לא שלמות.">לא, תוקף יכול לשנות את הטקסט כך שהפענוח ייראה תקין לגמרי</button></li>
+        <li><button data-feedback="לא. גם עם מפתח חזק, שינוי בטקסט המוצפן לא מתגלה. החוזק של המפתח קשור לסודיות, לא לשלמות.">כן, אם המפתח חזק מספיק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מערכת משתמשת בצופן זרם מודרני עם מחולל מצוין (לא RC4), אבל בגלל באג אותו מפתח ואותו nonce משמשים לשתי הודעות. האם איכות המחולל מצילה אותה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. החולשה לא קשורה לשאלה אם אפשר לחזות את הרצף. היא נובעת מכך שאותו רצף מופיע פעמיים ומתבטל.">כן, כי אי אפשר לחזות את הרצף של מחולל טוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. C1 ⊕ C2 = m1 ⊕ m2 לא משנה כמה טוב המחולל: הרצף פשוט מתבטל. פנקס דו-פעמי הוא בעיה של שימוש לא נכון, לא של המחולל.">לא, כי הרצף מתבטל ב-XOR של שני הטקסטים, בלי קשר לאיכות שלו</button></li>
+        <li><button data-feedback="לא. RC4 אכן חלש, אבל גם מחולל מצוין לא עוזר כשאותו רצף משמש פעמיים.">רק אם המחולל הוא RC4 יש בעיה</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

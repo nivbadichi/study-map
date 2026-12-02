@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הפצת מפתחות וקרברוס</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="57-key-distribution-kerberos">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מפתח סודי לכל זוג לא מחזיק מעמד</h2>
+    <p>
+      ב<span class="term" data-term="symmetric-encryption">הצפנה סימטרית</span> שני הצדדים צריכים מפתח סודי משותף.
+      כששניים מדברים, זה מפתח אחד. אבל בארגון יש מאות או אלפי משתמשים ושרתים, וכל זוג שרוצה לדבר בסוד צריך מפתח משלו.
+      כמה מפתחות זה? השקף "הפצת מפתחות סודיים" (<span dir="ltr">Secret Key Distribution</span>) סופר:
+    </p>
+    <table>
+      <thead><tr><th>מספר אנשים</th><th>מספר מפתחות (בשקף)</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>3</td></tr>
+        <tr><td>4</td><td>6</td></tr>
+        <tr><td>6</td><td>15</td></tr>
+        <tr><td>1000</td><td><span dir="ltr">500,000</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      בציור כל אדם הוא עיגול, וכל חץ בין שני עיגולים הוא מפתח. מכל אדם יוצא חץ לכל אחד מהאחרים.
+      לכן עם <span dir="ltr">n</span> אנשים כל אחד מחזיק <span dir="ltr">n − 1</span> מפתחות, וכל מפתח משותף לשניים:
+      סך הכול <span dir="ltr">n(n − 1)/2</span>. בדיקה מול השקף: <span dir="ltr">4·3/2 = 6</span> ו-<span dir="ltr">6·5/2 = 15</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/57-key-distribution-kerberos/key-count.png" alt="שקף Secret Key Distribution: שלושה עיגולים מחוברים בשלושה חצים (Three People three Keys), ארבעה עיגולים בשישה חצים (Four people six keys), שישה עיגולים ב-15 חצים (Six people 15 keys), ומתחת: 1000 people 500,000 Keys" loading="lazy">
+      <figcaption>כל זוג צריך מפתח משלו, ומספר המפתחות גדל בערך כמו ריבוע מספר האנשים · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב שלאלף אנשים צריך <span dir="ltr">500,000</span> מפתחות, אבל לפי אותה ספירה יוצא <span dir="ltr">1000·999/2 = 499,500</span>. השקף עיגל. הנוסחה עצמה לא כתובה בשקף; היא רק מסבירה את המספרים שבו.</p>
+    </aside>
+    <p>
+      והבעיה היא לא רק הכמות. כל משתמש חדש צריך לקבל מפתח סודי עם כל מי שכבר במערכת, בדרך שאף אחד לא יכול לצותת לה.
+      הפתרון בשקפים הבאים: גורם מרכזי אחד שכולם סומכים עליו.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="57-key-count"></div>
+      <figcaption>הזיזו את מספר האנשים וראו כמה מפתחות נוספים עם כל מצטרף; אחר כך הפעילו את ה-<span dir="ltr">KDC</span> והשוו · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 22–23</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>עם מפתח לכל זוג, <span dir="ltr">n</span> משתמשים צריכים <span dir="ltr">n(n − 1)/2</span> מפתחות. זו הסיבה לחפש שרת מרכזי שמחלק מפתחות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מרכז הפצת מפתחות: כל אחד סומך על שרת אחד</h2>
+    <p>
+      במקום מפתח עם כל אחד, כל משתמש מחזיק מפתח סודי אחד בלבד, משותף לו ול<span class="term" data-term="key-distribution-center">מרכז הפצת המפתחות</span>
+      (<span dir="ltr">Key Distribution Center, KDC</span>). המפתח של אליס עם ה-KDC נקרא <span dir="ltr">K<sub>A-KDC</sub></span>, וזה של בוב <span dir="ltr">K<sub>B-KDC</sub></span>.
+      כשאליס רוצה לדבר עם בוב, ה-KDC ממציא בשבילם מפתח חדש לשיחה אחת.
+    </p>
+    <p>הסימון בשקף: <span dir="ltr">K<sub>X</sub>(m)</span> פירושו ההודעה <span dir="ltr">m</span> מוצפנת במפתח <span dir="ltr">K<sub>X</sub></span>. ארבעת הצעדים בשקף "Kerberos":</p>
+<pre><code>1. Alice → KDC :  K_A-KDC(A, B)
+2. KDC → Alice :  K_A-KDC(R1, K_B-KDC(A, R1))      Alice knows R1
+3. Alice → Bob :  K_B-KDC(A, R1)                    Bob knows R1
+4. Alice, Bob communicate using shared session key R1</code></pre>
+    <ol>
+      <li><strong>אליס פונה ל-KDC.</strong> היא מצפינה במפתח שלה את הבקשה: אני <span dir="ltr">A</span> ורוצה לדבר עם <span dir="ltr">B</span>.</li>
+      <li><strong>ה-KDC עונה לאליס.</strong> הוא בוחר <span class="term" data-term="session-key">מפתח שיחה</span> חדש <span dir="ltr">R1</span>, ושולח לאליס, מוצפנים במפתח שלה, שני דברים: את <span dir="ltr">R1</span>, ו"מעטפה" בשביל בוב, <span dir="ltr">K<sub>B-KDC</sub>(A, R1)</span>. רק אליס יכולה לפתוח את התשובה, ולכן עכשיו היא יודעת את <span dir="ltr">R1</span>.</li>
+      <li><strong>אליס מעבירה לבוב את המעטפה.</strong> היא לא יכולה לקרוא אותה, כי היא מוצפנת במפתח של בוב. בוב פותח אותה ולומד שני דברים: מי מדבר איתו (<span dir="ltr">A</span>) ובאיזה מפתח (<span dir="ltr">R1</span>).</li>
+      <li><strong>שיחה.</strong> אליס ובוב מדברים בהצפנה עם המפתח המשותף <span dir="ltr">R1</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/57-key-distribution-kerberos/kdc-basic.png" alt="שקף Kerberos: אליס שולחת ל-KDC את K A-KDC (A,B); ה-KDC מחזיר לה K A-KDC(R1, K B-KDC(A,R1)) וכתוב Alice knows R1; אליס שולחת לבוב K B-KDC(A,R1) וכתוב Bob knows R1; חץ דו-כיווני בתחתית: Alice, Bob communicate using shared session key R1" loading="lazy">
+      <figcaption>החלפת המפתחות הבסיסית דרך ה-KDC · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 23</figcaption>
+    </figure>
+    <p>
+      למה זה עובד? כי ה-KDC הוא היחיד שמכיר את המפתחות של כולם. אליס יודעת שהתשובה הגיעה מה-KDC כי רק הוא יכול היה להצפין במפתח שלה,
+      ובוב יודע שהמעטפה הגיעה מה-KDC כי רק הוא יכול היה להצפין במפתח של בוב. ומה עם הספירה מהבלוק הקודם? עכשיו כל משתמש מחזיק מפתח אחד עם ה-KDC,
+      ולכן אלף משתמשים צריכים אלף מפתחות ארוכי טווח, לא כחצי מיליון.
+    </p>
+    <aside class="callout callout-warn">
+      <p>השקף נקרא "Kerberos", אבל הוא מראה רק את הרעיון הבסיסי של KDC: אין בו כרטיסים, זמנים או תוקף. נראה שבגרסה הזו אין שום דבר שמונע ממי שהקליט פעם את המעטפה <span dir="ltr">K<sub>B-KDC</sub>(A, R1)</span> לשלוח אותה לבוב שוב. בגרסה המלאה בשקף 25 מופיעים בכל הודעה ערכים <span dir="ltr">t</span>, שנראים כמו חותמות זמן.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ה-KDC מחלק מפתח שיחה <span dir="ltr">R1</span> בשתי עטיפות: אחת במפתח של אליס, ואחת במפתח של בוב שאליס רק מעבירה. כל משתמש צריך לשמור מפתח סודי אחד בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 22–23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. קרברוס: שני שרתים בתוך ה-KDC ושלושה זוגות הודעות</h2>
+    <p>
+      ב<span class="term" data-term="kerberos">קרברוס</span> (<span dir="ltr">Kerberos</span>) ה-KDC מתחלק לשני תפקידים, ולידם מאגר נתונים:
+    </p>
+    <ul>
+      <li><span class="term" data-term="authentication-server">שרת האימות</span> (<span dir="ltr">Authentication Server, AS</span>): מחובר בציור למאגר המשתמשים, הקבוצות, השירותים והמחשבים (<span dir="ltr">user/group/service/computer database</span>).</li>
+      <li><span class="term" data-term="ticket-granting-server">שרת מנפיק הכרטיסים</span> (<span dir="ltr">Ticket-granting Server, TGS</span>).</li>
+    </ul>
+    <p>תחנת העבודה של המשתמש מחליפה שלושה זוגות של הודעות, וכל זוג קורה בתדירות אחרת:</p>
+    <table>
+      <thead><tr><th>הודעות</th><th>שמות</th><th>בין מי למי</th><th>כמה פעמים (בשקף)</th></tr></thead>
+      <tbody>
+        <tr><td>1–2</td><td dir="ltr">KRB_AS_REQ, KRB_AS_REP</td><td>תחנת העבודה ושרת האימות (<span dir="ltr">AS</span>)</td><td>פעם אחת לכל כניסה של המשתמש (<span dir="ltr">Once per user login session</span>)</td></tr>
+        <tr><td>3–4</td><td dir="ltr">KRB_TGS_REQ, KRB_TGS_REP</td><td>תחנת העבודה ושרת הכרטיסים (<span dir="ltr">TGS</span>)</td><td>פעם אחת לכל סוג שירות (<span dir="ltr">Once per type of service</span>)</td></tr>
+        <tr><td>5–6</td><td dir="ltr">KRB_AP_REQ, KRB_AP_REP</td><td>תחנת העבודה והשרת שנותן את השירות</td><td>פעם אחת לכל שיחה עם השירות (<span dir="ltr">Once per service session</span>)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/57-key-distribution-kerberos/kerberos-messages.png" alt="שרטוט Kerberos Key Distribution Center ובו Authentication Server (AS) המחובר ל-user/group/service/computer database ו-Ticket-granting Server (TGS); מתחנת העבודה User Workstation יוצאים KRB_AS_REQ ו-KRB_AS_REP (1, 2, Once per user login session), KRB_TGS_REQ ו-KRB_TGS_REP (3, 4, Once per type of service), ו-KRB_AP_REQ ו-KRB_AP_REP מול Server (5, 6, Once per service session)" loading="lazy">
+      <figcaption>ששת ההודעות של קרברוס ותדירות כל זוג · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <p>
+      למה לפצל? התדירויות בשקף מסבירות את זה. הפנייה לשרת האימות קורה רק פעם אחת בכניסה. אחר כך, לכל סוג שירות (שרת קבצים, דואר וכדומה),
+      תחנת העבודה פונה לשרת הכרטיסים, ומשם ישר לשרת השירות. כך הכניסה הכבדה נעשית פעם אחת, ושאר הבקשות משתמשות במה שהתקבל בה.
+    </p>
+    <aside class="callout callout-key">
+      <p>קרברוס: <span dir="ltr">AS</span> פעם אחת לכל כניסה, <span dir="ltr">TGS</span> פעם אחת לכל סוג שירות, ושרת השירות פעם אחת לכל שיחה. ה-<span dir="ltr">AS</span> וה-<span dir="ltr">TGS</span> יחד הם ה-KDC.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ההודעות לפרטיהן: הלקוח, ה-AS, ה-TGS ונותן השירות</h2>
+    <p>
+      השקף הבא מראה את אותן שש הודעות, הפעם עם התוכן של כל אחת. המשתתפים: הלקוח (<span dir="ltr">Client, C</span>), שרת האימות (<span dir="ltr">AS</span>),
+      שרת הכרטיסים (<span dir="ltr">TGS</span>), ונותן השירות (<span dir="ltr">Service Provider, SP</span>). כאן הסימון הפוך: <span dir="ltr">(m)K</span> פירושו <span dir="ltr">m</span> מוצפן ב-<span dir="ltr">K</span>.
+      <span dir="ltr">K<sub>C-TGS</sub></span> הוא מפתח משותף ללקוח ול-TGS, ו-<span dir="ltr">K<sub>C-SP</sub></span> מפתח משותף ללקוח ולנותן השירות.
+      <span dir="ltr">K<sub>TGS</sub></span> ו-<span dir="ltr">K<sub>SP</sub></span> הם המפתחות של ה-TGS ושל נותן השירות עצמם.
+    </p>
+<pre><code>1  C → AS   :  Cert_C, (t1, n2)Pri_C, C, TGS, n1
+2  AS → C   :  [Cert_AS, (K, cksum)Pri_AS]Pub_C, (K_C-TGS, n1, t2, TGS)K
+               C, (K_C-TGS, C, t2)K_TGS
+3  C → TGS  :  (K_C-TGS, C, t2)K_TGS
+               (C, t3)K_C-TGS, SP, n3
+4  TGS → C  :  C, (K_C-SP, C, t4)K_SP
+               (K_C-SP, n3, t4, SP)K_C-TGS
+5  C → SP   :  (K_C-SP, C, t4)K_SP
+               (C, t5)K_C-SP
+6  SP → C   :  (t5)K_C-SP</code></pre>
+    <table>
+      <thead><tr><th>הודעה</th><th>מה בתוכה, במילים</th><th>מה הלקוח יודע אחריה</th></tr></thead>
+      <tbody>
+        <tr><td>1, מהלקוח ל-AS</td><td>
+          ה<span class="term" data-term="certificate">תעודה</span> של הלקוח (<span dir="ltr">Cert<sub>C</sub></span>), ערכים שעברו דרך ה<span class="term" data-term="private-key">מפתח הפרטי</span> של הלקוח (<span dir="ltr">(t<sub>1</sub>, n<sub>2</sub>)Pri<sub>C</sub></span>), השם <span dir="ltr">C</span>, הבקשה <span dir="ltr">TGS</span> והערך <span dir="ltr">n<sub>1</sub></span>.
+        </td><td>עוד כלום. רק הוא יכול היה לייצר משהו עם <span dir="ltr">Pri<sub>C</sub></span>, וכך ה-AS יודע שזה באמת הוא.</td></tr>
+        <tr><td>2, מה-AS ללקוח</td><td>
+          מפתח <span dir="ltr">K</span> בתוך עטיפה ב<span class="term" data-term="public-key">מפתח הציבורי</span> של הלקוח (<span dir="ltr">Pub<sub>C</sub></span>), יחד עם התעודה של ה-AS;
+          המפתח <span dir="ltr">K<sub>C-TGS</sub></span> מוצפן ב-<span dir="ltr">K</span>; וחבילה <span dir="ltr">(K<sub>C-TGS</sub>, C, t<sub>2</sub>)K<sub>TGS</sub></span> שרק ה-TGS יכול לפתוח.
+        </td><td>את <span dir="ltr">K<sub>C-TGS</sub></span>. את החבילה ל-TGS הוא לא יכול לקרוא.</td></tr>
+        <tr><td>3, מהלקוח ל-TGS</td><td>
+          החבילה ל-TGS כמו שהיא, ועוד <span dir="ltr">(C, t<sub>3</sub>)K<sub>C-TGS</sub></span>, השירות המבוקש <span dir="ltr">SP</span> והערך <span dir="ltr">n<sub>3</sub></span>.
+        </td><td>ה-TGS פותח את החבילה, מוצא בה את <span dir="ltr">K<sub>C-TGS</sub></span>, ובודק שהחלק השני מוצפן באותו מפתח: הוכחה שהלקוח מכיר אותו.</td></tr>
+        <tr><td>4, מה-TGS ללקוח</td><td>
+          חבילה <span dir="ltr">(K<sub>C-SP</sub>, C, t<sub>4</sub>)K<sub>SP</sub></span> שרק נותן השירות יכול לפתוח, ו-<span dir="ltr">(K<sub>C-SP</sub>, n<sub>3</sub>, t<sub>4</sub>, SP)K<sub>C-TGS</sub></span>.
+        </td><td>את <span dir="ltr">K<sub>C-SP</sub></span>, כי הוא מכיר את <span dir="ltr">K<sub>C-TGS</sub></span>.</td></tr>
+        <tr><td>5, מהלקוח ל-SP</td><td>
+          החבילה לנותן השירות כמו שהיא, ועוד <span dir="ltr">(C, t<sub>5</sub>)K<sub>C-SP</sub></span>.
+        </td><td>נותן השירות פותח את החבילה, לומד את <span dir="ltr">K<sub>C-SP</sub></span>, ורואה שהלקוח מכיר אותו.</td></tr>
+        <tr><td>6, מה-SP ללקוח</td><td>
+          <span dir="ltr">(t<sub>5</sub>)K<sub>C-SP</sub></span>.
+        </td><td>נותן השירות הוכיח שגם הוא פתח את החבילה ומכיר את <span dir="ltr">K<sub>C-SP</sub></span>. מכאן מדברים במפתח הזה.</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/57-key-distribution-kerberos/kerberos-sequence.png" alt="תרשים רצף עם Client, ה-KDC שבתוכו AS (Authentication Server) ו-TGS (Ticket Granting Server), ו-Service Provider (SP); שש הודעות ממוספרות: 1 Cert_C, (t1, n2)Pri_C, C, TGS, n1; 2 [Cert_AS, (K, cksum)Pri_AS]Pub_C, (K_C-TGS, n1, t2, TGS)K ו-C, (K_C-TGS, C, t2)K_TGS; 3 (K_C-TGS, C, t2)K_TGS ו-(C, t3)K_C-TGS, SP, n3; 4 C, (K_C-SP, C, t4)K_SP ו-(K_C-SP, n3, t4, SP)K_C-TGS; 5 (K_C-SP, C, t4)K_SP ו-(C, t5)K_C-SP; 6 (t5)K_C-SP" loading="lazy">
+      <figcaption>שש ההודעות של קרברוס עם התוכן שלהן · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <p>
+      שימו לב שזה אותו טריק מהבלוק השני, פעמיים ברצף. ה-AS נותן ללקוח מפתח חדש (<span dir="ltr">K<sub>C-TGS</sub></span>) ועוד חבילה סגורה עם אותו מפתח בשביל ה-TGS.
+      ה-TGS נותן ללקוח מפתח חדש (<span dir="ltr">K<sub>C-SP</sub></span>) ועוד חבילה סגורה עם אותו מפתח בשביל נותן השירות. הלקוח רק מעביר את החבילות הסגורות הלאה.
+      נראה שאלה ה"כרטיסים" שבשמו של ה-<span dir="ltr">Ticket-granting Server</span>, אבל השקף עצמו לא משתמש במילה כרטיס עבורן.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף אין מקרא. הוא לא מסביר מה הם <span dir="ltr">t</span>, <span dir="ltr">n</span> ו-<span dir="ltr">cksum</span>, ולא למה בהודעה 1 מופיעים גם <span dir="ltr">n<sub>2</sub></span> וגם <span dir="ltr">n<sub>1</sub></span>. נראה ש-<span dir="ltr">t</span> הם חותמות זמן ו-<span dir="ltr">n</span> מספרים חד-פעמיים. שימו לב גם שהשלב הראשון כאן משתמש בתעודות ובמפתח פרטי וציבורי, שלא מופיעים בשקפים 23–24.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>בכל שלב הלקוח מקבל שני דברים: מפתח חדש מוצפן בשבילו, ואותו מפתח בחבילה סגורה בשביל השרת הבא. הוא מוכיח שהוא מכיר את המפתח כשהוא מצפין בו משהו חדש, ונותן השירות מוכיח את אותו הדבר בהודעה 6.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>תרגיל הבית של המצגת הזו כולל שאלה על קרברוס. המשימה מופיעה בפרק <a href="59-firewall-policy-rules.html">כללי חומת אש ומדיניות</a>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 25, 40</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בארגון 10 עובדים, ולכל זוג יש מפתח סודי משלו (בלי KDC). מצטרפת עובדת חדשה. כמה מפתחות סודיים <strong>חדשים</strong> צריך לחלק בצורה בטוחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מפתח אחד חדש מספיק רק כשיש KDC: אז העובדת החדשה צריכה רק מפתח משלה איתו. בלי KDC היא צריכה מפתח עם כל אחד.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. העובדת החדשה צריכה מפתח משותף עם כל אחד מעשרת העובדים הקיימים. בנוסחה: 11·10/2 − 10·9/2 = 55 − 45 = 10. וכל אחד מהם צריך לעבור בדרך שאף אחד לא מצותת לה.">10</button></li>
+        <li><button data-feedback="11 סופר גם מפתח של העובדת עם עצמה. היא צריכה מפתח רק עם האחרים, ויש 10 כאלה.">11</button></li>
+        <li><button data-feedback="55 הוא מספר המפתחות הכולל בארגון של 11 עובדים, לא מספר המפתחות החדשים. 45 מהם כבר היו קיימים.">55</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בגרסה הבסיסית של ה-KDC (שקף 23), ה-KDC היה שולח לאליס את <span dir="ltr">R1</span> <strong>בלי</strong> להצפין את התשובה ב-<span dir="ltr">K<sub>A-KDC</sub></span>. מה היה נשבר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. R1 הוא המפתח שבו אליס ובוב ידברו. אם הוא עובר בגלוי, כל מי שמצותת לתשובה יודע אותו ויכול לקרוא את השיחה שלהם. ההצפנה במפתח של אליס דואגת שרק היא תדע את R1.">כל מי שמצותת לתשובה היה לומד את <span dir="ltr">R1</span> ויכול לקרוא את השיחה של אליס ובוב</button></li>
+        <li><button data-feedback="המעטפה של בוב מוצפנת במפתח שלו בכל מקרה, ולכן בוב עדיין יכול לפתוח אותה. הבעיה היא ש-R1 עצמו נחשף.">בוב לא היה יכול לפתוח את המעטפה שלו</button></li>
+        <li><button data-feedback="מפתח השיחה R1 נחשף, אבל K_A-KDC, המפתח ארוך הטווח של אליס, לא נשלח בשום הודעה. הנזק הוא לשיחה הזו.">התוקף היה לומד את המפתח ארוך הטווח של אליס</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">איב הקליטה אתמול את ההודעה השלישית בגרסה הבסיסית, <span dir="ltr">K<sub>B-KDC</sub>(A, R1)</span>, והיום היא שולחת אותה שוב לבוב. מה צפוי לקרות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בגרסה הבסיסית אין בהודעה שום ערך שמראה מתי היא נוצרה, ולכן לבוב אין לפי מה לזהות שהיא ישנה.">בוב יזהה שהמעטפה ישנה ויזרוק אותה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בגרסה הזו אין t או n, ולכן אין מה שמונע שליחה חוזרת: בוב יחשוב שאליס פותחת שיחה במפתח R1. אבל איב לא יכולה לפתוח את המעטפה, כי היא מוצפנת ב-K_B-KDC, ולכן היא לא יודעת את R1.">בוב יקבל אותה כבקשה חדשה מאליס, אבל איב עדיין לא יודעת את <span dir="ltr">R1</span></button></li>
+        <li><button data-feedback="שליחה חוזרת לא פותחת את ההצפנה. המעטפה מוצפנת במפתח של בוב, ואיב לא מכירה אותו.">איב תלמד את <span dir="ltr">R1</span>, כי היא זו ששלחה את המעטפה</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">מלורי היא משתמשת רשומה. היא מבקשת מה-KDC מפתח לשיחה עם בוב ומקבלת מעטפה בשבילו. האם היא יכולה לגרום לבוב לחשוב שאליס פונה אליו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מלורי באמת מעבירה את המעטפה בעצמה, אבל בוב לא מזהה את השולח לפי מי שהעביר. הוא קורא את השם שבתוך המעטפה.">כן, כי היא זו שמעבירה את המעטפה לבוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-KDC שם במעטפה את השם של מי שביקש, כאן M, ומצפין אותה במפתח של בוב. מלורי לא מכירה את המפתח הזה, ולכן לא יכולה לשנות את השם. בוב יודע שהמעטפה מה-KDC, כי רק הוא יכול להצפין במפתח של בוב.">לא, כי השם שבתוך המעטפה הוא שלה, והמעטפה מוצפנת במפתח של בוב שהיא לא מכירה</button></li>
+        <li><button data-feedback="ה-KDC לא צריך לדעת שמלורי מתכוונת לרמות. ההגנה היא שהשם בתוך המעטפה נעול במפתח של בוב.">לא, כי ה-KDC מסרב לתת מעטפות למשתמשים חשודים</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בצהריים שרת הכרטיסים (<span dir="ltr">TGS</span>) נופל. עובדת נכנסה בבוקר וכבר קיבלה מה-TGS את מה שצריך לשרת הדואר. מה היא עדיין יכולה לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שרת הדואר כבר לא צריך את ה-TGS: היא מחזיקה את החבילה בשבילו ואת K_C-SP מהודעה 4. מה שנחסם הוא סוג שירות חדש.">כלום, כי כל שיחה עוברת דרך ה-TGS</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מול ה-TGS פונים פעם אחת לכל סוג שירות, ומול שרת השירות פעם אחת לכל שיחה. לשרת הדואר כבר יש לה את מה שהגיע בהודעה 4, ולכן הודעות 5 ו-6 עובדות. לשירות חדש היא צריכה הודעות 3 ו-4, וה-TGS לא עונה.">לפתוח שיחה חדשה עם שרת הדואר, אבל לא להתחיל לעבוד עם סוג שירות חדש</button></li>
+        <li><button data-feedback="החלפה מול ה-AS נותנת רק את K_C-TGS ואת החבילה ל-TGS. בלי ה-TGS אין דרך לקבל מפתח לשירות חדש.">לעבוד עם כל שירות, אם רק תיכנס שוב דרך ה-AS</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">מצותת העתיק את <span dir="ltr">(K<sub>C-TGS</sub>, C, t<sub>2</sub>)K<sub>TGS</sub></span> מהודעה 2, ושולח אותו ל-TGS כדי לקבל גישה לשירות בשם הלקוח. מה עוצר אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-TGS כן יכול לפתוח את החבילה: היא מוצפנת במפתח שלו. מה שחסר למצותת הוא החלק השני של הודעה 3.">ה-TGS לא יוכל לפתוח את החבילה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהודעה 3 הלקוח שולח גם (C, t3)K_C-TGS. ה-TGS בודק שהחלק הזה מוצפן באותו מפתח שמצא בחבילה. המצותת לא מכיר את K_C-TGS, כי בהודעה 2 הוא הגיע מוצפן ב-K, ו-K עצמו הגיע נעול במפתח הציבורי של הלקוח.">הוא לא יכול לצרף את החלק המוצפן ב-<span dir="ltr">K<sub>C-TGS</sub></span>, כי הוא לא מכיר את המפתח הזה</button></li>
+        <li><button data-feedback="ה-TGS לא בודק מאיזו כתובת הגיעה הבקשה. הוא בודק שהשולח מוכיח שהוא מכיר את K_C-TGS.">ה-TGS יראה שהבקשה הגיעה מכתובת אחרת</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">שרת מתחזה עומד במקום נותן השירות האמיתי ומקבל מהלקוח את הודעה 5. באיזה שלב הלקוח יכול לגלות את ההתחזות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הודעה 5 היא של הלקוח עצמו; היא לא מוכיחה כלום על השרת שמקבל אותה. ההוכחה של השרת מגיעה בתשובה שלו.">כבר כששלח את הודעה 5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בהודעה 6 נותן השירות מחזיר (t5)K_C-SP. כדי לבנות אותה צריך לדעת את K_C-SP, וזה נמצא רק בחבילה המוצפנת ב-K_SP. למתחזה אין את K_SP, ולכן הוא לא יכול לענות נכון.">בהודעה 6: המתחזה לא יכול להחזיר ערך מוצפן ב-<span dir="ltr">K<sub>C-SP</sub></span>, כי הוא לא יכול לפתוח את החבילה ולמצוא אותו</button></li>
+        <li><button data-feedback="אין בשקף הודעה שבה ה-TGS מאשר ללקוח מי נותן השירות האמיתי אחרי הודעה 4. הבדיקה היא בהודעה 6.">רק אם ה-TGS יתריע בפניו</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">עובד נכנס בבוקר ופותח במשך היום שתי שיחות עם שרת הקבצים ושלוש שיחות עם שרת ההדפסה. כמה פעמים בסך הכול הוא יפנה ל-AS, ל-TGS ולנותני השירות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כך נראה אילו מול ה-TGS היו פונים לכל שיחה. בשקף פונים אליו פעם אחת לכל סוג שירות.">AS פעם אחת, TGS חמש פעמים, נותני השירות חמש פעמים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. AS פעם אחת לכל כניסה; TGS פעם אחת לכל סוג שירות, ויש שניים (קבצים והדפסה); נותני השירות פעם אחת לכל שיחה, 2 + 3 = 5. כך הכניסה הכבדה נעשית רק פעם אחת.">AS פעם אחת, TGS פעמיים, נותני השירות חמש פעמים</button></li>
+        <li><button data-feedback="כך נראה אילו ה-AS היה מעורב בכל שירות. הוא מעורב רק בכניסה; את שאר הפניות עושים מול ה-TGS ומול נותני השירות.">AS פעמיים, TGS פעמיים, נותני השירות פעמיים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/57-key-count.js" defer></script>
+</body>
+</html>

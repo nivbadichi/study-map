@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אפס אמון וארכיטקטורת חומת אש</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="58-zero-trust-firewalls">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הגנה פעילה, בגבול ובתוך הרשת</h2>
+    <p>
+      ביחידה על תקיפות רשת ראינו מה תוקף יכול לעשות. עכשיו הצד השני: איך ארגון בונה את הרשת שלו כך שיהיה קשה לפרוץ אליה, וקשה להתקדם בה אחרי פריצה.
+      השקף "הגנות פעילות" (<span dir="ltr">Active defences</span>) מחלק את זה לשתי שכבות:
+    </p>
+    <ul>
+      <li><strong>בגבול הרשת</strong> (<span dir="ltr">Perimeter</span>): <span class="term" data-term="firewall">חומות אש</span> (<span dir="ltr">Firewalls</span>), שערי <span dir="ltr">VPN</span> (<span dir="ltr">VPN gateways</span>), ו-<span class="term" data-term="ids-ips"><span dir="ltr">IDS/IPS</span></span>.</li>
+      <li><strong>חלוקה פנימית</strong> (<span dir="ltr">Internal segmentation</span>): <span dir="ltr">VLANs</span>, תת-רשתות (<span dir="ltr">subnets</span>) ו-<span dir="ltr">DMZs</span>.</li>
+    </ul>
+    <p>
+      התרשים "תכנון רשת מאובטח וחלוקה לאזורים" (<span dir="ltr">Secure Network Design and Segmentation</span>) מסדר את האזורים בשורה, מהפתוח ביותר לרגיש ביותר:
+    </p>
+<pre><code>Internet → Firewall → DMZ (Web, Mail, DNS) → Internal Network (VLANs/Subnets) → Critical Assets (DB, Apps)</code></pre>
+    <p>
+      מתחת לשורה יש שלוש תוויות: <span dir="ltr">IDS/IPS Monitoring</span>, <span dir="ltr">Zero Trust: Verify Every Request</span>, ו-<span dir="ltr">NAC (802.1X, Compliance)</span>.
+      הרעיון: מי שמגיע מהאינטרנט צריך לעבור כמה שכבות עד שהוא מגיע לנכסים הקריטיים, כמו מסד הנתונים והאפליקציות.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/58-zero-trust-firewalls/active-defences.png" alt="שקף Active defences: מימין רשימה Perimeter: Firewalls, VPN gateways, IDS/IPS ו-Internal segmentation: VLANs, subnets, DMZs; משמאל תרשים Secure Network Design and Segmentation: Internet, Firewall, DMZ (Web, Mail, DNS), Internal Network (VLANs/Subnets), Critical Assets (DB, Apps), ומתחתיו IDS/IPS Monitoring, Zero Trust: Verify Every Request ו-NAC (802.1X, Compliance)" loading="lazy">
+      <figcaption>שכבות ההגנה מהאינטרנט ועד הנכסים הקריטיים · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>השקפים לא מסבירים את <span dir="ltr">IDS/IPS</span>, <span dir="ltr">NAC</span>, <span dir="ltr">802.1X</span> ו-<span dir="ltr">VLAN</span>; הם מופיעים רק כשמות בתרשים. בפרק הזה נלמד את מה שכן מוסבר: אפס אמון, חומות אש, שער יישום, מתווך ו-<span dir="ltr">DMZ</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p><span dir="ltr">IDS</span> הוא ראשי תיבות של <span dir="ltr">Intrusion Detection System</span>, מערכת שמזהה ומתריעה על חדירה, ו-<span dir="ltr">IPS</span> של <span dir="ltr">Intrusion Prevention System</span>, שגם חוסמת. <span dir="ltr">VLAN</span> היא רשת מקומית וירטואלית: חלוקה של רשת פיזית אחת לכמה רשתות נפרדות.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>הגנה פעילה בונים בשכבות: בגבול (חומת אש, שער VPN, IDS/IPS) ובתוך הרשת (חלוקה לאזורים). כל שכבה היא עוד מכשול בדרך לנכסים הקריטיים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2, 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. אפס אמון: אל תסמוך, תמיד תבדוק</h2>
+    <p>
+      <span class="term" data-term="zero-trust">אפס אמון</span> (<span dir="ltr">Zero Trust</span>) הוא ארכיטקטורת אבטחה שמבוססת על עיקרון אחד:
+      <strong>"אל תסמוך אף פעם, תמיד תבדוק"</strong> (<span dir="ltr">"Never trust, always verify."</span>).
+    </p>
+    <p>
+      מודלים מסורתיים סומכים אוטומטית על משתמשים ומכשירים שנמצאים <strong>בתוך</strong> גבול הרשת. מי שעבר את חומת האש נחשב "משלנו".
+      אפס אמון מניח ההפך. לפי השקף, הוא מניח ש:
+    </p>
+    <ul>
+      <li>הרשת <strong>כבר נפרצה</strong> (<span dir="ltr">already compromised</span>).</li>
+      <li>כל בקשת גישה עלולה להיות זדונית.</li>
+      <li>את האמון צריך <strong>להרוויח במפורש ולבדוק שוב ושוב</strong> (<span dir="ltr">explicitly earned and continuously validated</span>).</li>
+      <li><strong>אין אמון מובלע</strong> (<span dir="ltr">no implicit trust</span>) על סמך המיקום ברשת.</li>
+    </ul>
+    <table>
+      <thead><tr><th></th><th>מודל מסורתי</th><th>אפס אמון</th></tr></thead>
+      <tbody>
+        <tr><td>מי שבתוך הרשת</td><td>סומכים עליו אוטומטית</td><td>לא סומכים עליו רק כי הוא בפנים</td></tr>
+        <tr><td>הנחת היסוד על הרשת</td><td>הגבול מגן על מה שבפנים</td><td>הרשת כבר פרוצה</td></tr>
+        <tr><td>מתי בודקים</td><td>בכניסה דרך הגבול</td><td>בכל בקשה, שוב ושוב</td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה זה חשוב? אם כל מי שבפנים מקבל אמון, מספיק לתוקף לעבור את הגבול פעם אחת, למשל דרך מחשב פרוץ של עובד, והוא חופשי.
+      באפס אמון גם הוא יצטרך לעבור בדיקה בכל בקשה. בתרשים של השקף הראשון זו בדיוק התווית <span dir="ltr">Zero Trust: Verify Every Request</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>אפס אמון: "<span dir="ltr">Never trust, always verify</span>". המיקום ברשת לא נותן אמון; כל בקשה נבדקת, והרשת נחשבת פרוצה מראש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2, 26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חומת אש ושלושת הסוגים שלה</h2>
+    <p>
+      לפי השקף, חומת אש <strong>מבודדת רשת מהאינטרנט, על ידי העברה וזריקה של חבילות</strong> (<span dir="ltr">Isolates a network from the Internet (by allowing and dropping packets)</span>).
+      בציור היא יושבת בדיוק בקו שבין הרשת המנוהלת של הארגון (<span dir="ltr">Administered network</span>) לבין האינטרנט הציבורי (<span dir="ltr">Public Internet</span>): כל חבילה שעוברת בין השניים עוברת דרכה.
+    </p>
+    <p>השקף מונה שלושה סוגים של חומות אש:</p>
+    <ol>
+      <li><span class="term" data-term="packet-filter">מסנני חבילות מסורתיים</span> (<span dir="ltr">Traditional Packet Filters</span>).</li>
+      <li><span class="term" data-term="stateful-filter">מסננים עם מצב</span> (<span dir="ltr">Stateful Filters</span>).</li>
+      <li><span class="term" data-term="application-gateway">שערי יישום</span> (<span dir="ltr">Application Gateways</span>).</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/58-zero-trust-firewalls/firewall-types.png" alt="שקף Firewalls: Firewall: Isolates a network from the Internet (by allowing and dropping packets); ציור של Administered network עם מחשבים, מתגים ונתבים, חומת אש שקופה ושרת Firewall בקצה, וקו אל ענן Public Internet; מימין Three types of firewall: Traditional Packet Filters, Stateful Filters, Application Gateways" loading="lazy">
+      <figcaption>חומת האש בין הרשת המנוהלת לאינטרנט, ושלושת הסוגים · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <p>
+      על מסנני חבילות ועל הכללים שלהם נלמד בפרק <a href="59-firewall-policy-rules.html">כללי חומת אש ומדיניות</a>. שער היישום מוסבר בבלוק הבא.
+    </p>
+    <aside class="callout callout-note">
+      <p>מסנן עם מצב (<span dir="ltr">Stateful Filters</span>) מופיע ברשימה, אבל אף שקף לא מסביר אותו.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>במבחן 2024 מועד ב׳ (חלק ב׳, מושגים) הופיע המושג <span dir="ltr">NAT</span>, והתשובה בקובץ המבחן אומרת שתרגום כתובות מפרטיות לציבוריות "<span dir="ltr">serves as a firewall</span>". המושג מופיע גם ברשימת שאלות התרגול. <span dir="ltr">NAT</span> עצמו נלמד בפרק "תרגום כתובות (NAT)" ביחידה על תקיפות רשת; כאן כדאי לדעת לומר מה חומת אש עושה לפי השקף: מבודדת רשת מהאינטרנט על ידי העברה וזריקה של חבילות.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>חומת אש יושבת בין הרשת המנוהלת לאינטרנט ומחליטה לכל חבילה אם להעביר או לזרוק. שלושה סוגים: מסנן חבילות, מסנן עם מצב, שער יישום.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 27–28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מחשב מבוצר ושער יישום</h2>
+    <p>
+      <span class="term" data-term="bastion-host">מחשב מבוצר</span> (<span dir="ltr">Bastion host</span>) הוא, לפי השקף, מחשב כללי שמשמש לשלוט בגישה בין הרשת הפנימית (הפרטית, ה-<span dir="ltr">intranet</span>)
+      לבין האינטרנט או כל רשת אחרת שלא סומכים עליה. בדרך כלל זה מחשב עם גרסה של <span dir="ltr">Unix</span> שהותאמה כך שתעשה <strong>רק</strong> את מה שנדרש לתפקיד שלה.
+      הרבה מהיכולות הכלליות כובו, ובמקרים רבים הוסרו לגמרי, כדי לשפר את אבטחת המחשב.
+    </p>
+    <p>
+      למה להסיר יכולות? כי המחשב הזה עומד מול האינטרנט, וכל תוכנה שרצה עליו היא עוד מקום שתוקף יכול לנסות לפרוץ דרכו. פחות תוכנות, פחות פתחים.
+    </p>
+    <p>
+      <strong>שער יישום</strong> (<span dir="ltr">Application Gateway</span>). השקף מראה חומת אש שבנויה משער יישום <em>ומסנן</em>, בדוגמה של <span dir="ltr">Telnet</span>:
+    </p>
+    <ol>
+      <li>המסנן בנתב מוגדר: <strong>לחסום את כל חיבורי ה-<span dir="ltr">Telnet</span>, חוץ מאלה שמגיעים משער היישום.</strong></li>
+      <li>המשתמש פותח קודם שיחת <span dir="ltr">Telnet</span> עם שער היישום (<span dir="ltr">Host-to-gateway Telnet session</span>).</li>
+      <li>שער היישום פותח חיבור <span dir="ltr">Telnet</span> משלו אל המחשב החיצוני (<span dir="ltr">Gateway-to-remote host Telnet session</span>).</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/58-zero-trust-firewalls/application-gateway.png" alt="שקף Application Gateway: Firewall with an application gateway and a filter; The configuration of the router's filter: Block all Telnet connections except the ones from the Application Gateway; The user first sets up a Telnet session with the Application Gateway; The Application Gateway sets up a Telnet connection with the external host; בציור חץ Host-to-gateway Telnet session ממחשב ברשת אל Application gateway, וחץ Gateway-to-remote host Telnet session ממנו החוצה, ליד Router and filter" loading="lazy">
+      <figcaption>שתי שיחות <span dir="ltr">Telnet</span>: מהמשתמש לשער, ומהשער החוצה · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 30</figcaption>
+    </figure>
+    <p>
+      מה מרוויחים? אף מחשב ברשת לא מדבר ישירות עם המחשב החיצוני. כל חיבור <span dir="ltr">Telnet</span> חייב לעבור בשער, ולכן יש מקום אחד שבו אפשר לבדוק ולשלוט בכל החיבורים מהסוג הזה.
+      והמסנן מבטיח שאי אפשר לעקוף את השער, כי כל <span dir="ltr">Telnet</span> אחר נחסם.
+    </p>
+    <aside class="callout callout-warn">
+      <p>כותרת שקף 29 היא "<span dir="ltr">Bastion host /Application GW</span>", כאילו אלה שם אחד. הטקסט בשקף מתאר את המחשב המבוצר עצמו, ושער היישום בשקף 30 הוא תפקיד שמחשב כזה ממלא. כדאי להבחין: האחד הוא המחשב המוקשח, השני הוא מה שהוא עושה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מחשב מבוצר הוא מחשב מוקשח שעומד בין הרשת הפנימית לאינטרנט, ונשארו בו רק היכולות הנדרשות. שער יישום מפצל כל חיבור לשניים (משתמש ← שער ← חוץ), והמסנן בנתב חוסם כל חיבור שלא עובר בשער.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 29–30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מתווך: מחשב אחד פועל בשם אחר</h2>
+    <p>
+      <span class="term" data-term="proxy">מתווך</span> (<span dir="ltr">Proxy</span>), לפי השקף, הוא תהליך שבו מחשב אחד פועל בשם מחשב אחר.
+      מחשב שיכול להביא מסמכים מהאינטרנט מוגדר כ<strong>שרת מתווך</strong> (<span dir="ltr">proxy server</span>), והמחשבים ברשת הפנימית מוגדרים כ<strong>לקוחות</strong> שלו (<span dir="ltr">proxy clients</span>).
+    </p>
+    <p>
+      הדוגמה בשקף: מחשב ברשת הפנימית רוצה את הדף <span dir="ltr">http://www.interhack.net/</span>. הדפדפן לא פונה לאתר, אלא מתחבר לשרת המתווך ומבקש ממנו את הכתובת.
+      המתווך מביא את המסמך ומחזיר אותו ללקוח. כך כל המחשבים ברשת הפנימית מגיעים למשאבים באינטרנט <strong>בלי יכולת לדבר עם האינטרנט ישירות</strong>.
+    </p>
+    <p>
+      <strong>מתווך לשמירה על פרטיות.</strong> לפעמים המטרה היא פרטיות. לפי השקף, אולי אתם לא רוצים לחשוף את כתובת ה-IP שלכם למחשב חיצוני, ואת האתרים שביקרתם בהם ואת נתוני התעבורה לספק האינטרנט המקומי (<span dir="ltr">ISP</span>).
+      הפתרון בשקף: <strong>שרת מתווך שסומכים עליו, יחד עם <span class="term" data-term="ssl"><span dir="ltr">SSL</span></span></strong> (<span dir="ltr">A trusted proxy server and SSL combination</span>).
+    </p>
+<pre><code>Alice ──SSL──→ Anonymizing Proxy ──Cleartext──→ server</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/58-zero-trust-firewalls/anonymizing-proxy.png" alt="שקף A Proxy Server to protect privacy: You may not want to reveal your IP address to an external host, your visited web sites and traffic data to your local ISP; A solution: A trusted proxy server and SSL combination; ציור: אליס שולחת דרך נתבים קו SSL אל Anonymizing Proxy, וממנו קו Cleartext אל השרת" loading="lazy">
+      <figcaption>מתווך מאנונם: מוצפן עד המתווך, גלוי ממנו לשרת · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 32</figcaption>
+    </figure>
+    <p>
+      מה כל אחד רואה? בדרך מאליס עד המתווך התעבורה מוצפנת ב-<span dir="ltr">SSL</span>, ולכן ספק האינטרנט שלה רואה רק שהיא מדברת עם המתווך.
+      השרת מקבל את הבקשה מהמתווך, ולכן רואה את הכתובת של המתווך ולא של אליס.
+      ולמה המילה "שסומכים עליו"? כי ההצפנה נגמרת אצל המתווך: הוא עצמו רואה לאן אליס פונה ומה עובר.
+    </p>
+    <aside class="callout callout-key">
+      <p>מתווך פועל בשם הלקוח: הלקוח מדבר רק איתו, והוא מדבר עם האינטרנט. מתווך מאנונם עם <span dir="ltr">SSL</span> מסתיר מספק האינטרנט את האתרים, ומהשרת את כתובת ה-IP, אבל את המתווך עצמו צריך לבחור כזה שסומכים עליו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 31–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. אזור מפורז (DMZ) וארכיטקטורה של ארגון</h2>
+    <p>
+      <span class="term" data-term="dmz">האזור המפורז</span> (<span dir="ltr">Demilitarized Zone, DMZ</span>) הוא, לפי השקף, חלק קריטי של חומת אש:
+      רשת שהיא <strong>לא חלק מהרשת שלא סומכים עליה, וגם לא חלק מהרשת שסומכים עליה</strong>, אבל היא מחברת ביניהן.
+      החשיבות שלה עצומה: מי שפורץ לרשת שלכם מהאינטרנט צריך לעבור כמה שכבות כדי להצליח, והשכבות האלה מגיעות מרכיבים שונים בתוך ה-DMZ.
+    </p>
+    <p>השקף "דוגמה לארכיטקטורה של ארגון" (<span dir="ltr">An organizational architecture example</span>) מחבר את כל מה שלמדנו בפרק:</p>
+    <ul>
+      <li>מצד ימין האינטרנט, ומיד אחריו <strong>מסנן</strong> (<span dir="ltr">Filter</span>), הקיר השקוף.</li>
+      <li>אחרי המסנן נתב, וממנו יוצאים שני ענפים.</li>
+      <li>ענף אחד יורד ל<strong>אזור המפורז</strong>: שרת אתר (<span dir="ltr">Web server</span>), שרת קבצים (<span dir="ltr">FTP server</span>) ושרת שמות (<span dir="ltr">DNS server</span>).</li>
+      <li>הענף השני עובר דרך <strong>שער יישום</strong> (<span dir="ltr">Application gateway</span>) אל <strong>הרשת הפנימית</strong> (<span dir="ltr">Internal network</span>).</li>
+      <li>בכמה מקומות לאורך הדרך יש <strong>חיישני <span dir="ltr">IDS</span></strong> (<span dir="ltr">IDS sensors</span>), לפי המקרא.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/58-zero-trust-firewalls/org-architecture.png" alt="שקף An organizational architecture example: Internet, Filter (קיר שקוף), נתב שממנו ענף אל Demilitarized zone עם Web server, FTP server ו-DNS server, וענף דרך Application gateway אל Internal network עם מחשבים ושרת; מקרא Key: IDS sensors, כמה חיישנים לאורך הרשת" loading="lazy">
+      <figcaption>מסנן, DMZ עם השרתים הציבוריים, ושער יישום לפני הרשת הפנימית · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <p>
+      למה השרתים האלה דווקא ב-DMZ? כי אנשים מהאינטרנט צריכים להגיע אליהם: לגלוש לאתר, להוריד קבצים, לשאול על שמות. לכן הם עומדים מאחורי המסנן בלבד.
+      הרשת הפנימית מוגנת בשכבה נוספת, שער היישום. אם תוקף פורץ לשרת האתר, הוא עדיין ב-DMZ ולא ברשת הפנימית.
+      גם התרשים בבלוק הראשון שם את ה-DMZ (שם: <span dir="ltr">Web, Mail, DNS</span>) בין חומת האש לרשת הפנימית.
+    </p>
+    <aside class="callout callout-note">
+      <p>בסוף הטקסט של שקף ה-DMZ מופיעה המילה "<span dir="ltr">Proxy.</span>" מודגשת, דבוקה למשפט האחרון. נראה שזו שארית מהשקף הסמוך על המתווך, ולא חלק מההגדרה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ה-DMZ היא רשת ביניים: לא האינטרנט ולא הרשת הפנימית. בה עומדים השרתים שהציבור צריך להגיע אליהם, כך שתוקף צריך לעבור כמה שכבות כדי להגיע לרשת הפנימית.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>תרגיל הבית של המצגת הזו כולל שאלות על הגנה פעילה, על אפס אמון ועל מבנים של חומות אש. המשימה מופיעה בפרק <a href="59-firewall-policy-rules.html">כללי חומת אש ומדיניות</a>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 2, 33–34, 40</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף גנב מחשב נייד של עובד, שכבר מחובר לרשת הארגון. מה ההבדל במה שיקרה כשהוא ינסה לגשת לשרת הכספים, בין המודל המסורתי לאפס אמון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מחשב שכבר בפנים לא עובר שוב בגבול, ולכן במודל המסורתי הוא פשוט מקבל אמון. ההבדל בין המודלים הוא דווקא במה שקורה בפנים.">אין הבדל: בשני המודלים חומת האש תעצור אותו בגבול</button></li>
+        <li><button data-correct="true" data-feedback="נכון. במודל המסורתי מי שבתוך הגבול מקבל אמון אוטומטי, ולכן מחשב גנוב שכבר בפנים חופשי. באפס אמון אין אמון על סמך מיקום: כל בקשה נבדקת, גם כזו שמגיעה מבפנים.">במודל המסורתי הוא מקבל אמון כי הוא בפנים; באפס אמון גם הבקשה שלו לשרת הכספים נבדקת</button></li>
+        <li><button data-feedback="אפס אמון לא חוסם את כולם; הוא דורש שכל בקשה תרוויח אמון ותיבדק. ובמודל המסורתי מי שבפנים כן מקבל אמון.">באפס אמון כל בקשה נחסמת, ובמודל המסורתי רק בקשות מבחוץ נחסמות</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">מנהל רשת אומר: "אנחנו עובדים באפס אמון: כל עובד מזדהה פעם אחת בבוקר, ומאז כל הבקשות שלו עוברות". מה לא מתאים לעיקרון?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, את האמון צריך להרוויח במפורש ולבדוק שוב ושוב, בכל בקשה. בדיקה אחת בבוקר היא אמון מובלע לכל שאר היום, בדיוק כמו בגבול של המודל המסורתי.">בדיקה אחת בבוקר נותנת אמון לכל היום; באפס אמון בודקים כל בקשה, שוב ושוב</button></li>
+        <li><button data-feedback="אפס אמון לא אוסר הזדהות; הוא דורש אותה. הבעיה היא שהיא נעשית רק פעם אחת ואז האמון נשאר.">באפס אמון עובדים לא מזדהים בכלל</button></li>
+        <li><button data-feedback="אפס אמון לא קובע שעות. הבעיה היא שהבדיקה מתבצעת פעם אחת ולא בכל בקשה.">צריך שההזדהות תהיה בערב ולא בבוקר</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת שער היישום, מישהו מחק בטעות את הכלל במסנן "לחסום כל <span dir="ltr">Telnet</span> חוץ ממה שבא משער היישום". השער עצמו ממשיך לעבוד. מה הולך לאיבוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השער עדיין עובד, ומי שפונה אליו עדיין עובר דרכו. הבעיה היא במי שלא פונה אליו.">כל חיבורי ה-<span dir="ltr">Telnet</span> מפסיקים לעבוד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השער נותן מקום אחד לבדוק בו כל חיבור, אבל רק המסנן מבטיח שאי אפשר לעקוף אותו. בלי הכלל, משתמש יכול לפתוח Telnet ישירות למחשב החיצוני, והשליטה במקום אחד הולכת לאיבוד.">משתמשים יכולים לפתוח <span dir="ltr">Telnet</span> ישירות החוצה ולעקוף את השער</button></li>
+        <li><button data-feedback="השער פותח בעצמו את החיבור החוצה, והוא לא צריך את הכלל כדי לעבוד. הכלל נועד לחסום את כל מי שלא עובר דרכו.">השער לא יוכל לפתוח חיבורים החוצה</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">מנהל מציע להתקין על המחשב המבוצר גם דפדפן, תוכנת דואר ומהדר, "כדי שיהיה נוח לעבוד עליו". למה זה רעיון רע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ביצועים הם לא הבעיה שהשקף מדבר עליה. הבעיה היא שכל תוכנה היא עוד דרך לפרוץ למחשב שעומד מול האינטרנט.">כי המחשב יהיה איטי יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המחשב המבוצר עומד מול האינטרנט, ולכן מסירים ממנו כל מה שלא נדרש לתפקיד. כל תוכנה נוספת היא עוד מקום שתוקף יכול לנסות לפרוץ דרכו: פחות תוכנות, פחות פתחים.">כי כל תוכנה נוספת היא עוד פתח לתוקף, במחשב שעומד מול האינטרנט</button></li>
+        <li><button data-feedback="השקף לא אוסר על מערכת הפעלה מסוימת או על תוכנה מסוימת. העיקרון הוא להשאיר רק את מה שנדרש לתפקיד.">כי תוכנות כאלה לא רצות על <span dir="ltr">Unix</span></button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">אליס משתמשת במתווך מאנונם, אבל מתחברת אליו <strong>בלי</strong> <span dir="ltr">SSL</span>. מה משתנה לעומת השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ה-SSL הוא מה שהסתיר מהספק את התוכן ואת היעד בקטע עד המתווך. בלעדיו הספק רואה את הבקשה, כולל האתר. השרת עדיין מקבל את הבקשה מהמתווך, ולכן רואה את הכתובת של המתווך ולא של אליס.">ספק האינטרנט שלה יכול לראות לאילו אתרים היא פונה; השרת עדיין לא רואה את הכתובת שלה</button></li>
+        <li><button data-feedback="השרת מקבל את הבקשה מהמתווך גם בלי SSL, ולכן הוא עדיין רואה את כתובת המתווך. מה שנחשף הוא התעבורה בקטע שבין אליס למתווך.">השרת רואה עכשיו את כתובת ה-<span dir="ltr">IP</span> של אליס</button></li>
+        <li><button data-feedback="ה-SSL היה מגן על הקטע שבין אליס למתווך. בלעדיו מי שיושב על הקטע הזה, כמו ספק האינטרנט, רואה את מה שעובר.">שום דבר לא משתנה, כי המתווך ממילא רואה הכול</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת הארכיטקטורה של הארגון, תוקף פרץ לשרת ה-<span dir="ltr">FTP</span> שב-<span dir="ltr">DMZ</span>. מה עומד עכשיו בינו לבין הרשת הפנימית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המסנן נמצא בין האינטרנט לנתב, לפני ה-DMZ. מי שכבר בתוך ה-DMZ עבר אותו.">המסנן שבכניסה מהאינטרנט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הענף אל הרשת הפנימית עובר דרך שער היישום, ואילו ה-DMZ עומדת מאחורי המסנן בלבד. לכן פריצה לשרת ב-DMZ עדיין לא מכניסה לרשת הפנימית: יש שכבה נוספת.">שער היישום, שדרכו עובר הענף אל הרשת הפנימית</button></li>
+        <li><button data-feedback="ב-DMZ יש שרתי Web, FTP ו-DNS, אבל הם לא שכבת הגנה בין התוקף לרשת הפנימית. השכבה בדרך היא שער היישום.">שרת ה-<span dir="ltr">DNS</span>, שיושב ב-<span dir="ltr">DMZ</span> לידו</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">הארגון מקים מסד נתונים של שכר, שרק עובדים מבפנים צריכים לגשת אליו. איפה נכון להציב אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-DMZ מציבים שרתים שאנשים מהאינטרנט צריכים להגיע אליהם. למסד הזה אף אחד מבחוץ לא צריך להגיע, ושם הוא היה עומד מאחורי המסנן בלבד.">ב-<span dir="ltr">DMZ</span>, כמו שאר השרתים של הארגון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הוא נכס קריטי שהציבור לא צריך. לכן מקומו בסוף השרשרת, מאחורי ה-DMZ והרשת הפנימית, כך שתוקף יצטרך לעבור כמה שכבות כדי להגיע אליו.">עמוק בפנים, בין הנכסים הקריטיים, מאחורי כל השכבות</button></li>
+        <li><button data-feedback="ליד המסנן הוא יהיה בשכבה הראשונה, הכי חשופה. העיקרון של חלוקה לאזורים הוא לשים את הרגיש ביותר הכי רחוק מהאינטרנט.">ליד המסנן, כדי שיהיה קל לפקח עליו</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>החלפת זהות וכלא chroot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="69-setuid-and-chroot">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לרדת בהרשאות, ולפעמים לעלות בחזרה</h2>
+    <p>
+      <a href="68-unix-access-control.html">בפרק הקודם</a> ראינו שכל בדיקת הרשאה ביוניקס נשענת על הזהות של התהליך: ה-<span class="term" data-term="uid"><span dir="ltr">uid</span></span> שלו ורשימת הקבוצות שלו.
+      עכשיו נשאלות שלוש שאלות מעשיות:
+    </p>
+    <ol>
+      <li>איך תהליך <strong>מקבל</strong> את הזהות שלו מלכתחילה?</li>
+      <li>אחרי שתהליך ירד לזהות של משתמש רגיל, איך הוא יכול <strong>לקבל שוב</strong> הרשאות כשהוא צריך אותן, ולמה זה מסוכן?</li>
+      <li>איך <strong>כולאים</strong> תהליך כך שגם אם ייפרץ, הוא לא יראה את שאר המערכת?</li>
+    </ol>
+    <p>
+      התשובות הן שלוש קריאות מערכת (<span dir="ltr">setuid</span>, <span dir="ltr">setgid</span>, <span dir="ltr">setgroups</span>), קבצי הרצה מסוג <span dir="ltr">setuid</span>, והמנגנון <span dir="ltr">chroot</span>.
+      ביחד הן מאפשרות לבנות אפליקציה לפי עקרון ההרשאה המינימלית.
+    </p>
+    <aside class="callout callout-key">
+      <p>תהליך מתחיל עם הרשאות גבוהות רק כמה שצריך, יורד לזהות מוגבלת, ונכלא בתיקייה משלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 18–23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. איך נקבעת הזהות של תהליך</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/69-setuid-and-chroot/login-sets-ids.png" alt="שקף How does the principal rules of a process get set: System calls setuid(), setgid(), setgroups(); only root (UID 0) can call these system calls (to first approximation); login program runs as root, checks supplied user password against /etc/shadow, finds user's UID based on /etc/passwd, finds user's groups based on /etc/group, calls setuid(), setgid(), setgroups() before running user's shell" loading="lazy">
+      <figcaption>מאיפה מגיעה הזהות של תהליך · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p>
+      את הזהות של תהליך קובעות שלוש קריאות מערכת: <span dir="ltr">setuid()</span>, <span dir="ltr">setgid()</span> ו-<span dir="ltr">setgroups()</span>.
+      לפי השקף, בקירוב ראשון <strong>רק <span class="term" data-term="root"><span dir="ltr">root</span></span> (<span dir="ltr">UID 0</span>) רשאי לקרוא להן</strong>.
+      אחרת כל תהליך היה יכול פשוט להכריז על עצמו כ-<span dir="ltr">root</span>.
+    </p>
+    <p>אז מאיפה מגיעים המספרים? במערכת יוניקס טיפוסית, מתוכנית ההתחברות (<span dir="ltr">login</span>):</p>
+    <ol>
+      <li>תוכנית <span dir="ltr">login</span> רצה כ-<span dir="ltr">root</span> (<span dir="ltr">UID 0</span>).</li>
+      <li>היא בודקת את הסיסמה שהמשתמש הקליד מול הקובץ <span dir="ltr">/etc/shadow</span>.</li>
+      <li>היא מוצאת את ה-<span dir="ltr">UID</span> של המשתמש בקובץ <span dir="ltr">/etc/passwd</span>.</li>
+      <li>היא מוצאת את הקבוצות שלו בקובץ <span dir="ltr">/etc/group</span>.</li>
+      <li>היא קוראת ל-<span dir="ltr">setuid()</span>, <span dir="ltr">setgid()</span> ו-<span dir="ltr">setgroups()</span>, ורק אז מריצה את המעטפת (<span dir="ltr">shell</span>) של המשתמש.</li>
+    </ol>
+    <p>
+      שימו לב לכיוון: <span dir="ltr">login</span> מתחילה כ-<span dir="ltr">root</span> ו<strong>יורדת</strong> לזהות של המשתמש. מכאן והלאה כל תוכנית שהמשתמש יפעיל מהמעטפת יורשת את הזהות הזו.
+    </p>
+    <aside class="callout callout-key">
+      <p>רק <span dir="ltr">root</span> משנה זהות. <span dir="ltr">login</span> רצה כ-<span dir="ltr">root</span>, בודקת סיסמה (<span dir="ltr">/etc/shadow</span>), מוצאת <span dir="ltr">UID</span> (<span dir="ltr">/etc/passwd</span>) וקבוצות (<span dir="ltr">/etc/group</span>), ויורדת לזהות המשתמש לפני שהיא מריצה את המעטפת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הורדת הרשאות בקוד אמיתי, ובסדר הנכון</h2>
+    <p>
+      השקף הבא מראה קוד אמיתי, ממתזמן משימות, שמחליף את הזהות שלו לזו של בעל המשימה (<span dir="ltr">change cred to job owner</span>):
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/69-setuid-and-chroot/drop-privileges-order.png" alt="קוד C: הערה change cred to job owner; if (setgid(job->gid) < 0) מדפיס שגיאה failed to setgid ויוצא עם exit(errno); אחר כך if (setuid(job->uid) < 0) מדפיס failed to setuid ויוצא; ולבסוף if (chdir(job->cwd) < 0) מדפיס failed to chdir ויוצא" loading="lazy">
+      <figcaption>החלפת הזהות לבעל המשימה · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 19</figcaption>
+    </figure>
+<pre><code>/* change cred to job owner */
+if (setgid(job-&gt;gid) &lt; 0) { /* log error */ exit(errno); }
+if (setuid(job-&gt;uid) &lt; 0) { /* log error */ exit(errno); }
+if (chdir(job-&gt;cwd)  &lt; 0) { /* log error */ exit(errno); }</code></pre>
+    <p>השקף לא מסביר את הקוד, אבל יש בו שני הרגלים שכדאי לזהות:</p>
+    <ul>
+      <li><strong>בודקים כל ערך חזרה.</strong> אם החלפת הזהות נכשלה, התהליך יוצא מיד. המשך ריצה אחרי כישלון פירושו להריץ את המשימה של המשתמש עם ההרשאות של <span dir="ltr">root</span>.</li>
+      <li><strong>הקבוצה קודם, המשתמש אחרון.</strong> קודם <span dir="ltr">setgid</span>, ורק אחריו <span dir="ltr">setuid</span>.</li>
+    </ul>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">למה דווקא בסדר הזה?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הסבר שלנו, מתוך הכלל בעמ׳ 18.</strong> רק <span dir="ltr">root</span> רשאי לקרוא ל-<span dir="ltr">setgid</span>.</div>
+        <div class="reveal-step">אחרי <span dir="ltr">setuid(job-&gt;uid)</span> התהליך כבר איננו <span dir="ltr">root</span>. אם ננסה לקרוא ל-<span dir="ltr">setgid</span> רק אחריו, הקריאה תיכשל.</div>
+        <div class="reveal-step">ואם לא נבדוק את הכישלון, נקבל תהליך עם ה-<span dir="ltr">uid</span> של המשתמש אבל עם הקבוצה של <span dir="ltr">root</span>. לכן מורידים קודם את הקבוצה, כל עוד עדיין מותר, ואת המשתמש בסוף.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>הורדת הרשאות: <span dir="ltr">setgid</span> לפני <span dir="ltr">setuid</span>, ובדיקה של כל ערך חזרה. אחרי <span dir="ltr">setuid</span> כבר אין דרך חזרה ל-<span dir="ltr">root</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 18–19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. לקבל הרשאות בחזרה: קבצי setuid</h2>
+    <p>
+      נניח שהתהליך כבר ירד לזהות של משתמש רגיל, ועכשיו הוא צריך משהו שרק <span dir="ltr">root</span> יכול. השקף מציע שתי דרכים:
+    </p>
+    <ol>
+      <li>
+        <strong>העברת מתאר קובץ</strong> (<span dir="ltr">file descriptor passing</span>), כמו שראינו בפרק הקודם: תהליך מורשה פותח את הקובץ ומעביר את המתאר.
+        החיסרון לפי השקף: צריך לכתוב לשם כך קוד מיוחד.
+      </li>
+      <li>
+        <strong>מנגנון של הגרעין: קבצי הרצה מסוג <span dir="ltr">setuid</span> או <span dir="ltr">setgid</span></strong>.
+        כשמריצים <span class="term" data-term="setuid-binary">קובץ setuid</span>, ה-<span dir="ltr">UID</span> (או ה-<span dir="ltr">GID</span>) של התהליך נקבע לזה של <strong>בעלי הקובץ</strong>, לא של מי שהריץ אותו.
+        את זה מסמנים בסיבית מיוחדת בהרשאות של הקובץ.
+      </li>
+    </ol>
+    <p>
+      הדוגמה בשקף: <span dir="ltr">su</span> ו-<span dir="ltr">sudo</span> הם בדרך כלל קבצי <span dir="ltr">setuid root</span>.
+      גם אם המעטפת שלכם איננה <span dir="ltr">root</span>, אתם יכולים להריץ <span dir="ltr">su otheruser</span>. התהליך של <span dir="ltr">su</span> רץ כ-<span dir="ltr">root</span>,
+      בודק את הסיסמה, ואם היא נכונה מריץ מעטפת בזהות של <span dir="ltr">otheruser</span> (וזה מותר לו, כי הוא <span dir="ltr">root</span> ורשאי לקרוא ל-<span dir="ltr">setuid</span>).
+    </p>
+    <p>לפי השקף יש הרבה תוכניות כאלה ביוניקס, כי לעיתים קרובות צריך הרשאות <span dir="ltr">root</span>.</p>
+    <aside class="callout callout-key">
+      <p>קובץ <span dir="ltr">setuid</span> רץ בזהות של <strong>בעליו</strong>. קובץ <span dir="ltr">setuid root</span> כמו <span dir="ltr">su</span> נותן למשתמש רגיל תהליך שרץ כ-<span dir="ltr">root</span>, ולכן הוא חייב לבדוק בעצמו למי מותר מה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. למה קבצי setuid מסוכנים</h2>
+    <p>
+      קובץ <span dir="ltr">setuid root</span> הוא תוכנית שרצה עם ההרשאות הגבוהות ביותר, אבל <strong>מי שמפעיל אותה הוא התוקף</strong>.
+      השקף שואל למה זה רעיון רע מבחינת אבטחה, ועונה שיש לתוקף (מי שקורא לקובץ) הרבה דרכים להשפיע על התהליך:
+    </p>
+    <ul>
+      <li>ביוניקס, תהליך שהופעל ב-<span dir="ltr">exec</span> <strong>יורש</strong> ממי שהפעיל אותו משתני סביבה (<span dir="ltr">environment vars</span>), מתארי קבצים ועוד. כל אלה בשליטת התוקף.</li>
+      <li>הספריות שתוכנית <span dir="ltr">setuid</span> משתמשת בהן לא תמיד "פרנואידיות" מספיק: הן נכתבו בהנחה שמי שמפעיל אותן הוא גם בעל ההרשאות.</li>
+      <li>היסטורית היו הרבה פגיעויות כאלה. הדוגמה בשקף: העברת <span class="term" data-term="ld-preload"><span dir="ltr">$LD_PRELOAD</span></span>.</li>
+    </ul>
+    <p>
+      כאן נכנס המושג <span class="term" data-term="privilege-escalation">הסלמת הרשאות</span> (<span dir="ltr">privilege escalation</span>): תוקף שמתחיל כמשתמש רגיל ומנצל באג בתוכנית מורשית כדי לקבל את ההרשאות שלה.
+      כל קובץ <span dir="ltr">setuid root</span> במערכת הוא מועמד לכך.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה: מה זה LD_PRELOAD (לא נדרש למבחן)</summary>
+      <p>
+        <span dir="ltr">LD_PRELOAD</span> הוא משתנה סביבה שאומר לטוען הדינמי של לינוקס לטעון ספרייה נוספת לפני כל השאר. אם תוכנית מורשית הייתה מכבדת אותו,
+        מי שמפעיל אותה היה יכול להכניס לתוכה קוד משלו. זו בדיוק בעיית "משתני סביבה בשליטת התוקף" מהשקף, ומערכות מודרניות מתעלמות ממנו בהרצת קבצי <span dir="ltr">setuid</span>.
+      </p>
+    </details>
+    <p>
+      השקף מסתיים בשאלה: <strong>איך מונעים מתוכנית זדונית לנצל קבצי <span dir="ltr">setuid root</span>?</strong>
+      התשובה שההרצאה נותנת מיד אחר כך: לדאוג שהתוכנית בכלל לא תוכל <em>לקרוא בשם</em> לקבצים האלה. זה מה ש-<span dir="ltr">chroot</span> עושה.
+    </p>
+    <aside class="callout callout-key">
+      <p>קובץ <span dir="ltr">setuid root</span> מקבל מהתוקף משתני סביבה ומתארי קבצים, ולכן כל באג בו או בספריות שלו הוא דרך להסלמת הרשאות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 21–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מנגנון chroot</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/69-setuid-and-chroot/chroot-mechanism.png" alt="שקף Chroot mechanism: Kernel mechanism: chroot. Changes what / means when opening files by path name. Cannot name files (e.g. setuid binaries) outside chroot tree. (problem with privilege escalation you could cd (../..) and chroot again)" loading="lazy">
+      <figcaption>מה <span dir="ltr">chroot</span> משנה · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <p>
+      <span class="term" data-term="chroot"><span dir="ltr">chroot</span></span> הוא מנגנון של הגרעין שמשנה <strong>מה המשמעות של <span dir="ltr">/</span></strong> כשתהליך פותח קבצים לפי שם נתיב.
+      אחרי <span dir="ltr">chroot</span> לתיקייה מסוימת, התיקייה הזו היא "השורש" מבחינת התהליך.
+    </p>
+<pre><code>Real filesystem:            What the jailed process sees:
+/
+├── etc/passwd
+├── usr/bin/su   (setuid)
+└── jail/                   /
+    ├── data/                ├── data/
+    └── tmp/                 └── tmp/</code></pre>
+    <p>
+      התוצאה, לפי השקף: התהליך <strong>לא יכול לקרוא בשם לקבצים מחוץ לעץ של ה-<span dir="ltr">chroot</span></strong>, ובכלל זה קבצי <span dir="ltr">setuid</span>.
+      הוא לא יכול לנצל את <span dir="ltr">su</span>, כי מבחינתו אין שום נתיב שמוביל אליו.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב בסוגריים שיש בעיה של הסלמת הרשאות: אפשר לעשות <span dir="ltr">cd ../..</span> ו-<span dir="ltr">chroot</span> שוב, וכך לברוח. הניסוח מקוצר מדי. נראה שהבריחה הזו אפשרית רק לתהליך שעדיין יש לו הרשאות <span dir="ltr">root</span> בתוך הכלא, כי <span dir="ltr">chroot</span> עצמה היא פעולה של <span dir="ltr">root</span>. תהליך שהוריד את ההרשאות שלו, כמו בבלוק הבא, לא יכול לעשות את זה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">chroot</span> משנה את <span dir="ltr">/</span> של התהליך. מה שמחוץ לתיקייה פשוט לא קיים בשבילו, כולל קבצי <span dir="ltr">setuid</span>. כדי שהכלא יחזיק, התהליך בתוכו לא צריך להיות <span dir="ltr">root</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. כלא chroot לאפליקציה שלכם</h2>
+    <p>
+      השקף "בואו נחזור לאפליקציה שלכם" (<span dir="ltr">Let's go back to your application</span>) מחבר את הכול למתכון אחד. מה אפשר לעשות?
+    </p>
+    <ol>
+      <li><strong>כל תהליך מקבל <span dir="ltr">UID</span> שונה.</strong> כך תהליך אחד לא יכול לנפות או לשלוח אותות לאחר (פרק <a href="68-unix-access-control.html">הרשאות ביוניקס</a>), והקבצים של כל אחד מוגנים מהאחרים.</li>
+      <li><strong>כל תהליך יוצר תיקייה משלו.</strong></li>
+      <li><strong>עושים <span dir="ltr">chroot</span> לתיקייה הזו.</strong> מעכשיו זה כל העולם שלו.</li>
+      <li><strong>לתהליכים נשארות הרשאות מוגבלות בלבד.</strong></li>
+    </ol>
+    <p>
+      לזה קוראים <span class="term" data-term="chroot-jail">כלא chroot</span> (<span dir="ltr">Chroot jail</span>).
+      אם תוקף מצליח להחדיר קוד לאחד התהליכים, הוא תקוע עם <span dir="ltr">UID</span> שלא שווה הרבה, בתיקייה שבה אין כמעט כלום, בלי דרך לקרוא בשם לקבצי <span dir="ltr">setuid</span> של המערכת.
+      זה עקרון ההרשאה המינימלית בפועל.
+    </p>
+    <aside class="callout callout-exam">
+      <p><span dir="ltr">chroot</span> נשאל כמושג במבחן 2024 מועד א׳ (חלק ב׳). הוא גם חלק מהתשובה לשאלה 3 במבחן התרגול לדוגמה, על דרכים לעשות <span dir="ltr">sandboxing</span> בעזרת מערכת ההפעלה: הרשאות לפי <span dir="ltr">uid</span> ו-<span dir="ltr">gid</span>, זהות שנקבעת אחרי ההתחברות, ו-<span dir="ltr">chroot</span> שכולא את האפליקציה בתיקייה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>כלא <span dir="ltr">chroot</span> = <span dir="ltr">UID</span> נפרד לכל תהליך + תיקייה משלו + <span dir="ltr">chroot</span> אליה + הרשאות מוגבלות. פריצה לתהליך אחד נשארת בתוך התיקייה שלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">המעטפת של <span dir="ltr">bob</span> (<span dir="ltr">UID 1000</span>) מריצה תוכנית שקוראת ל-<span dir="ltr">setuid(1001)</span>, כדי לעבור לזהות של עמית. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכלל לא תלוי לאן עוברים. כל שינוי זהות שמור ל-root, גם מעבר בין שני משתמשים רגילים.">היא תצליח, כי 1001 הוא לא <span dir="ltr">root</span></button></li>
+        <li><button data-feedback="setuid לא בודקת סיסמאות. מי שבודק סיסמה ואז מחליף זהות היא תוכנית שכבר רצה כ-root, כמו login או su.">היא תצליח אם <span dir="ltr">bob</span> יודע את הסיסמה של העמית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אילו כל תהליך היה יכול לבחור לעצמו UID, ההפרדה בין משתמשים לא הייתה שווה כלום.">הקריאה תיכשל, כי (בקירוב ראשון) רק <span dir="ltr">root</span> רשאי לשנות זהות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אם רק <span dir="ltr">root</span> רשאי לקרוא ל-<span dir="ltr">setuid</span>, איך <span dir="ltr">su otheruser</span> מצליח כשמפעילים אותו ממעטפת רגילה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הסיבית המיוחדת נותנת לתהליך את ה-UID של בעלי הקובץ. כ-root מותר לו לקרוא ל-setuid, ולכן הוא גם חייב לבדוק בעצמו למי מותר מה."><span dir="ltr">su</span> הוא קובץ <span dir="ltr">setuid root</span>: התהליך שלו רץ כ-<span dir="ltr">root</span>, בודק את הסיסמה, ורק אז עובר לזהות של <span dir="ltr">otheruser</span></button></li>
+        <li><button data-feedback="המעטפת רגילה, ואין לה הרשאות root להעביר. ההרשאות מגיעות מהבעלות על הקובץ su.">המעטפת מעבירה ל-<span dir="ltr">su</span> את הרשאות ה-<span dir="ltr">root</span> שלה</button></li>
+        <li><button data-feedback="הגרעין לא בודק סיסמאות ב-setuid. את הסיסמה בודקת התוכנית, שכבר רצה כ-root.">הגרעין מתיר <span dir="ltr">setuid</span> לכל מי שהקליד סיסמה נכונה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q"><span dir="ltr">alice</span> מסמנת תוכנית שלה כקובץ <span dir="ltr">setuid</span> (הבעלים: <span dir="ltr">alice</span>), ו-<span dir="ltr">bob</span> מריץ אותה. באיזו זהות רץ התהליך, ומה המשמעות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסיבית קובעת את ה-UID לפי בעלי הקובץ, יהיה מי שיהיה. root הוא רק המקרה הנפוץ.">בזהות של <span dir="ltr">bob</span>, כי <span dir="ltr">setuid</span> משפיע רק על קבצים של <span dir="ltr">root</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. קובץ setuid רץ בזהות של בעליו, לא של מי שהריץ אותו. כאן הבעלים היא alice.">בזהות של <span dir="ltr">alice</span>, ולכן התהליך יכול לגשת לקבצים של <span dir="ltr">alice</span> גם כש-<span dir="ltr">bob</span> הפעיל אותו</button></li>
+        <li><button data-feedback="רק קובץ ש-root הוא הבעלים שלו רץ כ-root. כאן הבעלים היא alice.">בזהות של <span dir="ltr">root</span>, כי כל קובץ <span dir="ltr">setuid</span> רץ כ-<span dir="ltr">root</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית <span dir="ltr">setuid root</span> קוראת את משתנה הסביבה <span dir="ltr">CONFIG_PATH</span> כדי למצוא קובץ הגדרות, ומריצה את הפקודות שכתובות בו. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="היא רצה כ-root, אבל הקלט שלה, כולל משתני הסביבה, מגיע ממי שהפעיל אותה. זה בדיוק מה שהופך קבצי setuid למסוכנים.">אין בעיה, כי התוכנית רצה כ-<span dir="ltr">root</span> ולכן סומכת רק על עצמה</button></li>
+        <li><button data-feedback="קובץ חסר יגרום לכישלון, לא לפריצה. הסכנה היא בקובץ שהתוקף כן יצר והפנה אליו.">הבעיה היא רק אם הקובץ לא קיים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תהליך שהופעל יורש את משתני הסביבה ממי שהפעיל אותו, כלומר מהתוקף. זו הסלמת הרשאות, מאותה משפחה כמו הדוגמה של LD_PRELOAD בשקף.">מי שמפעיל את התוכנית קובע את משתני הסביבה, ולכן הוא יכול להפנות לקובץ משלו ולהריץ פקודות כ-<span dir="ltr">root</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך עשה <span dir="ltr">chroot</span> לתיקייה <span dir="ltr">/jail</span>, ועכשיו הוא פותח את הנתיב <span dir="ltr">/etc/passwd</span>. איזה קובץ אמיתי הוא מנסה לפתוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. chroot משנה מה / אומר עבור התהליך: כל נתיב מתחיל מ-/jail. הקובץ /etc/passwd האמיתי לא נגיש לו בשם.">את <span dir="ltr">/jail/etc/passwd</span>, אם הוא קיים</button></li>
+        <li><button data-feedback="נתיב מלא מתחיל מ-/, ו-/ של התהליך הוא עכשיו /jail.">את <span dir="ltr">/etc/passwd</span> של המערכת, כי זה נתיב מלא</button></li>
+        <li><button data-feedback="התהליך פותח קבצים כרגיל, רק בתוך העץ של /jail.">שום קובץ: אחרי <span dir="ltr">chroot</span> אסור לפתוח קבצים בכלל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: מתכנת כתב <span dir="ltr">setuid(1000); setgid(1000);</span> בסדר הזה, בתוכנית שרצה כ-<span dir="ltr">root</span>, ולא בדק ערכי חזרה. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. setuid(1000) כשהתהליך root מצליח: root רשאי לשנות UID.">ה-<span dir="ltr">setuid</span> ייכשל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי setuid התהליך כבר לא root, ולכן setgid ייכשל, והתהליך יישאר עם הקבוצה של root. לכן מורידים קבוצה קודם, כמו בקוד בשקף.">ה-<span dir="ltr">setgid</span> ייכשל, כי התהליך כבר לא <span dir="ltr">root</span>, והוא יישאר עם הקבוצה של <span dir="ltr">root</span></button></li>
+        <li><button data-feedback="לא. הסדר כן משנה, כי רק root רשאי לקרוא ל-setgid.">אין בעיה, הסדר לא משנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: שרת ווב נפרץ. הוא רץ בכלא <span dir="ltr">chroot</span> בתיקייה <span dir="ltr">/srv/www</span>, עם <span dir="ltr">UID</span> משלו שאיננו 0. מה הכי סביר שהתוקף <strong>לא</strong> יוכל לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הקבצים שבתוך התיקייה הם העולם של השרת; אם לשרת מותר לקרוא אותם, גם לתוקף.">לקרוא קבצים שבתוך <span dir="ltr">/srv/www</span> שהשרת רשאי לקרוא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מחוץ לעץ ה-chroot אי אפשר לקרוא בשם לקבצים, כולל קבצי setuid כמו su. ובלי root הוא גם לא יכול לברוח ב-chroot נוסף.">להריץ את <span dir="ltr">/usr/bin/su</span> של המערכת כדי להסלים הרשאות</button></li>
+        <li><button data-feedback="לא. הקוד שלו רץ בתוך התהליך, ולכן הוא יכול לעשות כל מה שמותר לתהליך עצמו.">להריץ קוד בתוך תהליך השרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת רץ בתוך כלא <span dir="ltr">chroot</span>, אבל נשאר עם <span dir="ltr">UID 0</span> "כדי שלא ייתקע על הרשאות". תוקף משתלט עליו. כמה הכלא שווה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה נכון לתהליך מוגבל. ל-root יש דרך לצאת (chroot נוסף), ולכן הכלא מחזיק רק כשהתהליך בתוכו איננו root.">הרבה: מה שמחוץ לתיקייה לא קיים בשבילו, גם כ-<span dir="ltr">root</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. chroot היא פעולה של root, ולכן root בתוך הכלא יכול להשתמש בה כדי לצאת. בשביל זה המתכון דורש שלתהליכים בכלא יישארו רק הרשאות מוגבלות.">מעט: כ-<span dir="ltr">root</span> הוא יכול לעלות בתיקיות (<span dir="ltr">cd ../..</span>) ולעשות <span dir="ltr">chroot</span> שוב, וכך לברוח</button></li>
+        <li><button data-feedback="chroot לא משנה זהות, אבל הזהות קובעת אם אפשר לברוח ממנו: root רשאי לקרוא ל-chroot שוב.">בדיוק כמו בלי <span dir="ltr">root</span>, כי <span dir="ltr">chroot</span> לא קשור לזהות</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

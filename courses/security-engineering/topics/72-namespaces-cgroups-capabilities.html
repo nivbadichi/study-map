@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מרחבי שמות, קבוצות בקרה ויכולות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="72-namespaces-cgroups-capabilities">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שלוש שאלות על כל תהליך כלוא</h2>
+    <p>
+      ב<a href="71-vms-and-containers.html">פרק הקודם</a> ראינו ש<span class="term" data-term="container">מכולה</span> (<span dir="ltr">Container</span>) לא מקבלת מערכת הפעלה משלה.
+      היא רצה על הליבה של המארח, והליבה היא שכולאת אותה. איך? השקף "<span dir="ltr">componenets</span>" נותן שלושה רכיבים, וכל אחד עונה על שאלה אחרת:
+    </p>
+    <table>
+      <thead><tr><th>רכיב</th><th>מה הוא עושה (לפי השקף)</th><th>השאלה שהוא עונה עליה</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="namespace">מרחבי שמות</span> (<span dir="ltr">Namespaces</span>)</td><td>מבודדים את מה שהאפליקציה רואה מהסביבה: עץ התהליכים, הרשת, מזהי המשתמשים ומערכות הקבצים המעוגנות</td><td>מה אפשר <strong>לראות</strong> (<span dir="ltr">what you can see</span>)</td></tr>
+        <tr><td><span class="term" data-term="cgroups">קבוצות בקרה</span> (<span dir="ltr">cgroups</span>)</td><td>מגבילים משאבים, כמו זיכרון ו-<span dir="ltr">CPU</span></td><td>כמה אפשר <strong>לצרוך</strong></td></tr>
+        <tr><td><span class="term" data-term="capabilities">יכולות</span> (<span dir="ltr">Capabilities</span>)</td><td>מחלקות את הכוח של <span dir="ltr">root</span> ליחידות נפרדות</td><td>מה מותר <strong>לעשות</strong> (<span dir="ltr">what you can do</span>)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ש-<span dir="ltr">cgroups</span> הם <span dir="ltr">"(how much you can see)"</span>, אבל הם לא מסתירים כלום. הם מגבילים כמה אפשר <strong>להשתמש</strong> במשאב, כמו שאומרים השקפים על קבוצות בקרה בהמשך (עמ׳ 50 ו-53). גם כותרת השקף כתובה בשגיאה, <span dir="ltr">"componenets"</span> במקום <span dir="ltr">components</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מרחבי שמות = מה רואים. קבוצות בקרה = כמה צורכים. יכולות = מה מותר לעשות. שלושתם יחד הם הבסיס של מכולה בלינוקס.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 43 (עמ׳ 44 חוזר על אותה פסקה)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מנהל המכולות והליבה</h2>
+    <p>
+      התרשים של <span dir="ltr">Docker</span> בשקף בנוי מארבע קומות: חומרה, מערכת הפעלה, מעליה <span class="term" data-term="container-manager">מנהל מכולות</span> (<span dir="ltr">Container Manager</span>, למשל <span dir="ltr">Docker</span>),
+      ומעליו שלוש אפליקציות, כל אחת עם הספריות שלה (<span dir="ltr">Libs</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/72-namespaces-cgroups-capabilities/container-manager-stack.png" alt="שקף Docker: מלמטה Hardware, מעליה Operating System, מעליה Container Manager (e.g. Docker), ומעליו שלוש עמודות App 1, App 2, App 3, כל אחת עם Libs משלה" loading="lazy">
+      <figcaption>מנהל המכולות יושב על מערכת ההפעלה, והאפליקציות מעליו · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 45</figcaption>
+    </figure>
+    <p>לפי השקף שאחריו:</p>
+    <ul>
+      <li>יש כמה מנהלי מכולות: <span class="term" data-term="docker"><span dir="ltr">Docker</span></span>, <span dir="ltr">OpenVZ</span>, <span dir="ltr">LXC</span>, <span class="term" data-term="chroot"><span dir="ltr">chroot</span></span> ועוד.</li>
+      <li>כולם צריכים תמיכה של מערכת ההפעלה.</li>
+      <li>הליבה (<span class="term" data-term="kernel"><span dir="ltr">Kernel</span></span>) אחראית על שני דברים: וירטואליזציה של משאבים (<span dir="ltr">Resource virtualization</span>) ובידוד אפליקציות (<span dir="ltr">Application isolation</span>).</li>
+      <li>ולכן: בלינוקס, <strong>מרחבי שמות וקבוצות בקרה הם הבסיס</strong>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>מנהל המכולות רק מפעיל את מה שהליבה יודעת לעשות. העבודה האמיתית של הבידוד נעשית בליבה, בעזרת מרחבי שמות וקבוצות בקרה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 45–46</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מרחבי שמות (Namespaces): מה התהליך רואה</h2>
+    <p>מה שהשקף אומר על מרחבי שמות, בחמש נקודות:</p>
+    <ol>
+      <li>הם מבודדים משאבי מערכת בין תהליכים.</li>
+      <li>ברירת המחדל: כל התהליכים נמצאים באותו מרחב שמות.</li>
+      <li>אפשר להפעיל תהליך בתוך מרחב שמות חדש.</li>
+      <li>זה מגביל מה התהליך, והילדים שלו, יכולים <strong>לראות</strong>.</li>
+      <li>תהליך כזה לא יכול להתערב במרחבי שמות אחרים.</li>
+    </ol>
+    <p>השקף הבא מונה את סוגי המשאבים שאפשר לבודד כך:</p>
+    <table>
+      <thead><tr><th>מרחב שמות</th><th>מה התהליך מקבל</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">Process ID</span></td><td>רואה רק את עצמו ואת התהליכים הילדים שלו</td></tr>
+        <tr><td><span dir="ltr">Mount</span></td><td>עיגונים (<span dir="ltr">mounts</span>) משלו</td></tr>
+        <tr><td><span dir="ltr">Network</span></td><td>מחסנית רשת משלו, עם פורטי <span dir="ltr">ethernet</span> וירטואליים</td></tr>
+        <tr><td><span dir="ltr">IPC</span></td><td>בידוד של תקשורת בין תהליכים (<span dir="ltr">Interprocess communication</span>)</td></tr>
+        <tr><td><span dir="ltr">UTS</span></td><td>שם מחשב (<span dir="ltr">hostname</span>) ושם דומיין משלו</td></tr>
+        <tr><td><span dir="ltr">User ID</span></td><td>קבוצת משתמשים משלו, שאפשר למפות למשתמשים של המארח</td></tr>
+        <tr><td><span dir="ltr">Cgroup</span></td><td>מסתיר את קבוצת הבקרה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>מרחב שמות לא מגביל כמה משאבים התהליך צורך. הוא רק משנה את <strong>מה שהתהליך רואה</strong>: תהליכים, רשת, משתמשים, שם מחשב, עיגונים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 47–48</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הדגמה: מרחב שמות חדש של תהליכים</h2>
+    <p>
+      בשקף מריצים את הפקודה <span dir="ltr">top</span>, שמציגה את התהליכים במחשב, פעמיים: פעם רגילה, ופעם בתוך מעטפת (<span dir="ltr">shell</span>) שהופעלה במרחב שמות חדש של תהליכים, עם <span dir="ltr">/proc</span> מעוגן מחדש.
+    </p>
+<pre><code>% sudo unshare --fork --pid --mount-proc /bin/bash</code></pre>
+    <table>
+      <thead><tr><th></th><th>מספר תהליכים (<span dir="ltr">Tasks</span>)</th><th>זיכרון כולל (<span dir="ltr">KiB Mem total</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>במחשב הרגיל</td><td><span dir="ltr">339 total</span></td><td><span dir="ltr">24423136</span></td></tr>
+        <tr><td>בתוך מרחב השמות החדש</td><td><span dir="ltr">2 total</span></td><td><span dir="ltr">24423136</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      שתי מסקנות. ראשית, בפנים רואים רק 2 תהליכים, כלומר את המעטפת ואת מה שהיא הריצה, ולא את 339 התהליכים של המחשב.
+      שנית, הזיכרון הכולל זהה בדיוק. מרחב השמות <strong>הסתיר תהליכים, אבל לא הגביל זיכרון</strong>. בשביל זה צריך את הרכיב הבא.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/72-namespaces-cgroups-capabilities/pid-namespace-demo.png" alt="שקף Namespace Example: למעלה top במחשב הרגיל מראה Tasks: 339 total ו-KiB Mem: 24423136 total; למטה, אחרי sudo unshare --fork --pid --mount-proc /bin/bash, הפקודה top מראה Tasks: 2 total ואותו KiB Mem: 24423136 total" loading="lazy">
+      <figcaption>לפני ואחרי מרחב שמות של תהליכים: 339 מול 2, והזיכרון לא השתנה · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 49</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בתוך מרחב שמות חדש של תהליכים, התהליך רואה רק את עצמו ואת ילדיו. אבל הוא עדיין רואה ויכול לצרוך את כל הזיכרון של המחשב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. קבוצות בקרה (cgroups): כמה התהליך צורך</h2>
+    <p>לפי השקף:</p>
+    <ul>
+      <li>קבוצות בקרה מטפלות בניהול משאבים ובמעקב אחרי השימוש בהם (<span dir="ltr">accounting of resources</span>).</li>
+      <li>יש 12 בקרים (<span dir="ltr">controllers</span>) שונים, למשל <span dir="ltr">CPU</span>, זיכרון ו-<span dir="ltr">I/O</span>.</li>
+      <li>לכל בקר יכולות להיות כמה קבוצות בקרה.</li>
+      <li>תהליך, יחד עם הילדים שלו, נמצא בקבוצת בקרה <strong>אחת לכל בקר</strong>.</li>
+      <li>הבקרים והקבוצות נמצאים בתיקייה <span dir="ltr">/sys/fs/cgroup/</span>.</li>
+    </ul>
+    <p>
+      הדוגמה בשקף היא תוכנית קטנה שמגבילה את עצמה ל-64 מגה-בייט זיכרון, ואז מריצה מעטפת. זה קוד הגנתי, והוא מראה כמה זה פשוט: יוצרים תיקייה, כותבים מספר לקובץ, וכותבים את מספר התהליך לקובץ אחר.
+    </p>
+<pre><code>mkdir("/sys/fs/cgroup/memory/ml", 0600);               // create cgroup
+FILE* f =
+  fopen("/sys/fs/cgroup/memory/ml/memory.limit_in_bytes", "w");
+fprintf(f, "%d", 64*1024*1024);                         // 64MB memory limit
+fclose(f);
+f = fopen("/sys/fs/cgroup/memory/ml/cgroup.procs", "w");
+fprintf(f, "%d", getpid());                             // restrict own pid
+fclose(f);
+
+setgid(1000); setuid(1000);                             // drop privileges
+execv("/bin/bash", NULL);</code></pre>
+    <p>שלב אחרי שלב:</p>
+    <ol>
+      <li>יוצרים קבוצת בקרה חדשה בשם <span dir="ltr">ml</span> תחת בקר הזיכרון.</li>
+      <li>כותבים לקובץ <span dir="ltr">memory.limit_in_bytes</span> את הגבול: <span dir="ltr">64·1024·1024 = 67,108,864</span> בתים.</li>
+      <li>כותבים לקובץ <span dir="ltr">cgroup.procs</span> את מספר התהליך הנוכחי, וכך מכניסים אותו לקבוצה.</li>
+      <li>מורידים הרשאות (<span dir="ltr">drop privileges</span>): קודם <span dir="ltr">setgid</span> ואחר כך <span dir="ltr">setuid</span>, למשתמש 1000 שאינו <span class="term" data-term="root"><span dir="ltr">root</span></span>.</li>
+      <li>מריצים מעטפת. היא, וכל מה שהיא תריץ, יורשים את הגבול.</li>
+    </ol>
+    <p>
+      ובהרצה (השקף הבא): כיבו קודם את ה-<span dir="ltr">swap</span>, הריצו את התוכנית, ובתוך המעטפת המוגבלת <span dir="ltr">whoami</span> מראה משתמש רגיל.
+      הכלי <span dir="ltr">stress</span> מנסה לתפוס זיכרון: עם 60000000 בתים הוא רץ, ועם 70000000 בתים התהליך העובד מקבל אות 9 (<span dir="ltr">signal 9</span>) ונהרג.
+      ביומן הליבה (<span dir="ltr">dmesg</span>) כתוב <span dir="ltr">"Memory cgroup out of memory: Kill process 5435 (stress)"</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/72-namespaces-cgroups-capabilities/cgroup-memory-limit.png" alt="שקף Control Group Example: sudo swapoff -a, הרצת ./memlimit, whoami מחזיר משתמש רגיל; stress עם 60000000 בתים רץ; stress עם 70000000 בתים נכשל כי worker 5435 got signal 9; dmesg מראה Memory cgroup out of memory: Kill process 5435 (stress)" loading="lazy">
+      <figcaption>הגבול של 64 מגה-בייט בפעולה: 60 מיליון בתים עוברים, 70 מיליון נהרגים · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 52</figcaption>
+    </figure>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת החישוב">למה דווקא 60 מיליון עובר ו-70 מיליון לא?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> הגבול הוא <span dir="ltr">64·1024·1024</span>. <span dir="ltr">1024·1024 = 1,048,576</span>, ופי 64 זה <span dir="ltr">67,108,864</span> בתים.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">60,000,000 &lt; 67,108,864</span>, ולכן הבקשה הראשונה נכנסת בגבול.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">70,000,000 &gt; 67,108,864</span>, ולכן הבקשה השנייה עוברת את הגבול, והליבה הורגת את התהליך.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>למה מורידים הרשאות בסוף? כדי שהמעטפת לא תרוץ כ-<span dir="ltr">root</span>: בהרצה בשקף צריך <span dir="ltr">sudo</span> כדי לכתוב לקבצי קבוצת הבקרה, כך שמשתמש רגיל לא יכול פשוט לשנות לעצמו את הגבול. שימו לב גם לסדר: <span dir="ltr">setgid</span> לפני <span dir="ltr">setuid</span>, כמו בפרק על <span dir="ltr">setuid</span> ו-<span dir="ltr">chroot</span>.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>פרט קטן בקוד שבשקף: <span dir="ltr">execv("/bin/bash", NULL)</span> מעביר <span dir="ltr">NULL</span> במקום רשימת ארגומנטים. נראה שזה עובד בלינוקס, אבל זה לא השימוש הנכון בפונקציה. לא חשוב למבחן.</p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="72-cage"></div>
+      <figcaption>הדליקו וכבו את מרחב השמות ואת קבוצת הבקרה, והזיזו את <span dir="ltr">stress</span> בין <span dir="ltr">60,000,000</span> ל-<span dir="ltr">70,000,000</span> בתים: מה משתנה ב-<span dir="ltr">top</span>, ומה בזיכרון? שתי ההדגמות מהשקפים, יחד · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 49, 52</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>קבוצת בקרה מגבילה כמה משאב תהליך וילדיו יכולים לצרוך. מי שעובר את הגבול נעצר על ידי הליבה, כמו בהדגמה: אות 9 והודעת <span dir="ltr">out of memory</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 50–52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. יכולות (Capabilities): לפרק את root לחתיכות</h2>
+    <p>
+      כדי לבדוק הרשאות, יוניקס המסורתי מחלק תהליכים לשני סוגים בלבד:
+    </p>
+    <ul>
+      <li><strong>תהליכים מורשים</strong> (<span dir="ltr">privileged</span>): מזהה המשתמש האפקטיבי שלהם (<span dir="ltr">effective user ID</span>) הוא 0, כלומר <span dir="ltr">superuser</span> או <span dir="ltr">root</span>. הם <strong>עוקפים את כל</strong> בדיקות ההרשאה של הליבה.</li>
+      <li><strong>תהליכים לא מורשים</strong> (<span dir="ltr">unprivileged</span>): מזהה המשתמש האפקטיבי שונה מ-0. הם עוברים בדיקה מלאה לפי הזהות של התהליך, בדרך כלל: <span dir="ltr">effective UID</span>, <span dir="ltr">effective GID</span> ורשימת הקבוצות הנוספות.</li>
+    </ul>
+    <p>
+      הבעיה: זה "הכול או כלום". תוכנית שצריכה רק דבר אחד שמותר ל-<span dir="ltr">root</span> מקבלת את כל הכוח של <span dir="ltr">root</span>.
+      לכן, <strong>החל מליבה 2.2</strong>, לינוקס מחלק את ההרשאות של <span dir="ltr">root</span> ליחידות נפרדות שנקראות <span dir="ltr">capabilities</span>,
+      ואפשר להפעיל ולכבות כל אחת מהן בנפרד.
+    </p>
+    <aside class="callout callout-key">
+      <p>יכולות מחליפות את ה"הכול או כלום" של <span dir="ltr">root</span> ברשימה של הרשאות קטנות. נותנים לתהליך רק את מה שהוא צריך, וזה בדיוק עקרון ההרשאה המינימלית (<span dir="ltr">PoLP</span>) מתחילת הנושא.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>בשקף <span dir="ltr">Networking</span> (עמ׳ 17, בפרק על הרשאות ביוניקס) ראינו שרק <span dir="ltr">root</span> יכול להאזין לפורטים מתחת ל-1024. עם יכולות אפשר לתת לתהליך רגיל רק את ההרשאה הזו, בלי שאר הכוח של <span dir="ltr">root</span>. ביכולת הזו קוראים <span dir="ltr">CAP_NET_BIND_SERVICE</span>. השם הזה לא מופיע בשקפים.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 43 (עמ׳ 44 חוזר על אותה פסקה)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הכול ביחד: ככה נבנית מכולה</h2>
+    <p>שקף הסיכום של החלק הזה מחבר את הרכיבים:</p>
+    <ul>
+      <li>קבוצות בקרה מגבילות משאבים <strong>פיזיים</strong> (זיכרון, <span dir="ltr">CPU</span>, <span dir="ltr">I/O</span>).</li>
+      <li>מרחבי שמות מבודדים משאבים <strong>של המערכת</strong> (תהליכים, רשת, משתמשים ועוד, כולל את קבוצות הבקרה עצמן).</li>
+      <li>משלבים את שניהם, ומקבלים הגבלת משאבים לתהליך או לקבוצת תהליכים.</li>
+      <li>זה הבסיס של כמעט כל המכולות בלינוקס, למשל <span dir="ltr">Docker</span>.</li>
+    </ul>
+    <p>ובשקף האחרון של החלק, דוגמה לשימוש ב-<span dir="ltr">Docker</span> אחרי שמתקינים אותו עם סקריפט ההתקנה הרשמי. הפקודה הזו מפעילה מעטפת בתוך מכולה של <span dir="ltr">ubuntu</span>:</p>
+<pre><code>docker run --rm -it ubuntu bash</code></pre>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה (שאלה 3) התבקשתם להסביר "את עקרון הפעולה שבו ניתן לעשות <span dir="ltr">sandboxing</span> באמצעות מערכת ההפעלה". מרחבי שמות, קבוצות בקרה ויכולות הם חלק מהתשובה: כולם כלים של הליבה שכולאים תהליך, יחד עם מה שנלמד בפרקים על הרשאות ביוניקס, <span dir="ltr">chroot</span> ו-<span dir="ltr">seccomp</span>. גם המושג <span dir="ltr">Container</span> נשאל (מבחן התרגול מועד א 2024 ומבחן התרגול לדוגמה, חלק ב׳).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מכולה בלינוקס = מרחבי שמות (מה רואים) + קבוצות בקרה (כמה צורכים), ועוד יכולות (מה מותר). <span dir="ltr">Docker</span> רק מרכיב אותם יחד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 53–54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">צריך להריץ שירות כך שלא יראה את התהליכים של שירותים אחרים על המחשב, וגם לא יוכל לצרוך יותר מגיגה-בייט אחד של זיכרון. מה צריך להפעיל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה פותר רק את החצי הראשון. בהדגמה של unshare התהליכים הוסתרו, אבל הזיכרון הכולל נשאר כמו שהיה. מרחב שמות לא מגביל צריכה.">מרחב שמות חדש של תהליכים בלבד</button></li>
+        <li><button data-feedback="זה פותר רק את החצי השני. קבוצת בקרה מגבילה כמה צורכים, אבל לא משנה מה התהליך רואה.">קבוצת בקרה של זיכרון בלבד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מרחב השמות קובע מה התהליך רואה, וקבוצת הבקרה קובעת כמה הוא צורך. זה בדיוק השילוב שהשקף המסכם מתאר כבסיס של מכולה.">מרחב שמות חדש של תהליכים, וגם קבוצת בקרה של זיכרון</button></li>
+        <li><button data-feedback="יכולות קובעות מה מותר לעשות מתוך הכוח של root. הן לא מסתירות תהליכים ולא מגבילות זיכרון.">יכולות (<span dir="ltr">capabilities</span>) בלבד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שני תהליכים על אותו מחשב רוצים להאזין שניהם לפורט 80. כל אחד מהם הופעל במרחב שמות חדש משלו מסוג <span dir="ltr">Network</span>. מה צפוי?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי הטבלה, מרחב שמות של רשת נותן לתהליך מחסנית רשת משלו עם פורטים וירטואליים. פורט 80 של האחד הוא לא פורט 80 של השני.">שניהם יכולים להאזין, כי לכל אחד יש מחסנית רשת משלו</button></li>
+        <li><button data-feedback="זה היה נכון אילו שניהם היו באותו מרחב שמות, כמו בברירת המחדל. מרחב שמות של רשת נותן לכל אחד מחסנית משלו.">השני ייכשל, כי במחשב יש רק כרטיס רשת אחד</button></li>
+        <li><button data-feedback="מרחב שמות לא חוסם ולא מגביל כמות. הוא משנה את מה שהתהליך רואה, ובמקרה של רשת נותן לו מחסנית נפרדת.">שניהם ייכשלו, כי מרחב שמות חוסם את הרשת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית כמו זו שבשקף כותבת לקובץ <span dir="ltr">memory.limit_in_bytes</span> את הערך <span dir="ltr">32*1024*1024</span>. בתוך המעטפת המוגבלת מריצים <span dir="ltr">stress</span> שמנסה לתפוס 33,000,000 בתים. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. 1024·1024 = 1,048,576, ופי 32 זה 33,554,432. הבקשה של 33,000,000 קטנה מהגבול, כמו 60 מיליון מול 67,108,864 בשקף.">הוא ירוץ, כי הגבול הוא 33,554,432 בתים</button></li>
+        <li><button data-feedback="כאן &quot;32 מגה&quot; חושב כ-32,000,000. בקוד כתוב 32*1024*1024, כלומר 33,554,432, ו-33,000,000 נמצא מתחת לגבול.">הוא ייהרג באות 9, כי 33 מיליון גדול מ-32 מיליון</button></li>
+        <li><button data-feedback="ההרשאות לא קובעות כאן. גם בשקף המעטפת רצה כמשתמש רגיל, ו-stress עם 60 מיליון רץ בלי בעיה. מה שקובע הוא הכמות מול הגבול.">הוא ייהרג, כי המעטפת רצה בלי הרשאות root</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתוך המעטפת שהוגבלה ל-<span dir="ltr">64*1024*1024</span> בתים, כמו בשקף, מריצים במקביל שני תהליכי <span dir="ltr">stress</span>, וכל אחד מנסה לתפוס 40,000,000 בתים. מה צפוי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה היה נכון אילו הגבול היה לכל תהליך בנפרד. לפי השקף, תהליך וכל הילדים שלו נמצאים באותה קבוצת בקרה, והגבול חל על כולם יחד.">שניהם ירוצו, כי כל אחד לבדו מתחת לגבול</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שני התהליכים הם ילדים של המעטפת, ולכן באותה קבוצת בקרה. יחד הם מבקשים 80,000,000 בתים, יותר מ-67,108,864, והליבה עוצרת את מי שעובר את הגבול.">יחד הם עוברים את הגבול, והליבה תהרוג תהליך</button></li>
+        <li><button data-feedback="תהליך בקבוצת בקרה יכול ליצור ילדים, והם יורשים את הגבול. בשקף המעטפת המוגבלת מריצה את stress בלי בעיה.">הם לא יעלו בכלל, כי תהליך בקבוצת בקרה לא יכול ליצור ילדים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית צריכה פעולה אחת בלבד שמותרת רק ל-<span dir="ltr">root</span>. ביוניקס המסורתי מריצים אותה עם מזהה משתמש אפקטיבי 0. למה זה מסוכן, ומה יכולות (<span dir="ltr">capabilities</span>) משנות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לפי השקף, תהליך עם מזהה אפקטיבי 0 עוקף את כל בדיקות ההרשאה של הליבה, לא רק את מה שהוא צריך.">זה לא מסוכן: עם מזהה 0 הליבה מאשרת לה רק את הפעולה שביקשה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ביוניקס המסורתי זה &quot;הכול או כלום&quot;: תהליך מורשה עוקף את כל הבדיקות. יכולות מחלקות את הכוח של root ליחידות שמפעילים ומכבים בנפרד, וזה עקרון ההרשאה המינימלית.">באג בתוכנית נותן לתוקף את כל הכוח של root. עם יכולות נותנים לה רק את היחידה שהיא צריכה</button></li>
+        <li><button data-feedback="הסתרת תהליכים היא תפקיד של מרחב שמות. יכולות קובעות מה מותר לעשות, לא מה רואים.">יכולות יגרמו לתוכנית לראות פחות תהליכים</button></li>
+        <li><button data-feedback="הגבלת זיכרון היא תפקיד של קבוצות בקרה. יכולות עוסקות בהרשאות.">יכולות יגבילו את הזיכרון שהתוכנית צורכת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שירות במחשב תופס את כל ה-<span dir="ltr">CPU</span>. מנהל המערכת מפעיל אותו מחדש עם <span dir="ltr">unshare --fork --pid --mount-proc</span> ומצפה שהבעיה תיפתר. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא לראות תהליכים אחרים לא אומר לצרוך פחות. בהדגמה בשקף, גם בתוך מרחב השמות החדש הזיכרון הכולל היה בדיוק אותו דבר.">הבעיה תיפתר, כי השירות כבר לא יראה את שאר התהליכים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מרחב שמות מבודד את מה שהתהליך רואה. כדי להגביל כמה הוא צורך צריך את בקר ה-CPU של קבוצות הבקרה.">הבעיה תישאר, כי מרחב שמות משנה רק מה התהליך רואה. כדי להגביל CPU צריך קבוצת בקרה</button></li>
+        <li><button data-feedback="מרחב שמות של תהליכים לא לוקח מהתהליך את המעבד. בהדגמה המעטפת והפקודה top רצו בתוכו כרגיל.">השירות לא יעלה, כי במרחב שמות חדש אין גישה למעבד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך רץ בתוך מרחב שמות חדש של תהליכים, ומנסה לשלוח אות עצירה לתהליך של שירות אחר שרץ במרחב השמות הרגיל של המחשב. מה צפוי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שניהם על אותה ליבה, אבל הליבה היא שמפרידה ביניהם. לפי השקף, תהליך במרחב שמות לא יכול להתערב במרחבי שמות אחרים.">הוא יצליח, כי שניהם על אותה ליבה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מרחב שמות של תהליכים מגביל את מה שהתהליך וילדיו רואים, והשקף מוסיף שתהליך כזה לא יכול להתערב במרחבי שמות אחרים.">הוא לא יגיע אליו: התהליך רואה רק את עצמו ואת ילדיו, ולא יכול להתערב במרחבי שמות אחרים</button></li>
+        <li><button data-feedback="קבוצת בקרה עוסקת בכמה משאב צורכים, לא במה שהתהליך רואה. מה שמונע כאן את ההתערבות הוא מרחב השמות.">הוא יצליח רק אם הזיכרון שלו לא הוגבל בקבוצת בקרה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך נמצא בקבוצת הבקרה <span dir="ltr">ml</span> של בקר הזיכרון. רוצים להגביל אותו גם בבקר ה-<span dir="ltr">CPU</span>. האם אפשר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, תהליך וילדיו נמצאים בקבוצת בקרה אחת לכל בקר. בקר אחר הוא מקום נפרד, ושם יש לו קבוצה משלו.">כן. תהליך נמצא בקבוצת בקרה אחת לכל בקר, ולכן הוא יכול להיות גם ב-ml של הזיכרון וגם בקבוצה של בקר ה-CPU</button></li>
+        <li><button data-feedback="ההגבלה היא קבוצה אחת לכל בקר, לא אחת בסך הכול. יש 12 בקרים שונים, ובכל אחד מהם התהליך נמצא בקבוצה משלו.">לא. תהליך יכול להיות רק בקבוצת בקרה אחת בכל המערכת</button></li>
+        <li><button data-feedback="בתוך בקר אחד תהליך נמצא בקבוצה אחת בלבד, גם אם לבקר יש כמה קבוצות.">כן, ואפשר גם לשים אותו בשתי קבוצות של בקר הזיכרון כדי לקבל שני גבולות</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/72-cage.js" defer></script>
+</body>
+</html>

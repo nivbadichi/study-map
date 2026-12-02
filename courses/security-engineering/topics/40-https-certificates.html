@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTTPS ותעודות דיגיטליות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="40-https-certificates">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הצפנה לא מספיקה אם לא יודעים עם מי מדברים</h2>
+    <p>
+      ביחידה הקודמת ראינו כמה דרכים שבהן תוקף נכנס לאמצע הדרך בין המשתמש לשרת: הרעלת <span dir="ltr">ARP</span>, תשובת <span dir="ltr">DNS</span> מזויפת, נקודת גישה מזויפת.
+      תוקף כזה הוא <span class="term" data-term="mitm">האדם שבאמצע</span> (<span dir="ltr">Man in the Middle</span>): כל תעבורה של אליס עוברת דרכו בדרך לשרת של בוב.
+    </p>
+    <p>
+      נניח שאליס מצפינה הכול. זה עדיין לא עוזר אם היא מצפינה בעזרת מפתח שבעצם שייך למלורי, התוקף שבאמצע.
+      מלורי פותח את ההודעה, קורא אותה, מצפין מחדש לבוב, ואף אחד לא מרגיש. לכן השאלה הראשונה של <span class="term" data-term="https">HTTPS</span> היא לא "איך מצפינים", אלא <strong>"איך הדפדפן יודע שהמפתח באמת של בוב"</strong>.
+    </p>
+    <p>
+      במפת התקיפות של ההרצאה הקודמת זה כתוב במפורש: אחת הדרכים של התוקף היא לזייף תעודת <span dir="ltr">HTTPS</span> ולגרום למשתמש לקבל אותה (<span dir="ltr">Fake HTTPS certificate, make user accept it</span>).
+      הפרק הזה מסביר את התשובה: <span class="term" data-term="certificate">תעודות</span>, <span class="term" data-term="certificate-authority">רשויות אישורים</span> ו<span class="term" data-term="chain-of-trust">שרשרת אמון</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>ההגנה מפני האדם שבאמצע היא לא עוד הצפנה, אלא דרך לוודא שהמפתח הציבורי שייך באמת לאתר שאליו התכוונו להגיע.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        נשאל במבחן התרגול מועד ב 2024 ובמבחן התרגול לדוגמה: "מהן הפוזיציות בהן התוקף יכול למקם את עצמו ברשת... מהי המגננה כנגד האדם שבתווך?".
+        בפתרון שבקובץ המבחן, המגננה היא שימוש ב-<span dir="ltr">certificates</span> וב-<span dir="ltr">chain of trust</span>, בדיוק נושא הפרק הזה.
+        גם ברשימת שאלות התרגול, "<span dir="ltr">Chain of trust</span>" מופיע כמושג להסביר.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 4; <span dir="ltr">n1-network.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. איפה יושבות ההגנות: הגנה בכל שכבה</h2>
+    <p>
+      החלק השני של ההרצאה נקרא "הגנות" (<span dir="ltr">DEFENSES</span>), והוא נפתח בטבלה: לכל שכבה ברשת יש פרוטוקול הגנה משלה.
+      אחרי שראינו תקיפות בכל שכבה, זו מפה של התשובות.
+    </p>
+    <table>
+      <thead><tr><th>שכבה</th><th>הגנה</th></tr></thead>
+      <tbody>
+        <tr><td>אפליקציה (<span dir="ltr">Application</span>)</td><td><span dir="ltr">HTTPs</span>, <span dir="ltr">SMTP (PGP)</span>, <span dir="ltr">SSH</span></td></tr>
+        <tr><td><span dir="ltr">TCP</span></td><td><span dir="ltr">TLS/SSL</span></td></tr>
+        <tr><td>פרוטוקול האינטרנט (<span dir="ltr">Internet Protocol</span>)</td><td><span dir="ltr">IPsec</span></td></tr>
+        <tr><td>שכבת הקו (<span dir="ltr">Data Link Layer</span>)</td><td><span dir="ltr">WEP/WPA</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/40-https-certificates/layers-defenses.png" alt="טבלה משני טורים: בשכבת האפליקציה HTTPs, SMTP עם PGP ו-SSH; מעל TCP הפרוטוקול TLS/SSL; בשכבת IP הפרוטוקול IPsec; בשכבת הקו WEP/WPA" loading="lazy">
+      <figcaption>פרוטוקול הגנה לכל שכבה · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        שורת הכותרת של הטבלה בשקף ריקה, והחפיסה הזו לא חוזרת ל-<span dir="ltr">IPsec</span>, <span dir="ltr">SSH</span>, <span dir="ltr">PGP</span> או <span dir="ltr">WEP/WPA</span>.
+        היא מתמקדת ב-<span dir="ltr">HTTPS</span> וב-<span dir="ltr">TLS</span>. את <span dir="ltr">WEP</span> פגשנו ביחידה על צופני זרם.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 2–3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תעודה דיגיטלית: שם ומפתח, חתומים יחד</h2>
+    <p>
+      תעודה (<span dir="ltr">Certificate</span>) היא המסמך שהשרת מציג כדי להוכיח מי הוא. בשקף רואים את התעודה של "בוב הבנק", ויש בה שלושה שדות:
+    </p>
+    <table>
+      <thead><tr><th>שדה</th><th>בדוגמה</th><th>מה הוא אומר</th></tr></thead>
+      <tbody>
+        <tr><td>שם השרת (<span dir="ltr">Server Name</span>)</td><td><span dir="ltr">Bob the Bank</span></td><td>של מי התעודה</td></tr>
+        <tr><td>שם DNS (<span dir="ltr">DNS Name</span>)</td><td><span dir="ltr">www.bobthebank.com</span></td><td>לאיזו כתובת באינטרנט היא שייכת</td></tr>
+        <tr><td>מפתח ציבורי (<span dir="ltr">Public Key</span>)</td><td>(ציור של מפתח)</td><td>ה<span class="term" data-term="public-key">מפתח הציבורי</span> של השרת</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/40-https-certificates/certificate.png" alt="שרת ולידו תעודה עם השדות Server Name: Bob the Bank, DNS Name: www.bobthebank.com ו-Public Key" loading="lazy">
+      <figcaption>התעודה של "בוב הבנק": שם, כתובת ומפתח ציבורי · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <p>
+      מה הופך את המסמך הזה לאמין? ההרצאה הראשונה של הקורס מגדירה זאת כך: תעודה היא צירוף של שם השרת ומפתח קריפטוגרפי, <strong>חתום</strong> בידי רשות אישורים (<span dir="ltr">CA</span>) מהימנה.
+      זו <span class="term" data-term="digital-signature">חתימה דיגיטלית</span>, ובחפיסה על הצפנה אסימטרית "<span dir="ltr">TLS handshake, certificates</span>" מופיע ראשון ברשימת השימושים של חתימות דיגיטליות.
+    </p>
+    <p>
+      כל אחד יכול לכתוב מסמך שאומר "המפתח הזה של בוב". רק מסמך שחתום בידי גוף שהדפדפן סומך עליו שווה משהו.
+      אם מלורי משנה את המפתח בתעודה, החתימה כבר לא מתאימה, והדפדפן יגלה זאת.
+    </p>
+    <aside class="callout callout-key">
+      <p>תעודה קושרת שם (ושם DNS) למפתח ציבורי. הקשר הזה אמין רק בגלל החתימה של רשות האישורים עליו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 5; <span dir="ltr">intro.pdf</span>, עמ׳ 20; <span dir="ltr">c3-crypto-3.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. רשויות שורש: מאיפה מתחיל האמון</h2>
+    <p>
+      כדי לבדוק חתימה צריך את המפתח הציבורי של מי שחתם. מאיפה הדפדפן מכיר אותו? התשובה בשקף: בתוך הדפדפן כבר שמורה טבלה של
+      <span class="term" data-term="root-ca">רשויות אישורים שורש</span> (<span dir="ltr">Root Certificate Authorities</span>), ולכל אחת המפתח הציבורי שלה.
+      בדוגמה בשקף מופיעות <span dir="ltr">Symantec</span> ו-<span dir="ltr">GoDaddy</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/40-https-certificates/root-ca.png" alt="טבלה עם העמודות SERVER ו-PUBLIC KEY, ובה השורות Symantec ו-GoDaddy, מסומנות כרשויות אישורים שורש" loading="lazy">
+      <figcaption>הטבלה שבדפדפן: רשויות שורש והמפתחות הציבוריים שלהן (בשקף נכתב בטעות <span dir="ltr">Cerificate</span>) · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p>
+      זה הצעד שסוגר את המעגל: הדפדפן לא צריך לסמוך על שום דבר שמגיע ברשת, כי המפתחות של רשויות השורש הגיעו אליו מראש, יחד עם הדפדפן עצמו.
+      התוקף יכול לשלוח כל תעודה שירצה, אבל הוא לא יכול לחתום בשם <span dir="ltr">Symantec</span> בלי המפתח הפרטי שלה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        המחיר: כל רשות ברשימה יכולה לחתום על כל אתר. ההרצאה הראשונה של הקורס מספרת שדפדפנים סומכים על רשימה ארוכה, מאות רשויות,
+        ושאם אחת מהן נפרצת, התוקף יכול ליירט חיבורים עם תעודה "מזויפת" לכל שם שרת. ב-2011 נפרצו שתי רשויות, והונפקו תעודות מזויפות לדומיינים רבים
+        (<span dir="ltr">google</span>, <span dir="ltr">yahoo</span>, <span dir="ltr">tor</span> ועוד). השקף מוסיף, עם סימן שאלה, שכנראה נעשה בהן שימוש באיראן.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 6; <span dir="ltr">intro.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שרשרת אמון: חתימה אחרי חתימה</h2>
+    <p>
+      בפועל רשות השורש לא חותמת ישירות על כל אתר. היא חותמת על רשות אחרת, שחותמת על עוד אחת, וכן הלאה. זו
+      <strong>שרשרת אמון</strong> (<span dir="ltr">Chain of trust</span>). הדוגמה בשקף:
+    </p>
+    <ul>
+      <li>הדפדפן סומך על <span dir="ltr">CA D</span>: היא נמצאת בטבלה שלו, ליד <span dir="ltr">Symantec</span> ו-<span dir="ltr">GoDaddy</span>.</li>
+      <li><span dir="ltr">D</span> חותמת על התעודה של <span dir="ltr">C</span> (<span dir="ltr">www.C.com</span>).</li>
+      <li><span dir="ltr">C</span> חותמת על התעודה של <span dir="ltr">B</span> (<span dir="ltr">www.B.com</span>).</li>
+      <li><span dir="ltr">B</span> חותמת על התעודה של השרת <span dir="ltr">A</span> (<span dir="ltr">www.A.com</span>), שאליו הדפדפן מתחבר.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/40-https-certificates/chain-of-trust.png" alt="טבלת הדפדפן עם CA D, Symantec ו-GoDaddy מחוברת לשרשרת של שלוש תעודות: D חותמת על C, C חותמת על B, B חותמת על A, והשרת A מחובר לדפדפן" loading="lazy">
+      <figcaption>שרשרת אמון מ-<span dir="ltr">CA D</span> שבדפדפן ועד השרת <span dir="ltr">A</span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <p>
+      הדפדפן לא מכיר את <span dir="ltr">B</span> או את <span dir="ltr">C</span>, וזה בסדר. הוא בודק כל חוליה בעזרת החוליה שמעליה, עד שהוא מגיע ל-<span dir="ltr">D</span>, שאת המפתח שלה הוא כבר מחזיק.
+      אם כל החתימות תקינות, האמון ב-<span dir="ltr">D</span> "זורם" לאורך השרשרת עד <span dir="ltr">A</span>.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">שאלה לתרגול: באיזה סדר הדפדפן בודק את השרשרת?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> השרת <span dir="ltr">A</span> שולח את התעודה שלו, החתומה בידי <span dir="ltr">B</span>. כדי לבדוק אותה צריך את המפתח הציבורי של <span dir="ltr">B</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> את המפתח של <span dir="ltr">B</span> לוקחים מהתעודה של <span dir="ltr">B</span>, החתומה בידי <span dir="ltr">C</span>. כדי לסמוך עליה צריך את המפתח של <span dir="ltr">C</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> את המפתח של <span dir="ltr">C</span> לוקחים מהתעודה של <span dir="ltr">C</span>, החתומה בידי <span dir="ltr">D</span>.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> את המפתח של <span dir="ltr">D</span> הדפדפן כבר מחזיק בטבלה שלו. אם כל שלוש החתימות נכונות, התעודה של <span dir="ltr">A</span> מקובלת. אם חוליה אחת נשברת, כל השרשרת נופלת.</div>
+      </div>
+    </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="40-chain-of-trust"></div>
+      <figcaption>בדקו את השרשרת שבשקף חוליה אחרי חוליה, ואז נסו את שלושת המקרים האחרים: מפתח שהוחלף, רשות שורש חסרה, ורשות שורש זרה כמו <span dir="ltr">Superfish</span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 5–9</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>שרשרת אמון היא רצף תעודות שכל אחת חתומה בידי הקודמת, מרשות שורש שבדפדפן ועד האתר. מספיק שחוליה אחת לא תתאמת, והתעודה נדחית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. אייקון המנעול ותעודת EV</h2>
+    <p>
+      מה המשתמש רואה מכל זה? את אייקון המנעול בשורת הכתובת, ליד <span dir="ltr">https://www.A.com</span>. המסר בשקף חד:
+      "אייקון המנעול הוא האפשרות התקינה <strong>היחידה</strong>, אל תשתמשו ברשת בלעדיו" (<span dir="ltr">The lock icon is the ONLY OK option</span>).
+    </p>
+    <p>
+      השקף מראה גם דרגה נוספת: <span class="term" data-term="extended-validation">תעודת EV</span> (<span dir="ltr">Extended Verification Certificate</span>), שבה המנעול ו-<span dir="ltr">https</span> מוצגים בירוק.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/40-https-certificates/lock-icon.png" alt="שתי שורות כתובת: למעלה מנעול שחור ליד https://www.A.com עם הכיתוב שהמנעול הוא האפשרות התקינה היחידה; למטה מנעול ו-https בירוק תחת הכותרת Extended Verification Certificate" loading="lazy">
+      <figcaption>המנעול, ותעודת EV עם הסימון הירוק · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        נראה שהשם המקובל הוא <span dir="ltr">Extended Validation</span> ולא <span dir="ltr">Verification</span> כמו בשקף, ושדפדפנים של היום כבר לא מציגים את הפס הירוק.
+        למבחן מספיק לדעת שהשקף מציג את תעודת ה-EV כדרגה גבוהה יותר, עם סימון ירוק.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>המנעול אומר שהחיבור מוצפן ושהתעודה עברה את בדיקת השרשרת. הוא לא אומר מי שולט ברשימת רשויות השורש שבמחשב. הבלוק הבא מראה למה זה חשוב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. Superfish: כשרשות השורש מגיעה מותקנת מראש</h2>
+    <p>
+      המקרה שבשקף מראה מה קורה כשמישהו מכניס רשות שורש משלו לטבלה של המחשב. התוכנה <span dir="ltr">Superfish Visual Search</span> הגיעה מותקנת מראש על מחשבי <span dir="ltr">Lenovo</span>:
+    </p>
+    <ul>
+      <li>משתמשים התלוננו על סריקה של תעבורת רשת מוצפנת ב-<span dir="ltr">SSL</span> לפחות מתחילת דצמבר 2014. זה הפך לפרשה ציבורית גדולה רק בפברואר 2015.</li>
+      <li>ההתקנה כללה <strong>רשות אישורים כללית בחתימה עצמית</strong> (<span dir="ltr">universal self-signed certificate authority</span>). הרשות הזו אפשרה התקפת אדם-שבאמצע שמכניסה פרסומות גם לדפים מוצפנים.</li>
+      <li>לרשות היה <strong>אותו <span class="term" data-term="private-key">מפתח פרטי</span> בכל המחשבים</strong>. כך גם צד שלישי יכול היה ליירט או לשנות תקשורת <span dir="ltr">HTTPS</span> בלי שהדפדפן יתריע, או בחילוץ המפתח הפרטי או בשימוש ב<span class="term" data-term="self-signed-certificate">תעודה בחתימה עצמית</span>.</li>
+      <li>ב-20 בפברואר 2015 פרסמה <span dir="ltr">Microsoft</span> עדכון ל-<span dir="ltr">Windows Defender</span> שמסיר את <span dir="ltr">Superfish</span>.</li>
+    </ul>
+    <p>
+      למה זה כל כך חמור? כל מנגנון האמון מהבלוקים הקודמים מתחיל בטבלה שבמחשב. מי שמצליח להוסיף לה רשות משלו יכול לחתום על תעודה לכל אתר, והדפדפן יציג מנעול תקין.
+      וכשהמפתח הפרטי של הרשות זהה בכל המחשבים, מי שמחלץ אותו ממחשב אחד יכול להתחזות לכל אתר מול כל המחשבים האחרים.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        אותו רעיון הופיע במקרה של קזחסטן (2019) ביחידה על תקיפות רשת: חוק שמחייב את האזרחים להתקין "עוגן אמון" (<span dir="ltr">trust anchor</span>), כלומר רשות שורש מטעם המדינה,
+        ואחריו תעודה מזויפת ל-<span dir="ltr">google.com</span> שהדפדפן הציג כחיבור מאובטח.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מי ששולט ברשימת רשויות השורש שבמחשב שולט באמון. רשות שורש זרה עם מפתח פרטי משותף הופכת כל מחשב לפתוח להתקפת אדם-שבאמצע בלי שום אזהרה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 9; <span dir="ltr">n1-network.pdf</span>, עמ׳ 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מלורי מעתיקה את התעודה האמיתית של בוב הבנק, משאירה את השם, את שם ה-DNS ואת החתימה של רשות האישורים, ומחליפה רק את המפתח הציבורי במפתח שלה. מה יעשה הדפדפן של אליס?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. החתימה של רשות האישורים נעשתה על השם והמפתח יחד. כשהמפתח מוחלף, החתימה כבר לא מתאימה לתוכן, והדפדפן מגלה זאת.">ידחה את התעודה, כי החתימה לא מתאימה לתעודה עם המפתח החדש</button></li>
+        <li><button data-feedback="השם נכון, אבל החתימה מכסה גם את המפתח. היא מעידה על הצירוף של שם ומפתח, לא רק על השם.">יקבל אותה, כי השם ושם ה-DNS הם של בוב</button></li>
+        <li><button data-feedback="רשות האישורים אכן בטבלה, אבל היא חתמה על תעודה עם מפתח אחר. חתימה של רשות מוכרת לא עוזרת כשהיא לא מתאימה לתוכן.">יקבל אותה, כי החתימה של רשות מוכרת שבטבלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למלורי יש תעודה אמיתית ותקינה ל-<span dir="ltr">www.malory.com</span>, חתומה בידי רשות שורש שבדפדפן. כשאליס פונה ל-<span dir="ltr">www.bobthebank.com</span>, מלורי, שיושבת באמצע, מציגה לה את התעודה הזו. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שרשרת תקינה מוכיחה רק שהמפתח שייך ל-www.malory.com. היא לא אומרת כלום על bobthebank.">הדפדפן יקבל אותה, כי היא חתומה בידי רשות שבטבלה</button></li>
+        <li><button data-feedback="המפתח אכן אמיתי, אבל הוא של מלורי. השאלה שהתעודה עונה עליה היא אם המפתח שייך לאתר שאליו אליס התכוונה להגיע.">הדפדפן יקבל אותה, כי המפתח בה אמיתי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התעודה קושרת מפתח לשם DNS מסוים. אליס ביקשה שם אחר, ולכן התעודה לא מוכיחה שהמפתח שייך לבנק.">הדפדפן ידחה אותה, כי שם ה-DNS בתעודה לא תואם את האתר שאליס ביקשה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מלורי מייצרת תעודה ל-<span dir="ltr">www.bobthebank.com</span> עם המפתח שלה, וחותמת עליה בעצמה. מתי הדפדפן של אליס יציג מנעול תקין בלי שום אזהרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השם הנכון לא מספיק. הדפדפן בודק מי חתם, ומלורי לא נמצאת בטבלה שלו.">תמיד, כי השם בתעודה נכון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אמון מתחיל בטבלת רשויות השורש שבמחשב. בלי זה, הדרך היחידה שלה היא שאליס תאשר אזהרה בעצמה; Superfish וקזחסטן הראו מה קורה כשמישהו מוסיף רשות לטבלה.">רק אם המפתח של מלורי נמצא בטבלת רשויות השורש של אליס</button></li>
+        <li><button data-feedback="אורך המפתח לא קשור. השאלה היא אם יש שרשרת חתימות לרשות שהדפדפן סומך עליה, לא כמה חזק המפתח.">אם היא תשתמש במפתח ארוך מספיק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשרשרת של השקף (<span dir="ltr">D</span> חותמת על <span dir="ltr">C</span>, <span dir="ltr">C</span> על <span dir="ltr">B</span>, <span dir="ltr">B</span> על <span dir="ltr">A</span>), השרת <span dir="ltr">A</span> שולח רק את התעודה שלו, ולא את התעודות של <span dir="ltr">B</span> ושל <span dir="ltr">C</span>. לדפדפן יש בטבלה רק את <span dir="ltr">D</span>. האם הוא יכול לאמת את <span dir="ltr">A</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כדי לבדוק את החתימה של B על A צריך את המפתח של B, והוא נמצא בתעודה של B. בלי החוליות האמצעיות אין דרך להגיע מ-A עד D.">לא, כי חסר לו המפתח של <span dir="ltr">B</span>, ובלעדיו אין דרך לטפס עד <span dir="ltr">D</span></button></li>
+        <li><button data-feedback="D נמצאת בטבלה, אבל היא לא חתמה על A. היא חתמה רק על C, והדפדפן צריך את כל החוליות שבדרך.">כן, כי <span dir="ltr">D</span> נמצאת בטבלה</button></li>
+        <li><button data-feedback="המפתח בתעודה של A הוא מה שצריך לאמת, לא מה שמאמת. החתימה על התעודה נבדקת במפתח של מי שחתם, B.">כן, כי בתעודה של <span dir="ltr">A</span> יש מפתח ציבורי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באותה שרשרת, מה יותר מסוכן: שהמפתח הפרטי של <span dir="ltr">C</span> ידלוף, או שהמפתח הפרטי של השרת <span dir="ltr">A</span> ידלוף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המפתח של A מאפשר להתחזות רק ל-www.A.com. המפתח של C מאפשר לחתום על תעודות חדשות.">המפתח של <span dir="ltr">A</span>, כי זה השרת שהמשתמשים מתחברים אליו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. C היא חוליה בשרשרת ש-D חתמה עליה. מי שמחזיק את המפתח שלה יכול לחתום על תעודה לכל שם, והדפדפן יטפס ממנה עד D ויקבל אותה.">המפתח של <span dir="ltr">C</span>, כי בעזרתו אפשר לחתום על תעודה לכל אתר, והדפדפן יקבל אותה דרך <span dir="ltr">D</span></button></li>
+        <li><button data-feedback="הם לא שקולים. אחד פותח אתר אחד, והשני פותח כל אתר.">שניהם מסוכנים באותה מידה, כי בשני המקרים מפתח פרטי דלף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">דפדפן סומך על 200 רשויות שורש. 199 מהן מאובטחות היטב, ואחת נפרצה. לכמה אתרים יכול התוקף לזייף תעודה שהדפדפן יקבל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אין חלוקה של אתרים בין רשויות. כל רשות בטבלה יכולה לחתום על כל שם.">בערך לאחד חלקי 200 מהאתרים</button></li>
+        <li><button data-feedback="הדפדפן לא בודק איזו רשות חתמה על האתר בעבר. הוא מקבל כל תעודה ששרשרת שלה מגיעה לרשות כלשהי בטבלה.">רק לאתרים שהרשות הזו חתמה עליהם בעבר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל רשות ברשימה יכולה לחתום על כל אתר, ולכן החוליה החלשה ביותר קובעת. בגלל זה רשימה ארוכה של רשויות היא סיכון.">לכל אתר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יצרן אחר מתקין, כמו <span dir="ltr">Superfish</span>, רשות שורש משלו, אבל בכל מחשב היא מקבלת מפתח פרטי אקראי ושונה, שנשמר רק באותו מחשב. מה השתנה לעומת <span dir="ltr">Superfish</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הסכנה הנוספת של Superfish הייתה המפתח המשותף: חילוץ אחד פתח את כל המחשבים. עם מפתח שונה בכל מחשב החילוץ פותח רק מחשב אחד, אבל התוכנה עדיין יכולה לשבת באמצע אצל כל משתמש.">תוקף שחילץ את המפתח ממחשב אחד כבר לא יכול לתקוף בעזרתו את שאר המחשבים, אבל התוכנה עצמה עדיין יכולה לשבת באמצע</button></li>
+        <li><button data-feedback="רשות שורש זרה בטבלה היא עדיין בעיה: מי שמחזיק את המפתח שלה יכול לחתום על כל אתר במחשב הזה.">שום סכנה לא נשארה</button></li>
+        <li><button data-feedback="ההבדל חשוב: עם מפתח משותף, מפתח שחולץ ממחשב אחד פותח את כולם. כאן הוא פותח רק את המחשב שממנו חולץ.">שום דבר, הסכנה זהה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/40-chain-of-trust.js" defer></script>
+</body>
+</html>

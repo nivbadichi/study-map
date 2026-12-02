@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שימוש שגוי בהצפנה (Cryptographic Misuse)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="16-crypto-misuse">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: צופן חזק, שימוש חלש</h2>
+    <p>
+      <span class="term" data-term="aes" dir="ltr">AES</span> הוא צופן חזק. אבל בשלושת הפרקים הקודמים ראינו שהחוזק של הצופן לא מספיק:
+      צריך גם לבחור אופן הפעלה נכון, ו-IV נכון. החלק האחרון של ההרצאה, "<span dir="ltr">Common misuses</span>", מראה מה קורה כשמתכנתים טועים בזה בקוד אמיתי.
+    </p>
+    <p>
+      הדוגמה היא קוד Java של מנהל סיסמאות (<span dir="ltr">Password Manager</span>) לאנדרואיד, שהשקפים מראים בכמה גרסאות לאורך הזמן:
+      הגרסה של 2010, תיקון אחרי 6 ימים, ותיקון נוסף אחרי שנתיים וחמישה חודשים. בכל גרסה המרצה מקיף בעיגול את השורה הבעייתית.
+    </p>
+    <aside class="callout callout-key">
+      <p><span class="term" data-term="crypto-misuse">שימוש שגוי בהצפנה</span> (<span dir="ltr">Cryptographic misuse</span>) הוא מצב שבו האלגוריתם עצמו בטוח, אבל הקוד משתמש בו בצורה שמבטלת את הביטחון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 53–54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. גרסת 2010: ECB</h2>
+    <p>בגרסה הראשונה הפונקציה <span dir="ltr">encrypt</span> יוצרת את הצופן כך (השורה המוקפת בשקף):</p>
+<pre><code>//Cipher cipher = Cipher.getInstance("AES");
+Cipher cipher =
+    Cipher.getInstance("AES/ECB/PKCS7Padding", "BC");</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/16-crypto-misuse/pm-2010-ecb.png" alt="שקף Password Manager (2010): קוד Java של הפונקציה encrypt עם salt בגודל 2 בתים, Random rnd = new Random(), שורה מוערת Cipher.getInstance(&quot;AES&quot;), ו-Cipher.getInstance(&quot;AES/ECB/PKCS7Padding&quot;, &quot;BC&quot;) כשהמחרוזת AES/ECB/PKCS7Padding מוקפת בעיגול; אחריה cipher.init, rnd.nextBytes(salt), cipher.update(salt) ו-cipher.doFinal" loading="lazy">
+      <figcaption>מנהל הסיסמאות, 2010: מצב ECB מוקף בעיגול · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 54</figcaption>
+    </figure>
+    <p>
+      המחרוזת <span dir="ltr">"AES/ECB/PKCS7Padding"</span> אומרת: צופן AES, אופן הפעלה <span class="term" data-term="ecb">ECB</span>, וריפוד PKCS7.
+      ראינו ב<a href="13-ecb-and-det-ctr.html">פרק על ECB</a> מה הבעיה: בלוקים גלויים זהים נותנים בלוקים מוצפנים זהים.
+    </p>
+    <p>
+      עוד פרט בקוד: לפני ההודעה מוצפן "מלח" (<span dir="ltr">salt</span>) של 2 בתים בלבד, שנוצר עם <span dir="ltr">new Random()</span>.
+      השקף לא מקיף את השורות האלה, אבל נחזור ל-<span dir="ltr">Random</span> בגרסה השלישית.
+    </p>
+    <aside class="callout callout-key">
+      <p>הבאג הראשון: הצפנה במצב ECB. זו הטעות הראשונה ברשימה של עמ׳ 60.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. אחרי 6 ימים: CBC עם IV של אפסים</h2>
+    <p>התיקון הראשון עובר ל-<span class="term" data-term="cbc">CBC</span>. שתי השורות המוקפות:</p>
+<pre><code>Cipher.getInstance("AES/CBC/PKCS7Padding", "BC");
+byte [] iv = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/16-crypto-misuse/pm-6days-zero-iv.png" alt="שקף Password Manager (+6 days): אותה פונקציה encrypt, עכשיו עם Cipher.getInstance(&quot;AES/CBC/PKCS7Padding&quot;, &quot;BC&quot;) ו-byte [] iv = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}, ושתיהן מוקפות בעיגול; אחריהן IvParameterSpec ו-cipher.init עם ה-iv" loading="lazy">
+      <figcaption>מנהל הסיסמאות, אחרי 6 ימים: CBC עם IV קבוע של 16 אפסים · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 55</figcaption>
+    </figure>
+    <p>
+      CBC הוא אופן הפעלה טוב, אבל רק עם <span class="term" data-term="iv">IV</span> אקראי ובלתי צפוי (ראו <a href="14-cbc-and-beast.html">הפרק על CBC ו-BEAST</a>).
+      כאן ה-IV הוא 16 אפסים, קבוע לכל הצפנה. המשמעות: כל הודעה מתחילה מאותו IV, ולכן אותה הודעה תוצפן תמיד לאותו טקסט מוצפן,
+      ותוקף יודע מראש את ה-IV, בדיוק המצב שעמ׳ 43 מזהיר מפניו.
+    </p>
+    <aside class="callout callout-key">
+      <p>הבאג השני: IV קבוע (סטטי) ב-CBC. זו הטעות השנייה ברשימה של עמ׳ 60.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 55</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. אחרי שנתיים וחמישה חודשים: IV "אקראי"</h2>
+    <p>התיקון השני מייצר IV חדש לכל הצפנה. השקף מקיף שלוש שורות:</p>
+<pre><code>Random rnd = new Random();
+Cipher.getInstance("AES/CBC/PKCS7Padding", "BC");
+rnd.nextBytes(iv);</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/16-crypto-misuse/pm-2yrs-random-iv.png" alt="שקף Password Manager (+2yrs, 5mo): קוד encrypt עם Random rnd = new Random() מוקף בעיגול, Cipher.getInstance(&quot;AES/CBC/PKCS7Padding&quot;, &quot;BC&quot;) מוקף בעיגול, byte [] iv = new byte[16], ו-rnd.nextBytes(iv) מוקף בעיגול; אחריהם IvParameterSpec, cipher.init ו-cipher.doFinal" loading="lazy">
+      <figcaption>מנהל הסיסמאות, אחרי שנתיים וחמישה חודשים: ה-IV נוצר עם <span dir="ltr">new Random()</span> · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 56</figcaption>
+    </figure>
+    <p>
+      עכשיו ה-IV משתנה בכל הודעה, וזה שיפור. אבל העיגול סביב <span dir="ltr">new Random()</span> מראה שהבעיה לא נגמרה:
+      ה-IV תלוי לגמרי במחולל המספרים שמייצר אותו. זו הטעות החמישית ברשימה של עמ׳ 60, זריעה גרועה של
+      <span class="term" data-term="prg">מחולל מספרים אקראיים</span> (<span dir="ltr">Bad seeding of random-number generators</span>).
+      אם התוקף יכול לנחש את הפלט של המחולל, הוא יכול לנחש את ה-IV, וחזרנו לבעיה של IV צפוי.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף רק מקיף את השורות ולא כותב במילים מה הבעיה. הקישור לסעיף 5 ברשימה ולבעיה של IV צפוי הוא ההסבר שמתאים לשקפים האחרים בהרצאה.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>
+        ב-Java, המחלקה <span dir="ltr">java.util.Random</span> אינה מחולל קריפטוגרפי: מי שרואה מעט פלטים שלה יכול לחזות את הבאים.
+        לשימושים קריפטוגרפיים, כמו יצירת IV או מפתח, משתמשים ב-<span dir="ltr">java.security.SecureRandom</span>:
+      </p>
+<pre><code>SecureRandom rnd = new SecureRandom();
+byte[] iv = new byte[16];
+rnd.nextBytes(iv);</code></pre>
+    </details>
+    <aside class="callout callout-key">
+      <p>IV שמשתנה עדיין לא מספיק: הוא צריך לבוא ממחולל שהתוקף לא יכול לחזות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 56</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מאיפה בא המפתח?</h2>
+    <p>השקף האחרון על מנהל הסיסמאות מראה איך הוא גוזר את מפתח ההצפנה מהסיסמה של המשתמש, בפונקציה <span dir="ltr">hmacFromPassword</span>:</p>
+<pre><code>Mac hmac = Mac.getInstance("HmacSHA256");
+hmac.init (new SecretKeySpec
+    ("notverysecretiv".getBytes("UTF-8"), "RAW"));
+hmac.update(password.getBytes("UTF-8"));
+key = hmac.doFinal();</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/16-crypto-misuse/pm-key.png" alt="שקף Password Manager (key): הפונקציה hmacFromPassword(String password); Mac.getInstance(&quot;HmacSHA256&quot;); hmac.init עם SecretKeySpec של המחרוזת notverysecretiv, מוקפת בעיגול; hmac.update(password.getBytes(&quot;UTF-8&quot;)) עם עיגול סביב password וחץ אדום מהפרמטר password אליו; key = hmac.doFinal(); return key" loading="lazy">
+      <figcaption>גזירת המפתח מהסיסמה עם מפתח קבוע בקוד · <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 57</figcaption>
+    </figure>
+    <ul>
+      <li>המפתח של ה-HMAC הוא המחרוזת הקבועה <span dir="ltr">"notverysecretiv"</span> ("IV לא מאוד סודי"), שכתובה בתוך הקוד. היא מוקפת בעיגול.</li>
+      <li>חץ אדום מוביל מהפרמטר <span dir="ltr">password</span> אל <span dir="ltr">hmac.update</span>: הסיסמה עוברת חישוב אחד, והתוצאה היא המפתח.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>
+        השקף לא אומר במילים לאיזה סעיף ברשימה הוא שייך. נראה שהוא מדגים את סעיף 3, <span class="term" data-term="hardcoded-key">מפתח קבוע בקוד</span>
+        (ערך סודי שכתוב בתוך הקוד, ולכן כל מי שיש לו את הקוד יודע אותו), ואת סעיף 4, מעט מדי איטרציות בהצפנה מבוססת סיסמה: המפתח נגזר מהסיסמה בחישוב אחד בלבד.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>גם מפתח שנגזר מסיסמה תלוי בפרטים: ערך קבוע בקוד אינו סוד, וחישוב אחד מהיר מהסיסמה הוא גזירה חלשה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 57</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מאיפה מתכנתים לומדים את זה?</h2>
+    <p>
+      השקף "<span dir="ltr">Developer Education</span>" מראה חיפוש בגוגל: "<span dir="ltr">android crypto example</span>".
+      השקף שאחריו מראה את התוצאות שמתכנת היה מוצא, וכל אחת מהן מקיפה בעיגול את אותה בעיה:
+    </p>
+    <table>
+      <thead><tr><th>מקור הדוגמה (כמו בשקף)</th><th>השורה המוקפת</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">androidsnippets.com</td><td dir="ltr">Cipher.getInstance("AES")</td></tr>
+        <tr><td dir="ltr">example8.com</td><td dir="ltr">Cipher.getInstance("AES/ECB/PKCS5Padding")</td></tr>
+        <tr><td>שאלה ב-<span dir="ltr">stackoverflow.com</span>; התשובה המסומנת כנכונה, עם 34 הצבעות</td><td dir="ltr">Cipher.getInstance("AES")</td></tr>
+        <tr><td dir="ltr">java2s.com</td><td dir="ltr">Cipher.getInstance("AES/ECB/PKCS5Padding")</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בתחתית השקף יש גם פוסט בבלוג מ-17 בנובמבר 2012, "דוגמה להצפנה ופענוח עם AES באנדרואיד 4.2".
+      המסר: הקוד השגוי לא נולד אצל מתכנת אחד. הוא מועתק מדוגמאות פופולריות שכבר משתמשות ב-ECB.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        השקף מקיף את <span dir="ltr">"AES"</span> לבד באותו סימון כמו <span dir="ltr">"AES/ECB/..."</span>, בלי להסביר למה.
+        נראה שהסיבה היא שב-Java, בקשה של <span dir="ltr">"AES"</span> בלי אופן הפעלה נותנת בפועל ECB. זו גם השורה שהמתכנת השאיר כהערה בגרסת 2010.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>דוגמאות קוד פופולריות ברשת השתמשו ב-ECB (במפורש, או דרך <span dir="ltr">"AES"</span> לבד), ומתכנתים העתיקו אותן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 58–59</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. חמש הטעויות הנפוצות</h2>
+    <p>השקף "<span dir="ltr">Cryptographic Misuse</span>" מסכם את הנושא ברשימה של חמש טעויות:</p>
+    <table>
+      <thead><tr><th>#</th><th>הטעות (כמו בשקף)</th><th>מה היא אומרת</th><th>איפה ראינו</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td dir="ltr">Usage of ECB mode for encryption</td><td>הצפנה במצב ECB: בלוקים זהים נותנים בלוקים מוצפנים זהים</td><td>גרסת 2010; עמ׳ 35–36</td></tr>
+        <tr><td>2</td><td dir="ltr">Usage of static IV's in CBC mode</td><td>IV קבוע ב-CBC: אותה הודעה נותנת אותו טקסט מוצפן, וה-IV ידוע מראש</td><td>גרסת "אחרי 6 ימים"; עמ׳ 43</td></tr>
+        <tr><td>3</td><td dir="ltr">Usage of hardcoded symmetric encryption keys</td><td>מפתח הצפנה סימטרי שכתוב בתוך הקוד</td><td>נראה שזה <span dir="ltr">"notverysecretiv"</span> בעמ׳ 57</td></tr>
+        <tr><td>4</td><td dir="ltr">Usage of low iterations for password-based encryption</td><td>מעט מדי איטרציות כשגוזרים מפתח מסיסמה</td><td>נראה שזה החישוב היחיד בעמ׳ 57</td></tr>
+        <tr><td>5</td><td dir="ltr">Bad seeding of random-number generators</td><td>מחולל מספרים אקראיים שנזרע רע, ולכן הפלט שלו צפוי</td><td><span dir="ltr">new Random()</span> בעמ׳ 56</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>
+        ברשימת שאלות התרגול (שאלה 7a) מופיעות בדיוק חמש הטעויות האלה, עם בקשה להסביר בפירוט כל אחת,
+        ואחריהן הקוד של מנהל הסיסמאות בגרסת 2010 ובגרסה המתוקנת עם IV של אפסים, עם השאלות: מה הבאג בכל ניסיון, ואיך מקודדים נכון.
+        גם בפתרון של שאלה 1 במבחן התרגול מועד ב 2024 מופיע "שימוש ב-<span dir="ltr">ECB mode</span>" בין החולשות של צופני בלוקים.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>חמש הטעויות: ECB, IV קבוע ב-CBC, מפתח קבוע בקוד, מעט איטרציות בגזירה מסיסמה, וזריעה גרועה של מחולל אקראי. כל אחת מהן שוברת הצפנה שהאלגוריתם שלה חזק.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 60</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. תרגיל הבית של ההרצאה</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (<span dir="ltr">HW assignment (2 – block cipher)</span>). זו משימה להגשה, ולכן אין כאן פתרון; רק איפה באתר נמצא החומר.</p>
+      <ol>
+        <li>הסבירו את עקרונות הבלבול והפיזור, והדגימו את השלבים האלה על 3DES ועל AES.
+          <br><span dir="ltr">Explain confusion and diffusion principles and demonstrate these steps on 3DES and AES</span>
+          <br>החומר: הפרקים "צופן בלוקים: מבוא", "מבנה DES ותיבות ההחלפה" ו"צופן AES" ביחידה הזו.</li>
+        <li>מתוך דף הוויקיפדיה, סכמו את אופני ההפעלה העיקריים של צופני בלוקים, היתרונות והחסרונות.
+          <br><span dir="ltr">From the Wikipedia page: https://en.wikipedia.org/wiki/Block_cipher_mode_of_operation Summarize the main modes of operation for block ciphers, advantages and disadvantages.</span>
+          <br>החומר מההרצאה: <a href="13-ecb-and-det-ctr.html">ECB ו-CTR</a>, <a href="14-cbc-and-beast.html">CBC</a>, ו<a href="15-nonce-cbc-ctr-gcm.html">CBC מבוסס nonce, מצב מונה ו-GCM</a>.</li>
+        <li>הסבירו בפירוט את מתקפת BEAST.
+          <br><span dir="ltr">Explain in detail the Beast attack (https://www.netsparker.com/blog/web-security/how-the-beast-attack-works)</span>
+          <br>החומר מההרצאה: <a href="14-cbc-and-beast.html">CBC עם IV אקראי ומתקפת BEAST</a>, בלוקים 5–6.</li>
+        <li>הסבירו באגים ידועים של מתכנתים בגרסאות השונות של אנדרואיד בצופני בלוקים.
+          <br><span dir="ltr">Explain known programmers bugs in the different versions of android for block ciphers.</span>
+          <br>החומר מההרצאה: הפרק הזה, בלוקים 2–7.</li>
+      </ol>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c2-crypto-2.pdf</span>, עמ׳ 61</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציה שומרת לכל משתמש קוד סודי של 4 ספרות, מוצפן ב-<span dir="ltr">AES/ECB/PKCS5Padding</span> עם מפתח אקראי חזק אחד, שנשמר היטב. מסד הנתונים המוצפן דלף. מה תוקף לומד בלי המפתח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מפתח חזק מונע פענוח, אבל לא מונע מבלוקים זהים להיראות זהים. זו חולשה של אופן ההפעלה, לא של המפתח.">כלום, כי המפתח חזק ושמור</button></li>
+        <li><button data-feedback="בלי המפתח הוא לא מפענח. הוא רואה רק מי זהה למי.">את כל הקודים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ECB מצפין כל בלוק לבד באותו מפתח, ולכן קוד זהה נותן רשומה מוצפנת זהה. התוקף רואה קבוצות של משתמשים עם אותו קוד, גם בלי לדעת מה הקוד.">אילו משתמשים בחרו את אותו קוד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציה מצפינה לכל משתמש קוד סודי קצר, כל קוד כהודעה נפרדת באותו מפתח. היא עוברת מ-<span dir="ltr">ECB</span> ל-<span dir="ltr">CBC</span>, עם <span dir="ltr">IV</span> קבוע של אפסים. האם עכשיו כבר אי אפשר לראות אילו משתמשים בחרו אותו קוד?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. CBC מסתיר חזרות רק כשמשהו משתנה בין ההודעות. עם IV קבוע, שני משתמשים עם אותו קוד מקבלים בדיוק אותו טקסט מוצפן, כמו ב-ECB.">עדיין אפשר: אותה הודעה, באותו מפתח ועם אותו IV, נותנת אותו טקסט מוצפן</button></li>
+        <li><button data-feedback="השרשור מסתיר בלוקים זהים בתוך הודעה אחת. כאן כל קוד הוא הודעה נפרדת שמתחילה מאותו IV, ולכן אין ביניהן שום הבדל.">אי אפשר, כי CBC משרשר את הבלוקים</button></li>
+        <li><button data-feedback="הבעיה היא שה-IV קבוע, לא אם רואים אותו. גם כשהוא מוסתר, אותה הודעה תמיד נותנת אותו טקסט מוצפן.">אי אפשר, כל עוד ה-IV לא נשלח עם ההודעה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנת מייצר את ה-<span dir="ltr">IV</span> של כל הודעה ב-<span dir="ltr">CBC</span> מהשעה המדויקת שבה היא נשלחת. ה-IV שונה בכל הודעה. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-CBC לא מספיק שה-IV ישתנה; הוא צריך להיות בלתי צפוי. ערך שנגזר מהשעה קל לחזות.">אין בעיה, כי ה-IV לא חוזר על עצמו</button></li>
+        <li><button data-feedback="ה-IV נשלח בגלוי גם ב-CBC תקין. הבעיה היא שאפשר לדעת אותו לפני ההצפנה.">הבעיה היחידה היא שה-IV נשלח בגלוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-IV משתנה, אבל אפשר לחזות אותו. זה אותו עיקרון כמו מחולל אקראי שנזרע רע: ה-IV חייב לבוא ממקור שהתוקף לא יכול לחזות.">התוקף יכול לחשב את ה-IV מראש, כי הוא יודע בערך מתי תישלח ההודעה</button></li>
+        <li><button data-feedback="אורך המפתח לא משנה את ה-IV. IV צפוי פוגע ב-CBC בכל גודל מפתח.">אין בעיה אם עוברים ל-AES-256</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה מסבירה: ״מפתח ההצפנה כתוב בתוך הקוד, אבל האפליקציה מקומפלת, אז אף אחד לא יראה אותו.״ אותו מפתח נמצא בכל העותקים של האפליקציה. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המפתח עדיין נמצא בתוך הקובץ שכל משתמש מוריד. ״קשה לראות״ זה לא ״סוד״.">אין בעיה, כי קוד מקומפל אי אפשר לקרוא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ערך שכתוב בקוד אינו סוד: הוא נמצא בכל עותק. וכשאותו מפתח נמצא בכל העותקים, מספיק לחלץ אותו פעם אחת.">כל מי שיש לו עותק מחזיק גם את המפתח, ומפתח אחד שנחשף פותח את הנתונים של כל המשתמשים</button></li>
+        <li><button data-feedback="גם מפתח ארוך לא עוזר כשהתוקף פשוט מעתיק אותו מהקוד. חוזק של מפתח נמדד מול מי שלא יודע אותו.">יש בעיה רק אם המפתח קצר</button></li>
+        <li><button data-feedback="אופן הפעלה טוב לא מציל הצפנה שהמפתח שלה ידוע. מי שיש לו את המפתח מפענח בכל אופן הפעלה.">אין בעיה אם משתמשים ב-CBC עם IV אקראי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אפליקציית גיבוי גוזרת את מפתח ה-<span dir="ltr">AES</span> מקוד <span dir="ltr">PIN</span> של 4 ספרות, בחישוב מהיר אחד, והקוד של האפליקציה פתוח. תוקף השיג קובץ גיבוי מוצפן. מה הוא יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="התוקף לא שובר את AES. הוא מנחש את הקוד שממנו נגזר המפתח, ויש רק 10,000 אפשרויות.">כלום, כי את AES עם מפתח מלא לא שוברים</button></li>
+        <li><button data-feedback="ה-IV לא סודי: ב-CBC הוא נשלח בגלוי בתחילת הטקסט המוצפן. החולשה כאן היא שהמפתח נגזר מקוד קצר בחישוב מהיר.">רק אם ישיג גם את ה-IV</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשהגזירה היא חישוב אחד מהיר, כל ניחוש זול, ויש מעט קודים. זו הבעיה של מעט איטרציות בהצפנה מבוססת סיסמה: AES חזק, אבל המפתח נגזר ממשהו שקל לנחש.">לעבור על כל 10,000 הקודים, לגזור מכל אחד מפתח, ולבדוק איזה מהם מפענח את הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בסטאק אוברפלו, תשובה מקובלת עם הרבה הצבעות מציגה <span dir="ltr">Cipher.getInstance("AES/ECB/PKCS5Padding")</span>. מתכנת חושב: ״זו התשובה הנבחרת, וזה AES, אז זה בטוח.״ מה הפגם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הצופן והריפוד בסדר. ECB הוא הטעות הראשונה ברשימת השימושים השגויים: בלוקים זהים נותנים בלוקים מוצפנים זהים.">אין פגם: AES עם ריפוד הוא השימוש המומלץ</button></li>
+        <li><button data-feedback="ריפוד הוא חלק רגיל כשאורך ההודעה לא מתחלק בגודל הבלוק. מה שמסומן כבעיה הוא ECB.">הפגם הוא הריפוד PKCS5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה המסר של הפרק: צופן חזק עם שימוש שגוי נותן הצפנה חלשה, ודוגמאות פופולריות ברשת השתמשו בדיוק בשורות כאלה.">AES חזק, אבל אופן ההפעלה ECB חושף בלוקים זהים, ופופולריות של דוגמה לא בודקת את זה</button></li>
+        <li><button data-feedback="אורך המפתח לא מופיע ברשימת הטעויות. הבעיה בשורה היא אופן ההפעלה.">הפגם הוא שלא נבחר אורך מפתח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בודק אבטחה רואה שתי הודעות מאותה אפליקציה, באותו מפתח ובמצב <span dir="ltr">CBC</span>, ששתיהן מתחילות ב״לקוח יקר,״. הבלוק המוצפן הראשון זהה בשתיהן, וכל השאר שונה. איזו טעות הכי סבירה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הבלוק הראשון הוא E(k, IV ⊕ m[0]). אותו IV ואותו m[0] נותנים אותו c[0]. מהבלוק השני ההודעות שונות, ולכן גם הבלוקים המוצפנים נפרדים.">IV קבוע ב-CBC</button></li>
+        <li><button data-feedback="מחולל רע נותן IV צפוי, אבל עדיין שונה בכל הודעה. IV שונה משנה את c[0], ולכן הבלוק הראשון לא היה יוצא זהה.">מחולל אקראי שנזרע רע</button></li>
+        <li><button data-feedback="מפתח קבוע בקוד הוא בעיה חמורה, אבל לבדו הוא לא יוצר בלוקים זהים: עם IV אקראי, אותה פתיחה הייתה נותנת c[0] שונה.">מפתח קבוע בקוד</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

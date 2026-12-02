@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הפרדת הרשאות ביוניקס</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="68-unix-access-control">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מי מבקש, ומה מותר לו</h2>
+    <p>
+      <a href="67-least-privilege-os.html">בפרק הקודם</a> ראינו שהגרעין עומד בין האפליקציות לבין המשאבים, ושצריך לתת לכל אחד רק את מה שהוא צריך.
+      כדי לעשות את זה, הגרעין צריך לדעת שני דברים על כל בקשה: <strong>מי</strong> מבקש, ו<strong>מה מותר</strong> לו.
+    </p>
+    <p>
+      ההרצאה קוראת לחלק הזה <span class="term" data-term="privilege-separation">הפרדת הרשאות</span> (<span dir="ltr">Privilege separation</span>),
+      ועוברת על המשאבים אחד אחרי השני: קבצים ותיקיות, מתארי קבצים, תהליכים, זיכרון, דרייברים ורשת.
+      לכל משאב יש פעולות, ולכל פעולה יש כלל שקובע מי רשאי לבצע אותה.
+    </p>
+    <aside class="callout callout-key">
+      <p>ביוניקס כל בדיקת הרשאה עונה על שאלה אחת: האם לזהות של התהליך הזה מותר לבצע את הפעולה הזו על המשאב הזה?</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הזהויות: UID, GID ו-root</h2>
+    <p>
+      ה"מי" ביוניקס נקרא ישות (<span dir="ltr">principal</span>). הישויות הטיפוסיות הן <strong>מזהי משתמש</strong> ו<strong>מזהי קבוצה</strong>,
+      ושניהם מספרים שלמים בני 32 סיביות (<span dir="ltr">32-bit integers</span>).
+    </p>
+    <ul>
+      <li>לכל תהליך יש מזהה משתמש, <span class="term" data-term="uid"><span dir="ltr">uid</span></span>.</li>
+      <li>ולכל תהליך יש רשימה של מזהי קבוצה: <span class="term" data-term="gid"><span dir="ltr">gid</span></span> אחד ועוד רשימת קבוצות נוספות (<span dir="ltr">gid + grouplist</span>). לפי השקף החלוקה הזו קיימת בעיקר מסיבות היסטוריות.</li>
+      <li>משתמש העל, <span class="term" data-term="root"><span dir="ltr">root</span></span>, מיוצג על ידי <span dir="ltr">uid=0</span>, והוא <strong>עוקף את רוב הבדיקות</strong> (<span dir="ltr">bypasses most checks</span>).</li>
+    </ul>
+    <p>
+      בשקף מופיע גם פלט של רשימת קבצים, שבו כל שורה מתחילה ב-<span dir="ltr">-rw-r--r--</span> ואחריה שם הבעלים ושם הקבוצה (<span dir="ltr">staff</span>).
+      כך נראות ההרשאות בפועל, ובבלוק הבא נפרק את המחרוזת הזו.
+    </p>
+    <aside class="callout callout-key">
+      <p>תהליך = <span dir="ltr">uid</span> אחד + רשימת קבוצות. <span dir="ltr">uid=0</span> הוא <span dir="ltr">root</span>, שעוקף את רוב בדיקות ההרשאה, ולכן הוא היעד המבוקש ביותר של תוקף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. קבצים ותיקיות: rwx ובסיס 8</h2>
+    <p>לפי השקף, אלה הפעולות שאפשר לבצע:</p>
+    <table>
+      <thead><tr><th>על מה</th><th>פעולות</th></tr></thead>
+      <tbody>
+        <tr><td>קובץ</td><td>קריאה (<span dir="ltr">read</span>), כתיבה (<span dir="ltr">write</span>), הרצה (<span dir="ltr">execute</span>), שינוי הרשאות (<span dir="ltr">change perms</span>) ועוד</td></tr>
+        <tr><td>תיקייה</td><td>חיפוש שם (<span dir="ltr">lookup</span>), יצירה, מחיקה, שינוי שם, שינוי הרשאות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      המידע על ההרשאות שמור ב-<span class="term" data-term="inode"><span dir="ltr">inode</span></span>, הרשומה שמתארת את הקובץ במערכת הקבצים:
+    </p>
+    <ul>
+      <li>לכל <span dir="ltr">inode</span> יש <strong>משתמש בעלים אחד וקבוצה אחת</strong>.</li>
+      <li>לכל <span dir="ltr">inode</span> יש הרשאות קריאה, כתיבה והרצה לשלושה סוגי ניגשים: הבעלים (<span dir="ltr">user</span>), הקבוצה (<span dir="ltr">group</span>), וכל השאר (<span dir="ltr">others</span>).</li>
+      <li>בדרך כלל כותבים את <span class="term" data-term="file-permissions">הרשאות הקובץ</span> כווקטור סיביות <strong>בבסיס 8</strong> (<span dir="ltr">octal</span>). בסיס 8 מתאים כי כל ספרה היא בדיוק 3 סיביות: קריאה, כתיבה, הרצה.</li>
+    </ul>
+    <p>
+      מכיוון שכל ספרה היא שלוש סיביות בסדר <span dir="ltr">r, w, x</span>, הסיבית של קריאה שווה 4, של כתיבה 2, ושל הרצה 1.
+      ספרה אחת לכל אחד משלושת הניגשים:
+    </p>
+    <table>
+      <thead><tr><th>סיביות</th><th>מחרוזת</th><th>ספרה</th><th>משמעות</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">111</td><td dir="ltr">rwx</td><td>7</td><td>קריאה, כתיבה והרצה</td></tr>
+        <tr><td dir="ltr">110</td><td dir="ltr">rw-</td><td>6</td><td>קריאה וכתיבה</td></tr>
+        <tr><td dir="ltr">101</td><td dir="ltr">r-x</td><td>5</td><td>קריאה והרצה</td></tr>
+        <tr><td dir="ltr">100</td><td dir="ltr">r--</td><td>4</td><td>קריאה בלבד</td></tr>
+        <tr><td dir="ltr">000</td><td dir="ltr">---</td><td>0</td><td>כלום</td></tr>
+      </tbody>
+    </table>
+    <p><strong>נסו בעצמכם:</strong> מה הערך בבסיס 8 של ההרשאות <span dir="ltr">rw-r--r--</span> מהשקף, ומי רשאי לכתוב לקובץ?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> מחלקים לשלוש קבוצות של שלוש: <span dir="ltr">rw-</span> | <span dir="ltr">r--</span> | <span dir="ltr">r--</span>, כלומר בעלים, קבוצה, כל השאר.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">rw- = 4+2 = 6</span>, <span dir="ltr">r-- = 4</span>, <span dir="ltr">r-- = 4</span>. התוצאה: <strong>644</strong>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> רק לבעלים יש <span dir="ltr">w</span>, ולכן רק הוא (ו-<span dir="ltr">root</span>, שעוקף את רוב הבדיקות) יכול לכתוב. חברי הקבוצה וכל השאר יכולים רק לקרוא.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>במבחן התרגול לדוגמה (שאלה 3, "הסבר את עקרון הפעולה בהן ניתן לעשות sandboxing באמצעות מערכת ההפעלה") התשובה מתחילה בדיוק כאן: הרשאות על קבצים לפי <span dir="ltr">uid</span>, <span dir="ltr">gid</span> ו-<span dir="ltr">other</span>. ההמשך שלה בפרקים <a href="69-setuid-and-chroot.html">setuid ו-chroot</a> ו<a href="70-sandbox-types-seccomp.html">ארגזי חול</a>.</p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="68-permission-bits"></div>
+      <figcaption>הדליקו וכבו סיביות, או הקלידו מספר בבסיס 8, ובחרו מי מבקש: רואים איזו ספרה קובעת לו ומה מותר לו. מתחילים מההרשאות שבשקף, <span dir="ltr">rw-r--r--</span> · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 11–12</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>לכל <span dir="ltr">inode</span>: בעלים אחד, קבוצה אחת, ושלוש שלשות <span dir="ltr">rwx</span> (בעלים, קבוצה, אחרים), שנכתבות כשלוש ספרות בבסיס 8.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 11–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מי רשאי לשנות, לקשר ולפתוח</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/68-unix-access-control/file-checks.png" alt="שקף: Who can change permissions on files? Only user owner (process UID). Hard link to file: need write permission to file. Execute for directory means being able to lookup names (but not ls). Checks for process opening file /etc/passwd: must be able to look up etc in /, passwd in /etc; must be able to open /etc/passwd (read or read-write). Suppose you want file readable to intersection of group1 and group2. Is it possible to implement this in Unix?" loading="lazy">
+      <figcaption>כללי הגישה לקבצים ולתיקיות · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <ul>
+      <li><strong>שינוי הרשאות:</strong> רק המשתמש הבעלים, כלומר תהליך שה-<span dir="ltr">UID</span> שלו הוא של הבעלים.</li>
+      <li><strong>קישור קשיח</strong> (<span dir="ltr">hard link</span>) לקובץ: צריך הרשאת כתיבה לקובץ.</li>
+      <li><strong>הרצה על תיקייה</strong> פירושה יכולת לחפש בה שמות (<span dir="ltr">lookup</span>), אבל לא להציג את רשימת הקבצים שבה (<span dir="ltr">ls</span>).</li>
+    </ul>
+    <p>
+      הדוגמה בשקף: תהליך שפותח את <span dir="ltr">/etc/passwd</span>. הגרעין לא בודק רק את הקובץ עצמו, אלא את כל הדרך אליו:
+    </p>
+    <ol>
+      <li>מותר לתהליך לחפש את השם <span dir="ltr">etc</span> בתוך <span dir="ltr">/</span>.</li>
+      <li>מותר לו לחפש את השם <span dir="ltr">passwd</span> בתוך <span dir="ltr">/etc</span>.</li>
+      <li>מותר לו לפתוח את <span dir="ltr">/etc/passwd</span> במצב שביקש (קריאה, או קריאה וכתיבה).</li>
+    </ol>
+    <p>אם אחד מהשלבים נכשל, הפתיחה נכשלת.</p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב שרק הבעלים יכול לשנות הרשאות. אבל לפי השקף הקודם (עמ׳ 11), <span dir="ltr">root</span> עוקף את רוב הבדיקות, ולכן גם הוא יכול. הכלל בשקף נכון לכל משתמש רגיל.</p>
+    </aside>
+    <p>
+      השקף מסתיים בשאלה פתוחה: נניח שרוצים שקובץ יהיה קריא רק למי שנמצא <strong>גם</strong> ב-<span dir="ltr">group1</span> <strong>וגם</strong> ב-<span dir="ltr">group2</span> (החיתוך של שתי הקבוצות). האם אפשר לממש את זה ביוניקס?
+      נסו לחשוב לבד לפני שפותחים.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> השקף משאיר את השאלה פתוחה. זו דרך אחת לחשוב עליה, רק מהכללים שבשקפים.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> לקובץ יש קבוצה אחת בלבד (עמ׳ 12), ולכן אי אפשר לכתוב ישירות על הקובץ "גם <span dir="ltr">group1</span> וגם <span dir="ltr">group2</span>".</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> אבל פתיחה בודקת את כל הדרך (עמ׳ 13). שמים את הקובץ בתיקייה שהקבוצה שלה <span dir="ltr">group1</span>, עם הרשאת הרצה (חיפוש שם) רק לקבוצה. את הקובץ עצמו נותנים ל-<span dir="ltr">group2</span> עם הרשאת קריאה רק לקבוצה.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> כדי לפתוח, צריך לעבור את התיקייה (כלומר להיות ב-<span dir="ltr">group1</span>) וגם לקרוא את הקובץ (כלומר להיות ב-<span dir="ltr">group2</span>). רק מי שבחיתוך עובר את שתי הבדיקות.</div>
+        <div class="reveal-step"><strong>אבל:</strong> לפי הבלוק הבא, מי שכבר פתח את הקובץ יכול להעביר את מתאר הקובץ לתהליך אחר. ההגנה הזו תקפה רק לפתיחה, לא למה שקורה אחריה.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>פתיחת קובץ בודקת כל תיקייה בדרך (הרשאת הרצה = חיפוש שם) ואז את הקובץ עצמו. רק הבעלים משנה הרשאות (ו-<span dir="ltr">root</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 12–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מתארי קבצים: הבדיקה נעשית פעם אחת</h2>
+    <p>השקף על <span class="term" data-term="file-descriptor">מתארי קבצים</span> (<span dir="ltr">File descriptors</span>) קצר, אבל יש בו נקודה חשובה:</p>
+    <ul>
+      <li>בדיקות הגישה לקובץ מתבצעות <strong>ברגע הפתיחה</strong> (<span dir="ltr">at file open</span>).</li>
+      <li>ברגע שלתהליך יש מתאר קובץ פתוח, הוא <strong>ממשיך לגשת</strong> דרכו בלי בדיקה חוזרת.</li>
+      <li>תהליכים יכולים <strong>להעביר מתארי קבצים</strong> זה לזה, דרך שקעי יוניקס (<span dir="ltr">Unix domain sockets</span>).</li>
+    </ul>
+    <p>
+      המשמעות: מתאר קובץ פתוח הוא כמו כרטיס כניסה שכבר נבדק. מי שמחזיק אותו נכנס, ולא משנה מי הוא.
+      זה כלי שימושי: תהליך מורשה יכול לפתוח קובץ ולמסור את המתאר לתהליך מוגבל, שלא היה מורשה לפתוח אותו בעצמו.
+      נחזור לרעיון הזה ב<a href="69-setuid-and-chroot.html">פרק הבא</a>, כדרך לתת הרשאה בלי לתת זהות.
+    </p>
+    <aside class="callout callout-key">
+      <p>ההרשאה נבדקת ב-<span dir="ltr">open</span>. אחרי זה המתאר עצמו הוא ההרשאה, ואפשר אפילו להעביר אותו לתהליך אחר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. תהליכים, זיכרון ודרייברים</h2>
+    <p>
+      <strong>תהליכים.</strong> לפי השקף, תהליכים מבודדים זה מזה בזיכרון. מה אפשר לעשות לתהליך אחר? לנפות אותו (<span class="term" data-term="ptrace"><span dir="ltr">ptrace</span></span>),
+      לשלוח לו אות (<span dir="ltr">signal</span>), ולחכות שיסתיים ולקבל את סטטוס היציאה שלו. הכללים:
+    </p>
+    <table>
+      <thead><tr><th>פעולה על תהליך</th><th>מי רשאי</th></tr></thead>
+      <tbody>
+        <tr><td>ניפוי (<span dir="ltr">ptrace</span>), שליחת אות</td><td>תהליך עם אותו <span dir="ltr">UID</span> (כמעט תמיד)</td></tr>
+        <tr><td>המתנה לסיום וקבלת סטטוס היציאה</td><td>רק תהליך האב של אותו תהליך</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>זיכרון.</strong> תהליך אחד בדרך כלל לא יכול אפילו "לקרוא בשם" לזיכרון של תהליך אחר. יש שני חריגים: מנגנוני ניפוי, וקבצים ממופים לזיכרון (<span dir="ltr">memory-mapped files</span>).
+    </p>
+    <p>
+      <strong>דרייברים.</strong> בלינוקס דרייברים הם קבצים תחת <span dir="ltr">/dev</span>. מדברים איתם דרך <span dir="ltr">open()</span>, <span dir="ltr">read()</span>, <span dir="ltr">write()</span>, כמו עם קבצים,
+      ולכן הם <strong>מוגנים באותה דרך שקבצים מוגנים</strong>: אותן הרשאות <span dir="ltr">rwx</span> של בעלים, קבוצה ואחרים.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף על תהליכים משתמש במילה <span dir="ltr">sandboxed</span> במובן "מבודדים בזיכרון". ההגדרה המלאה של ארגז חול מגיעה בהמשך ההרצאה, בפרק <a href="70-sandbox-types-seccomp.html">ארגזי חול</a>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>לנפות תהליך או לשלוח לו אות: צריך אותו <span dir="ltr">UID</span>. לקבל את סטטוס היציאה: צריך להיות האב. דרייברים הם קבצים ב-<span dir="ltr">/dev</span> ומוגנים כמו קבצים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. רשת: פורטים נמוכים וחבילות גולמיות</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/68-unix-access-control/network-rules.png" alt="שקף Networking: פעולות bind to a port, connect to some address, read/write a connection, send/receive raw packets; כללים: only root (UID 0) can bind to ports below 1024, only root can send/receive raw packets, any process can connect to any address, can only read/write data on connection that a process has an fd for, firewall imposes its own checks unrelated to processes" loading="lazy">
+      <figcaption>פעולות הרשת וכללי ההרשאה שלהן · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 17</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>פעולה</th><th>הכלל לפי השקף</th></tr></thead>
+      <tbody>
+        <tr><td>האזנה על פורט (<span dir="ltr">bind</span>)</td><td>רק <span dir="ltr">root</span> (<span dir="ltr">UID 0</span>) יכול להאזין על פורט <strong>מתחת ל-1024</strong>. למשל, משתמש רגיל לא יכול להריץ שרת ווב על פורט 80.</td></tr>
+        <tr><td>שליחה וקבלה של חבילות גולמיות (<span dir="ltr">raw packets</span>)</td><td>רק <span dir="ltr">root</span>.</td></tr>
+        <tr><td>התחברות לכתובת (<span dir="ltr">connect</span>)</td><td>כל תהליך יכול להתחבר לכל כתובת.</td></tr>
+        <tr><td>קריאה וכתיבה בחיבור</td><td>רק בחיבור שיש לתהליך מתאר (<span dir="ltr">fd</span>) אליו.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בנוסף, <span class="term" data-term="firewall">חומת האש</span> (<span dir="ltr">firewall</span>) מטילה בדיקות משלה, שאינן קשורות לתהליכים. היא לא שואלת "איזה <span dir="ltr">UID</span> שלח", אלא בודקת את התעבורה עצמה.
+    </p>
+    <aside class="callout callout-note">
+      <p>הכלל "רק <span dir="ltr">root</span> יכול לפורט מתחת ל-1024" הוא הכלל הקלאסי. בהמשך היחידה, בחלק על מכולות, ההרצאה מראה שמאז גרסה 2.2 לינוקס מפרקת את ההרשאות של <span dir="ltr">root</span> ליחידות נפרדות שנקראות <span dir="ltr">capabilities</span>, שאפשר להפעיל ולכבות כל אחת לחוד.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>פורט מתחת ל-1024 וחבילות גולמיות: רק <span dir="ltr">root</span>. התחברות: כל אחד. קריאה וכתיבה: רק עם מתאר לחיבור.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 17, 43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">ל-<span dir="ltr">bob</span> יש על התיקייה <span dir="ltr">/data</span> הרשאת הרצה (<span dir="ltr">x</span>) בלבד. בתוכה יש קובץ <span dir="ltr">report.txt</span> שמותר לכולם לקרוא, ו-<span dir="ltr">bob</span> יודע את שמו. מה הוא יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הרצה על תיקייה פירושה חיפוש שם בתוכה (lookup), ו-bob כבר יודע את השם. הצגת הרשימה (ls) היא משהו שהרשאת ההרצה לא נותנת.">לפתוח את <span dir="ltr">report.txt</span> לפי השם, אבל לא להציג את רשימת הקבצים שבתיקייה</button></li>
+        <li><button data-feedback="הפוך. x על תיקייה הוא חיפוש שם, לא הצגת רשימה. עם השם ביד הוא יכול להגיע לקובץ.">להציג את רשימת הקבצים, אבל לא לפתוח אף אחד מהם</button></li>
+        <li><button data-feedback="לפתיחה לפי נתיב צריך לחפש את השם בכל תיקייה בדרך, וזה בדיוק מה ש-x נותן.">כלום, כי בלי הרשאת קריאה על התיקייה אי אפשר לגעת בשום דבר בתוכה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הקובץ <span dir="ltr">/home/alice/notes.txt</span> פתוח לקריאה לכולם, אבל על התיקייה <span dir="ltr">/home/alice</span> אין לאחרים שום הרשאה. האם <span dir="ltr">bob</span>, שאיננו בקבוצה של התיקייה, יכול לקרוא את הקובץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההרשאה של הקובץ היא רק הבדיקה האחרונה. לפניה הגרעין בודק שמותר לחפש כל שם לאורך הנתיב.">כן, כי ההרשאות של הקובץ עצמו מתירות קריאה לכולם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כמו בדוגמה של /etc/passwd: צריך לעבור כל תיקייה בדרך. בלי x על /home/alice השלב הזה נכשל, ואיתו כל הפתיחה.">לא, כי בפתיחה הגרעין בודק את כל הדרך, ו-<span dir="ltr">bob</span> לא יכול לחפש שם בתוך <span dir="ltr">/home/alice</span></button></li>
+        <li><button data-feedback="ידיעת השם עוזרת רק כשיש x על התיקייה. כאן לאחרים אין עליה שום הרשאה, ולכן גם השם לא יעזור.">רק אם הוא יודע את השם המדויק של הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך של <span dir="ltr">bob</span> פתח קובץ לקריאה. דקה אחר כך הבעלים מוריד מ-<span dir="ltr">bob</span> את הרשאת הקריאה. מה קורה לקריאות הבאות של התהליך דרך המתאר שכבר פתוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לפי השקף הבדיקה לא חוזרת בכל קריאה. ברגע שיש לתהליך מתאר פתוח, הגישה דרכו נמשכת.">הן נכשלות מיד, כי הגרעין בודק הרשאה בכל <span dir="ltr">read</span></button></li>
+        <li><button data-feedback="שינוי הרשאות לא נוגע במתארים שכבר פתוחים. הוא ישפיע רק על הניסיון הבא לפתוח את הקובץ.">המתאר נסגר אוטומטית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבדיקות נעשות ב-open. מי שמחזיק מתאר פתוח ממשיך לגשת דרכו בלי בדיקה חוזרת; רק פתיחה חדשה תיכשל.">הן ממשיכות לעבוד, כי ההרשאה נבדקה בפתיחה, ומעכשיו המתאר עצמו הוא ההרשאה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ל-<span dir="ltr">bob</span> יש הרשאת כתיבה לקובץ של <span dir="ltr">alice</span>, כי הוא בקבוצה של הקובץ והקבוצה מקבלת <span dir="ltr">rw-</span>. האם הוא יכול לשנות את ההרשאות של הקובץ כך שכולם יוכלו לקרוא אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כתיבה היא שינוי של התוכן. שינוי ההרשאות הוא פעולה אחרת, ולפי השקף מותר רק לבעלים.">כן, כי מי שמותר לו לכתוב לקובץ מותר לו גם לשנות אותו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. rwx קובעות מה מותר לעשות עם הקובץ, אבל מי משנה אותן נקבע לפי הבעלות. root הוא החריג, כי הוא עוקף את רוב הבדיקות.">לא, רק הבעלים (תהליך עם ה-<span dir="ltr">UID</span> של <span dir="ltr">alice</span>) יכול לשנות הרשאות</button></li>
+        <li><button data-feedback="שום שילוב של rwx לא נותן זכות לשנות הרשאות. זו זכות של הבעלים.">כן, אם לקבוצה יש גם הרשאת הרצה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אצל <span dir="ltr">alice</span> רצים דפדפן ומשחק, שניהם בזהות שלה. תוקף השתלט על המשחק. האם הוא יכול לנפות (<span dir="ltr">ptrace</span>) את הדפדפן שלה? ואת התהליכים של <span dir="ltr">bob</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הבידוד הוא ברירת המחדל, אבל ניפוי הוא חריג מפורש: תהליך עם אותו UID רשאי לנפות. הדפדפן והמשחק חולקים UID.">את שניהם לא, כי תהליכים מבודדים זה מזה בזיכרון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הכלל לניפוי ולשליחת אותות הוא אותו UID. ההפרדה ביוניקס היא בין זהויות, לא בין תוכניות של אותו משתמש.">את הדפדפן כן, כי יש להם אותו <span dir="ltr">UID</span>; את התהליכים של <span dir="ltr">bob</span> לא</button></li>
+        <li><button data-feedback="לתהליכים של bob יש UID אחר, והכלל דורש אותו UID. לכן רק התהליכים של alice חשופים.">את שניהם כן, כי ניפוי הוא כלי רגיל של מתכנתים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת ווב צריך להאזין על פורט 80, ולכן מריצים את כולו כ-<span dir="ltr">root</span>. למה זה מתנגש בעקרון ההרשאה המינימלית?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הכלל &quot;רק root מתחת ל-1024&quot; דוחף לתת הרבה יותר ממה שהמשימה צריכה. root עוקף את רוב בדיקות ההרשאה, ולכן פריצה לשרת שווה לתוקף כמעט את כל המערכת.">השרת צריך את <span dir="ltr">root</span> רק בשביל ההאזנה, אבל מקבל את כל הכוח של <span dir="ltr">root</span>; באג בו נותן לתוקף זהות שעוקפת את רוב הבדיקות</button></li>
+        <li><button data-feedback="הוא צריך יכולת אחת של root, לא את כולן. העיקרון מבקש בדיוק את מה שהמשימה צריכה.">הוא לא מתנגש: השרת באמת צריך <span dir="ltr">root</span> כדי לעבוד</button></li>
+        <li><button data-feedback="חומת האש בודקת את התעבורה עצמה, לא איזה UID שלח אותה. הבעיה היא כמה הרשאות יש לקוד של השרת.">הבעיה היא שחומת האש תחסום שרת שרץ כ-<span dir="ltr">root</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שאלת חשיבה: קובץ יומן בהרשאות <span dir="ltr">640</span> שייך למשתמש <span dir="ltr">alice</span> ולקבוצה <span dir="ltr">audit</span>. המשתמש <span dir="ltr">bob</span> חבר בקבוצה <span dir="ltr">audit</span>. מה <span dir="ltr">bob</span> יכול לעשות עם הקובץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. 6 (rw-) הוא של הבעלים alice בלבד. bob נבדק לפי ספרת הקבוצה.">לקרוא ולכתוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 640 = rw- r-- ---. bob בקבוצה, אז הוא מקבל את הספרה האמצעית, 4 = קריאה בלבד.">לקרוא בלבד</button></li>
+        <li><button data-feedback="לא. 0 היא הספרה של 'אחרים'. bob חבר בקבוצה ולכן מקבל את ספרת הקבוצה, 4.">כלום</button></li>
+        <li><button data-feedback="לא. רק הבעלים (ו-root) יכולים לשנות הרשאות, ו-bob איננו הבעלים.">לשנות את ההרשאות של הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קובץ ההתקן של המיקרופון תחת <span dir="ltr">/dev</span> שייך ל-<span dir="ltr">root</span> ולקבוצה <span dir="ltr">audio</span>, ומתיר קריאה וכתיבה רק לבעלים ולקבוצה. אפליקציה שרצה בזהות של משתמש שאיננו בקבוצה <span dir="ltr">audio</span> מנסה להקליט. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="להפך: בלינוקס דרייברים הם קבצים, ולכן מוגנים בדיוק כמו קבצים.">היא תצליח, כי לדרייברים אין הרשאות של קבצים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מדברים עם דרייבר דרך open, read ו-write, ולכן אותן הרשאות של בעלים, קבוצה ואחרים קובעות מי ניגש. המשתמש הזה נבדק לפי ההרשאות של &quot;אחרים&quot;, ואין לו שם כלום.">הפתיחה של קובץ ההתקן תיכשל, כמו פתיחה של כל קובץ בלי הרשאה</button></li>
+        <li><button data-feedback="גם קריאה דורשת הרשאה. לאחרים אין כאן אף הרשאה, ומי שלא בקבוצה audio נבדק כאחד מ&quot;אחרים&quot;.">היא תצליח, כי הקלטה היא קריאה ולא כתיבה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/68-permission-bits.js" defer></script>
+</body>
+</html>

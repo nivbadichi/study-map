@@ -209,6 +209,10 @@
       <img src="../figures/06-subset-sum-fptas/trace-result.png" alt="שקף התוצאה: האלגוריתם מחזיר z* = 302, ו-OPT/z* = 307/302 < 1.017 ≤ 1 + ε = 1.4" loading="lazy">
       <figcaption>התוצאה: 302 מול האופטימום 307 · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 47</figcaption>
     </figure>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="06-trim-subset-sum"></div>
+      <figcaption>בנו את <span dir="ltr">L<sub>1</sub></span> עד <span dir="ltr">L<sub>4</sub></span> כמו בשקפים (מחוק באדום: נמחק בגיזום; דהוי: עבר את <span dir="ltr">t</span>), ואז הזיזו את <span dir="ltr">ε</span>: ככל שהוא קטן, נשארים יותר סכומים והתוצאה מתקרבת ל-307 · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 41–47</figcaption>
+    </figure>
     <aside class="callout callout-key">
       <p>האלגוריתם הבטיח רק יחס של <span dir="ltr">1.4</span>, ובפועל קיבל פחות מ-<span dir="ltr">1.017</span>. ההבטחה היא חסם עליון למקרה הגרוע, לא תחזית לכל קלט.</p>
     </aside>
@@ -281,66 +285,65 @@
     <h2>10. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה ההבדל בין PTAS לבין FPTAS?</p>
+      <p class="quiz-q">לסכמת קירוב יש זמן ריצה <span dir="ltr">O(2<sup>1/ε</sup> · n<sup>2</sup>)</span>. מה היא?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. שתיהן נותנות (1 + ε)-קירוב; ההבדל הוא רק בזמן הריצה.">FPTAS נותנת יחס קירוב טוב יותר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. PTAS פולינומית ב-n לכל ε קבוע; FPTAS פולינומית גם ב-n וגם ב-1/ε.">FPTAS פולינומית גם ב-<span dir="ltr">1/ε</span>, ו-PTAS רק ב-<span dir="ltr">n</span> לכל <span dir="ltr">ε</span> קבוע</button></li>
-        <li><button data-feedback="לא. שתיהן מקבלות את ε כפרמטר; זו ההגדרה של סכמת קירוב.">PTAS לא מקבלת את <span dir="ltr">ε</span> כפרמטר</button></li>
+        <li><button data-feedback="FPTAS דורשת זמן פולינומי גם ב-1/ε. כאן 1/ε יושב במעריך של 2, וזה מעריכי ב-1/ε.">FPTAS, כי החזקה של <span dir="ltr">n</span> קבועה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל ε קבוע, 2^(1/ε) הוא קבוע וזמן הריצה O(n²), פולינומי. אבל כפונקציה של 1/ε הוא מעריכי, ולכן זו לא FPTAS.">PTAS, אבל לא FPTAS</button></li>
+        <li><button data-feedback="PTAS דורשת רק שלכל ε קבוע הזמן יהיה פולינומי ב-n. כש-ε קבוע, 2^(1/ε) הוא מספר קבוע.">אף אחת מהן, כי יש בזמן הריצה גורם מעריכי</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לסכמת קירוב יש זמן ריצה <span dir="ltr">O(n<sup>1/ε</sup>)</span>. מה היא?</p>
+      <p class="quiz-q">מה מחזירה <span dir="ltr">Trim(⟨20, 21, 23, 24, 30⟩, 0.1)</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. ε במעריך של n, ולכן זמן הריצה אינו פולינומי ב-1/ε.">FPTAS</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לכל ε קבוע זה פולינום ב-n, אבל ε יושב במעריך, כמו בדוגמה O(n^{2/ε}) שבשקף.">PTAS אבל לא FPTAS</button></li>
-        <li><button data-feedback="לא. לכל ε קבוע, n^{1/ε} הוא פולינום ב-n, ולכן זו PTAS.">אף אחת מהן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 20 נשמר. 21 לא גדול מ-20·1.1 = 22, נמחק. 23 > 22, נשמר, ו-last = 23. 24 לא גדול מ-23·1.1 = 25.3, נמחק. 30 > 25.3, נשמר."><span dir="ltr">⟨20, 23, 30⟩</span></button></li>
+        <li><button data-feedback="כך יוצא אם משווים כל איבר לאיבר שלפניו ברשימה (23 מול 21·1.1 = 23.1). Trim משווה ל-last, האיבר האחרון ששמרנו: 23 מול 20·1.1 = 22, ולכן 23 נשמר."><span dir="ltr">⟨20, 30⟩</span></button></li>
+        <li><button data-feedback="Trim תמיד שומרת את y_1, ומבין ערכים קרובים שומרת את הקטן. כך מתקיים z ≤ y: הנציג לא גדול מהערך שהוא מייצג."><span dir="ltr">⟨21, 24, 30⟩</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מחזירה <span dir="ltr">Trim(⟨10, 11, 12, 15⟩, 0.1)</span>?</p>
+      <p class="quiz-q">סטודנט מריץ את <span dir="ltr">Approx-Subset-Sum</span> עם <span dir="ltr">δ = ε</span> בכל סיבוב, במקום <span dir="ltr">ε/2n</span>. מה ההוכחה יכולה להבטיח עכשיו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. 11 אינו גדול מ-10·1.1 = 11, ולכן הוא נמחק.">⟨10, 11, 12, 15⟩</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 10 נשמר; 11 לא גדול מ-11, נמחק; 12 > 11, נשמר, last = 12; 15 > 13.2, נשמר.">⟨10, 12, 15⟩</button></li>
-        <li><button data-feedback="לא. ההשוואה היא מול האיבר האחרון ששמרנו (last), לא מול האיבר הקודם ברשימה. 12 > 10·1.1 = 11, ולכן נשמר.">⟨10, 15⟩</button></li>
-        <li><button data-feedback="לא. Trim תמיד שומרת את האיבר הראשון y_1.">⟨12, 15⟩</button></li>
+        <li><button data-feedback="הגיזום רץ n פעמים, והשגיאות מצטברות: אחרי i סיבובים הנציג רחוק עד פי (1 + δ)^i. עם δ = ε זה (1 + ε)^n.">עדיין יחס <span dir="ltr">1 + ε</span>, כי כל גיזום מאבד רק פקטור <span dir="ltr">1 + ε</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההוכחה נותנת y*/z* ≤ (1 + δ)^n. בגלל זה מחלקים את ε ב-2n: (1 + ε/2n)^n ≤ 1 + ε. עם δ = ε, למשל ε = 0.5 ו-n = 10, החסם הוא 1.5^10, בערך 57.">רק יחס <span dir="ltr">(1 + ε)<sup>n</sup></span>, שיכול להיות גדול בהרבה מ-<span dir="ltr">1 + ε</span></button></li>
+        <li><button data-feedback="רשימות קצרות משפרות את זמן הריצה, לא את הדיוק. גיזום אגרסיבי יותר מגדיל את השגיאה.">יחס טוב יותר, כי גוזמים יותר והרשימות קצרות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מריצים <span dir="ltr">Approx-Subset-Sum</span> על קלט עם <span dir="ltr">n = 10</span> מספרים ו-<span dir="ltr">ε = 0.2</span>. באיזה <span dir="ltr">δ</span> משתמש <span dir="ltr">Trim</span>?</p>
+      <p class="quiz-q">סטודנט טוען: 'גם <span dir="ltr">Exact-Subset-Sum</span> פולינומי, כי כל <span dir="ltr">L<sub>i</sub></span> מכילה רק שלמים בין 0 ל-<span dir="ltr">t</span>, ולכן אורכה בערך <span dir="ltr">t</span> לכל היותר'. מה הבעיה בטענה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. δ אינו ε עצמו; מחלקים אותו ב-2n כי גוזמים n פעמים.">0.2</button></li>
-        <li><button data-feedback="לא. זה ε/n. הנוסחה היא ε/2n.">0.02</button></li>
-        <li><button data-correct="true" data-feedback="נכון. δ = ε/2n = 0.2/20 = 0.01.">0.01</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בחסם של Approx-Subset-Sum מופיע ln t, לא t, וזה מה שהופך אותו לפולינומי בגודל הקלט. חסם של t יכול להיות מעריכי בגודל הקלט, למשל כש-t בסדר גודל של 2^n."><span dir="ltr">t</span> יכול להיות עצום ביחס לגודל הקלט, שבו הוא נכתב בכ-<span dir="ltr">ln t</span> ספרות; חסם של <span dir="ltr">t</span> אינו פולינומי</button></li>
+        <li><button data-feedback="השקף אומר שזמן הריצה של Exact-Subset-Sum מעריכי. החסם t נכון, אבל t עצמו יכול להיות מעריכי בגודל הקלט.">אין בעיה, ולכן הגיזום מיותר</button></li>
+        <li><button data-feedback="שורה 5 מוחקת כל ערך גדול מ-t. הבעיה היא ש-t עצמו יכול להיות ענק ביחס לאורך הקלט.">הרשימות יכולות להכיל ערכים גדולים מ-<span dir="ltr">t</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהרצה מהשקף, למה 104 נמחק מ-<span dir="ltr">L<sub>2</sub></span> בגיזום?</p>
+      <p class="quiz-q">מריצים <span dir="ltr">Approx-Subset-Sum</span> על <span dir="ltr">S = {50, 52, 70}</span>, <span dir="ltr">t = 125</span>, <span dir="ltr">ε = 0.6</span> (כלומר <span dir="ltr">δ = 0.6/6 = 0.1</span>). מה הוא מחזיר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. 104 קטן בהרבה מ-t = 308; ההסרה לפי t היא בשורה 6, וכאן מדובר בשורה 5.">כי הוא גדול מ-<span dir="ltr">t</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. last = 102, ו-104 אינו גדול מ-102·1.05 = 107.1, ולכן 102 מייצג אותו.">כי הוא קרוב מדי ל-102: אינו גדול מ-<span dir="ltr">102·1.05</span></button></li>
-        <li><button data-feedback="לא. ב-L2 יש גם 206, והוא נשמר. 104 נמחק בגלל הקרבה ל-102.">כי Trim שומרת רק שני איברים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סיבוב 2: ⟨0, 50, 52, 102⟩ נגזם ל-⟨0, 50, 102⟩, כי 52 לא גדול מ-50·1.1 = 55. סיבוב 3: ⟨0, 50, 70, 102, 120, 172⟩, שום דבר לא נגזם, ו-172 > 125 נמחק. z* = 120. האופטימום, 52 + 70 = 122, אבד יחד עם 52, ו-122/120 ≈ 1.017 ≤ 1.6.">120, כשהאופטימום 122</button></li>
+        <li><button data-feedback="122 = 52 + 70 דורש את 52, אבל 52 נמחק בגיזום של סיבוב 2 (הוא לא גדול מ-50·1.1 = 55), ו-50 מייצג אותו. לכן נוצר 120 במקום 122.">122, הסכום האופטימלי</button></li>
+        <li><button data-feedback="172 = 50 + 52 + 70 גדול מ-t = 125, ושורה 6 מוחקת אותו. האלגוריתם מחזיר את הגדול ביותר שנשאר, 120.">172</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהרצה מהשקף, מה מחזיר האלגוריתם ומה היחס לאופטימום?</p>
+      <p class="quiz-q">בהרצה מהשקף, בסיבוב 4 הערך 303 נמחק בגיזום. איזה ערך שנשאר מייצג אותו, והאם מתקיימת התכונה <span dir="ltr">y/(1 + δ) ≤ z ≤ y</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. 307 הוא האופטימום; הגיזום מחק את הסכומים שהיו מובילים אליו.">307, יחס 1</button></li>
-        <li><button data-correct="true" data-feedback="נכון. z* = 302, ו-307/302 < 1.017, הרבה מתחת לחסם 1 + ε = 1.4.">302, יחס קטן מ-1.017</button></li>
-        <li><button data-feedback="לא. 303 נמחק בגיזום של הסיבוב הרביעי (קרוב מדי ל-302), והוא גם לא הסכום האופטימלי.">303, יחס בערך 1.013</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 303 נמחק כי הוא לא גדול מ-302·1.05 = 317.1, ו-302 הוא last באותו רגע. הנציג קטן מהערך שנמחק, אבל לכל היותר בפקטור 1 + δ.">302, ומתקיים <span dir="ltr">303/1.05 ≈ 288.6 ≤ 302 ≤ 303</span></button></li>
+        <li><button data-feedback="הנציג תמיד קטן או שווה לערך שנמחק (z ≤ y). 404 גדול מ-303, ולכן אינו מייצג אותו; הוא נשמר כי 404 > 302·1.05.">404, הערך הבא שנשמר</button></li>
+        <li><button data-feedback="הנציג הוא last, האיבר האחרון שנשמר לפני 303, וזה 302. 201 רחוק מדי: 303/1.05 ≈ 288.6 > 201, כך שהתכונה לא הייתה מתקיימת.">201, הערך השמור הקודם</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה מבטיח שזמן הריצה של <span dir="ltr">Approx-Subset-Sum</span> פולינומי?</p>
+      <p class="quiz-q">למה אי אפשר פשוט לבחור <span dir="ltr">ε</span> קטן מאוד, קרוב ל-0, ולקבל כמעט את הפתרון המדויק באותו זמן ריצה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. זה נכון גם לאלגוריתם המדויק, ושם זמן הריצה מעריכי.">שיש רק <span dir="ltr">n</span> סיבובים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בזכות הגיזום כל L_i באורך לכל היותר 4n ln t / ε + 2, פולינומי ב-n, ב-ln t וב-1/ε.">שכל רשימה <span dir="ltr">L<sub>i</sub></span> באורך לכל היותר <span dir="ltr">4n ln t / ε + 2</span></button></li>
-        <li><button data-feedback="לא. ההסרה מעל t קיימת גם באלגוריתם המדויק ולא מספיקה; מה שמקצר את הרשימות הוא הגיזום.">שמסירים כל איבר שגדול מ-<span dir="ltr">t</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ε קטן יותר מקטין את δ, הגיזום מוחק פחות, והרשימות ארוכות יותר. זמן הריצה פולינומי ב-1/ε, אבל גדל איתו; ב-ε = 0 הגיזום כמעט לא מוחק, וחוזרים לאלגוריתם המדויק, המעריכי.">כי החסם על אורך הרשימות, <span dir="ltr">4n ln t / ε + 2</span>, גדל ככל ש-<span dir="ltr">ε</span> קטן</button></li>
+        <li><button data-feedback="ב-FPTAS זמן הריצה תלוי ב-1/ε, פולינומית. כאן אורך הרשימות חסום ב-4n ln t / ε + 2, וזה גדל כש-ε קטן.">אפשר: זמן הריצה לא תלוי ב-<span dir="ltr">ε</span></button></li>
+        <li><button data-feedback="שורה 6 מוחקת כל ערך גדול מ-t, בכל ε. המחיר של ε קטן הוא בזמן הריצה, לא בחוקיות הפתרון.">כי עם <span dir="ltr">ε</span> קטן האלגוריתם עלול להחזיר סכום גדול מ-<span dir="ltr">t</span></button></li>
       </ul>
     </div>
   </section>
@@ -349,5 +352,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/06-trim-subset-sum.js" defer></script>
 </body>
 </html>

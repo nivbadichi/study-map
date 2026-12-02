@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הצפנה מאומתת ברשומת TLS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="30-tls-record-protocol">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: הצפנה ושלמות באותה חבילה</h2>
+    <p>
+      עד עכשיו ראינו שני כלים נפרדים. הצפנה שומרת על סודיות: מי שמאזין לא מבין מה נשלח.
+      <span class="term" data-term="mac">MAC</span> שומר על שלמות: אם מישהו שינה את ההודעה בדרך, המקבל מגלה את זה. לפי השקפים, ל-MAC לבד יש מטרה של שלמות בלי סודיות.
+    </p>
+    <p>
+      בעולם האמיתי צריך את שניהם יחד. השילוב נקרא <span class="term" data-term="authenticated-encryption">הצפנה מאומתת</span> (<span dir="ltr">Authenticated Encryption</span>):
+      ההודעה מוצפנת, וגם כל שינוי בה מתגלה. המרצה בוחר מקרה בוחן אמיתי: שכבת הרשומות של <span class="term" data-term="tls">TLS</span>, הפרוטוקול שמגן על התעבורה בין הדפדפן לשרת.
+    </p>
+    <p>
+      בפרק הזה נראה איך <span dir="ltr">TLS 1.2</span> בונה רשומה מוצפנת ומאומתת, איך השרת פותח אותה, ואילו באגים היו בגרסאות הישנות.
+      הבאגים האלה הם הגשר לשני הפרקים הבאים.
+    </p>
+    <aside class="callout callout-key">
+      <p>הצפנה מאומתת = סודיות + שלמות. רשומת <span dir="ltr">TLS</span> היא הדוגמה של המרצה לאיך עושים את זה, ולאיך אפשר לטעות בזה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 24, 50</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מפתח לכל כיוון ומונה לכל רשומה</h2>
+    <p>
+      בשקף יש שני צדדים: הדפדפן (<span dir="ltr">b</span>, <span dir="ltr">browser</span>) והשרת (<span dir="ltr">s</span>, <span dir="ltr">server</span>).
+      הם שולחים זה לזה רשומות <span dir="ltr">TLS</span>, וכל רשומה מתחילה בכותרת (<span dir="ltr">HDR</span>).
+    </p>
+    <ul>
+      <li><strong>מפתחות חד-כיווניים</strong> (<span dir="ltr">Unidirectional keys</span>): יש מפתח אחד לכיוון מהדפדפן לשרת, <span dir="ltr">k<sub>b→s</sub></span>, ומפתח אחר לכיוון ההפוך, <span dir="ltr">k<sub>s→b</sub></span>. שני הצדדים מחזיקים את שני המפתחות.</li>
+      <li><strong>הצפנה עם מצב</strong> (<span dir="ltr">Stateful encryption</span>): כל צד מחזיק שני מונים של 64 ביט, <span dir="ltr">ctr<sub>b→s</sub></span> ו-<span dir="ltr">ctr<sub>s→b</sub></span>.</li>
+      <li>המונים מאותחלים ל-0 כשהמושב מתחיל, ועולים ב-1 (<span dir="ltr">ctr++</span>) בכל רשומה.</li>
+      <li>המטרה לפי השקף: הגנה מפני <span class="term" data-term="replay-attack">שידור חוזר</span> (<span dir="ltr">replay defense</span>).</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/30-tls-record-protocol/keys-and-counters.png" alt="הדפדפן שולח לשרת רשומת TLS עם כותרת HDR. לשני הצדדים יש את המפתחות k b→s ו-k s→b, ומתחת: מפתחות חד-כיווניים, ושני מונים של 64 ביט בכל צד שמתחילים ב-0 ועולים בכל רשומה, לצורך הגנה מפני שידור חוזר" loading="lazy">
+      <figcaption>מפתחות חד-כיווניים ומונים ברשומת <span dir="ltr">TLS 1.2</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 51</figcaption>
+    </figure>
+    <p>
+      למה מונה עוזר נגד שידור חוזר? תוקף יכול להקליט רשומה תקינה ולשלוח אותה שוב מאוחר יותר. אבל, כמו שנראה בבלוק הבא, המונה נכנס לחישוב ה-MAC.
+      כשהרשומה הישנה מגיעה שוב, המונה אצל המקבל כבר התקדם, ולכן התג שלה כבר לא מתאים.
+    </p>
+    <aside class="callout callout-key">
+      <p>שני מפתחות (אחד לכל כיוון) ושני מונים של 64 ביט בכל צד. המונה מתחיל ב-0, עולה בכל רשומה, ותפקידו לעצור שידור חוזר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הצפנת רשומה: ארבעה שלבים</h2>
+    <p>
+      השקף מתאר את הגרסה עם <span class="term" data-term="cbc">CBC</span> על <span class="term" data-term="aes">AES</span>-128 ו-<span class="term" data-term="hmac">HMAC</span>-SHA1.
+      המפתח של כיוון אחד מתפצל לשניים: <span dir="ltr">k<sub>b→s</sub> = (k<sub>mac</sub>, k<sub>enc</sub>)</span>. מפתח אחד ל-MAC ומפתח אחד להצפנה.
+    </p>
+    <p>בצד הדפדפן, הפונקציה <span dir="ltr">enc(k<sub>b→s</sub>, data, ctr<sub>b→s</sub>)</span> עושה ארבעה שלבים:</p>
+<pre><code>step 1:  tag ← S( k_mac , [ ++ctr_b→s || header || data ] )
+step 2:  pad [ header || data || tag ] to AES block size
+step 3:  CBC encrypt with k_enc and new random IV
+step 4:  prepend header</code></pre>
+    <ol>
+      <li><strong>תג:</strong> מחשבים MAC עם <span dir="ltr">k<sub>mac</sub></span> על שרשור של המונה (אחרי שהוגדל), הכותרת והנתונים.</li>
+      <li><strong><span class="term" data-term="padding">ריפוד</span>:</strong> מרפדים את <span dir="ltr">[header || data || tag]</span> לגודל בלוק של AES.</li>
+      <li><strong>הצפנה:</strong> מצפינים ב-CBC עם <span dir="ltr">k<sub>enc</sub></span> ועם <span class="term" data-term="iv">IV</span> אקראי חדש.</li>
+      <li><strong>כותרת:</strong> מצמידים את הכותרת בהתחלה. הכותרת היא <span dir="ltr">type || ver || len</span>: סוג, גרסה ואורך.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/30-tls-record-protocol/record-encryption.png" alt="מבנה רשומת TLS: כותרת type||ver||len, אחריה data, tag ו-pad. מתחת ארבעת שלבי ההצפנה בצד הדפדפן, והערה בכתב יד ליד ++ctr: not transmitted in packet" loading="lazy">
+      <figcaption>ארבעת שלבי ההצפנה, עם ההערה בכתב יד שהמונה לא נשלח · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 52</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        ההערה בכתב יד בשקף: המונה "לא נשלח בחבילה" (<span dir="ltr">not transmitted in packet</span>). הוא נכנס רק לחישוב התג.
+        המקבל מחזיק מונה משלו, ולכן הוא יודע מה הערך שאמור להיות.
+      </p>
+    </aside>
+    <p>
+      שימו לב לסדר: קודם MAC, אחר כך ריפוד, ורק בסוף הצפנה. השקפים בהמשך קוראים לסדר הזה <span dir="ltr">MAC-then-CBC</span>.
+      הסדר הזה ייראה תמים עכשיו, אבל בפרק הבא הוא יתברר כמקור הבעיה.
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">TLS 1.2</span> עם CBC: קודם תג על <span dir="ltr">[++ctr || header || data]</span>, אחר כך ריפוד, אחר כך הצפנת CBC עם IV אקראי חדש, ובסוף הכותרת בגלוי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. פענוח רשומה ושתי הודעות שגיאה</h2>
+    <p>בצד השרת, הפונקציה <span dir="ltr">dec(k<sub>b→s</sub>, record, ctr<sub>b→s</sub>)</span> הולכת בסדר ההפוך:</p>
+<pre><code>step 1:  CBC decrypt record using k_enc
+step 2:  check pad format:  send decryption_failed if invalid
+step 3:  check tag on [ ++ctr_b→s || header || data ]
+         send bad_record_mac if invalid</code></pre>
+    <ol>
+      <li>מפענחים את הרשומה ב-CBC עם <span dir="ltr">k<sub>enc</sub></span>.</li>
+      <li>בודקים שהריפוד בפורמט תקין. אם לא, שולחים את ההתראה <span dir="ltr">decryption_failed</span>.</li>
+      <li>בודקים את התג על <span dir="ltr">[++ctr || header || data]</span>. אם הוא לא תקין, שולחים את ההתראה <span dir="ltr">bad_record_mac</span>.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/30-tls-record-protocol/record-decryption.png" alt="שלושת שלבי הפענוח בצד השרת: פענוח CBC, בדיקת ריפוד עם התראת decryption_failed, ובדיקת התג עם התראת bad_record_mac. מתחת: מספק הצפנה מאומתת, בתנאי שלא דולף מידע אחר בזמן הפענוח" loading="lazy">
+      <figcaption>שלושת שלבי הפענוח ושתי ההתראות · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 53</figcaption>
+    </figure>
+    <p>
+      המסקנה בשקף: השיטה הזו מספקת הצפנה מאומתת, <strong>בתנאי שלא דולף שום מידע אחר בזמן הפענוח</strong>
+      (<span dir="ltr">provided no other info. is leaked during decryption</span>).
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="30-tls-record"></div>
+      <figcaption>עברו צעד אחרי צעד מההצפנה בדפדפן לפענוח בשרת, ואז בחרו מה מגיע לשרת וראו באיזה שלב הוא נעצר ואיזו התראה חוזרת · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 51–53</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        הסוגריים בשקף הם כל הסיפור. יש כאן שתי הודעות שגיאה שונות: אחת לריפוד פגום ואחת לתג פגום.
+        מי ששולח לשרת רשומה ורואה איזו התראה חזרה, לומד משהו על הטקסט המפוענח. זה בדיוק "מידע אחר" שדולף.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>השרת מפענח, בודק ריפוד (<span dir="ltr">decryption_failed</span>), ורק אז בודק תג (<span dir="ltr">bad_record_mac</span>). זה בטוח רק אם הפענוח לא מדליף שום מידע נוסף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 53</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הבאגים בגרסאות שלפני TLS 1.1</h2>
+    <p>השקף מונה שני באגים בגרסאות הישנות, לפני <span dir="ltr">TLS 1.1</span>:</p>
+    <table>
+      <thead><tr><th>הבאג</th><th>מה קרה</th><th>התוצאה</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>IV צפוי ב-CBC (<span dir="ltr">chained IV</span>)</td>
+          <td>ה-IV של הרשומה הבאה הוא בלוק הטקסט המוצפן האחרון של הרשומה הנוכחית.</td>
+          <td>לא בטוח מפני התקפת טקסט גלוי נבחר (<span dir="ltr">Not CPA secure</span>). ניצול מעשי: <span class="term" data-term="beast-attack">התקפת BEAST</span>.</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="padding-oracle">Padding oracle</span></td>
+          <td>בזמן הפענוח: ריפוד פגום מקבל התראת <span dir="ltr">decryption_failed</span>, ותג פגום מקבל התראת <span dir="ltr">bad_record_mac</span>.</td>
+          <td>התוקף לומד מידע על הטקסט הגלוי (ההתקפה עצמה בפרק הבא).</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב: שלב 3 בהצפנה (בלוק 3) דורש IV <strong>אקראי חדש</strong> לכל רשומה. הבאג הראשון הוא בדיוק ההפך: IV שכל אחד יכול לדעת מראש, כי הוא כבר עבר ברשת.
+      את BEAST עצמה פוגשים בפרק "CBC עם IV אקראי ומתקפת BEAST" וביחידה "אבטחת הלקוח ו-TLS".
+    </p>
+    <aside class="callout callout-key">
+      <p>הלקח של השקף: כשהפענוח נכשל, אל תסבירו למה (<span dir="ltr">when decryption fails, do not explain why</span>).</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        נשאל במבחן התרגול לדוגמה (שאלה 1): "הסבר מהו פרוטוקול ה-TLS... רשום מתקפות העבר הידועות בפרוטוקול ה-TLS".
+        וברשימת שאלות התרגול: "רשום טעויות ובאגים ידועים בפרוטוקול ה-TLS בפרוטרוט" (שאלה 1), ו-<span dir="ltr">Beast attack</span> (שאלה 31).
+        <span dir="ltr">BEAST</span> הופיע גם כמושג במבחן התרגול מועד א 2024.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        בפתרון המקוצר של מבחן התרגול לדוגמה כתוב שה-IV המשורשר היה ב-<span dir="ltr">TLS 1.1</span>, ושה-padding oracle היה בגרסה 1.2. גם בפתרון מועד א 2024 כתוב ש-BEAST הוא התקפה "ב-TLS 1.1".
+        אבל לפי השקף בעמ׳ 54 שני הבאגים היו בגרסאות <strong>שלפני</strong> <span dir="ltr">TLS 1.1</span>. במבחן כדאי לכתוב לפי השקף.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 52, 54; <span dir="ltr">sample-exam.docx</span>, שאלה 1; <span dir="ltr">question-list.docx</span>, שאלות 1, 31; <span dir="ltr">exam-2024-a.docx</span>, חלק ב׳</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף לוקח רשומה תקינה שהשרת שלח לדפדפן, ושולח אותה בחזרה אל השרת כאילו הדפדפן שלח אותה. מה ימנע מהשרת לקבל אותה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שני הצדדים מחזיקים את שניהם, אבל השרת משתמש ב-k_b→s לרשומות שמגיעות מהדפדפן. רשומה שהוכנה ב-k_s→b לא תעבור בדיקה בו.">כלום, כי שני הצדדים מחזיקים את שני המפתחות</button></li>
+        <li><button data-feedback="גם אם ערך המונה היה מתאים, המפתח שגוי. ההגנה כאן באה מההפרדה בין המפתחות של שני הכיוונים.">רק המונה: אם במקרה ערך המונה מתאים, הרשומה תתקבל</button></li>
+        <li><button data-feedback="הכותרת היא type, ver ו-len, בלי כיוון. ההגנה היא שלכל כיוון יש מפתח אחר.">הכותרת, כי היא מציינת לאיזה כיוון הרשומה שייכת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה התפקיד של המפתחות החד-כיווניים: רשומה של כיוון אחד לא תעבור בדיקה בכיוון השני, גם אם היא תקינה לגמרי.">השרת בודק רשומות מהדפדפן עם <span dir="ltr">k<sub>b→s</sub></span>, לא עם <span dir="ltr">k<sub>s→b</sub></span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מוחק בשקט רשומה אחת בדרך מהדפדפן לשרת, ומעביר את כל השאר כרגיל. מה יקרה לרשומה שבאה אחרי הרשומה שנמחקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הרשומה לא שונתה, אבל התג שלה חושב עם ערך מונה שונה ממה שיש אצל השרת. המונה הוא חלק ממה שנבדק.">היא תתקבל כרגיל, כי היא עצמה לא שונתה</button></li>
+        <li><button data-feedback="הפענוח והריפוד לא תלויים במונה, והרשומה תפוענח כמו שצריך. המונה נכנס רק לתג, ולכן הכישלון יהיה בבדיקת התג.">השרת ישלח <span dir="ltr">decryption_failed</span>, כי הריפוד יהיה פגום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל צד מגדיל מונה בכל רשומה. השרת לא ראה את הרשומה שנמחקה, ולכן המונה שלו מפגר באחד, והתג על [++ctr ‖ header ‖ data] לא מתאים. כך המונה חושף גם מחיקה, לא רק שידור חוזר.">השרת ישלח <span dir="ltr">bad_record_mac</span>, כי המונים כבר לא תואמים</button></li>
+        <li><button data-feedback="המונה לא נשלח ברשומה בכלל. כל צד מחזיק את שלו, ואי-התאמה ביניהם מתגלה דרך התג.">השרת יקרא את המונה מהרשומה ויתעדכן לפיו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנן מציע לפשט: לשלוח את המונה בגלוי בכותרת של כל רשומה, והמקבל ישתמש בערך שבכותרת כשהוא בודק את התג. מה ייהרס?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המונה אינו סוד: הוא מתחיל ב-0 ועולה ב-1. הבעיה היא שהמקבל כבר לא קובע לבד מה הערך הצפוי.">הסודיות של הנתונים, כי המונה ייחשף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגנה עובדת כי המקבל מחזיק את המונה בעצמו, ולכן יודע איזה ערך צריך להיות עכשיו. אם הוא לוקח את הערך מהרשומה, רשומה ישנה מביאה איתה את הערך הישן ומתקבלת.">ההגנה מפני שידור חוזר</button></li>
+        <li><button data-feedback="המונה נכנס לתג, אבל עכשיו הוא בא מהרשומה עצמה. רשומה ששודרה שוב מביאה מונה שמתאים לתג שלה.">שום דבר, כי המונה עדיין נכנס לתג</button></li>
+        <li><button data-feedback="האורך הוא עניין שולי. הבעיה ביטחונית: השרת כבר לא יזהה רשומה ששודרה שוב.">רק הביצועים, כי כל רשומה תתארך ב-64 ביט</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף הופך ביט אחד בבלוק מוצפן באמצע רשומה ארוכה שהדפדפן שלח, רחוק מהסוף שבו נמצא הריפוד. מה יקרה בשרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שאין צורך במפתח כדי לשנות טקסט מוצפן. אבל זה בדיוק מה שה-MAC תופס: אחרי הפענוח הנתונים שונים, והתג לא מתאים להם.">הרשומה תתקבל, כי התוקף לא היה צריך מפתח כדי להפוך ביט</button></li>
+        <li><button data-feedback="הצפנה שומרת על סודיות, לא על שלמות. בלי בדיקת התג, השינוי היה עובר. בגלל זה הרשומה מוצפנת וגם מאומתת.">הרשומה תתקבל, כי ההצפנה שומרת על הנתונים</button></li>
+        <li><button data-feedback="הריפוד נמצא בסוף הרשומה, והשינוי נעשה רחוק ממנו. בדיקת הריפוד עוברת, והכישלון יהיה בשלב הבא, בדיקת התג.">השרת ישלח <span dir="ltr">decryption_failed</span>, כי כל שינוי בטקסט המוצפן פוגע בריפוד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פענוח CBC לא נכשל מעצמו; הוא פשוט מחזיר טקסט אחר. מה שתופס את השינוי הוא שלב 3: התג על [++ctr ‖ header ‖ data] לא מתאים לנתונים ששונו. בגלל זה מוסיפים MAC להצפנה.">הפענוח יחזיר נתונים שגויים, הריפוד בסוף עדיין יהיה תקין, ובדיקת התג תיכשל: השרת ישלח <span dir="ltr">bad_record_mac</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">השרת מחזיר <span dir="ltr">decryption_failed</span> לריפוד פגום ו-<span dir="ltr">bad_record_mac</span> לתג פגום. תוקף שינה רשומה, שלח אותה לשרת וקיבל <span dir="ltr">bad_record_mac</span>. מה הוא למד?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בדיקת הריפוד מסתכלת על הטקסט אחרי הפענוח. אם השגיאה היא של התג, הריפוד עבר, והתוקף יודע עכשיו משהו על סוף הטקסט המפוענח. לכן ההצפנה בטוחה רק אם לא דולף מידע כזה, והלקח: כשהפענוח נכשל, לא מסבירים למה.">שהריפוד של הטקסט המפוענח היה תקין</button></li>
+        <li><button data-feedback="הרשומה נדחתה, אבל סוג השגיאה מגלה באיזה שלב. bad_record_mac אומר שבדיקת הריפוד, שבאה לפני בדיקת התג, עברה.">כלום, כי הרשומה נדחתה בכל מקרה</button></li>
+        <li><button data-feedback="אי-התאמה של התג לא חושפת את המפתח. מה שנחשף הוא שהריפוד של הטקסט המפוענח היה בפורמט תקין.">חלק מ-<span dir="ltr">k<sub>mac</sub></span>, כי התג לא התאים</button></li>
+        <li><button data-feedback="גם עם מונה תואם, נתונים ששונו נותנים תג שגוי ואותה שגיאה. המידע שבאמת דלף הוא אחר: הריפוד עבר את הבדיקה.">רק שהמונה שלו לא תואם לזה של השרת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מימוש ישן של TLS קובע את ה-<span dir="ltr">IV</span> של כל רשומה להיות בלוק הטקסט המוצפן האחרון של הרשומה הקודמת, "כי הוא נראה אקראי". מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="IV לא חייב להיות סודי. הבעיה היא שהוא צפוי: התוקף יודע אותו לפני ההצפנה של הרשומה הבאה.">ה-<span dir="ltr">IV</span> צריך להיות סודי, והבלוק הזה גלוי</button></li>
+        <li><button data-feedback="זה בלוק של טקסט מוצפן ב-AES, ולכן הוא באורך הנכון. הבעיה היא שהוא ידוע מראש.">הבלוק הזה לא באורך של בלוק AES</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שלב 3 דורש IV אקראי חדש לכל רשומה. &quot;נראה אקראי&quot; לא מספיק: מה שחשוב הוא שהתוקף לא יוכל לדעת אותו לפני שהרשומה מוצפנת. זה הבאג שמנצלת התקפת BEAST.">התוקף יודע מראש את ה-<span dir="ltr">IV</span> של הרשומה הבאה</button></li>
+        <li><button data-feedback="ה-MAC נותן שלמות, לא סודיות. הבאג של ה-IV פוגע בסודיות: לפי השקף, ההצפנה כבר לא בטוחה מפני טקסט גלוי נבחר.">אין בעיה, כי ה-MAC מגן על הרשומה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כדי לחסוך זמן, גרסה ניסיונית מדלגת על שלב 3 (הצפנת CBC) ושולחת את <span dir="ltr">[header ‖ data ‖ tag]</span> כמו שהוא. מה מאבדים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השלמות מגיעה מה-MAC, לא מההצפנה. התג עדיין נבדק, ושינוי בנתונים יתגלה.">שלמות: בלי הצפנה אפשר לשנות את הנתונים בלי שיתגלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצפנה מאומתת היא שילוב של שני כלים. MAC לבד נותן שלמות בלי סודיות, ולכן בלי ההצפנה הנתונים גלויים, אבל שינוי בהם עדיין מתגלה.">סודיות: כל מי שמאזין קורא את הנתונים. השלמות נשארת, כי התג עדיין מחושב ונבדק</button></li>
+        <li><button data-feedback="התג מחושב בשלב 1, לפני ההצפנה, עם k_mac. הוא לא תלוי בהצפנה ונשאר תקף.">את שתיהן, כי התג תלוי בהצפנה</button></li>
+        <li><button data-feedback="תג הוא ערך קצר שמחושב מהנתונים, לא הצפנה שלהם. הנתונים עצמם נשלחים לידו כמו שהם.">כלום, כי התג מסתיר את הנתונים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/30-tls-record.js" defer></script>
+</body>
+</html>

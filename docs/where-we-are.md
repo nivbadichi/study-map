@@ -1,4 +1,4 @@
-# Where we are (2026-12-02)
+# Where we are (2026-12-02, night)
 
 ## Done
 - Studied the classmate's site (niv1999.github.io/study-hub): plain HTML/CSS/JS, Hebrew RTL, one folder
@@ -129,6 +129,29 @@
   with the two homework sheets, the home page with three cards, dark mode; no console errors.
 - Not proven: every chapter read by hand (two were looked at); the facts were checked against the slides by
   the writers (three per page). Formulas inside code blocks use plain-text notation (Σ_{x∈S}), as on a slide.
+
+## Fourth course, quizzes that test understanding, hands-on examples (2026-12-02, night)
+- `courses/security-engineering/`: "הנדסת אבטחה" (Security Engineering, Dr. Eran Kaufman), 86 chapters: 78 lesson
+  chapters from the lecture decks, then a unit "מבחני תרגול": the two 2024 exams and the sample exam (all
+  practice exams, the owner's word), questions by topic, a map of what the exams ask most, and three practice
+  exams of our own at easy, medium and hard level (the classmate's site does the same). Graded homework is
+  shown as the task only, never solved; no exploit code, shellcode or payloads anywhere.
+- The owner's rule (2026-12-02): the questions at the end of each chapter test understanding, never memory
+  (a new case to predict, explain, spot a flaw, choose or compute). All four courses were rewritten to it,
+  retro. The rule is in `CLAUDE.md`, step 4. 1003 questions on 140 pages, each with one right answer and an
+  explanation on every option.
+- The owner's wish (2026-12-02): hands-on examples inside the chapters, like the classmate's site, retro too.
+  56 examples across the four courses, about one chapter in two or three, each built on the lecture's own
+  example, with a reset to it: `courses/<course>/viz/<NN>-name.js` in the page's `figure.viz-wrap` slot, plain
+  JS, the site's colours only (dark mode works by itself), keyboard and touch, short motion that respects
+  reduced motion. Shared styles for them in `assets/style.css` (the `.viz-*` rules). Chapters with a homework
+  box got no example that performs the homework.
+- Proven over a local server, headless Edge at 375px in light, and in dark with reduced motion: 143 pages
+  each, every example's controls pressed (640 presses), no console errors, no failed requests, no broken
+  images, no sideways scroll, example buttons at least 40px tall; the home page shows four cards; the checker
+  0 errors 0 warnings. Fixed on the way: long web addresses in exam answers now wrap; example table headers
+  and the main example button are readable in dark mode.
+- Not proven: a real phone; every example read by a person (the builders tried each one in a browser).
 
 ## Not checked yet
 - Opening pages by double-click (file://) in a real browser.

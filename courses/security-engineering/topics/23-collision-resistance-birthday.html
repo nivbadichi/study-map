@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פרדוקס יום ההולדת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="23-collision-resistance-birthday">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: למה התנגשות זולה יותר</h2>
+    <p>
+      בפרק <a href="22-hash-functions-intro.html">פונקציות גיבוב</a> ראינו מספר מפתיע: כדי למצוא <span class="term" data-term="collision">התנגשות</span> (<span dir="ltr">Collision</span>)
+      בגיבוב של <span dir="ltr">n</span> ביט מספיקים בערך <span dir="ltr">2<sup>n/2</sup></span> ניסיונות, ולא <span dir="ltr">2<sup>n</sup></span>.
+      בפרק הזה נבין למה.
+    </p>
+    <p>
+      הסיבה היא שהתוקף לא מחפש התאמה ליעד אחד מסוים. הוא מחפש <strong>כל</strong> זוג שמתאים. כשמגבבים הרבה הודעות, מספר הזוגות גדל מהר הרבה יותר ממספר ההודעות,
+      ולכן זוג שמתנגש מופיע מוקדם מהצפוי. זו בדיוק התופעה שנקראת <span class="term" data-term="birthday-paradox">פרדוקס יום ההולדת</span> (<span dir="ltr">Birthday paradox</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>כשמחפשים זוג כלשהו שמתנגש, ולא התאמה ליעד קבוע, מספיק לבדוק בערך שורש של מספר התוצאות האפשריות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 5, 8–9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ההגדרה הפורמלית</h2>
+    <p>
+      תהי <span dir="ltr">H: M → T</span> פונקציית גיבוב, כשמרחב ההודעות גדול בהרבה ממרחב התגים: <span dir="ltr">|M| &gt;&gt; |T|</span>.
+    </p>
+    <ul>
+      <li><strong>התנגשות</strong> של <span dir="ltr">H</span> היא זוג <span dir="ltr">m<sub>0</sub>, m<sub>1</sub> ∈ M</span> כך ש-<span dir="ltr">H(m<sub>0</sub>) = H(m<sub>1</sub>)</span> וגם <span dir="ltr">m<sub>0</sub> ≠ m<sub>1</sub></span>.</li>
+      <li><span dir="ltr">H</span> <span class="term" data-term="collision-resistance">עמידה להתנגשויות</span> (<span dir="ltr">collision resistant</span>) אם לכל אלגוריתם "יעיל" ומפורש <span dir="ltr">A</span>, היתרון שלו
+        <span dir="ltr">Adv<sub>CR</sub>[A,H] = Pr[A outputs collision for H]</span>
+        הוא "זניח".</li>
+    </ul>
+    <p>
+      במילים: אין אלגוריתם מעשי שמוציא התנגשות בהסתברות שאינה זניחה. המילים "<span dir="ltr">eff</span>" (יעיל) ו-"<span dir="ltr">neg</span>" (זניח) מופיעות בשקף במירכאות, כמו בפרקי ההצפנה.
+      הדוגמה בשקף: <span dir="ltr">SHA-256</span>, שהפלט שלה 256 ביט.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        שימו לב: מכיוון ש-<span dir="ltr">|M| &gt;&gt; |T|</span>, יש הרבה יותר הודעות מתגים, ולכן התנגשויות בהכרח <strong>קיימות</strong>.
+        ההגדרה לא דורשת שאין התנגשויות, אלא שאי אפשר <strong>למצוא</strong> אחת ביעילות.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ההתקפה הגנרית</h2>
+    <p>
+      <span class="term" data-term="generic-attack">התקפה גנרית</span> (<span dir="ltr">Generic attack</span>) היא התקפה שעובדת על <strong>כל</strong> פונקציית גיבוב, בלי לדעת שום דבר על המבנה הפנימי שלה.
+      תהי <span dir="ltr">H: M → {0,1}<sup>n</sup></span>, עם <span dir="ltr">|M| &gt;&gt; 2<sup>n</sup></span>. האלגוריתם בשקף:
+    </p>
+<pre><code>1. Choose 2^(n/2) random messages in M:  m_1, ..., m_(2^(n/2))   (distinct w.h.p.)
+2. For i = 1, ..., 2^(n/2) compute  t_i = H(m_i)  in {0,1}^n
+3. Look for a collision (t_i = t_j).  If not found, go back to step 1.</code></pre>
+    <p>
+      במילים: מגרילים <span dir="ltr">2<sup>n/2</sup></span> הודעות (בהסתברות גבוהה הן שונות זו מזו), מחשבים את הגיבוב של כולן, ומחפשים שני גיבובים שווים.
+      אם אין, מתחילים מחדש עם הודעות חדשות.
+    </p>
+    <p>מה המחיר, לפי השקף:</p>
+    <ul>
+      <li>מספר הסבבים הצפוי: בערך 2.</li>
+      <li>זמן ריצה: <span dir="ltr">O(2<sup>n/2</sup>)</span> חישובי גיבוב.</li>
+      <li>זיכרון: גם <span dir="ltr">O(2<sup>n/2</sup>)</span>, כי צריך לשמור את כל הגיבובים כדי לחפש ביניהם זוג.</li>
+    </ul>
+    <p>
+      השקף שואל "כמה טוב זה יעבוד?", והתשובה היא פרדוקס יום ההולדת בבלוק הבא. בקצרה: עם קצת יותר מ-<span dir="ltr">2<sup>n/2</sup></span> הודעות, הסיכוי להתנגשות כבר בערך חצי,
+      ולכן בממוצע מספיקים כשני סבבים.
+    </p>
+    <aside class="callout callout-note">
+      <p>בשקפים כתוב "<span dir="ltr">got back to step 1</span>"; הכוונה "<span dir="ltr">go back</span>", לחזור לשלב 1.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ההתקפה הגנרית מוצאת התנגשות בכל גיבוב של <span dir="ltr">n</span> ביט בזמן <span dir="ltr">O(2<sup>n/2</sup>)</span> ובזיכרון <span dir="ltr">O(2<sup>n/2</sup>)</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 9, 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. פרדוקס יום ההולדת</h2>
+    <p>
+      יהיו <span dir="ltr">r<sub>1</sub>, …, r<sub>n</sub> ∈ {1,…,B}</span> מספרים שלמים בלתי תלויים עם אותה התפלגות. המשפט בשקף:
+    </p>
+    <aside class="callout callout-key">
+      <p>כאשר <span dir="ltr">n = 1.2 × B<sup>1/2</sup></span>, ההסתברות שיש שניים שווים היא לפחות חצי: <span dir="ltr">Pr[∃i≠j: r<sub>i</sub> = r<sub>j</sub>] ≥ ½</span>.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        שימו לב לאות <span dir="ltr">n</span>. בעמ׳ 9 ו-12 היא <strong>אורך הגיבוב בביטים</strong>, וכאן ובגרף שבעמ׳ 11 היא <strong>מספר הדגימות</strong>.
+        הקשר ביניהם: לגיבוב של <span dir="ltr">n</span> ביט יש <span dir="ltr">B = 2<sup>n</sup></span> ערכים אפשריים, ולכן <span dir="ltr">B<sup>1/2</sup> = 2<sup>n/2</sup></span>. מכאן בדיוק המחיר של ההתקפה הגנרית.
+      </p>
+    </aside>
+    <p>ההוכחה בשקף, למקרה שהמספרים אחידים ובלתי תלויים. נסו לעקוב לבד, ואז פתחו:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1: עוברים למשלים.</strong> ההסתברות שיש זוג שווה היא 1 פחות ההסתברות שכולם שונים:
+          <span dir="ltr">Pr[∃i≠j: r<sub>i</sub> = r<sub>j</sub>] = 1 − Pr[∀i≠j: r<sub>i</sub> ≠ r<sub>j</sub>]</span>.</div>
+        <div class="reveal-step"><strong>שלב 2: מחשבים "כולם שונים".</strong> הראשון חופשי; השני צריך לפספס ערך אחד, השלישי שניים, וכן הלאה:
+          <span dir="ltr">1 − ((B−1)/B)·((B−2)/B)···((B−n+1)/B) = 1 − ∏<sub>i=1</sub><sup>n−1</sup>(1 − i/B)</span>.</div>
+        <div class="reveal-step"><strong>שלב 3: אי השוויון <span dir="ltr">1 − x ≤ e<sup>−x</sup></span>.</strong> מחליפים כל גורם בחסם עליון שלו, ולכן
+          <span dir="ltr">≥ 1 − ∏<sub>i=1</sub><sup>n−1</sup> e<sup>−i/B</sup> = 1 − e<sup>−(1/B)·Σ<sub>i=1</sub><sup>n−1</sup> i</sup></span>.</div>
+        <div class="reveal-step"><strong>שלב 4: הסכום.</strong> בשקף ממשיכים ל-<span dir="ltr">≥ 1 − e<sup>−n²/2B</sup></span>.</div>
+        <div class="reveal-step"><strong>שלב 5: מציבים.</strong> כש-<span dir="ltr">n = 1.2·B<sup>1/2</sup></span> מקבלים <span dir="ltr">n²/2B = 1.44/2 = 0.72</span>, ולכן ההסתברות לפחות <span dir="ltr">1 − e<sup>−0.72</sup></span>, שבשקף רשום כ-0.53, וזה יותר מחצי.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/23-collision-resistance-birthday/birthday-proof.png" alt="המשפט: כאשר n = 1.2 כפול שורש B ההסתברות לזוג שווה לפחות חצי, והוכחה בכתב יד: 1 פחות מכפלת (1 − i/B), חסם בעזרת 1 − x ≤ e בחזקת −x, n בריבוע חלקי 2B שווה 0.72, ו-1 − e בחזקת −0.72 = 0.53 > 1/2" loading="lazy">
+      <figcaption>פרדוקס יום ההולדת וההוכחה בכתב יד · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        שני דברים קטנים בהוכחה שבשקף. ראשית, נראה שאי השוויון בשלב 4 הפוך: <span dir="ltr">Σ<sub>i=1</sub><sup>n−1</sup> i = n(n−1)/2</span>, שזה קצת <strong>פחות</strong> מ-<span dir="ltr">n²/2</span>,
+        ולכן <span dir="ltr">1 − e<sup>−n(n−1)/2B</sup></span> קטן מעט מ-<span dir="ltr">1 − e<sup>−n²/2B</sup></span> ולא גדול ממנו. כש-<span dir="ltr">n</span> גדול ההבדל זניח, והמסקנה נשארת נכונה בקירוב.
+        שנית, נראה ש-<span dir="ltr">1 − e<sup>−0.72</sup></span> יוצא בערך 0.51 ולא 0.53; גם זה עדיין יותר מחצי.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הגרף: מתי ההתנגשות מגיעה</h2>
+    <p>
+      השקף מציג את הסתברות ההתנגשות כפונקציה של מספר הדגימות <span dir="ltr">n</span>, עבור <span dir="ltr">B = 10<sup>6</sup></span>.
+      כאן <span dir="ltr">B<sup>1/2</sup> = 1000</span>, ולפי המשפט, ב-<span dir="ltr">n = 1.2 × 1000 = 1200</span> דגימות ההסתברות כבר בערך חצי.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/23-collision-resistance-birthday/birthday-graph.png" alt="עקומת הסתברות ההתנגשות כפונקציה של מספר הדגימות n מ-0 עד 5000, עבור B = 10 בחזקת 6. קווי עזר מסומנים ב-1000 דגימות, ב-1200 דגימות (הסתברות 0.5) ובקצת יותר מ-2000 דגימות (הסתברות 0.9). מעל 3000 העקומה כמעט 1" loading="lazy">
+      <figcaption>הסתברות התנגשות מול מספר הדגימות, <span dir="ltr">B = 10<sup>6</sup></span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <p>
+      מה רואים: מתוך מיליון ערכים אפשריים, אחרי 1200 דגימות בלבד יש כבר סיכוי של חצי לשתיים שוות.
+      קו עזר נוסף מראה הסתברות 0.9 בקצת יותר מ-2000 דגימות, ומעבר ל-3000 בערך העקומה כמעט מגיעה ל-1.
+      כלומר, מספר הדגימות שצריך הוא בסדר גודל של שורש <span dir="ltr">B</span>, ולא של <span dir="ltr">B</span>.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="23-birthday"></div>
+      <figcaption>הזיזו את <span dir="ltr">n</span> ושימו לב כמה מוקדם העקומה עוברת את החצי, ואז הגרילו כמה פעמים וראו איפה נופלת ההתנגשות הראשונה · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 10–11</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מה זה אומר על פונקציות אמיתיות</h2>
+    <p>
+      השקף משווה כמה פונקציות גיבוב עמידות להתנגשויות, לפי מדידה בספרייה <span dir="ltr">Crypto++ 5.6.0</span> (<span dir="ltr">Wei Dai</span>) על מעבד <span dir="ltr">AMD Opteron</span> של <span dir="ltr">2.2 GHz</span> (<span dir="ltr">Linux</span>):
+    </p>
+    <table>
+      <thead><tr><th>פונקציה</th><th>אורך פלט (ביט)</th><th>מהירות (<span dir="ltr">MB/sec</span>)</th><th>זמן ההתקפה הגנרית</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">SHA-1</span></td><td>160</td><td>153</td><td><span dir="ltr">2<sup>80</sup></span></td></tr>
+        <tr><td><span dir="ltr">SHA-256</span></td><td>256</td><td>111</td><td><span dir="ltr">2<sup>128</sup></span></td></tr>
+        <tr><td><span dir="ltr">SHA-512</span></td><td>512</td><td>99</td><td><span dir="ltr">2<sup>256</sup></span></td></tr>
+        <tr><td><span dir="ltr">Whirlpool</span></td><td>512</td><td>57</td><td><span dir="ltr">2<sup>256</sup></span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      שלוש הראשונות מסומנות בשקף כתקני <span dir="ltr">NIST</span>, והשורה של <span dir="ltr">SHA-1</span> מופיעה באפור.
+      בכל שורה זמן ההתקפה הגנרית הוא <span dir="ltr">2</span> בחזקת חצי מאורך הפלט, בדיוק כמו בבלוק 3.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/23-collision-resistance-birthday/hash-speeds.png" alt="טבלה: SHA-1 עם 160 ביט, 153 MB/sec, 2 בחזקת 80 (באפור); SHA-256 עם 256 ביט, 111 MB/sec, 2 בחזקת 128; SHA-512 עם 512 ביט, 99 MB/sec, 2 בחזקת 256; Whirlpool עם 512 ביט, 57 MB/sec, 2 בחזקת 256; והערה שמוצא ההתנגשויות הטוב ביותר ל-SHA-1 צריך 2 בחזקת 51 חישובי גיבוב" loading="lazy">
+      <figcaption>מהירות וזמן ההתקפה הגנרית של כמה פונקציות גיבוב · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p>
+      ההערה בתחתית השקף חשובה: מוצא ההתנגשויות הטוב ביותר הידוע ל-<span dir="ltr">SHA-1</span> צריך רק <span dir="ltr">2<sup>51</sup></span> חישובי גיבוב,
+      הרבה פחות מ-<span dir="ltr">2<sup>80</sup></span> של ההתקפה הגנרית. ההתקפה הגנרית היא רק חסם עליון למחיר: התקפה שמנצלת את המבנה של פונקציה מסוימת יכולה להיות זולה בהרבה. זו הסיבה ש-<span dir="ltr">SHA-1</span> נחשבת שבורה.
+    </p>
+    <aside class="callout callout-key">
+      <p>גיבוב של <span dir="ltr">n</span> ביט נותן לכל היותר <span dir="ltr">n/2</span> ביט ביטחון מול התנגשויות. לכן <span dir="ltr">SHA-256</span> נותנת <span dir="ltr">2<sup>128</sup></span>, ולכן אורך הגיבוב צריך להיות כפול מרמת הביטחון הרצויה.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        המושג "<span dir="ltr">Birthday/generic attack</span>" נשאל בחלק המושגים של מבחן התרגול לדוגמה, ומופיע גם ברשימת שאלות התרגול ("<span dir="ltr">Generic attack</span>", ו-"<span dir="ltr">Birthday attack or generic attack root(B)</span>").
+        בתשובה כדאי לכתוב את האלגוריתם, את המחיר <span dir="ltr">O(2<sup>n/2</sup>)</span> ואת הקשר לשורש של <span dir="ltr">B</span>.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        בפתרון הקצר שבקובץ מבחן התרגול לדוגמה כתוב שאת ההתקפה "אפשר לעשות במחצית מכמות הביטים של אורך ה-<span dir="ltr">hash</span>".
+        הכוונה היא שהעבודה היא בערך <span dir="ltr">2<sup>n/2</sup></span> חישובי גיבוב, כלומר חצי מה<strong>חזקה</strong>, ולא <span dir="ltr">n/2</span> ניסיונות.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 13; <span dir="ltr">sample-exam.docx</span>; <span dir="ltr">question-list.docx</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מערכת נותנת לכל כרטיס מספר אקראי אחיד מתוך <span dir="ltr">B = 10<sup>8</sup></span> ערכים אפשריים. לפי המשפט בשקף, בערך כמה כרטיסים צריך להנפיק עד שהסיכוי ששני כרטיסים יקבלו אותו מספר יגיע לחצי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה B/2. &quot;חצי מהערכים&quot; מתאים לפגיעה בערך מסוים, אבל כאן מספיק שזוג כלשהו יתנגש, ולכן סדר הגודל הוא שורש של B.">בערך 50,000,000</button></li>
+        <li><button data-feedback="זה השורש של B עצמו. לפי המשפט, כדי שההסתברות תהיה לפחות חצי צריך 1.2 כפול השורש.">בערך 10,000</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השורש של 10^8 הוא 10^4 = 10,000, ו-1.2 × 10,000 = 12,000. מתוך מאה מיליון ערכים, כמה אלפי כרטיסים בלבד כבר מספיקים.">בערך 12,000</button></li>
+        <li><button data-feedback="זה מספר הערכים כולו. התנגשות מופיעה הרבה קודם, כי מספר הזוגות גדל מהר בהרבה ממספר הכרטיסים.">בערך 100,000,000</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מסוגל לבצע עד <span dir="ltr">2<sup>70</sup></span> חישובי גיבוב, ולפונקציה אין חולשה מבנית, כך שהדרך היחידה שלו היא ההתקפה הגנרית. מהו אורך הפלט הקצר ביותר מבין אלה שעוד עומד מול התנגשויות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="עם 96 ביט ההתקפה הגנרית עולה 2^48, הרבה פחות מ-2^70.">96 ביט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צריך ש-n/2 יהיה גדול מ-70, כלומר פלט של יותר מ-140 ביט. מבין האפשרויות, 160 ביט נותן 2^80, מעל יכולת התוקף.">160 ביט</button></li>
+        <li><button data-feedback="2^(128/2) = 2^64, ועדיין פחות מ-2^70. התוקף יספיק.">128 ביט</button></li>
+        <li><button data-feedback="256 ביט עומד, אבל השאלה מבקשת את הקצר ביותר. גם 160 ביט נותן 2^80, שזה מעל 2^70.">256 ביט</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לתוקף יש מעט זיכרון, והוא משנה את ההתקפה הגנרית: מגבב הודעות אקראיות בזו אחר זו, שומר רק את הגיבוב האחרון, ובודק אם הגיבוב החדש שווה לו. האם הוא עדיין ימצא התנגשות אחרי בערך <span dir="ltr">2<sup>n/2</sup></span> חישובים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מספר ההודעות זהה, אבל מספר הזוגות שנבדקו קטן מאוד. ההתנגשות מגיעה מוקדם בגלל כמות הזוגות, לא בגלל כמות ההודעות.">כן, כי מספר ההודעות שגובבו זהה</button></li>
+        <li><button data-feedback="השוואה זולה לא מפצה על כך שרוב הזוגות לא נבדקים בכלל. הזיכרון של O(2^(n/2)) בשקף הוא בדיוק מה שמאפשר לבדוק את כולם.">כן, ואפילו מהר יותר, כי כל השוואה זולה יותר</button></li>
+        <li><button data-feedback="חישוב גיבוב לא דורש זיכרון גדול. הבעיה היא שהוא לא שומר את הגיבובים הקודמים, ולכן לא משווה מולם.">לא, כי בלי זיכרון גדול אי אפשר לחשב גיבוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הכוח של פרדוקס יום ההולדת בא מכך שכל גיבוב חדש מושווה לכל הגיבובים הקודמים, ומספר הזוגות גדל כמו ריבוע מספר ההודעות. בלי לשמור את כולם, הכוח הזה נעלם.">לא: הוא בודק רק זוג אחד לכל הודעה, לא את כל הזוגות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סטודנט טוען: "מרחב ההודעות גדול בהרבה ממרחב התגים, ולכן יש בהכרח התנגשויות, ולכן שום פונקציית גיבוב לא יכולה להיות עמידה להתנגשויות". מה התשובה הנכונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. התנגשויות קיימות תמיד כש-|M| גדול בהרבה מ-|T|. עמידות פירושה שאי אפשר למצוא אותן ביעילות: היתרון Adv_CR של כל אלגוריתם יעיל זניח.">ההגדרה לא דורשת שאין התנגשויות, אלא שאלגוריתם יעיל ימצא אחת רק בהסתברות זניחה</button></li>
+        <li><button data-feedback="ההגדרה לא מתחלקת לפי אורך הודעה. היא מתייחסת לסיכוי למצוא התנגשות, לא לקיום שלה.">הוא צודק, ולכן מסתפקים בפונקציות שאין בהן התנגשויות בהודעות קצרות</button></li>
+        <li><button data-feedback="גם ל-SHA-256 יש התנגשויות, כי יש הרבה יותר הודעות מתגים של 256 ביט. פשוט לא יודעים למצוא אותן.">הוא טועה, כי בפונקציה טובה כמו <span dir="ltr">SHA-256</span> אין התנגשויות בכלל</button></li>
+        <li><button data-feedback="ההתקפה הגנרית חוזרת על סבבים עד שהיא מצליחה. הטעות של הסטודנט אחרת: הוא מבלבל בין קיום התנגשות לבין היכולת למצוא אותה.">הוא טועה, כי ההתקפה הגנרית מצליחה רק בהסתברות חצי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפונקציית גיבוב חדשה יש פלט של 256 ביט. חוקרים מפרסמים דרך למצוא בה התנגשות בערך ב-<span dir="ltr">2<sup>100</sup></span> חישובים, בעזרת המבנה הפנימי שלה. מה רמת הביטחון שלה מול התנגשויות עכשיו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אורך הפלט נותן רק את המחיר של ההתקפה הגנרית. אם יש דרך זולה יותר, התוקף ישתמש בה.">עדיין 128 ביט, כי זה מה שנובע מאורך הפלט</button></li>
+        <li><button data-feedback="הזיכרון לא משנה את התמונה. ההתקפה הזולה ביותר קובעת את רמת הביטחון, ו-2^100 זול מ-2^128.">100 ביט, אבל אם מוסיפים לתוקף זיכרון היא חוזרת ל-128 ביט</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 2^128 הוא מה שהתקפה כללית משיגה על כל פונקציה. התקפה שמנצלת את המבנה יכולה להיות זולה יותר, כמו ב-SHA-1, והביטחון הוא המחיר של ההתקפה הזולה ביותר הידועה.">לכל היותר כ-100 ביט: ההתקפה הזולה ביותר קובעת</button></li>
+        <li><button data-feedback="החלוקה ב-2 היא חלק מהניתוח של ההתקפה הגנרית. כאן המחיר כבר נמדד ישירות: 2^100 חישובים, כלומר בערך 100 ביט.">50 ביט, כי צריך לחלק ב-2 גם את מחיר ההתקפה החדשה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מחזיק תג מסוים <span dir="ltr">T</span> של גיבוב באורך 64 ביט, ורוצה הודעה כלשהי שהגיבוב שלה הוא בדיוק <span dir="ltr">T</span>. הוא מתכנן להשתמש בפרדוקס יום ההולדת ולגבב רק כ-<span dir="ltr">2<sup>32</sup></span> הודעות. האם התוכנית טובה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שורש מספר התגים מספיק כדי ששניים מהגיבובים שחישב יתנגשו זה בזה, לא כדי שאחד מהם יפגע ב-T.">כן, כי 2<sup>32</sup> הוא השורש של מספר התגים האפשריים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו משימה של מקור, לא התנגשות. שני גיבובים ששווים זה לזה לא עוזרים לו; הוא צריך גיבוב ששווה ל-T. לכן המחיר נשאר בערך 2^64.">לא: היעד קבוע, ולכן פרדוקס יום ההולדת לא עוזר כאן</button></li>
+        <li><button data-feedback="גם שני סבבים של 2^32 נותנים סיכוי זעום לפגוע ביעד קבוע. מספר הסבבים הקטן שייך להתקפה שמחפשת זוג כלשהו.">כן, אם יחזור על זה כשני סבבים</button></li>
+        <li><button data-feedback="נכון שהתוכנית לא טובה, אבל המחיר של פגיעה ביעד קבוע בגיבוב של 64 ביט הוא בערך 2^64, לא 2^128.">לא, כי צריך בערך 2<sup>128</sup> הודעות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף חישב 1000 גיבובים, עוד לא מצא התנגשות, ומחשב עוד 1000. פי כמה בערך גדל מספר הזוגות שעשויים להתנגש?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מספר הזוגות הוא בערך חצי מריבוע מספר הגיבובים: 1000 גיבובים נותנים כ-500,000 זוגות, ו-2000 נותנים כ-2,000,000. זה הלב של פרדוקס יום ההולדת: הזוגות גדלים כמו ריבוע, ולכן ההתנגשות מגיעה אחרי בערך שורש מספר התגים.">פי 4 בערך</button></li>
+        <li><button data-feedback="מספר הגיבובים גדל פי 2, אבל כל גיבוב חדש יוצר זוג עם כל אחד מהקודמים. מספר הזוגות גדל כמו הריבוע.">פי 2, כמו מספר הגיבובים</button></li>
+        <li><button data-feedback="הגידול לא תלוי במספר 1000 עצמו. כשמכפילים את מספר הגיבובים, מספר הזוגות, שהוא בערך חצי מהריבוע, גדל פי 4.">פי 1000</button></li>
+        <li><button data-feedback="הגיבובים הישנים עדיין משתתפים: כל גיבוב חדש מושווה גם אליהם. בגלל זה שומרים את כולם בזיכרון.">בכלל לא: 1000 הגיבובים הראשונים כבר לא עוזרים, כי לא נמצאה בהם התנגשות</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/23-birthday.js" defer></script>
+</body>
+</html>

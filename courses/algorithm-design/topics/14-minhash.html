@@ -235,75 +235,77 @@
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">במטריצה של <span dir="ltr">S<sub>1</sub>…S<sub>4</sub></span> (בלוק 2) בוחרים את סדר השורות <span dir="ltr">edcba</span>. לאילו שתי קבוצות יהיה אותו ערך <span dir="ltr">minhash</span>?</p>
+      <p class="quiz-q">השורות הן <span dir="ltr">a, b, c, d, e</span>, ו-<span dir="ltr">A = {a, c}</span>, <span dir="ltr">B = {b, c, e}</span>. בונים חתימה משתי תמורות: הסדר <span dir="ltr">dcbae</span> והסדר <span dir="ltr">ebcad</span>. מה ההערכה של הדמיון מהחתימות, ומה הדמיון האמיתי?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. שורה e: רק ל-S3 יש 1, ולכן h(S3) = e. שורה d: ל-S1 ול-S4 יש 1, ולכן שתיהן מקבלות d. S2 מגיעה ל-1 רק בשורה c."><span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>4</sub></span></button></li>
-        <li><button data-feedback="לא. S3 עוצרת כבר בשורה e, ו-S4 עוצרת בשורה d."><span dir="ltr">S<sub>3</sub></span> ו-<span dir="ltr">S<sub>4</sub></span></button></li>
-        <li><button data-feedback="לא. S2 = {c} מקבלת c, ו-S4 עוצרת קודם, בשורה d."><span dir="ltr">S<sub>2</sub></span> ו-<span dir="ltr">S<sub>4</sub></span></button></li>
-        <li><button data-feedback="לא. S1 ו-S4 מקבלות שתיהן d, בשורה השנייה בסדר.">אין שתי קבוצות עם אותו ערך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בסדר dcbae שתיהן נעצרות ב-c. בסדר ebcad A נעצרת ב-c ו-B כבר ב-e. החתימות (c, c) ו-(c, e) שוות בשורה אחת מתוך 2: הערכה 1/2. האמיתי: חיתוך {c}, איחוד {a, b, c, e}, כלומר 1/4. עם 2 תמורות ההערכה גסה.">הערכה <span dir="ltr">1/2</span>, דמיון אמיתי <span dir="ltr">1/4</span></button></li>
+        <li><button data-feedback="ההערכה מהחתימות היא שבר השורות השוות בחתימה, כאן 1 מתוך 2. היא לא חייבת לצאת שווה לדמיון האמיתי; רק בתוחלת היא שווה לו.">הערכה <span dir="ltr">1/4</span>, דמיון אמיתי <span dir="ltr">1/4</span></button></li>
+        <li><button data-feedback="ההערכה נכונה (1/2), אבל בדמיון האמיתי מחלקים בגודל האיחוד {a, b, c, e}, כלומר 4, ולא בגודל B.">הערכה <span dir="ltr">1/2</span>, דמיון אמיתי <span dir="ltr">1/3</span></button></li>
+        <li><button data-feedback="לא. בסדר ebcad השורה e מגיעה ראשונה, ול-B יש בה 1 ול-A אין. לכן בתמורה השנייה הערכים שונים.">הערכה 1, כי בשתי התמורות שתיהן נעצרות ב-<span dir="ltr">c</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה אומר המשפט על <span dir="ltr">Pr[h(S<sub>1</sub>) = h(S<sub>2</sub>)]</span> כשהתמורה אקראית?</p>
+      <p class="quiz-q">קבוצה <span dir="ltr">A</span> עם 2 איברים מוכלת כולה בקבוצה <span dir="ltr">B</span> עם 8 איברים. בתמורה אקראית, מה ההסתברות ש-<span dir="ltr">h(A) = h(B)</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. ההסתברות תלויה בקבוצות עצמן: היא גבוהה יותר כשהן דומות יותר.">היא תמיד 1/2</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, ההסתברות שווה לדמיון ז׳קאר של שתי הקבוצות.">היא שווה ל-<span dir="ltr">SIM(S<sub>1</sub>, S<sub>2</sub>)</span></button></li>
-        <li><button data-feedback="לא. ההסתברות היא x/(x+y): שורות מסוג Z לא נכנסות לחשבון בכלל.">היא שווה לשבר השורות מסוג Z</button></li>
+        <li><button data-feedback="לא. אם השורה הראשונה (מבין שורות B) היא אחת מ-6 השורות של B שאינן ב-A, אז B נעצרת שם ו-A ממשיכה. הכלה לא מבטיחה ערך שווה.">1, כי <span dir="ltr">A</span> בתוך <span dir="ltr">B</span></button></li>
+        <li><button data-feedback="1/3 הוא x/y. אבל ההסתברות היא x/(x+y): השורה הראשונה שאינה מסוג Z נבחרת מבין כל x + y = 8 השורות.">
+          <span dir="ltr">1/3</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. שורות סוג X הן 2 האיברים של A, ושורות סוג Y הן 6 האיברים של B שאינם ב-A. ההסתברות x/(x+y) = 2/8 = 1/4, בדיוק דמיון ז׳קאר.">
+          <span dir="ltr">1/4</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בהוכחה, איזה סוג שורות לא משפיע על השאלה אם <span dir="ltr">h(S<sub>1</sub>) = h(S<sub>2</sub>)</span>?</p>
+      <p class="quiz-q">לאוסף נוספים 1,000 שינגלים חדשים, ואף אחד מהם לא מופיע בשני מסמכים מסוימים. מה קורה להסתברות שערכי ה-<span dir="ltr">minhash</span> של שני המסמכים שווים?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. אם שורה מסוג X מגיעה ראשונה, הערכים בוודאות שווים.">סוג <span dir="ltr">X</span> (1 בשתי העמודות)</button></li>
-        <li><button data-feedback="לא. אם שורה מסוג Y מגיעה ראשונה, הערכים בוודאות שונים.">סוג <span dir="ltr">Y</span> (1 רק באחת)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בשורה מסוג Z אין 1 לאף עמודה, ולכן היא לא עוצרת אף אחת מהן. מה שקובע הוא איזו שורה שאינה מסוג Z מגיעה ראשונה.">סוג <span dir="ltr">Z</span> (0 בשתי העמודות)</button></li>
+        <li><button data-feedback="לא. השורות החדשות הן מסוג Z (0 בשתי העמודות), והן לא עוצרות אף אחת מהעמודות. הן רק מוסיפות זמן ירידה, לא משנות את התוצאה.">יורדת, כי יש יותר שורות שהערכים יכולים להיפרד בהן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל השורות החדשות הן מסוג Z. מה שקובע הוא איזו שורה שאינה מסוג Z מגיעה ראשונה, וההסתברות נשארת x/(x+y), כמו דמיון ז׳קאר, שגם הוא לא השתנה.">לא משתנה, כי השורות החדשות הן מסוג <span dir="ltr">Z</span></button></li>
+        <li><button data-feedback="לא. שורות שבהן לשני המסמכים 0 לא תורמות לחיתוך ולא לאיחוד, ולכן לא לדמיון ולא להסתברות.">עולה, כי עכשיו יש יותר שורות שבהן שני המסמכים מסכימים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לשתי קבוצות יש 3 שורות מסוג <span dir="ltr">X</span>, שורה אחת מסוג <span dir="ltr">Y</span> ו-500 שורות מסוג <span dir="ltr">Z</span>. מה ההסתברות שערכי ה-<span dir="ltr">minhash</span> שלהן שווים?</p>
+      <p class="quiz-q">לשתי קבוצות אין אף איבר משותף. האם תמורה כלשהי יכולה לתת להן אותו ערך <span dir="ltr">minhash</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. x/(x+y) = 3/(3+1) = 3/4. שורות Z לא משנות.">3/4</button></li>
-        <li><button data-feedback="לא. שורות מסוג Z לא נכנסות לחשבון; ההסתברות היא x/(x+y).">3/504</button></li>
-        <li><button data-feedback="1/4 היא ההסתברות שהשורה הראשונה שאינה מסוג Z היא מסוג Y, כלומר שהערכים שונים.">1/4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אין שורות מסוג X, אז השורה הראשונה שאינה מסוג Z היא תמיד מסוג Y: אחת הקבוצות נעצרת בה והשנייה ממשיכה. ההסתברות 0 = דמיון ז׳קאר שלהן.">לא, באף תמורה: השורה הראשונה שאינה מסוג <span dir="ltr">Z</span> היא תמיד מסוג <span dir="ltr">Y</span></button></li>
+        <li><button data-feedback="לא. ערך minhash הוא השורה שבה הקבוצה נעצרת, ושתי קבוצות זרות לא נעצרות באותה שורה, כי אין שורה שבה לשתיהן 1.">כן, אם התמורה מתחילה בשורות שאין בהן אף אחת מהקבוצות</button></li>
+        <li><button data-feedback="לא. ההסתברות היא x/(x+y), וכאן x = 0, אז היא 0 בדיוק, לא קטנה-אבל-חיובית.">כן, בהסתברות קטנה שתלויה במספר השורות</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בחתימה של <span dir="ltr">k = 100</span> שורות, ודמיון ז׳קאר של שתי קבוצות הוא 0.6. בכמה שורות מצפים שהערכים שלהן יהיו שווים?</p>
+      <p class="quiz-q">מישהו מעריך דמיון בעזרת חתימה של תמורה <strong>אחת</strong> בלבד (<span dir="ltr">k = 1</span>). אילו הערכות הוא יכול לקבל?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה מה שהניסוח בשקף נשמע כאילו אומר, אבל 0.6 הוא השבר הצפוי, לא המספר.">0.6</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כל שורה היא ניסוי בלתי תלוי עם הסתברות 0.6, ולכן המספר הצפוי הוא k · SIM = 100 · 0.6 = 60.">60</button></li>
-        <li><button data-feedback="לא. 100 שורות שוות היו מתאימות לדמיון 1.">100</button></li>
+        <li><button data-feedback="לא. עם שורה אחת בחתימה, שבר השורות השוות הוא 0 או 1. התוחלת שווה לדמיון, אבל כל הערכה בודדת היא רק אחד משני הערכים.">את הדמיון המדויק, כי ההסתברות שווה לדמיון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תמורה אחת היא ניסוי אחד: הערכים שווים או לא. ההערכה היא 0 או 1 בלבד. רק עם הרבה ניסויים בלתי תלויים (k גדול) השבר מתקרב לדמיון.">רק 0 או 1</button></li>
+        <li><button data-feedback="לא. ההערכה היא שבר השורות השוות בחתימה. עם שורה אחת השבר הוא 0/1 או 1/1, לא ערך ביניים.">כל ערך בין 0 ל-1, לפי השורה שבה הקבוצות נעצרו</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בדוגמה עם שלוש התמורות (עמ׳ 20), מה הדמיון שמעריכים מהחתימות לעמודות 1 ו-3?</p>
+      <p class="quiz-q">כדי לחסוך, סטודנט מגריל תמורה אחת ומשתמש בה בכל 100 השורות של החתימה. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.75 הוא הדמיון האמיתי בין העמודות, לא ההערכה מהחתימות.">0.75</button></li>
-        <li><button data-correct="true" data-feedback="נכון. החתימות (2, 2, 1) ו-(2, 4, 1) שוות ב-2 מתוך 3 שורות: 0.67.">0.67</button></li>
-        <li><button data-feedback="1.00 הוא ההערכה לזוג 2-4, שהחתימות שלו שוות בכל השורות.">1.00</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההערכה עובדת כי כל שורה היא ניסוי בלתי תלוי. עם אותה תמורה כל 100 השורות זהות, וזה ניסוי אחד שחוזר על עצמו: ההערכה היא שוב 0 או 1 בלבד.">כל השורות יוצאות זהות, אז ההערכה היא 0 או 1, כמו עם תמורה אחת</button></li>
+        <li><button data-feedback="לא. המשפט חל על כל תמורה אקראית, ולכן כל שורה בנפרד עדיין שווה לדמיון בהסתברות SIM. הבעיה היא שהשורות לא בלתי תלויות, כך שאין 100 ניסויים אלא אחד.">ההסתברות לערך שווה בכל שורה כבר לא שווה לדמיון</button></li>
+        <li><button data-feedback="לא. גודל החתימה תלוי רק במספר השורות בה, 100, ולא באיך נבחרו התמורות. הבעיה היא באיכות ההערכה.">החתימה תתפוס יותר מקום</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה קורה לשגיאה הצפויה בהערכת הדמיון כשמגדילים את <span dir="ltr">k</span>, מספר התמורות?</p>
+      <p class="quiz-q">מספר השינגלים השונים באוסף (מספר השורות במטריצה המאפיינת) גדל פי 10, ו-<span dir="ltr">k = 100</span> נשאר. מה קורה לגודל החתימה של כל מסמך?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. לפי השקף השגיאה הצפויה יורדת כש-k גדל.">עולה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי השקף, השגיאה הצפויה בהערכת דמיון ז׳קאר יורדת כש-k גדל, ו-k = 100 יספיק.">יורדת</button></li>
-        <li><button data-feedback="לא. יותר ניסויים בלתי תלויים נותנים הערכה מדויקת יותר.">לא משתנה</button></li>
+        <li><button data-feedback="לא. החתימה היא ערך אחד לכל תמורה, כלומר k ערכים. מספר השורות במטריצה משפיע על הטווח של הערכים, לא על מספרם.">גדל פי 10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בחתימה יש ערך אחד לכל אחת מ-k התמורות, כ-4 בתים לערך. היא לא תלויה במספר השינגלים, וזו כל הנקודה: סיכום קטן במקום קבוצה גדולה.">נשאר כ-<span dir="ltr">k</span> ערכים, בלי קשר למספר השינגלים</button></li>
+        <li><button data-feedback="לא. החתימה לא תלויה בכמה שינגלים יש במסמך או באוסף; יש בה תמיד k ערכים.">קטן, כי המטריצה דלילה יותר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">לפי השקף, כמה מקום תופסת חתימה של מסמך עם 100 תמורות?</p>
+      <p class="quiz-q">שתי חתימות של <span dir="ltr">k = 3</span> שורות שוות בכל השורות. סטודנט מסיק שהקבוצות זהות. מה הבעיה במסקנה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="200,000 בתים הוא גודל קבוצת השינגלים המגובבים בדוגמה של עמ׳ 10, לפני הכיווץ.">200,000 בתים</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בערך 100 × 4 = 400 בתים: 100 ערכים, 4 בתים לכל ערך.">בערך 400 בתים</button></li>
-        <li><button data-feedback="100 הוא מספר הערכים בחתימה; כל ערך תופס 4 בתים.">100 בתים</button></li>
+        <li><button data-feedback="לא. חתימות שוות לא מוכיחות זהות: גם קבוצות שונות יכולות להסכים בכל שורה במקרה. ההערכה רק מתקרבת לדמיון כש-k גדל.">אין בעיה; חתימות שוות אומרות שהקבוצות זהות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל שורה היא ניסוי אקראי, וקבוצות עם דמיון, נגיד, 0.75 יכולות להסכים בכל שלוש השורות במקרה. ההערכה 1 היא רק הערכה גסה; כדי שתהיה מדויקת צריך k גדול, כמו 100.">עם 3 ניסויים בלבד, גם קבוצות שאינן זהות יכולות להסכים בכל השורות במקרה</button></li>
+        <li><button data-feedback="לא. ההערכה היא שבר השורות השוות: 3 מתוך 3, כלומר 1. הבעיה היא לא בחישוב אלא בכך ש-3 ניסויים בלבד נותנים הערכה גסה.">הוא שכח לחלק: ההערכה היא <span dir="ltr">1/3</span>, לא 1</button></li>
       </ul>
     </div>
   </section>

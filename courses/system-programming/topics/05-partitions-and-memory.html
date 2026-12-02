@@ -285,6 +285,10 @@
       שימו לב שלפי השקפים רק דפים <strong>אנונימיים</strong> הולכים ל-<span dir="ltr">Swap</span>. זה מתאים לסעיף הקודם: לדף מגובה בקובץ כבר יש מקור במחיצת ה-<span dir="ltr">EXT4</span>, ומשם ה-<span dir="ltr">kernel</span> מביא אותו ב-<span dir="ltr">page fault</span>.
       לדף אנונימי אין קובץ כזה, ולכן אם מפנים אותו מה-<span dir="ltr">RAM</span>, הוא צריך מקום משלו בדיסק.
     </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="05-page-fault"></div>
+      <figcaption>בחרו דף, פנו אותו מה-<span dir="ltr">RAM</span> וגשו אליו שוב. שימו לב לביט ה-<span dir="ltr">Present</span>, ולאן הולך ומאיפה חוזר דף אנונימי לעומת דף קוד · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
     <details class="ext-box">
       <summary>הרחבה — לא נדרש למבחן</summary>
       <p><span dir="ltr">OOM</span> הוא קיצור של <span dir="ltr">Out Of Memory</span>, "נגמר הזיכרון". ה-<span dir="ltr">OOM Killer</span> הוא החלק ב-<span dir="ltr">kernel</span> שבוחר תהליך ומסיים אותו כשאין יותר זיכרון פנוי.</p>
@@ -299,78 +303,75 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">למה מחיצת ה-EFI של יצחק בפורמט FAT32 ולא EXT4?</p>
+      <p class="quiz-q">תקלה מחקה את כל התוכן של <span dir="ltr">/dev/nvme0n1p1</span>, אבל מחיצת ה-<span dir="ltr">EXT4</span> שלמה, כולל קובצי ה-<span dir="ltr">kernel</span> ב-<span dir="ltr">/boot</span>. מה יקרה בהדלקה הבאה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לפי השקף, הגודל לא הסיבה. הסיבה היא מה שקושחת UEFI מסוגלת לקרוא.">כי FAT32 חוסכת מקום, והמחיצה קטנה (512MB)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. קושחת UEFI מבינה מעצמה GPT ו-FAT32, אבל לא יודעת כלום על ה-inodes וה-extents של EXT4. לכן קובצי האתחול חייבים לשבת ב-FAT32.">כי קושחת UEFI מבינה GPT ו-FAT32, ולא יודעת לקרוא EXT4</button></li>
-        <li><button data-feedback="ה-kernel דווקא עובד עם EXT4: כל קריאות המערכת של קבצים פועלות על מחיצת ה-EXT4.">כי ה-kernel לא יודע לעבוד עם EXT4</button></li>
-        <li><button data-feedback="מחיצת ה-Swap היא בכלל בלי מערכת קבצים. אין לה קשר לפורמט של מחיצת ה-EFI.">כי מחיצת ה-Swap דורשת שהמחיצה הראשונה תהיה FAT32</button></li>
+        <li><button data-feedback="UEFI לא יודעת כלום על ה-inodes וה-extents של EXT4, ולכן היא לא יכולה לקרוא את /boot בעצמה. היא צריכה את מנהל האתחול שבמחיצת ה-FAT32.">המחשב יעלה, כי <span dir="ltr">UEFI</span> תטען את ה-<span dir="ltr">kernel</span> ישירות מ-<span dir="ltr">/boot</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. UEFI קוראת רק GPT ו-FAT32, ולכן היא מחפשת את קובצי האתחול במחיצת ה-EFI. בלי grubx64.efi ובלי grub.cfg, אין מי שימצא את מחיצת ה-EXT4 ויטען ממנה את ה-kernel.">האתחול ייתקע: <span dir="ltr">UEFI</span> לא תמצא את מנהל האתחול, ואין מי שיגיע ל-<span dir="ltr">kernel</span> שב-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-feedback="מחיצת ה-Swap מחזיקה דפי זיכרון שפונו ותמונת שינה עמוקה, לא קובצי אתחול. היא לא יכולה להחליף את מחיצת ה-EFI.">המחשב יעלה ממחיצת ה-<span dir="ltr">Swap</span>, שבה שמור עותק של ה-<span dir="ltr">RAM</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה נקודת החיבור (mount point) של <span dir="ltr">/dev/nvme0n1p2</span>?</p>
+      <p class="quiz-q">יצחק רוצה ליצור תיקייה בתוך מחיצת ה-<span dir="ltr">Swap</span> ולשמור בה קבצים. למה זה לא אפשרי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="‎/boot/efi היא נקודת החיבור של nvme0n1p1, מחיצת ה-EFI.">‎/boot/efi</button></li>
-        <li><button data-feedback="השורש / הוא נקודת החיבור של nvme0n1p3, מחיצת ה-EXT4.">‎/ (השורש)</button></li>
-        <li><button data-correct="true" data-feedback="נכון. nvme0n1p2 היא מחיצת ה-Swap. אין בה מערכת קבצים, וה-kernel ניגש אליה ישירות ברמת הבלוק, ולכן היא לא מחוברת לעץ התיקיות.">אין לה נקודת חיבור: זו מחיצת ה-Swap, בלי מערכת קבצים</button></li>
+        <li><button data-feedback="גודל המחיצה לא הבעיה. גם במחיצה גדולה, תיקיות וקבצים צריכים מערכת קבצים, ובמחיצת ה-Swap אין כזו.">כי 16GB קטן מדי לקבצים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. תיקייה וקובץ הם מושגים של מערכת קבצים. ב-Swap יש רק כותרת ומסגרות של דפי זיכרון אנונימיים, וה-kernel ניגש אליה ישירות ברמת הבלוק. בגלל זה גם אין לה נקודת חיבור בעץ התיקיות.">כי אין בה מערכת קבצים: ה-<span dir="ltr">kernel</span> משתמש בה ברמת הבלוק לדפי זיכרון, ואין לה מקום בעץ התיקיות</button></li>
+        <li><button data-feedback="‎/boot/efi היא נקודת החיבור של מחיצת ה-EFI. למחיצת ה-Swap אין נקודת חיבור בכלל, כי אין בה מערכת קבצים.">כי ה-<span dir="ltr">Swap</span> מחוברת ב-<span dir="ltr">/boot/efi</span>, ושם אסור לכתוב</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה יושב ב-<span dir="ltr">LBA 0–33</span> של ה-SSD אחרי שהמתקין סיים לחלק אותו?</p>
+      <p class="quiz-q">שני תהליכים רצים באותו זמן, ושניהם כותבים לאותה כתובת וירטואלית בדיוק בערימה. מה קורה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. בתחילת הדיסק יושבים הכותרת והטבלה הראשית של GPT, ועותק גיבוי שלהן נמצא בסוף הדיסק.">הכותרת והטבלה הראשית של GPT</button></li>
-        <li><button data-feedback="מחיצת ה-EFI באה אחרי טבלת ה-GPT, והיא nvme0n1p1.">מחיצת ה-EFI</button></li>
-        <li><button data-feedback="עותק הגיבוי של GPT נמצא דווקא בסוף הדיסק.">עותק הגיבוי של GPT</button></li>
-        <li><button data-feedback="כותרת ה-Swap נמצאת בתחילת מחיצת ה-Swap, nvme0n1p2, ולא בתחילת הדיסק.">כותרת ה-Swap</button></li>
+        <li><button data-feedback="אותה כתובת וירטואלית לא אומרת אותו מקום ב-RAM. לכל תהליך טבלאות דפים משלו, והן מתרגמות את הכתובת למסגרת פיזית אחרת.">התהליך השני דורס את הנתונים של הראשון</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל תהליך מרחב כתובות וירטואלי מבודד. ה-MMU מתרגם את הכתובת לפי טבלאות הדפים של התהליך שרץ, שה-kernel הכין, ולכן כל אחד כותב למסגרת פיזית משלו.">כל אחד כותב למקום אחר ב-<span dir="ltr">RAM</span>, כי טבלאות הדפים של כל תהליך מתרגמות את הכתובת למסגרת אחרת</button></li>
+        <li><button data-feedback="אין צורך בתור. הכתובות הווירטואליות של שני התהליכים מתורגמות למסגרות שונות, ולכן אין התנגשות בכלל.">ה-<span dir="ltr">kernel</span> מכניס אותם לתור, כי שניהם רוצים את אותה כתובת</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: יצחק מריץ בתוכנית שלו <span dir="ltr">open("/home/itzhak/main.c", O_RDONLY)</span>. על איזו מחיצה פועלת קריאת המערכת?</p>
+      <p class="quiz-q">ה-<span dir="ltr">kernel</span> צריך לפנות מקום ב-<span dir="ltr">RAM</span> ושוקל שני דפים שלא שונו: דף מהערימה ודף מהקוד (<span dir="ltr">.text</span>). את איזה מהם הוא יכול פשוט להוציא מה-<span dir="ltr">RAM</span> בלי לכתוב אותו ל-<span dir="ltr">Swap</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="מחיצת ה-EFI מחוברת ב-/boot/efi ומחזיקה רק את קובצי האתחול. בעבודה רגילה לא נוגעים בה.">‎/dev/nvme0n1p1</button></li>
-        <li><button data-feedback="ב-Swap אין מערכת קבצים ואין בה קבצים של המשתמש; יש בה רק דפי זיכרון שפונו.">‎/dev/nvme0n1p2</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ‎/home/itzhak נמצאת במחיצת ה-EXT4, ולפי השקף כל קריאות המערכת של POSIX לעבודה עם קבצים פועלות שם.">‎/dev/nvme0n1p3</button></li>
+        <li><button data-feedback="לדף של הערימה אין קובץ מאחוריו. אם יוציאו אותו בלי לשמור, התוכן שלו ייעלם, ולכן הוא צריך מקום ב-Swap.">את דף הערימה, כי הוא אנונימי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. דף הקוד מגובה בקובץ: המקור שלו כבר שמור במחיצת ה-EXT4, ומשם אפשר להביא אותו שוב ב-page fault. לדף אנונימי אין מקור כזה, ולכן רק דפים אנונימיים מפונים ל-Swap.">את דף הקוד, כי אפשר להביא אותו שוב מקובץ ההרצה ב-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-feedback="ההבדל בין הדפים קובע את התשובה: לדף מגובה בקובץ יש מקור ב-EXT4, ולדף אנונימי אין. לכן רק אחד מהם צריך את ה-Swap.">אף אחד: כל דף שיוצא מה-<span dir="ltr">RAM</span> חייב להיכתב ל-<span dir="ltr">Swap</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">חשבו: התוכנית של יצחק ניגשת למשתנה שהוקצה עם <span dir="ltr">malloc</span>, וביט ה-Present של הדף שלו הוא 0. מה קורה?</p>
+      <p class="quiz-q">תוכנית ניגשת לשלושה דפים: (א) דף ערימה שנמצא ב-<span dir="ltr">RAM</span>; (ב) דף של המחסנית שפונה קודם; (ג) דף קוד שעוד לא נטען. מה קורה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ביט Present = 0 לא הורג את התהליך: ה-kernel תופס את ה-page fault ומביא את הדף.">ה-kernel הורג את התהליך, כי הדף לא ב-RAM</button></li>
-        <li><button data-feedback="מ-EXT4 מביאים דפים מגובי קובץ, כמו הקוד. הערימה היא זיכרון אנונימי, בלי קובץ מאחוריו.">ה-kernel מביא את הדף מקובץ ההרצה במחיצת ה-EXT4</button></li>
-        <li><button data-correct="true" data-feedback="נכון. זיכרון של malloc נמצא בערימה, שמסומנת Anon. ב-page fault ה-kernel מביא דף אנונימי ממחיצת ה-Swap.">נוצר page fault, וה-kernel מביא את הדף ממחיצת ה-Swap</button></li>
-        <li><button data-feedback="ה-MMU לא מנחש ולא ממציא דף. ביט Present = 0 אומר שהדף לא ב-RAM, והטיפול עובר ל-kernel.">ה-MMU מתרגם את הכתובת לדף אחר שכבר נמצא ב-RAM</button></li>
+        <li><button data-feedback="דף ב הוא דף של המחסנית, ולכן הוא אנונימי: אין קובץ שממנו אפשר להביא אותו. הוא נמצא ב-Swap, לא ב-EXT4.">‏(ב) ו-(ג) גורמים ל-<span dir="ltr">page fault</span>, ושניהם מובאים מ-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בדף א ביט ה-Present הוא 1, והתרגום מצליח. בדפים ב ו-ג הוא 0, ולכן page fault. המחסנית מסומנת Anon ולכן דף ב מגיע מה-Swap; הקוד File-backed ולכן דף ג מגיע מ-EXT4.">‏(א) מצליח מיד; (ב) ו-(ג) גורמים ל-<span dir="ltr">page fault</span>: (ב) מובא מה-<span dir="ltr">Swap</span>, ו-(ג) מ-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-feedback="page fault לא מסיים את התהליך: ה-kernel תופס אותו ומביא את הדף החסר, והתוכנית ממשיכה.">‏(ב) ו-(ג) גורמים ל-<span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> מסיים את התהליך</button></li>
+        <li><button data-feedback="דף קוד הוא File-backed: לא מפנים אותו ל-Swap, ומביאים אותו מקובץ ההרצה ב-EXT4.">רק (ב) גורם ל-<span dir="ltr">page fault</span>; דף קוד תמיד נמצא ב-<span dir="ltr">Swap</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה הסדר של ארבע רמות טבלאות הדפים במעבד של Intel, לפי השקף?</p>
+      <p class="quiz-q">נניח שליצחק לא הייתה מחיצת <span dir="ltr">Swap</span> בכלל, ובעומס שיא ה-<span dir="ltr">RAM</span> מתמלא בדפי ערימה ומחסנית. מה עלול לקרות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה הסדר ההפוך. התרגום מתחיל ב-PML4 ומסתיים ב-PT."><span dir="ltr">PT</span> ← <span dir="ltr">PD</span> ← <span dir="ltr">PDPT</span> ← <span dir="ltr">PML4</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון: PML4 → PDPT → PD → PT, ובסוף מתקבל מספר המסגרת הפיזית (PFN) של דף בגודל 4KB."><span dir="ltr">PML4</span> ← <span dir="ltr">PDPT</span> ← <span dir="ltr">PD</span> ← <span dir="ltr">PT</span></button></li>
-        <li><button data-feedback="ה-TLB הוא רכיב חומרה שעובד לצד טבלאות הדפים, ולא אחת מארבע הרמות."><span dir="ltr">TLB</span> ← <span dir="ltr">PML4</span> ← <span dir="ltr">PD</span> ← <span dir="ltr">PT</span></button></li>
+        <li><button data-feedback="אי אפשר לפנות דפים אנונימיים ל-EXT4: אין קובץ שמגבה אותם. זה בדיוק התפקיד של מחיצת ה-Swap.">ה-<span dir="ltr">kernel</span> יפנה את דפי הערימה והמחסנית למחיצת ה-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לדפים אנונימיים אין מקום אחר בדיסק מלבד ה-Swap. בלעדיה אין לאן לפנות אותם, וה-OOM Killer עלול לסיים תהליכים כדי לפנות זיכרון.">אין לאן לפנות את הדפים האנונימיים, וה-<span dir="ltr">OOM Killer</span> עלול לסיים תהליכים</button></li>
+        <li><button data-feedback="64GB זה הרבה, אבל השקפים מסבירים ש-Swap נחוץ גם כך: לעומס שיא ולקפיצות זמניות. כשה-RAM מלא בדפים אנונימיים, אין להם לאן ללכת.">שום דבר, כי עם <span dir="ltr">64GB</span> של <span dir="ltr">RAM</span> אין צורך ב-<span dir="ltr">Swap</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ליצחק יש 64GB של RAM. מה מהבאים <strong>לא</strong> סיבה שהשקפים נותנים למחיצת Swap?</p>
+      <p class="quiz-q">תוכנית שרצה ב-<span dir="ltr">Ring 3</span> מנסה לקרוא כתובת שמתחילה ב-<span dir="ltr">0xffff8...</span>, שמופיעה במרחב הכתובות שלה. מה קורה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו כן סיבה מהשקפים: מחיצת ה-Swap שומרת תמונה דחוסה של ה-RAM לשינה עמוקה.">לאפשר שינה עמוקה (hibernation)</button></li>
-        <li><button data-feedback="זו כן סיבה מהשקפים: ה-Swap סופג קפיצות זמניות בצריכת הזיכרון בבטחה.">לספוג קפיצות זמניות בצריכת הזיכרון</button></li>
-        <li><button data-feedback="זו כן סיבה מהשקפים: בעומס שיא ה-Swap נותן מקום לדפים אנונימיים ומונע סיום תהליכים על ידי ה-OOM Killer.">למנוע סיום תהליכים על ידי ה-OOM Killer בעומס שיא</button></li>
-        <li><button data-correct="true" data-feedback="נכון, זו לא סיבה. קובצי ההרצה והספריות שמורים במחיצת ה-EXT4, ומשם ה-kernel מביא דפים מגובי קובץ. ל-Swap מפונים רק דפים אנונימיים.">לשמור את קובצי ההרצה והספריות המשותפות</button></li>
+        <li><button data-feedback="העובדה שהכתובת מופיעה במפה של התהליך לא אומרת שמותר לו לגשת אליה. החלק הזה של המפה שייך ל-Ring 0.">הקריאה מצליחה, כי הכתובת נמצאת במרחב הכתובות של התהליך עצמו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מרחב הגרעין נמצא בכל מפה, אבל הוא מסומן כשייך ל-Ring 0 ומוגן על ידי ביט U/S ב-MMU. קוד במצב משתמש לא רשאי לגשת אליו.">הגישה נחסמת: האזור הזה הוא מרחב הגרעין, וה-<span dir="ltr">MMU</span> מגן עליו בביט <span dir="ltr">U/S</span></button></li>
+        <li><button data-feedback="page fault מטפל בדף שאינו ב-RAM (Present = 0). כאן הבעיה אחרת: הדף שייך לגרעין, והגנת ה-U/S של ה-MMU חוסמת גישה ממצב משתמש.">נוצר <span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> מביא את הדף מה-<span dir="ltr">Swap</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה נכון לגבי מרחב הכתובות הווירטואלי של תהליך?</p>
+      <p class="quiz-q">בתוכנית יש מערך שתופס שני דפים וירטואליים צמודים, אחד אחרי השני. האם הם בהכרח צמודים גם ב-<span dir="ltr">RAM</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="הפוך: כל תהליך מקבל מרחב כתובות מבודד משלו.">כל התהליכים חולקים מפת זיכרון וירטואלית אחת</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כל תהליך רואה מפה רציפה משלו, וה-MMU מתרגם אותה לפי טבלאות הדפים. מרחב הגרעין במפה מוגן על ידי ביט U/S של ה-MMU.">כל תהליך רואה מפה רציפה ומבודדת משלו, ומרחב הגרעין בה מוגן על ידי ביט U/S</button></li>
-        <li><button data-feedback="המפה הווירטואלית רציפה, אבל התרגום נעשה בדפים של 4KB למסגרות פיזיות, ולא כגוש אחד.">המפה הווירטואלית תמיד יושבת ברצף אחד גם ב-RAM הפיזי</button></li>
+        <li><button data-feedback="הרציפות היא של המפה הווירטואלית בלבד. ה-MMU מתרגם כל דף בנפרד, ולכן הדפים יכולים לשבת במסגרות רחוקות.">כן, כי המפה הווירטואלית של התהליך רציפה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התרגום נעשה ביחידות של דפים בגודל 4KB: לכל דף וירטואלי יש רשומה משלו בטבלאות הדפים, שמצביעה על מסגרת פיזית. שני דפים צמודים במפה יכולים להיות במסגרות רחוקות זו מזו.">לא בהכרח: כל דף של <span dir="ltr">4KB</span> מתורגם בנפרד למסגרת פיזית משלו</button></li>
+        <li><button data-feedback="דפים לא חייבים להיות במקום מסוים ב-RAM. המיקום נקבע לפי טבלאות הדפים, וכל דף מתורגם בנפרד.">לא, הם תמיד בשני קצוות ה-<span dir="ltr">RAM</span>, אחד למחסנית ואחד לערימה</button></li>
       </ul>
     </div>
 
@@ -380,5 +381,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/05-page-fault.js" defer></script>
 </body>
 </html>

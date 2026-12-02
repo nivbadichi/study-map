@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תקיפות בשכבת הקו (ARP, MAC)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="34-link-layer-attacks">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: ברשת המקומית כולם שומעים את כולם</h2>
+    <p>
+      <span class="term" data-term="link-layer">שכבת הקו</span> (<span dir="ltr">Link Layer</span>) היא השכבה הנמוכה: היא מעבירה מסגרות בין מחשבים שמחוברים לאותה רשת מקומית,
+      למשל באותו בית, משרד או רשת אלחוטית של קניון. המצגת קוראת לה "<span dir="ltr">broadcast layer</span>", שכבת שידור:
+      בציור כל המחשבים יושבים על אותו כבל, ומה שאחד שולח עובר ליד כולם.
+    </p>
+    <p>
+      כל כרטיס רשת מזוהה בשכבה הזו לפי <span class="term" data-term="mac-address">כתובת MAC</span> (<span dir="ltr">MAC address</span>), למשל בציור של המצגת <span dir="ltr">83-45-DE-CD-74-0D</span>.
+      בדרך כלל הכרטיס לוקח רק מסגרות שממוענות לכתובת שלו, ומתעלם מהשאר. כל התקיפות בפרק מנצלות את זה שהשכבה לא בודקת מי שולח ומי עונה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/34-link-layer-attacks/link-layer-review.png" alt="שקף Review: Link Layer: IEEE 802 עם Logical Link Control (LLC), Media Access Control (MAC), Ethernet (LAN) ו-Frame Collisions, VLANs; Cables, Hubs, Switches; Wireless Networks עם CSMA/CA, Channels ו-Attacks. מימין מודל TCP/IP: Application, Transport, Network, Link layer (Ethernet, WLAN, LTE..), ושכבת Data link מתפצלת ל-LLC ול-MAC מעל Physical" loading="lazy">
+      <figcaption>חזרה על שכבת הקו: <span dir="ltr">Data link</span> מתחלקת ל-<span dir="ltr">LLC</span> ול-<span dir="ltr">MAC</span> · <span dir="ltr">n1-network.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <p>
+      במודל <span dir="ltr">TCP/IP</span> שכבת הקו כוללת את <span dir="ltr">Ethernet</span>, רשת אלחוטית (<span dir="ltr">WLAN</span>) ו-<span dir="ltr">LTE</span>.
+      היא מורכבת משכבה פיזית (<span dir="ltr">Physical</span>) ומשכבת קישור נתונים (<span dir="ltr">Data link</span>), שמתחלקת ל-<span dir="ltr">Logical Link Control (LLC)</span> ול-<span dir="ltr">Media Access Control (MAC)</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>שקף החזרה מזכיר גם <span dir="ltr">VLANs</span>, <span dir="ltr">CSMA/CA</span>, ערוצים ותקיפות על רשתות אלחוטיות, אבל המצגת לא חוזרת אליהם בהמשך. מה שנלמד בפועל הוא ארבע התקיפות בפרק הזה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 11–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. האזנה ומצב מתירני (Promiscuous mode)</h2>
+    <p>
+      בשקף "<span dir="ltr">Traffic Sniffing</span>" איב (<span dir="ltr">Eve</span>), המאזינה, מחוברת לרשת כמו כולם. המתג הקטן ליד כרטיס הרשת שלה כבוי,
+      והכרטיס מתנהג רגיל: לוקח רק מה שממוען לכתובת ה-MAC שלו.
+    </p>
+    <p>
+      בשקף הבא איב מדליקה את המתג: הכרטיס עובר ל<span class="term" data-term="promiscuous-mode">מצב מתירני</span> (<span dir="ltr">Promiscuous mode</span>).
+      עכשיו הוא מעביר למחשב גם מסגרות שנשלחו למחשבים אחרים, ואיב רואה את המידע שהיה מיועד לשכן שלה.
+      זו <span class="term" data-term="sniffing">האזנה לתעבורה</span> (<span dir="ltr">Traffic Sniffing</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/34-link-layer-attacks/promiscuous-mode.png" alt="ציור PROMISCUOUS MODE: איב עם אוזניות, כתובת MAC 83-45-DE-CD-74-0D, המתג ליד כרטיס הרשת שלה דולק, וחבילת DATA שנשלחה למחשב אחר מופיעה גם אצלה. כל המחשבים מחוברים לאותו קו" loading="lazy">
+      <figcaption>מצב מתירני: הכרטיס של איב לוקח גם מסגרות שלא נשלחו אליו · <span dir="ltr">n1-network.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <p>
+      השקף שאחריו מראה רשת אלחוטית בקניון, ואיב בכל פינה. ברשת ציבורית כל אחד יכול להיות המאזין.
+    </p>
+    <aside class="callout callout-key">
+      <p>מצב מתירני לא שולח שום דבר ולא משנה שום דבר. הוא רק מאפשר לכרטיס לקבל מסגרות שלא נשלחו אליו. לכן זה כלי של מאזין, לא של <span class="term" data-term="mitm">אדם שבתווך</span> (<span dir="ltr">MitM</span>).</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>
+        המושג <span dir="ltr">Promiscuous mode</span> נשאל בחלק המושגים של מבחן התרגול מועד ב 2024 ושל מבחן התרגול לדוגמה, ומופיע ברשימת המושגים לתרגול.
+        תשובה טובה: מצב של כרטיס הרשת שמאפשר לקבל ולהאזין גם למסגרות שכתובת ה-MAC שלהן אינה של הכרטיס, והקשר לאבטחה: כך מאזינים לתעבורה של אחרים ברשת מקומית.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 13–15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. רכזת מול מתג, והצפת MAC</h2>
+    <p>
+      ברשת קווית המחשבים מחוברים לקופסה מרכזית. יש שני סוגים, והשקף "<span dir="ltr">Switch / Hub – Security</span>" משווה ביניהם:
+    </p>
+    <ul>
+      <li>
+        <strong><span class="term" data-term="hub">רכזת</span> (<span dir="ltr">Hub</span>)</strong>: כל מחשב רואה את כל התעבורה (<span dir="ltr">Every node sees whole traffic</span>).
+        האזנה קלה: רק מעבירים את כרטיס הרשת למצב מתירני.
+      </li>
+      <li>
+        <strong><span class="term" data-term="switch">מתג</span> (<span dir="ltr">Switch</span>)</strong>: זוכר איזו כתובת MAC מחוברת לאיזו יציאה (בשקף הבא: <span dir="ltr">MAC address &lt;-&gt; switch port</span>),
+        ושולח כל מסגרת רק ליציאה של היעד. כאן מצב מתירני לבד לא מספיק, כי המסגרות של אחרים בכלל לא מגיעות לתוקף.
+      </li>
+    </ul>
+    <p>לכן השקף מונה שלוש תקיפות על מתג (<span dir="ltr">Switch attacks</span>). הראשונה:</p>
+    <p>
+      <strong><span class="term" data-term="mac-flooding">הצפת MAC</span> (<span dir="ltr">MAC Flooding</span>)</strong>: מציפים את המתג בכתובות MAC מזויפות עד שהזיכרון שלו נגמר
+      (<span dir="ltr">until memory exhausted</span>). אז המתג משנה מצב ומתנהג כמו רכזת (<span dir="ltr">behaves like hub</span>):
+      הוא כבר לא יודע לאן לשלוח, ולכן שולח לכולם. מעכשיו מצב מתירני שוב עובד.
+    </p>
+    <aside class="callout callout-key">
+      <p>הצפת MAC לא מתחזה לאף אחד. היא מכריחה את המתג לחזור להתנהג כמו רכזת, ואז ההאזנה הרגילה עובדת שוב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. זיוף MAC (MAC Spoofing)</h2>
+    <p>
+      התקיפה השנייה על מתג: <span class="term" data-term="mac-spoofing">זיוף MAC</span> (<span dir="ltr">MAC Spoofing</span>). התוקף משתמש בכתובת ה-MAC של מחשב אחר,
+      והמתג מפנה אליו את התעבורה של אותו מחשב (<span dir="ltr">Switch then redirects traffic to port of attacker</span>).
+      המצגת נותנת את סדר הפעולות:
+    </p>
+    <ol>
+      <li>התוקף מזייף את כתובת ה-MAC של מחשב הקורבן. המתג מעדכן את הטבלה שלו (בשקף: <span dir="ltr">SAT mapping: MAC address &lt;-&gt; switch port</span>), ועכשיו הכתובת הזו "יושבת" ביציאה של התוקף.</li>
+      <li>המתג מפנה את המסגרות שמגיעות לכתובת הזו אל התוקף.</li>
+      <li>זה עובד עד שהקורבן שולח מסגרת חדשה. אז המתג רואה את הכתובת ביציאה של הקורבן ומתקן את הטבלה בחזרה.</li>
+    </ol>
+    <p>ולמה לעשות את זה? השקף מונה שלוש מטרות (<span dir="ltr">Purpose</span>):</p>
+    <ul>
+      <li>לפעמים זה מספיק כדי לתפוס פרטי הזדהות (<span dir="ltr">capture credentials</span>).</li>
+      <li><span class="term" data-term="dos">מניעת שירות</span> (<span dir="ltr">DoS</span>): הקורבנות שהתוקף מתחזה אליהם מאבדים את החיבור (<span dir="ltr">Prevent IP connectivity with spoofed victims</span>), כי התעבורה שלהם הולכת אליו.</li>
+      <li>זהות מזויפת ברשתות אלחוטיות שדורשות שם משתמש וסיסמה (<span dir="ltr">Fake identity in WiFis that require username / password</span>).</li>
+    </ul>
+    <p>בשקף יש גם צילום מסך של כלי שמחליף את כתובת ה-MAC של המחשב בלחיצה, כדי להראות כמה זה פשוט: כתובת ה-MAC נקבעת בתוכנה, ואין שום דבר שמוכיח שהיא באמת שלך.</p>
+    <aside class="callout callout-warn">
+      <p>
+        השקף כותב <span dir="ltr">SAT mapping</span> בלי להסביר. נראה שהכוונה לטבלת הכתובות של המתג (<span dir="ltr">Source Address Table</span>), הטבלה שזוכרת איזו כתובת MAC מחוברת לאיזו יציאה.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 16–17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הרעלת ARP (ARP Poisoning)</h2>
+    <p>
+      התקיפה השלישית ברשימה, והחשובה ביותר. נזכור מהפרק <a href="33-network-attack-landscape.html">מפת התקיפות</a>: כדי לשלוח חבילת IP החוצה,
+      המחשב צריך את כתובת ה-MAC של הנתב. השקף מסביר:
+    </p>
+    <ul>
+      <li>כדי לשלוח חבילת IP צריך את כתובת ה-<span dir="ltr">Ethernet MAC</span> של הנתב או של התחנה הבאה (<span dir="ltr">next hop</span>).
+        <span dir="ltr">ARP</span> (<span dir="ltr">Address Resolution Protocol</span>) משדר לכולם בקשה: מה ה-MAC של הכתובת הזו?</li>
+      <li>כל אחד יכול לשמוע את השידור ולשלוח תשובה, <strong>ואין שום אימות</strong> (<span dir="ltr">no authentication</span>).</li>
+      <li>לכן התוקף יכול להתחזות לנתב וליירט חבילות, <strong>גם ברשת עם מתג</strong> (<span dir="ltr">even on switched net</span>).</li>
+    </ul>
+    <p>
+      בהקלטה מהפרק הקודם המחשב שאל "<span dir="ltr">Who has 10.27.152.1? Tell 10.27.152.168</span>" וקיבל "<span dir="ltr">10.27.152.1 is at 00:04:75:f6:ab:8e</span>".
+      ב<span class="term" data-term="arp-poisoning">הרעלת ARP</span> התוקף, מלורי (<span dir="ltr">Malory</span>), עונה גם הוא, עם כתובת ה-MAC <em>שלו</em>.
+      המחשב שומר את התשובה בזיכרון ה-<span dir="ltr">ARP</span> שלו (במפת התקיפות: <span dir="ltr">Poison ARP cache</span>), ומעכשיו כל חבילה שהוא שולח "לנתב" מגיעה למלורי.
+      מלורי מעביר אותה הלאה לנתב האמיתי, והקורבן לא מרגיש כלום.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/34-link-layer-attacks/arp-poisoning.png" alt="ציור ARP Poisoning: מלורי עם קפוצ'ון אדום מחובר לאותו קו כמו המחשבים והנתב, ומחשב אחד שולח חבילת DATA" loading="lazy">
+      <figcaption>מלורי יושב ברשת המקומית, באותו קו עם המחשבים והנתב · <span dir="ltr">n1-network.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p>
+      למה זה עובד גם מול מתג? כי מלורי לא מבקש מהמתג כלום. המחשב של הקורבן עצמו שולח את המסגרות לכתובת ה-MAC של מלורי, והמתג רק מעביר אותן ליעד שלהן, כרגיל.
+    </p>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="34-arp-poisoning"></div>
+      <figcaption>עברו על שלושת הצעדים ברשת רגילה, ואחר כך שוב כשמלורי ברשת: שימו לב מה נשמר בזיכרון ה-ARP ולאן הולכת המסגרת אחר כך · <span dir="ltr">n1-network.pdf</span>, עמ׳ 10, 18–19</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף "<span dir="ltr">Switch / Hub – Security</span>" הרעלת ARP מופיעה תחת "<span dir="ltr">Switch attacks</span>" בלי שום הסבר. ההסבר מגיע רק בעמ׳ 19, וזה ההסבר שלמעלה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ARP מאמין לכל מי שעונה. מי שעונה בשם הנתב הופך לאדם שבתווך.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 10, 16, 18–19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מלורי מול איב: הרעלת ARP מול מצב מתירני</h2>
+    <p>
+      השקף האחרון בחלק הזה שם את שני התוקפים זה מול זה, וזה בדיוק ההבדל ממודל האיום:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/34-link-layer-attacks/arp-vs-promiscuous.png" alt="ARP POISONING VS PROMISCUOUS MODE: משמאל מלורי, תחת Sniff traffic ובסוגריים MitM: Modify packets, Inject forged packets, Drop packets. מימין איב, רק Sniff traffic" loading="lazy">
+      <figcaption>מלורי (הרעלת ARP) יכול הכול; איב (מצב מתירני) רק מאזינה · <span dir="ltr">n1-network.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th></th><th>איב, מצב מתירני</th><th>מלורי, הרעלת ARP</th></tr></thead>
+      <tbody>
+        <tr><td>מאזינה לתעבורה (<span dir="ltr">Sniff traffic</span>)</td><td>כן</td><td>כן</td></tr>
+        <tr><td>משנה חבילות (<span dir="ltr">Modify packets</span>)</td><td>לא</td><td>כן</td></tr>
+        <tr><td>מזריק חבילות מזויפות (<span dir="ltr">Inject forged packets</span>)</td><td>לא</td><td>כן</td></tr>
+        <tr><td>זורק חבילות (<span dir="ltr">Drop packets</span>)</td><td>לא</td><td>כן</td></tr>
+        <tr><td>סוג התוקף</td><td>מאזין</td><td>אדם שבתווך (<span dir="ltr">MitM</span>)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>
+        "מנה 4 דרכים להפוך לאדם שבתווך" נשאל במבחן התרגול מועד ב 2024 (שאלה 2) ובמבחן התרגול לדוגמה (שאלה 6), ומופיע ברשימת שאלות התרגול (שאלה 3).
+        בפתרון שבקובץ: הרעלת <span dir="ltr">ARP</span>, הרעלת <span dir="ltr">DHCP</span>, הרעלת <span dir="ltr">DNS</span> והרעלת <span dir="ltr">BGP</span>,
+        וההגנה נגד אדם שבתווך: תעודות ושרשרת אמון. הרעלת ARP היא הראשונה מהארבע, ושלוש האחרות בפרק
+        <a href="36-dhcp-bgp-dns-poisoning.html">הרעלת DHCP, BGP ו-DNS</a>.
+        גם במבחן התרגול מועד א 2024 (שאלה 3) מבקשים להדגים איך תוקפים את <span dir="ltr">ARP</span>.
+      </p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: איך מתגוננים בשכבת הקו (לא נדרש למבחן)</summary>
+      <p>
+        המצגת לא מציגה הגנות לתקיפות בשכבת הקו. בשימוש מקובל: מתגים מנוהלים יכולים להגביל כמה כתובות MAC מותרות בכל יציאה (נגד הצפת MAC וזיוף MAC),
+        ולבדוק תשובות ARP מול רשימה של כתובות ידועות. ברמת המחשב אפשר לקבוע ידנית את כתובת ה-MAC של הנתב, כך שתשובות ARP לא ישנו אותה.
+        וכמו בפתרון של המבחן: גם אם מישהו יושב באמצע, הצפנה עם תעודה תקפה (<span dir="ltr">HTTPS</span>) מונעת ממנו לקרוא ולשנות את התוכן.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">במשרד החליפו את הרכזת במתג. איב, במצב מתירני, רואה עכשיו כמעט רק את התעבורה של עצמה. איזו פעולה תחזיר לה את ההאזנה בלי שתתחזה לאף מחשב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="המצב המתירני עדיין דולק. הבעיה היא שהמתג לא שולח אליה את המסגרות של אחרים, אז אין לכרטיס מה לקבל.">לכבות ולהדליק שוב את המצב המתירני</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצפת MAC לא מתחזה לאף אחד: היא ממלאת את הזיכרון של המתג, והוא חוזר להתנהג כמו רכזת ולשלוח לכולם. אז המצב המתירני שוב עובד.">להציף את המתג בכתובות MAC מזויפות</button></li>
+        <li><button data-feedback="זה יעבוד חלקית, אבל זו בדיוק התחזות: המתג מפנה אליה את המסגרות של השכן כי היא משתמשת בכתובת שלו.">לזייף את כתובת ה-MAC של המחשב של השכן</button></li>
+        <li><button data-feedback="זו הרעלת ARP, כלומר התחזות לנתב. השאלה ביקשה דרך בלי שום התחזות.">לענות על שאלות ARP בשם הנתב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ברשת עם מתג, איב במצב מתירני ובלי שום התקפה נוספת. מה היא עדיין תראה מהשכנים שלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא כלום: מסגרת שמשודרת לכולם, כמו שאלת ARP, מגיעה לכל היציאות של המתג, גם ליציאה שלה.">שום דבר</button></li>
+        <li><button data-feedback="מצב מתירני קובע רק מה הכרטיס לוקח ממה שמגיע אליו. מה שמגיע נקבע במתג, והוא לא שולח אליה מסגרות שממוענות לאחרים.">את כל התעבורה, כי מצב מתירני עוקף את המתג</button></li>
+        <li><button data-correct="true" data-feedback="נכון. המתג שולח כל מסגרת רק ליציאה של היעד, חוץ ממסגרות שמשודרות לכולם. אותן גם איב מקבלת, ואת השאר לא.">שאלות ששודרו לכולם, כמו <span dir="ltr">Who has 10.27.152.1?</span>, אבל לא את המסגרות שנשלחו לנתב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף מנסה לגנוב תעבורה בזיוף MAC. קורבן אחד הוא מצלמה ששולחת מסגרת כל עשירית שנייה, והשני הוא מחשב שרוב הזמן שקט. אצל מי הזיוף יחזיק מעמד יותר זמן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="כל מסגרת שהמצלמה שולחת מראה למתג את הכתובת שלה ביציאה שלה, והוא מתקן את הטבלה בחזרה. אצלה הזיוף מחזיק רק עד המסגרת הבאה.">אצל המצלמה, כי היא שולחת הרבה ויש יותר מה לגנוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זיוף MAC עובד עד שהקורבן שולח מסגרת חדשה. קורבן שכמעט לא שולח משאיר את הכתובת שלו רשומה ביציאה של התוקף לאורך זמן.">אצל המחשב השקט, כי המתג מתקן את הטבלה רק כשהקורבן שולח מסגרת</button></li>
+        <li><button data-feedback="לפי השקף המתג מעדכן את הטבלה לפי המסגרות שהוא רואה, לא לפי שעון.">אותו זמן אצל שניהם, כי המתג מתקן את הטבלה כל כמה שניות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">רשת אלחוטית בבית קפה מכניסה רק מכשירים שכתובת ה-MAC שלהם נרשמה אחרי תשלום. למה זו הגנה חלשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כתובת MAC נקבעת בתוכנה, ואין שום דבר שמוכיח שהיא באמת שלך. זו אחת המטרות של זיוף MAC בשקף: זהות מזויפת ברשת שדורשת הרשמה.">כי כתובת MAC נקבעת בתוכנה, ותוקף יכול להעתיק כתובת של לקוח ששילם</button></li>
+        <li><button data-feedback="הכתובת לא משתנה מעצמה. הבעיה היא שאפשר לשנות אותה בכוונה, לכל כתובת שרוצים.">כי כתובת MAC משתנה בכל חיבור</button></li>
+        <li><button data-feedback="רשת כזו בכלל לא בודקת סיסמה, רק כתובת. והחולשה היא שאת הכתובת קל לזייף.">כי מצב מתירני חושף את הסיסמה של הרשת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מלורי הרעילה את ה-ARP של הקורבן ונתנה את ה-MAC שלה בשם הנתב, אבל שכחה להעביר את החבילות הלאה לנתב האמיתי. מה הקורבן יחווה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הכול ממשיך כרגיל רק כשמלורי מעבירה את החבילות לנתב האמיתי. בלי זה הן נעצרות אצלה.">כלום, הכול ימשיך לעבוד כרגיל</button></li>
+        <li><button data-feedback="המתג לא מחזיק את זיכרון ה-ARP; הוא נמצא במחשב של הקורבן. המתג רק מעביר מסגרות לכתובת שהקורבן בחר.">המתג יזהה את הבעיה ויתקן את ה-ARP</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקורבן שולח כל חבילה יוצאת ל-MAC של מלורי. בלי העברה הלאה ההרעלה הופכת למניעת שירות, במקום אדם שבתווך שאיש לא מרגיש בו.">האינטרנט שלו יפסיק לעבוד, כי כל מה שהוא שולח לנתב נעצר אצל מלורי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מנהל רשת אומר: "עברנו מרכזות למתגים, אז הרעלת ARP כבר לא מעניינת אותנו." מה הפגם בטיעון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="נכון שמתג שולח רק ליעד, אבל בהרעלת ARP היעד שהקורבן בוחר הוא מלורי. המתג מעביר אליה את המסגרת בדיוק כמו שהוא אמור.">אין פגם: מתג שולח כל מסגרת רק ליעד שלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מתג עוצר מאזין, לא מי שמשקר בתשובת ARP. לכן השקף אומר שזה עובד even on switched net.">הקורבן עצמו שולח את המסגרות לכתובת ה-MAC של מלורי, והמתג רק מעביר אותן כרגיל</button></li>
+        <li><button data-feedback="שאלות ARP נשארות ברשת המקומית. כדי לענות עליהן התוקף צריך להיות באותה רשת.">מתגים מעבירים שאלות ARP לאינטרנט, ושם תוקפים מרחוק עונים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ברשת עם מתג, תוקף רוצה להחליף קובץ שהקורבן מוריד בקובץ משלו. איזו דרך מתאימה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אחרי הצפת MAC התוקף רואה את התעבורה, אבל רק רואה: החבילות ממשיכות ישר ליעד. מאזין לא יכול לשנות או לזרוק אותן.">הצפת MAC, ואחריה מצב מתירני</button></li>
+        <li><button data-feedback="ברשת עם מתג מצב מתירני לבד לא מביא לו אפילו את המסגרות של הקורבן. וגם אם היה מביא, מאזין לא משנה חבילות.">מצב מתירני לבד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. רק מי שהתעבורה עוברת דרכו יכול לשנות, להזריק ולזרוק חבילות. הרעלת ARP הופכת את התוקף לאדם שבתווך; הצפה עם מצב מתירני נותנת רק האזנה.">הרעלת ARP, כדי שהתעבורה תעבור דרכו ויוכל לשנות חבילות</button></li>
+      </ul>
+    </div>
+
+    <p class="source-tag">מקור: <span dir="ltr">n1-network.pdf</span>, עמ׳ 11–20</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/34-arp-poisoning.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>גלישת חוצץ וגלישת משתנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="60-variable-overflow">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: קופסה בגודל קבוע, וקלט שלא נגמר</h2>
+    <p>
+      ההרצאה "קוד מאובטח" (<span dir="ltr">Secure Coding</span>) נפתחת בבאג הכי מפורסם בתוכנה: <span class="term" data-term="buffer-overflow">גלישת חוצץ</span> (<span dir="ltr">Buffer Overflow</span>).
+      חוצץ הוא פשוט מערך בגודל קבוע, למשל <span dir="ltr">char buf[6]</span>: שישה תאים בזיכרון, אחד אחרי השני.
+    </p>
+    <p>
+      הבעיה מתחילה כשמעתיקים לתוך המערך קלט שמגיע מבחוץ, בלי לבדוק כמה הוא ארוך. בשפת C אף אחד לא עוצר אותנו בסוף המערך:
+      התווים העודפים פשוט נכתבים לתאים הבאים בזיכרון, ושם יושבים דברים אחרים של התוכנית. מי שמקליד את הקלט קובע מה ייכתב שם.
+    </p>
+    <p>
+      בפרק הזה נראה את המקרה הפשוט ביותר, <span class="term" data-term="variable-overflow">גלישת משתנה</span> (<span dir="ltr">Variable Overflow</span>): הקלט העודף דורס משתנה שכן,
+      ומשנה החלטה של התוכנית, למשל "האם הסיסמה נכונה".
+    </p>
+    <aside class="callout callout-key">
+      <p>גלישת חוצץ קורית כשכותבים לחוצץ יותר ממה שהוקצה לו. מה שעודף לא נעלם: הוא נכתב על מה שנמצא מיד אחרי החוצץ בזיכרון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 2–3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. "יש משהו לא בסדר בקוד הזה?"</h2>
+    <p>השקף הראשון של הנושא שואל את השאלה הזו על פונקציה שבודקת בקשה:</p>
+<pre><code>bool read_req(void) {
+    bool suc = false;
+    char buf[6]={0};
+    gets(buf);
+
+    if (strcmp(buf,"eran") == 0)
+        suc = true;
+
+    return suc
+}</code></pre>
+    <p>
+      במבט ראשון הכול נראה תקין: קוראים מילה לתוך <span dir="ltr">buf</span>, משווים אותה ל-<span dir="ltr">"eran"</span>, ורק אם היא שווה מחזירים <span dir="ltr">true</span>.
+      המילה <span dir="ltr">eran</span> היא 4 תווים ועוד תו הסיום <span dir="ltr">'\0'</span>, כך שהיא נכנסת בקלות לשישה תאים.
+    </p>
+    <p>
+      הבעיה היא בשורה <span dir="ltr">gets(buf)</span>. הפונקציה <span class="term" data-term="gets"><span dir="ltr">gets</span></span> קוראת שורה מהקלט ומעתיקה את כולה, לא משנה כמה היא ארוכה,
+      והיא לא יודעת בכלל מה גודל <span dir="ltr">buf</span>. אם המשתמש מקליד יותר משישה תווים, השאר נכתב מעבר לסוף המערך, ושם יושבים משתנים אחרים של הפונקציה, כמו <span dir="ltr">suc</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>השקף לא כותב את התשובה, והוא גם שוכח נקודה-פסיק אחרי <span dir="ltr">return suc</span>. התשובה היא <span dir="ltr">gets</span>: כשההרצאה מתקנת את הקוד בהמשך היא כותבת במפורש "נפטרנו מ-<span dir="ltr">gets</span>" (<span dir="ltr">We got rid of gets</span>, עמ׳ 38).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">gets</span> מסוכנת כי אין לה שום גבול אורך: כל קלט ארוך מהחוצץ גולש ממנו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 4, 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. למה גם strcpy גולשת</h2>
+    <p>השקף הבא מבקש לחשוב איך כותבים בעצמנו את <span class="term" data-term="strcpy"><span dir="ltr">strcpy()</span></span>, הפונקציה שמעתיקה מחרוזת. זה המימוש שבשקף:</p>
+<pre><code>bool strcpy(char* src , char* dst){
+    while(*src){
+        *dst++ = *src++;
+    }
+}</code></pre>
+    <p>
+      שימו לב מה עוצר את הלולאה: רק הגעה לסוף מחרוזת המקור (התו <span dir="ltr">'\0'</span>, שערכו אפס).
+      אין בלולאה שום מידע על גודל היעד <span dir="ltr">dst</span>. אם המקור ארוך מהיעד, הלולאה ממשיכה להעתיק מעבר לסוף היעד בדיוק כמו <span dir="ltr">gets</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף יש כמה טעויות בקוד עצמו: סדר הפרמטרים הפוך מה-<span dir="ltr">strcpy</span> האמיתית (היעד בא קודם, כמו בשקף הבא: <span dir="ltr">strcpy(buffer, username)</span>), הפונקציה מוכרזת <span dir="ltr">bool</span> ולא מחזירה כלום, והיא לא מעתיקה את ה-<span dir="ltr">'\0'</span> בסוף. הרעיון שהשקף רוצה להראות נשאר נכון: אין בדיקה של גודל היעד.</p>
+    </aside>
+    <p>
+      שקף מתוך סרטון הסבר מראה את זה בציור. מכינים <span dir="ltr">char buffer[20]</span> ומעתיקים אליו שם משתמש ארוך:
+      <span dir="ltr">A_USER_NAME_LONGER_THAN_20_CHARACTERS</span>, כלומר 37 תווים ועוד <span dir="ltr">'\0'</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/60-variable-overflow/strcpy-overflow.png" alt="שם המשתמש A_USER_NAME_LONGER_THAN_20_CHARACTERS מועתק עם strcpy(buffer, username) אל char buffer[20]; בטבלה של 10 תאים בשורה, שתי השורות הראשונות (20 התווים הראשונים) מקווקוות כשייכות לחוצץ, ושתי השורות הבאות, HAN_20_CHA ו-RACTERS ו-\0, נכתבות בתאים שאחרי החוצץ" loading="lazy">
+      <figcaption><span dir="ltr">strcpy</span> לחוצץ של 20 תווים: השורות הכהות כבר מחוץ לחוצץ · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p>
+      שתי השורות הראשונות בציור (20 תווים) הן החוצץ עצמו. שתי השורות הכהות שאחריהן, 17 תווים ועוד ה-<span dir="ltr">'\0'</span>, נכתבות על תאים שלא שייכים לחוצץ בכלל.
+    </p>
+    <aside class="callout callout-key">
+      <p>גם <span dir="ltr">gets</span> וגם <span dir="ltr">strcpy</span> מעתיקות עד שהקלט נגמר, לא עד שהיעד מתמלא. לכן שתיהן פותחות פתח לגלישת חוצץ כשהקלט בא מהמשתמש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 5–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. גלישת משתנה: לעבור בדיקת סיסמה בלי הסיסמה</h2>
+    <p>עכשיו הדוגמה המרכזית של הפרק. זה הקוד בשקף "גלישת משתנה" (<span dir="ltr">Variable overflow</span>):</p>
+<pre><code>boolean auth = false;
+char supplied_password[8];
+gets(supplied_password);
+if (strcmp(supplied_password, registered_password) == 0)
+    auth = true;
+if (auth)
+    // Do something important</code></pre>
+    <p>
+      יש כאן שני משתנים: <span dir="ltr">auth</span>, שמתחיל כ-<span dir="ltr">false</span>, ו-<span dir="ltr">supplied_password</span>, חוצץ של 8 תווים לסיסמה שהמשתמש מקליד.
+      רק אם הסיסמה שווה לסיסמה הרשומה, <span dir="ltr">auth</span> נהיה <span dir="ltr">true</span>, ורק אז התוכנית עושה "משהו חשוב".
+    </p>
+    <p>
+      בסרטון שבשקפים, המשתמש מקליד בטופס כניסה סיסמה ארוכה בתו אחד מהחוצץ: שמונה אותיות <span dir="ltr">a</span> ואחריהן התו <span dir="ltr">1</span>.
+      שמונה האותיות ממלאות את שמונת התאים של <span dir="ltr">supplied_password</span>. התו התשיעי נכתב לתא הבא בזיכרון, ובציור התא הזה הוא בדיוק המשתנה <span dir="ltr">auth</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/60-variable-overflow/auth-overwritten.png" alt="שמונה תאים עם האות a מסומנים supplied_password, ומיד אחריהם תא כהה עם התו 1 מסומן auth variable" loading="lazy">
+      <figcaption>התו התשיעי נוחת על המשתנה <span dir="ltr">auth</span> · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+    <p>
+      הסיסמה כמובן לא שווה לסיסמה הרשומה, ולכן השורה <span dir="ltr">auth = true</span> לא רצה. אבל זה כבר לא משנה:
+      בתא של <span dir="ltr">auth</span> יש עכשיו ערך שאינו 0 (<span dir="ltr">false</span>), והבדיקה <span dir="ltr">if (auth)</span> עוברת. בשקף הבא זה מסומן במילה <span dir="ltr">TRUE</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/60-variable-overflow/auth-true.png" alt="אותו ציור: שמונה תאי a של supplied_password ותא auth variable עם 1, ומעליו מעוין ירוק עם המילה TRUE" loading="lazy">
+      <figcaption>הבדיקה עוברת, למרות שהסיסמה שגויה · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>הציור מניח ש-<span dir="ltr">auth</span> יושב מיד אחרי החוצץ בזיכרון. איפה בדיוק כל משתנה יושב נקבע בזמן הקומפילציה, וההרצאה מזכירה שכל קומפילציה בכל מחשב שונה. את הסידור של משתנים מקומיים בזיכרון נלמד בפרק <a href="61-stack-frames-x86.html">המחסנית וקריאה לפונקציה ב-x86</a>.</p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="60-variable-overflow"></div>
+      <figcaption>הזיזו את אורך הקלט וראו לאן כל תו נכתב. שימו לב מתי <span dir="ltr">auth</span> מפסיק להיות 0 · <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 9–10</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בגלישת משתנה התוקף לא צריך לנחש את הסיסמה: מספיק לו קלט ארוך שגולש מהחוצץ ודורס את המשתנה שמחזיק את ההחלטה (כאן <span dir="ltr">auth</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 7–10, 74</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ומה אם נקליד הרבה יותר?</h2>
+    <p>הנושא נסגר בשלוש שאלות פתוחות, שמובילות לפרקים הבאים:</p>
+    <ul>
+      <li>מה קורה אם נותנים הרבה יותר תווים?</li>
+      <li>למה התוכנית קורסת?</li>
+      <li>האם <span class="term" data-term="attacker">תוקף</span> יכול לנצל את זה?</li>
+    </ul>
+    <p>
+      התשובות בקצרה: קלט ארוך מאוד לא נעצר במשתנה השכן. הוא ממשיך לדרוס את מה שאחריו, ובין השאר את המידע שהמעבד שומר כדי לדעת לאן לחזור כשהפונקציה מסתיימת.
+      כשהמידע הזה הוא זבל, המעבד קופץ לכתובת שאין בה כלום, ומערכת ההפעלה הורגת את התוכנית. וכן, תוקף יכול לנצל את זה: אם הוא בוחר בעצמו מה נכתב שם, הוא בוחר לאן התוכנית תקפוץ.
+    </p>
+    <p>
+      כדי להבין את זה צריך קודם לראות איך נראית המחסנית בזמן קריאה לפונקציה. זה הפרק הבא, <a href="61-stack-frames-x86.html">המחסנית וקריאה לפונקציה ב-x86</a>,
+      ואחריו <a href="62-return-address-overwrite.html">דריסת כתובת החזרה</a>.
+    </p>
+    <aside class="callout callout-key">
+      <p>גלישת משתנה היא רק ההתחלה: אותה גלישה, כשהיא ארוכה יותר, מגיעה לכתובת החזרה של הפונקציה, וזה כבר נותן לתוקף שליטה על המשך הריצה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 11, 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">שלושה מתכנתים מציעים תיקון לקוד של <span dir="ltr">supplied_password</span> עם <span dir="ltr">gets</span>. איזה תיקון באמת סוגר את הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="חוצץ גדול יותר רק משנה כמה תווים התוקף צריך להקליד. gets עדיין לא יודעת מה גודל החוצץ, וקלט ארוך מספיק עדיין גולש.">להגדיל את החוצץ ל-64 תווים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה של gets ושל strcpy היא שהן מעתיקות עד שהקלט נגמר, לא עד שהיעד מתמלא. פונקציה שמקבלת את גודל החוצץ ועוצרת כשהוא מלא סוגרת את הפתח, וזה הכיוון של ההרצאה כשהיא נפטרת מ-gets.">לקרוא את הקלט בפונקציה שמקבלת את גודל החוצץ ועוצרת כשהוא מתמלא</button></li>
+        <li><button data-feedback="כשבודקים את האורך אחרי gets, הגלישה כבר קרתה: התווים העודפים כבר נכתבו על המשתנה השכן. הבדיקה צריכה להיות חלק מהקריאה עצמה.">לבדוק את אורך הקלט <strong>אחרי</strong> הקריאה ל-<span dir="ltr">gets</span></button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בקוד של גלישת המשתנה, המשתמש מקליד סיסמה שגויה באורך של <strong>בדיוק 8 תווים</strong>. לפי הציור שבו <span dir="ltr">auth</span> יושב מיד אחרי החוצץ, מה יהיה ב-<span dir="ltr">auth</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="8 תווים בדיוק ממלאים את החוצץ, אבל gets כותבת גם את תו הסיום. הוא נכתב לתא הבא, והערך שלו 0.">ערך שאינו 0, ולכן הבדיקה תעבור</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שמונת התווים ממלאים את החוצץ, ותו הסיום '\0' נכתב לתא שאחריו, התא של auth, כמו ה-'\0' שנכתב מחוץ לחוצץ בדוגמת buffer[20]. ערכו 0, כלומר false, ולכן הבדיקה נכשלת. גם כאן הייתה גלישה, רק שהיא לא שינתה את ההחלטה.">0, כי תו הסיום נכתב לתוך התא של <span dir="ltr">auth</span>, והבדיקה תיכשל</button></li>
+        <li><button data-feedback="gets לא עוצרת בסוף החוצץ; היא כותבת את כל השורה ואת תו הסיום. כאן תו הסיום כבר מחוץ לחוצץ.">החוצץ מלא בדיוק, ולכן שום דבר לא נכתב מחוצה לו</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">חוצץ <span dir="ltr">char buf[12]</span> נקרא עם <span dir="ltr">gets</span>, והמשתמש מקליד 15 תווים. כמה בתים נכתבים מחוץ לחוצץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="15 − 12 = 3 סופר רק את התווים העודפים. gets כותבת גם את תו הסיום '\0', והוא כבר מחוץ לחוצץ.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. נכתבים 15 תווים ועוד '\0', כלומר 16 בתים. 12 נכנסים לחוצץ, ו-16 − 12 = 4 נכתבים אחריו, כמו 17 התווים ועוד '\0' בדוגמת buffer[20].">4</button></li>
+        <li><button data-feedback="15 הוא אורך הקלט כולו. רוב הבתים נכנסים לחוצץ; רק מה שמעבר ל-12 נכתב מחוצה לו.">15</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בגרסה אחרת של הקוד, המהדר מציב את <span dir="ltr">auth</span> <strong>לפני</strong> החוצץ בזיכרון, ולא אחריו. תוקף מקליד סיסמה ארוכה בתו אחד מהחוצץ. מה יקרה ל-<span dir="ltr">auth</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הגלישה כותבת קדימה, לתאים שאחרי סוף החוצץ. משתנה שיושב לפניו לא נמצא בדרך שלה.">הוא יידרס, כי כל גלישה פוגעת במשתנים של הפונקציה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התווים העודפים נכתבים לתאים שמיד אחרי החוצץ. auth שיושב לפניו לא נפגע, אבל מה שיושב אחרי החוצץ כן נדרס. בגלל זה ההרצאה מזכירה שהסידור נקבע בקומפילציה ושונה בין מחשבים.">הוא לא ישתנה, כי הגלישה כותבת לתאים שאחרי החוצץ; ייפגע מה שיושב אחריו</button></li>
+        <li><button data-feedback="הסדר בזיכרון לא נותן לתוכנית לזהות גלישה. gets לא יודעת מה גודל החוצץ, והקלט העודף נכתב בכל מקרה; רק המקום שבו הוא נוחת משתנה.">התוכנית תזהה את הגלישה ותעצור</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת גלישת המשתנה, למה התוקף לא צריך לדעת איך בדיוק נשמר הערך <span dir="ltr">true</span> בזיכרון?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הבדיקה if (auth) עוברת לכל ערך שאינו 0. כמעט כל תו שהתוקף כותב לתא של auth נותן ערך כזה, ולכן אין צורך לכוון לערך מסוים.">כי <span dir="ltr">if (auth)</span> עוברת לכל ערך שאינו 0, וכמעט כל תו שייכתב לשם ייתן ערך כזה</button></li>
+        <li><button data-feedback="strcmp משווה רק את הסיסמה שהוקלדה לסיסמה הרשומה, והיא לא מתאימה. השורה auth = true לא רצה בכלל.">כי <span dir="ltr">strcmp</span> מכניסה בעצמה <span dir="ltr">true</span> ל-<span dir="ltr">auth</span></button></li>
+        <li><button data-feedback="המהדר לא מתקן ערכים של משתנים בזמן ריצה. הבדיקה עוברת פשוט כי כל ערך שאינו 0 נחשב אמת.">כי המהדר ממיר כל ערך לא חוקי ל-<span dir="ltr">true</span></button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">שרת מעתיק שם משתמש שמגיע ברשת לתוך <span dir="ltr">char user[32]</span> בעזרת <span dir="ltr">strcpy</span>. מי קובע כמה בתים ייכתבו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="32 הוא גודל היעד, אבל הלולאה של strcpy לא יודעת אותו. היא לא עוצרת כשהיעד מתמלא.">המתכנת, שקבע 32 בתים ליעד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. strcpy עוצרת רק כשמגיעה ל-'\0' בסוף המקור, ואת המקור כאן שולח מי שמתחבר לשרת. לכן הוא קובע כמה ייכתב, וגם מה ייכתב מעבר לסוף היעד.">מי ששולח את השם, כי <span dir="ltr">strcpy</span> מעתיקה עד סוף המקור</button></li>
+        <li><button data-feedback="מערכת ההפעלה לא בודקת גודל של חוצץ בהעתקה. היא מתערבת רק כשהמעבד ניגש לכתובת שאין בה כלום.">מערכת ההפעלה, שמגבילה כל העתקה לגודל היעד</button></li>
+      </ul>
+    </div>
+    <div class="quiz">
+      <p class="quiz-q">בודקת מקלידה קלט ארוך מאוד, הרבה מעבר למשתנה השכן. התוכנית לא קורסת בשורת הקריאה, אלא רק כשהפונקציה מסתיימת. למה דווקא אז?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="gets כותבת את כל הקלט בלי לבדוק כלום, ולכן היא לא נכשלת בעצמה. הקריסה מגיעה מהשימוש במה שנדרס.">כי <span dir="ltr">gets</span> צריכה זמן לסיים לכתוב את כל התווים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הגלישה דרסה גם את המידע שהמעבד שומר כדי לדעת לאן לחזור. כל עוד הפונקציה רצה אף אחד לא משתמש בו; כשהיא מסתיימת, המעבד קופץ לכתובת זבל שאין בה כלום, ומערכת ההפעלה הורגת את התוכנית.">כי רק ביציאה מהפונקציה המעבד משתמש במידע על לאן לחזור, והגלישה דרסה אותו</button></li>
+        <li><button data-feedback="מערכת ההפעלה לא בודקת גדלים של חוצצים. היא מתערבת רק כשהמעבד מנסה להגיע לכתובת שאין בה כלום, וזה קורה בחזרה מהפונקציה.">כי מערכת ההפעלה בודקת את החוצצים רק בסוף כל פונקציה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/60-variable-overflow.js" defer></script>
+</body>
+</html>

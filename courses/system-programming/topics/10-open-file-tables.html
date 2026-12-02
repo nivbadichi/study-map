@@ -191,6 +191,10 @@
         <tr><td>4. <span dir="ltr">close</span></td><td><span dir="ltr">fd 3 → NULL</span></td><td><span dir="ltr">f_count: 1 → 0</span>, משוחררת</td><td>נשארים בזיכרון</td></tr>
       </tbody>
     </table>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="10-open-file-tables"></div>
+      <figcaption>עברו על ארבעת הצעדים ועקבו אחרי <span dir="ltr">fd 3</span> בשלוש הקומות: מתי נוצרת רשומה <span dir="ltr">#71</span>, איך <span dir="ltr">f_pos</span> זז רק בה, ומה נשאר בזיכרון אחרי <span dir="ltr">close</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7–10</figcaption>
+    </figure>
     <aside class="callout callout-key">
       <p><span dir="ltr">close</span> משחרר את המתאר ואת רשומת הקובץ הפתוח (כש-<span dir="ltr">f_count</span> מגיע ל-0), אבל ה-<span dir="ltr">inode</span> ומטמון הדפים נשארים בזיכרון.</p>
     </aside>
@@ -256,74 +260,74 @@
     <h2>9. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">איזו מהטבלאות פרטית לכל תהליך?</p>
+      <p class="quiz-q">תהליך חדש (רק 0, 1, 2 פתוחים) מריץ: <span dir="ltr">open("a.txt")</span>, <span dir="ltr">open("b.txt")</span>, <span dir="ltr">close(3)</span>, <span dir="ltr">open("c.txt")</span>. איזה <span dir="ltr">fd</span> מקבל <span dir="ltr">c.txt</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. Tier 1 — PER-PROCESS: טבלת מתארי הקבצים, בתוך task_struct → files.">טבלת מתארי הקבצים (<span dir="ltr">File Descriptor Table</span>)</button></li>
-        <li><button data-feedback="לא. בשקף היא מסומנת Tier 2 — SYSTEM-WIDE: אחת לכל המערכת.">טבלת הקבצים הפתוחים (<span dir="ltr">Open File Table</span>)</button></li>
-        <li><button data-feedback="לא. בשקף היא מסומנת Tier 3 — SYSTEM-WIDE.">מטמון ה-inodes של ה-VFS</button></li>
+        <li><button data-feedback="open לא ממשיכה מהמספר הגבוה האחרון. היא מחפשת את המקום הפנוי הנמוך ביותר בטבלת ה-FD.">5, כי 3 ו-4 כבר חולקו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. a.txt קיבל 3 ו-b.txt קיבל 4. close(3) החזיר את המקום של 3 ל-NULL (Recycled), ולכן הוא שוב הפנוי הנמוך ביותר, ו-c.txt מקבל אותו.">3, כי <span dir="ltr">close</span> פינה אותו והוא שוב הפנוי הנמוך ביותר</button></li>
+        <li><button data-feedback="4 עדיין תפוס על ידי b.txt: רק fd 3 נסגר. fd לא נקבע לפי סדר הסגירה.">4, כי הוא נפתח אחרון</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">באיזו קומה שמור המיקום הנוכחי בקובץ (<span dir="ltr">f_pos</span>)?</p>
+      <p class="quiz-q">אותו תהליך פותח את <span dir="ltr">log.txt</span> פעמיים: <span dir="ltr">fd 3</span> ו-<span dir="ltr">fd 4</span>. אחר כך הוא מריץ <span dir="ltr">read(3, buf, 40)</span>. מה ה-<span dir="ltr">f_pos</span> שישמש את הקריאה הבאה דרך <span dir="ltr">fd 4</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. בטבלת ה-FD יש רק מצביע מכל fd לרשומה (struct file *).">בטבלת ה-FD של התהליך</button></li>
-        <li><button data-correct="true" data-feedback="נכון. f_pos הוא שדה של struct file, ברשומה של טבלת הקבצים הפתוחים, לצד f_flags, f_count ו-f_inode.">ברשומה של טבלת הקבצים הפתוחים</button></li>
-        <li><button data-feedback="לא. ב-inode יש פרטי הקובץ עצמו (i_size, i_mode ועוד), לא מיקום של פתיחה מסוימת.">ב-<span dir="ltr">inode</span> שבמטמון</button></li>
+        <li><button data-feedback="f_pos לא שמור ב-inode אלא ברשומה של טבלת הקבצים הפתוחים. שני ה-open יצרו שתי רשומות, ולכל אחת f_pos משלה.">40, כי שני המתארים מובילים לאותו <span dir="ltr">inode</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל open יוצרת רשומת קובץ פתוח חדשה, ולכן fd 3 ו-fd 4 מצביעים על שתי רשומות שונות, כל אחת עם f_pos משלה. שתיהן מצביעות על אותו inode במטמון. ה-read דרך fd 3 קידם רק את הרשומה שלו.">0, כי לכל <span dir="ltr">open</span> יש רשומה משלה בטבלת הקבצים הפתוחים, עם <span dir="ltr">f_pos</span> משלה</button></li>
+        <li><button data-feedback="f_pos לא שמור בטבלת ה-FD: שם יש רק מצביע לרשומה. המיקום שמור ברשומה, וכאן יש שתי רשומות.">40, כי שני המתארים שייכים לאותו תהליך ולאותה טבלת FD</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">תהליך חדש, בלי שום קובץ פתוח מלבד 0, 1 ו-2, קורא ל-<span dir="ltr">open</span> פעמיים ברצף על שני קבצים שונים. איזה <span dir="ltr">fd</span> יקבל הקובץ השני?</p>
+      <p class="quiz-q">התוכנית סוגרת את <span dir="ltr">log.txt</span> (<span dir="ltr">close(3)</span>) ופותחת אותו שוב כעבור רגע, וקוראת את 40 הבתים הראשונים. מה צפוי לגבי ה-SSD?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="3 יקבל הקובץ הראשון. אחרי זה 3 כבר תפוס.">3</button></li>
-        <li><button data-correct="true" data-feedback="נכון. open מחזירה את ה-fd הפנוי הנמוך ביותר: 0 עד 2 תפוסים, הראשון קיבל 3, אז השני מקבל 4.">4</button></li>
-        <li><button data-feedback="לא. fd לא נבחר באקראי ולא לפי מספר ה-inode: תמיד הפנוי הנמוך ביותר.">מספר כלשהו שה-<span dir="ltr">kernel</span> בוחר</button></li>
+        <li><button data-feedback="close משחרר את המקום בטבלת ה-FD ואת רשומת הקובץ הפתוח, אבל לא את המטמונים. ה-inode והבלוק נשארים בזיכרון.">צריך לקרוא שוב גם את ה-<span dir="ltr">inode</span> וגם את בלוק <span dir="ltr">#9400</span> מה-SSD, כי <span dir="ltr">close</span> מחק אותם</button></li>
+        <li><button data-correct="true" data-feedback="נכון. close מוריד את f_count ומשחרר את רשומה #71, אבל ה-inode ומטמון הדפים נשארים בזיכרון לגישה מהירה בעתיד. ה-open החדש יוצר רשומה חדשה עם f_pos = 0, והנתונים מגיעים מהזיכרון.">כנראה שלא צריך לגשת אליו: ה-<span dir="ltr">inode</span> והבלוק נשארו בזיכרון, ורק רשומת קובץ פתוח חדשה נוצרת</button></li>
+        <li><button data-feedback="רשומה #71 שוחררה כש-f_count הגיע ל-0. ה-open החדש יוצר רשומה חדשה, ו-f_pos שלה מתחיל ב-0.">הקריאה תמשיך מבית 40, כי רשומה <span dir="ltr">#71</span> עם <span dir="ltr">f_pos</span> שלה נשמרה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה החזיר <span dir="ltr">read(3, buf, 40)</span> ברצף הצעדים, ומה קרה ל-<span dir="ltr">i_size</span>?</p>
+      <p class="quiz-q">אחרי <span dir="ltr">read(3, buf, 40)</span> (ש-<span dir="ltr">f_pos</span> שלו 40), התוכנית מזיזה עם <span dir="ltr">lseek</span> את המיקום ל-10, ואז קוראת <span dir="ltr">read(3, buf, 20)</span>. אילו בתים נקראים, ומה <span dir="ltr">f_pos</span> אחרי זה?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. Return value = 40, ובמטמון הדפים: i_size remains 100B. קריאה לא משנה את גודל הקובץ.">החזיר 40, ו-<span dir="ltr">i_size</span> נשאר 100</button></li>
-        <li><button data-feedback="לא. i_size משתנה רק בכתיבה (write updates f_pos & i_size). זה f_pos שהתקדם ל-40.">החזיר 40, ו-<span dir="ltr">i_size</span> ירד ל-60</button></li>
-        <li><button data-feedback="לא. read מחזירה את מספר הבתים שנקראו, לא 0. אפס פירושו EOF.">החזיר 0, ו-<span dir="ltr">i_size</span> נשאר 100</button></li>
+        <li><button data-feedback="lseek הזיזה את f_pos ל-10 לפני הקריאה, והקריאה מתחילה מ-f_pos הנוכחי, לא מהמקום שבו נעצרה הקריאה הקודמת.">בתים <span dir="ltr">[40..59]</span>, ו-<span dir="ltr">f_pos = 60</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. lseek שינתה רק את f_pos ל-10, בלי גישה לדיסק. read מעתיקה מ-f_pos הנוכחי 20 בתים, [10..29], ומקדמת את f_pos ב-20, ל-30.">בתים <span dir="ltr">[10..29]</span>, ו-<span dir="ltr">f_pos = 30</span></button></li>
+        <li><button data-feedback="אחרי lseek, f_pos הוא 10, לא 40 + 10. read מקדמת אותו בדיוק במספר הבתים שנקראו: 10 + 20 = 30.">בתים <span dir="ltr">[10..29]</span>, ו-<span dir="ltr">f_pos = 70</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">כמה פעמים הובא הבלוק <span dir="ltr">#9400</span> מה-SSD בצעד של <span dir="ltr">read</span>?</p>
+      <p class="quiz-q">התוכנית קראה את כל <span dir="ltr">log.txt</span> (100 בתים), כך ש-<span dir="ltr">f_pos = 100</span>. עכשיו היא כותבת <span dir="ltr">write(3, buf, 20)</span>. מה יהיו <span dir="ltr">f_pos</span> ו-<span dir="ltr">i_size</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. 4KB Block #9400 fetched once from NVMe SSD into RAM: מעכשיו הוא במטמון הדפים.">פעם אחת, לתוך מטמון הדפים</button></li>
-        <li><button data-feedback="לא. הבלוק הוא 4KB ומובא בשלמותו פעם אחת, לא בית אחרי בית.">40 פעמים, פעם לכל בית</button></li>
-        <li><button data-feedback="לא. read עוברת דרך ה-kernel, והוא מביא את הבלוק לזיכרון ומעתיק ממנו עם copy_to_user().">אף פעם, התוכנית קוראת ישירות מה-SSD</button></li>
+        <li><button data-correct="true" data-feedback="נכון. write כותבת מ-f_pos הנוכחי, 100, ומעדכנת גם את f_pos וגם את i_size. הבתים [100..119] נוספו בסוף, ולכן שניהם 120.">‏<span dir="ltr">f_pos = 120</span>, ‏<span dir="ltr">i_size = 120</span></button></li>
+        <li><button data-feedback="i_size משתנה בכתיבה, בניגוד לקריאה. כאן כתבו 20 בתים אחרי הסוף, והקובץ גדל.">‏<span dir="ltr">f_pos = 120</span>, ‏<span dir="ltr">i_size = 100</span></button></li>
+        <li><button data-feedback="הכתיבה לא מתחילה מתחילת הקובץ: היא מתחילה מ-f_pos, שעומד על 100. גם f_pos וגם i_size מתקדמים.">‏<span dir="ltr">f_pos = 20</span>, ‏<span dir="ltr">i_size = 100</span>: הכתיבה דרסה את 20 הבתים הראשונים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה <span dir="ltr">close(3)</span> <em>לא</em> עושה לפי השקף?</p>
+      <p class="quiz-q">נניח ששני מתארים, <span dir="ltr">fd 3</span> ו-<span dir="ltr">fd 5</span>, מצביעים על אותה רשומה <span dir="ltr">#71</span>, כך ש-<span dir="ltr">f_count = 2</span>. התוכנית מריצה <span dir="ltr">close(3)</span>. מה נשאר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="את זה הוא כן עושה: fd = 3 → NULL (Recycled).">מפנה את המקום של <span dir="ltr">fd 3</span></button></li>
-        <li><button data-feedback="את זה הוא כן עושה: f_count: 1 → 0, והמבנה משוחרר ל-slab allocator.">מוריד את <span dir="ltr">f_count</span> של רשומה <span dir="ltr">#71</span> ומשחרר אותה</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ה-inode ומטמון הדפים נשארים בזיכרון לגישה מהירה בעתיד (Cached in RAM for fast future access).">מוחק את ה-<span dir="ltr">inode</span> ואת הבלוק מהזיכרון</button></li>
+        <li><button data-feedback="רשומה משתחררת רק כשהמונה מגיע ל-0. כאן הוא ירד ל-1, כי fd 5 עדיין מצביע עליה.">גם <span dir="ltr">fd 3</span> וגם רשומה <span dir="ltr">#71</span> משתחררים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. close מנקה את המקום של fd 3 ומוריד את f_count מ-2 ל-1. הרשומה משתחררת רק כשאף מתאר כבר לא מצביע עליה, ו-fd 5 עדיין משתמש בה, עם אותו f_pos.">‏<span dir="ltr">fd 3</span> מתפנה, <span dir="ltr">f_count</span> יורד ל-1, ורשומה <span dir="ltr">#71</span> נשארת בשביל <span dir="ltr">fd 5</span></button></li>
+        <li><button data-feedback="close לא נוגע במתארים אחרים: הוא מנקה רק את המקום שהתבקש ומוריד את המונה ב-1.">גם <span dir="ltr">fd 3</span> וגם <span dir="ltr">fd 5</span> נסגרים, כי הם מצביעים על אותה רשומה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">אחרי <span dir="ltr">open</span> על הקובץ בן 100 הבתים, התוכנית קוראת <span dir="ltr">read(3, buf, 30)</span> פעמיים ברצף (המאגר גדול מספיק). מה יחזיר ה-<span dir="ltr">read</span> השני, ומה יהיה <span dir="ltr">f_pos</span>?</p>
+      <p class="quiz-q">תוכנית קוראת את <span dir="ltr">log.txt</span> (100 בתים) בלולאה: <span dir="ltr">while (read(3, buf, 40) == 40) process(buf, 40);</span>. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. הקריאה הראשונה כבר קידמה את f_pos ל-30, אז השנייה ממשיכה משם ולא מתחילת הקובץ.">יחזיר 30, ו-<span dir="ltr">f_pos = 30</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. הראשונה: 0 → 30. השנייה מתחילה ב-30, יש עוד 70 בתים, אז היא מעתיקה 30 ו-f_pos מגיע ל-60.">יחזיר 30, ו-<span dir="ltr">f_pos = 60</span></button></li>
-        <li><button data-feedback="לא. read מחזירה כמה בתים נקראו בקריאה הזו בלבד, לא סכום מצטבר.">יחזיר 60, ו-<span dir="ltr">f_pos = 60</span></button></li>
+        <li><button data-feedback="read לא מחזירה -1 בסוף הקובץ. היא מחזירה כמה בתים באמת נקראו, ו-0 רק כשאין עוד מה לקרוא.">אין בעיה: הלולאה תעצור כש-<span dir="ltr">read</span> תחזיר <span dir="ltr">-1</span> בסוף הקובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. read מעתיקה עד count בתים. הקריאות יחזירו 40, 40, ואז 20, כי מ-f_pos = 80 נשארו רק 20 בתים. 20 לא שווה 40, ולכן הלולאה עוצרת ו-20 הבתים האחרונים לא מעובדים. צריך לעבד את מה שחזר בפועל ולהמשיך עד שחוזר 0.">הקריאה השלישית תחזיר 20, הלולאה תיעצר, ו-20 הבתים האחרונים לא יעובדו</button></li>
+        <li><button data-feedback="f_pos מתקדם בכל קריאה, ולכן הקריאות לא חוזרות על אותם בתים. הבעיה היא שהקריאה האחרונה מחזירה פחות מ-40.">הלולאה לא תיגמר לעולם, כי כל <span dir="ltr">read</span> קוראת שוב מתחילת הקובץ</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה נכון לגבי <span dir="ltr">lseek</span> לפי טבלת הסיכום?</p>
+      <p class="quiz-q">נניח שמתכננים היו שומרים את <span dir="ltr">f_pos</span> בתוך ה-<span dir="ltr">inode</span> שבמטמון, במקום ברשומת הקובץ הפתוח. מה היה משתבש כששני תהליכים קוראים את אותו קובץ?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. lseek רק משנה את f_pos; הטבלה מדגישה שאין גישה לדיסק (no disk I/O).">היא קוראת מהדיסק את הבלוק במיקום החדש</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Repositions f_pos (SEEK_SET, SEEK_CUR, SEEK_END) — no disk I/O, ומחזירה New offset (off_t).">היא מזיזה את <span dir="ltr">f_pos</span> בלי גישה לדיסק ומחזירה את המיקום החדש</button></li>
-        <li><button data-feedback="לא. את i_size מעדכנת write. lseek נוגעת רק ב-f_pos.">היא משנה את <span dir="ltr">i_size</span> של הקובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מטמון ה-inodes משותף לכל המערכת, ויש inode אחד לכל קובץ. אם f_pos היה שם, כל read של תהליך אחד היה מקדם את המיקום גם לשני. בגלל זה f_pos שמור ברשומת הקובץ הפתוח, שנוצרת בכל open.">כל קריאה של תהליך אחד הייתה מזיזה את המיקום גם לתהליך השני, כי יש <span dir="ltr">inode</span> אחד לקובץ</button></li>
+        <li><button data-feedback="i_size היה נשאר בדיוק כמו קודם: קריאה לא משנה אותו. הבעיה היא שהמיקום היה משותף.">‏<span dir="ltr">i_size</span> היה משתנה בכל קריאה</button></li>
+        <li><button data-feedback="טבלת ה-FD פרטית לכל תהליך ולא הייתה משתנה. הבעיה היא ש-inode אחד משותף לכולם, ולכן גם המיקום היה משותף.">שום דבר, כי לכל תהליך יש טבלת FD פרטית</button></li>
       </ul>
     </div>
   </section>
@@ -332,5 +336,6 @@
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/10-open-file-tables.js" defer></script>
 </body>
 </html>

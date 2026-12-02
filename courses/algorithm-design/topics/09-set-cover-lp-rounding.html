@@ -155,57 +155,56 @@
     <h2>8. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">מה מודד <span dir="ltr">f</span> באלגוריתם העיגול?</p>
+      <p class="quiz-q"><span dir="ltr">X = {1, …, 6}</span>, והקבוצות <span dir="ltr">A = {1,2,3,4}</span>, <span dir="ltr">B = {1,5}</span>, <span dir="ltr">C = {2,5}</span>, <span dir="ltr">D = {3,6}</span>, <span dir="ltr">E = {4,6}</span>. מה <span dir="ltr">f</span>, ומה הסף של האלגוריתם?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. f לא קשור לגודל הקבוצות אלא לאיברים: בכמה קבוצות כל איבר מופיע.">את מספר האיברים בקבוצה הגדולה ביותר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. f = max frequency(x): כל איבר מופיע לכל היותר ב-f קבוצות.">את המספר המרבי של קבוצות שאיבר אחד מופיע בהן</button></li>
-        <li><button data-feedback="לא. זה n, מספר האיברים. f מוגדר דרך התדירות של האיברים.">את מספר האיברים ב-<span dir="ltr">X</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל איבר מופיע בשתי קבוצות בדיוק (למשל 1 ב-A וב-B, ו-5 ב-B וב-C), ולכן f = 2 והסף 1/f = 1/2."><span dir="ltr">f = 2</span>, סף <span dir="ltr">1/2</span></button></li>
+        <li><button data-feedback="4 הוא גודל הקבוצה הגדולה ביותר, A. f סופר בכמה קבוצות מופיע כל איבר, ולוקח את המקסימום: כאן 2."><span dir="ltr">f = 4</span>, סף <span dir="ltr">1/4</span></button></li>
+        <li><button data-feedback="6 הוא מספר האיברים n. f נקבע לפי התדירות של האיברים: כל אחד מופיע בשתי קבוצות."><span dir="ltr">f = 6</span>, סף <span dir="ltr">1/6</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איבר <span dir="ltr">x</span> מופיע בשלוש קבוצות בלבד, ו-<span dir="ltr">f = 3</span>. בפתרון השברי הערכים שלהן <span dir="ltr">0.2, 0.3, 0.5</span>. אילו מהן ייבחרו?</p>
+      <p class="quiz-q">באותו מופע כל הקבוצות בעלות 1, ופתרון הרלקסציה נותן <span dir="ltr">x<sub>S</sub> = 1/2</span> לכל חמש הקבוצות (עלות <span dir="ltr">5/2</span>). מה מחזיר האלגוריתם, ואיך זה מתיישב עם המשפט?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="0.3 קטן מ-1/3 ≈ 0.333, ולכן לא עובר את הסף.">שתיים: אלה עם <span dir="ltr">0.3</span> ו-<span dir="ltr">0.5</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. הסף 1/3. רק 0.5 ≥ 1/3. וזה מתאים להוכחה: הסכום 0.2 + 0.3 + 0.5 = 1, ולכן לפחות אחת חייבת להיות לפחות 1/3.">רק זו עם <span dir="ltr">0.5</span></button></li>
-        <li><button data-feedback="כך היה בעיגול הפשוט (כל מה שאינו אפס). באלגוריתם של השקף יש סף 1/f.">כל שלוש</button></li>
-        <li><button data-feedback="אי אפשר: לפי ההוכחה, לפחות אחת מהקבוצות של x מקבלת לפחות 1/f.">אף אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל x_S = 1/2 ≥ 1/f, אז כולן נבחרות. העלות 5 לא עוברת את f · OPT_f = 5, ובוודאי לא את f · OPT. (כיסוי אופטימלי כאן הוא למשל A, B, D, בעלות 3.)">את כל חמש הקבוצות, בעלות 5, בדיוק <span dir="ltr">f · OPT<sub>f</sub> = 2 · 5/2</span></button></li>
+        <li><button data-feedback="הסף הוא 1/f = 1/2, לא 1. ולפי ההוכחה לכל איבר יש קבוצה עם ערך לפחות 1/f, אז C לא יכול לצאת ריק.">אף קבוצה, כי אף <span dir="ltr">x<sub>S</sub></span> לא מגיע ל-1</button></li>
+        <li><button data-feedback="האלגוריתם לא מסתכל על גודל הקבוצות, רק על x_S מול הסף. ו-A לבדה גם לא מכסה את 5 ו-6.">רק את <span dir="ltr">A</span>, הקבוצה הגדולה</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה מובטח שכל איבר מכוסה על ידי <span dir="ltr">C</span>?</p>
+      <p class="quiz-q">במופע עם <span dir="ltr">f = 3</span>, סטודנט משתמש בסף <span dir="ltr">1/2</span> במקום <span dir="ltr">1/3</span>, כדי לבחור פחות קבוצות. מה עלול להשתבש?</p>
       <ul class="quiz-opts">
-        <li><button data-correct="true" data-feedback="נכון. האיבר נמצא בלכל היותר f קבוצות, וסכום הערכים שלהן לפחות 1, אז אחת מהן לפחות 1/f ונבחרת.">כי אחת מלכל היותר <span dir="ltr">f</span> הקבוצות שלו מקבלת בפתרון השברי לפחות <span dir="ltr">1/f</span></button></li>
-        <li><button data-feedback="לא. האלגוריתם לא לוקח את כל הקבוצות; הוא זורק כל קבוצה מתחת לסף.">כי האלגוריתם בוחר את כל הקבוצות</button></li>
-        <li><button data-feedback="לא. ערך כזה לא מובטח. הרלקסציה יכולה לתת לכל קבוצה ערך שברי.">כי בפתרון השברי לכל איבר יש קבוצה עם ערך 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אילוץ הכיסוי מבטיח רק שסכום הערכים של הקבוצות של כל איבר לפחות 1. עם 3 קבוצות זה מבטיח אחת של לפחות 1/3, לא של 1/2. ב-1/3, 1/3, 1/3 אף אחת לא עוברת סף 1/2.">איבר עלול להישאר לא מכוסה, למשל אם שלוש הקבוצות שלו קיבלו <span dir="ltr">1/3</span> כל אחת</button></li>
+        <li><button data-feedback="סף גבוה נראה כמו שיפור בעלות, אבל הוא שובר את חלק א׳ של ההוכחה: אין ערובה שלכל איבר יש קבוצה עם ערך 1/2 לפחות.">שום דבר, ורק היחס משתפר ל-2</button></li>
+        <li><button data-feedback="סף גבוה יותר בוחר פחות קבוצות, ולכן העלות לא עולה. הבעיה היא הכיסוי: איבר שכל הקבוצות שלו מתחת ל-1/2 נשאר לא מכוסה.">העלות עלולה לעבור את <span dir="ltr">f · OPT<sub>f</sub></span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">פתרון הרלקסציה עולה <span dir="ltr">OPT<sub>f</sub> = 10</span>, ו-<span dir="ltr">f = 4</span>. מה החסם על עלות הכיסוי שהאלגוריתם מחזיר?</p>
+      <p class="quiz-q">בשרשרת של חלק ב׳ האי-שוויון הראשון הוא <span dir="ltr">c(S) ≤ c(S) · f · x<sub>S</sub></span> לכל <span dir="ltr">S ∈ C</span>. מה מבטיח אותו?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. העיגול מעלה ערכים, ולכן העלות יכולה לעלות מעל OPT_f.">לכל היותר 10</button></li>
-        <li><button data-correct="true" data-feedback="נכון. כל x_S ≥ 1/4 עולה ל-1, כלומר פי 4 לכל היותר, ולכן העלות לכל היותר 4 · 10 = 40.">לכל היותר 40</button></li>
-        <li><button data-feedback="2.5 הוא OPT_f חלקי f, לא כפול f.">לכל היותר 2.5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה המקום שבו הסף 'משלם' על העיגול: לקבוצות שנבחרו, העיגול ל-1 מכפיל את x_S לכל היותר פי f. לקבוצה שלא עברה את הסף f · x_S יכול להיות קטן מ-1, אבל היא גם לא נכנסת ל-c(C).">כל <span dir="ltr">S</span> שנבחרה עברה את הסף, <span dir="ltr">x<sub>S</sub> ≥ 1/f</span>, ולכן <span dir="ltr">f · x<sub>S</sub> ≥ 1</span></button></li>
+        <li><button data-feedback="x_S ≤ 1 נותן את הכיוון ההפוך: c(S) · f · x_S ≤ f · c(S). מה שצריך הוא f · x_S ≥ 1, וזה בדיוק תנאי הסף.">תמיד <span dir="ltr">x<sub>S</sub> ≤ 1</span></button></li>
+        <li><button data-feedback="f ≥ 1 לא מספיק: עם x_S קטן, f · x_S יכול להיות קטן מ-1. מה שמבטיח את האי-שוויון הוא שהקבוצה עברה את הסף 1/f.">תמיד <span dir="ltr">f ≥ 1</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">ב-<span dir="ltr">Vertex Cover</span> כל צלע היא "איבר" וכל צומת הוא "קבוצה" של הצלעות שנוגעות בו. מה <span dir="ltr">f</span> שם, ואיזה יחס נותן העיגול?</p>
+      <p class="quiz-q">במופע עם <span dir="ltr">f = 3</span>, הרלקסציה נותנת <span dir="ltr">OPT<sub>f</sub> = 7.5</span>, והאלגוריתם מחזיר כיסוי בעלות 20. מה ידוע על <span dir="ltr">OPT</span>, עלות הכיסוי האופטימלי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="f נמדד לפי איברים: בכמה קבוצות (צמתים) מופיעה כל צלע, לא כמה צלעות יש לצומת.">f הוא הדרגה המרבית, והיחס הוא הדרגה המרבית</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לכל צלע בדיוק שני קצוות, אז כל איבר מופיע בדיוק ב-2 קבוצות: f = 2, והמשפט נותן יחס 2. (ניתוח שלנו, לא מהשקפים.)"><span dir="ltr">f = 2</span>, ויחס 2</button></li>
-        <li><button data-feedback="לא. f תלוי במבנה המופע, לא במספר הצמתים; כאן כל צלע נוגעת בשני צמתים בדיוק.">f שווה למספר הצמתים, ויחס n</button></li>
+        <li><button data-correct="true" data-feedback="נכון. OPT ≥ OPT_f כי כל כיסוי שלם הוא גם פתרון של הרלקסציה, ו-OPT ≤ 20 כי מצאנו כיסוי בעלות 20. במופע הזה האלגוריתם רחוק מהאופטימום לכל היותר פי 20/7.5 ≈ 2.67, מתחת להבטחה f = 3."><span dir="ltr">7.5 ≤ OPT ≤ 20</span></button></li>
+        <li><button data-feedback="החלוקה ב-f לא נותנת את האופטימום. וגם 6.67 קטן מ-OPT_f = 7.5, וזה בלתי אפשרי: OPT ≥ OPT_f."><span dir="ltr">OPT = 20/3 ≈ 6.67</span></button></li>
+        <li><button data-feedback="OPT_f הוא האופטימום של הרלקסציה, שמתירה שברים. האופטימום האמיתי יכול להיות גבוה ממנו, כמו במשולש (2 מול 3/2)."><span dir="ltr">OPT = 7.5</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה שונה בין "לעגל כל משתנה שאינו אפס ל-1" לבין האלגוריתם עם הסף <span dir="ltr">1/f</span>, לפי העננים בשקף?</p>
+      <p class="quiz-q">במופע יש <span dir="ltr">n = 1000</span> איברים. רוב האיברים מופיעים בשתיים או שלוש קבוצות, אבל איבר אחד מופיע ב-50 קבוצות. החמדן מבטיח כאן <span dir="ltr">H(1000) ≈ 7.5</span>. איזו הבטחה חזקה יותר?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="לא. העננים לא אומרים שהעיגול הפשוט לא חוקי; הוא מכסה כל איבר, כי לכל איבר יש קבוצה שאינה אפס.">העיגול הפשוט לא תמיד נותן כיסוי</button></li>
-        <li><button data-correct="true" data-feedback="נכון. לפי העננים שני האלגוריתמים מבטיחים יחס f, והמתוקן בדרך כלל בוחר פחות קבוצות (כל קבוצה שעוברת את הסף בוחרת גם בעיגול הפשוט).">שניהם מבטיחים <span dir="ltr">f</span>, והמתוקן בדרך כלל בוחר פחות קבוצות</button></li>
-        <li><button data-feedback="לא. לפי הענן, האלגוריתם המתוקן מבטיח f, לא H(n). H(n) הוא היחס של החמדן מהפרק הקודם.">המתוקן מבטיח רק <span dir="ltr">H(n)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. f = max frequency(x), ולכן איבר אחד שמופיע ב-50 קבוצות קובע f = 50. ההבטחה של העיגול כאן היא 50, חלשה בהרבה מ-7.5.">של החמדן, כי כאן <span dir="ltr">f = 50</span>: f הוא המקסימום על כל האיברים</button></li>
+        <li><button data-feedback="f לא נקבע לפי האיבר הטיפוסי אלא לפי המקסימום. האיבר שמופיע ב-50 קבוצות קובע f = 50.">של העיגול, כי <span dir="ltr">f = 3</span> לפי רוב האיברים</button></li>
+        <li><button data-feedback="רק ההבטחה של החמדן, H(n), תלויה ב-n. ההבטחה של העיגול היא f, התדירות המרבית של איבר: כאן 50.">הן שוות, כי שתיהן תלויות ב-<span dir="ltr">n</span></button></li>
       </ul>
     </div>
   </section>

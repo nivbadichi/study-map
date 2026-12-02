@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אורקל ריפוד ו-Lucky 13 ב-TLS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="43-padding-oracle-lucky13">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: השרת לא אומר כלום, אבל השעון מדבר</h2>
+    <p>
+      <span class="term" data-term="tls"><span dir="ltr">TLS</span></span> מצפין כל רשומה, ובדרך הוא גם מוסיף לה
+      <span class="term" data-term="padding">ריפוד</span> (<span dir="ltr">Padding</span>) כדי שתתאים לגודל הבלוק.
+      כשהשרת מקבל רשומה, הוא מפענח אותה ובודק את הריפוד. אם משהו לא תקין, הוא שולח הודעת שגיאה וסוגר את החיבור.
+    </p>
+    <p>
+      נשמע בטוח: התוקף לא רואה את הטקסט, רק "שגיאה". אבל אם שגיאה על ריפוד פגום חוזרת <strong>מהר יותר</strong>
+      משגיאה על ריפוד תקין, אז זמן התגובה עצמו מספר לתוקף משהו על הטקסט המפוענח.
+      שרת שעונה, בלי להתכוון, על השאלה "האם הריפוד תקין?" נקרא
+      <span class="term" data-term="padding-oracle">אורקל ריפוד</span> (<span dir="ltr">Padding Oracle</span>).
+    </p>
+    <p>
+      בפרק הזה נראה איך מאורקל כזה מוציאים את הטקסט הגלוי בית אחרי בית, איך ניסו לתקן את זה ב-<span dir="ltr">TLS 1.2</span>,
+      ולמה גם התיקון השאיר הבדל זמן קטן, שהתקפת <span class="term" data-term="lucky13"><span dir="ltr">Lucky 13</span></span> ניצלה.
+    </p>
+    <aside class="callout callout-key">
+      <p>גם כשהשרת מחזיר אותה הודעת שגיאה בכל מקרה, הבדל בזמן התגובה יכול לחשוף אם הריפוד היה תקין, ומזה אפשר לשחזר את הטקסט הגלוי.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>את מבנה הרשומה של <span dir="ltr">TLS 1.2</span> ואת שתי הודעות השגיאה שלה פגשנו כבר <a href="30-tls-record-protocol.html">בפרק על הצפנה מאומתת ברשומת TLS</a>. כאן ממשיכים מאותה נקודה, לפי מצגת הרשת השנייה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 21–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. איך TLS בונה רשומה: MAC, ריפוד, הצפנה</h2>
+    <p>
+      השקף קורא לשיטה של <span dir="ltr">TLS</span> בשם <span class="term" data-term="mac-encode-encrypt"><span dir="ltr">MAC-Encode-Encrypt</span></span> (בקיצור <span dir="ltr">MEE</span>).
+      הסדר הוא שלושה צעדים:
+    </p>
+    <ol>
+      <li><strong><span class="term" data-term="mac"><span dir="ltr">MAC</span></span>:</strong> מחשבים תג אימות על <span dir="ltr">SQN || HDR || Payload</span>, כלומר מספר הרצף של הרשומה (<span dir="ltr">SQN</span>), הכותרת (<span dir="ltr">HDR</span>) והתוכן.</li>
+      <li><strong>ריפוד (<span dir="ltr">Encode</span>):</strong> מצמידים לתוכן את תג ה-<span dir="ltr">MAC</span>, ואחריו ריפוד.</li>
+      <li><strong>הצפנה:</strong> מצפינים את <span dir="ltr">Payload || MAC tag || Padding</span>, ושולחים את הכותרת בגלוי לפני הטקסט המוצפן.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/43-padding-oracle-lucky13/mee-record.png" alt="שקף Lucky 13 Attack: הרשומה SQN || HDR ו-Payload נכנסת ל-MAC; אחר כך Payload, MAC tag ו-Padding (מוקף בעיגול) נכנסים ל-Encrypt; בסוף HDR ואחריו Ciphertext. מתחת: אפשרויות ה-MAC, ההצפנה וצורת הריפוד" loading="lazy">
+      <figcaption>שיטת <span dir="ltr">MAC-Encode-Encrypt</span> ברשומת TLS, והריפוד מוקף · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 21</figcaption>
+    </figure>
+    <p>האפשרויות לכל צעד, כמו בשקף:</p>
+    <table>
+      <thead><tr><th>צעד</th><th>אפשרויות ב-TLS</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">MAC</span></td><td><span dir="ltr">HMAC-MD5, HMAC-SHA1, HMAC-SHA256</span> (כולם <span class="term" data-term="hmac"><span dir="ltr">HMAC</span></span>)</td></tr>
+        <tr><td>הצפנה</td><td><span dir="ltr">CBC-AES128, CBC-AES256, CBC-3DES, RC4-128</span></td></tr>
+        <tr><td>ריפוד</td><td><span dir="ltr">"00"</span> או <span dir="ltr">"01 01"</span> או <span dir="ltr">"02 02 02"</span> או ... או <span dir="ltr">"FF FF....FF"</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      איך קוראים את הריפוד? כל בתי הריפוד שווים לאותו ערך n, ויש בדיוק n+1 כאלה בסוף הבלוק האחרון.
+      למשל <span dir="ltr">"00"</span> הוא בית אחד שערכו 0, <span dir="ltr">"01 01"</span> הם שני בתים שערכם 1, ו-<span dir="ltr">"02 02 02"</span> הם שלושה בתים שערכם 2.
+      כל רצף אחר בסוף הבלוק הוא ריפוד פגום.
+    </p>
+    <p>
+      הריפוד קיים רק בגלל הצפנה ב-<span class="term" data-term="cbc"><span dir="ltr">CBC</span></span>, שעובדת על בלוקים שלמים.
+      ב-<span dir="ltr">RC4-128</span>, שהוא צופן זרם, אין צורך בריפוד (זה יחזור <a href="44-rc4-attacks.html">בפרק על RC4</a>).
+    </p>
+    <aside class="callout callout-key">
+      <p>ב-TLS עד גרסה 1.2 הסדר הוא: קודם <span dir="ltr">MAC</span>, אחר כך ריפוד, ורק בסוף הצפנה. לכן הריפוד <strong>לא</strong> מכוסה על ידי ה-<span dir="ltr">MAC</span>, והשרת חייב לבדוק אותו לפני שהוא יכול לבדוק את התג.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. אורקל ריפוד: למה מספיק לדעת "ריפוד טוב או רע"</h2>
+    <p>לפי השקף, ההתקפה על הריפוד של TLS:</p>
+    <ul>
+      <li>מנצלת את פרטי פורמט הריפוד כדי לבנות <strong>התקפת שחזור טקסט גלוי</strong> (<span dir="ltr">plaintext recovery attack</span>).</li>
+      <li><strong>לא דורשת</strong> שהתוקף יבחר את הטקסט הגלוי (<span dir="ltr">No chosen-plaintext requirement</span>). מספיק לו טקסט מוצפן שעבר ברשת.</li>
+      <li>תלויה ביכולת אחת בלבד: להבחין בין ריפוד טוב לריפוד רע.</li>
+    </ul>
+    <p>
+      איך מבחינים, אם השרת מחזיר שגיאה בשני המקרים? בעזרת
+      <span class="term" data-term="timing-attack">ערוץ צד של זמן</span> (<span dir="ltr">timing side channel</span>):
+      השרת בודק את ה-<span dir="ltr">MAC</span> <strong>רק אם הריפוד טוב</strong>. אם הריפוד רע, הוא נכשל מיד.
+      אם הריפוד טוב, הוא ממשיך לחשב <span dir="ltr">MAC</span> (שגם הוא ייכשל, כי התוקף שינה את הטקסט המוצפן), וזה לוקח עוד זמן.
+      התוקף שולח רשומות עם ריפוד מקולקל ומודד כמה זמן עובר עד הודעת השגיאה של TLS.
+    </p>
+    <table>
+      <thead><tr><th>מה קרה בשרת</th><th>ה-MAC חושב?</th><th>זמן עד השגיאה</th></tr></thead>
+      <tbody>
+        <tr><td>ריפוד רע</td><td>לא</td><td>קצר</td></tr>
+        <tr><td>ריפוד טוב, <span dir="ltr">MAC</span> רע</td><td>כן</td><td>ארוך יותר</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>הדליפה כאן היא לא תוכן הודעת השגיאה אלא <strong>מתי</strong> היא מגיעה. כי ה-<span dir="ltr">MAC</span> נבדק רק אחרי ריפוד תקין.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מאורקל לבית של טקסט גלוי</h2>
+    <p>
+      נזכור איך מפענחים <span dir="ltr">CBC</span>: כל בלוק מוצפן עובר פענוח בצופן, <span dir="ltr">d<sub>K</sub></span>, ואז עושים
+      <span class="term" data-term="xor"><span dir="ltr">XOR</span></span> עם הבלוק המוצפן <strong>הקודם</strong> (ולבלוק הראשון, עם ה-<span class="term" data-term="iv"><span dir="ltr">IV</span></span>):
+    </p>
+<pre><code>P<sub>t</sub> = d<sub>K</sub>(C<sub>t</sub>) ⊕ C<sub>t-1</sub></code></pre>
+    <p>
+      התוקף רוצה לדעת מה מסתתר בבלוק מוצפן אחד, <span dir="ltr">C<sub>t</sub></span>, שהוא העתיק מהתעבורה (בשקף: <span dir="ltr">Target ciphertext block from stream</span>).
+      הוא בונה רשומה חדשה שבה <span dir="ltr">C<sub>t</sub></span> הוא <strong>הבלוק האחרון</strong>, כדי שהשרת יבדוק את הריפוד דווקא בו.
+      לפניו הוא שם את <span dir="ltr">C<sub>t-1</sub></span>, ולפני שניהם <span dir="ltr">IV</span> ובלוקים נוספים (<span dir="ltr">R<sub>1</sub>, R<sub>2</sub></span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/43-padding-oracle-lucky13/padding-oracle-recovery.png" alt="שרשרת פענוח CBC: IV, R1, R2, C t-1 ו-C t, כל אחד עובר d K ו-XOR עם הבלוק שלפניו. חץ מעל C t-1: XOR 1-byte Δ here and submit for decryption. חץ אל סוף P t: Produces valid patterns 00, OR bad pad" loading="lazy">
+      <figcaption>שחזור טקסט גלוי בעזרת אורקל ריפוד: משנים בית אחד ב-<span dir="ltr">C<sub>t-1</sub></span> ומסתכלים על סוף <span dir="ltr">P<sub>t</sub></span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 23</figcaption>
+    </figure>
+    <p>
+      עכשיו התוקף עושה <span dir="ltr">XOR</span> של בית אחד, <span dir="ltr">Δ</span>, לתוך הבית האחרון של <span dir="ltr">C<sub>t-1</sub></span> ושולח לפענוח.
+      לפי הנוסחה, אותו <span dir="ltr">Δ</span> "עובר" בדיוק לבית האחרון של <span dir="ltr">P<sub>t</sub></span>. הבית האחרון שהשרת יראה הוא:
+    </p>
+<pre><code>(הבית האחרון של P<sub>t</sub>) ⊕ Δ</code></pre>
+    <p>
+      לפי השקף, התוצאה היא או הדפוס התקין <span dir="ltr">"00"</span>, או ריפוד פגום.
+      ברגע שהאורקל אומר "ריפוד טוב", התוקף יודע שהבית החדש הוא <span dir="ltr">00</span>, ולכן הבית האחרון של <span dir="ltr">P<sub>t</sub></span> שווה ל-<span dir="ltr">Δ</span> שהוא בחר.
+      בית אחד יכול לקבל רק 256 ערכים, אז מספיק לנסות לכל היותר 256 ערכים של <span dir="ltr">Δ</span>.
+    </p>
+    <p>בפועל, לפי השקף, יש קושי ופתרון:</p>
+    <ul>
+      <li><strong>הקושי:</strong> כל ניסיון כושל גורם לשגיאה ו<strong>סוגר את מושב ה-TLS</strong>.</li>
+      <li><strong>הפתרון:</strong> משתמשים בהרבה מושבי TLS, כשאותו טקסט גלוי חוזר באותו מקום בכל מושב.</li>
+    </ul>
+    <p>
+      והתוצאה: ההתקפה עבדה נגד <span dir="ltr">OpenSSL</span>. הבדל הזמן היה <strong>בערך 2 מילישניות</strong> בהודעות ארוכות,
+      והחוקרים מצאו סיסמאות של <span dir="ltr">Outlook</span> שהיו מוגנות ב-TLS <strong>בתוך כ-3 שעות</strong>.
+    </p>
+    <aside class="callout callout-key">
+      <p>שינוי בבית של <span dir="ltr">C<sub>t-1</sub></span> משנה בדיוק את אותו בית ב-<span dir="ltr">P<sub>t</sub></span>. אם ריפוד <span dir="ltr">"00"</span> התקבל, הבית האחרון של <span dir="ltr">P<sub>t</sub></span> שווה ל-<span dir="ltr">Δ</span>.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>Padding oracle נשאל הרבה: ברשימת שאלות התרגול ("Padding oracle example?", שאלה 8; "Padding oracle", שאלה 30; וגם ברשימת המושגים), ובמבחן התרגול לדוגמה (שאלה 1: "רשום מתקפות העבר הידועות בפרוטוקול ה-TLS"). גם בפתרון של שאלה 1 במבחן התרגול מועד ב 2024 (על הצפנת בלוקים) הוא מופיע ברשימת החולשות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 23–24; <span dir="ltr">question-list.docx</span>, שאלות 8, 30; <span dir="ltr">sample-exam.docx</span>, שאלה 1; <span dir="ltr">exam-2024-b.docx</span>, שאלה 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. התיקון: שגיאה אחידה, באותו זמן</h2>
+    <p>השקף מציג שתי דרכים להתמודד:</p>
+    <ul>
+      <li><strong>לתכנן מחדש את TLS:</strong> לשנות את הסדר ל-<span dir="ltr">Pad-MAC-Encrypt</span> או ל-<span dir="ltr">Pad-Encrypt-MAC</span>, כך שגם הריפוד יהיה מכוסה. זה היה שינוי פולשני מדי, ו<strong>זה לא קרה</strong>.</li>
+      <li><strong>לדאוג לשגיאות אחידות:</strong> אם התוקף לא יכול להבחין בין המקרים, אולי שיטת <span dir="ltr">MEE</span> בטוחה.</li>
+    </ul>
+    <p>הדרך השנייה נכנסה לתקן של <span dir="ltr">TLS 1.2</span>. בתרגום חופשי של שני המשפטים שבשקף:</p>
+    <ul>
+      <li>מימושים חייבים לדאוג שזמן העיבוד של רשומה יהיה כמעט זהה, בין אם הריפוד נכון ובין אם לא.</li>
+      <li>בדרך כלל, הדרך הטובה לעשות את זה היא לחשב את ה-<span dir="ltr">MAC</span> <strong>גם אם הריפוד שגוי</strong>, ורק אחר כך לדחות את החבילה.</li>
+    </ul>
+    <p>
+      אבל על מה מחשבים <span dir="ltr">MAC</span> כשהריפוד שגוי, ולא ידוע איפה הוא מתחיל? הפתרון בשקף:
+      <strong>מניחים ריפוד באורך אפס</strong> ומחשבים את ה-<span dir="ltr">MAC</span> על כל השאר.
+      כך עשו מימושים רבים, למשל <span dir="ltr">OpenSSL</span> ו-<span dir="ltr">NSS</span> (של <span dir="ltr">Firefox</span> ו-<span dir="ltr">Chrome</span>). היו גם גישות אחרות, למשל ב-<span dir="ltr">GnuTLS</span>.
+    </p>
+    <p>
+      התקן עצמו הודה שנשאר פתח קטן. לפי הציטוט בשקף, נשאר "ערוץ זמן קטן", כי זמן החישוב של <span dir="ltr">MAC</span> תלוי במידה מסוימת בגודל הנתונים.
+      אבל לא האמינו שהוא גדול מספיק לניצול, בגלל גודל הבלוק הגדול של ה-<span dir="ltr">MAC</span>-ים הקיימים ובגלל שהאות קטן.
+    </p>
+    <aside class="callout callout-key">
+      <p>התיקון של <span dir="ltr">TLS 1.2</span>: לחשב <span dir="ltr">MAC</span> תמיד, ובריפוד שגוי להניח ריפוד באורך אפס. התקן ידע שנשאר הבדל זמן קטן, והניח שאי אפשר לנצל אותו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 25–27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. Lucky 13: הזמן של HMAC תלוי באורך</h2>
+    <p>
+      <span dir="ltr">Lucky 13</span> (בשקף <span dir="ltr">[AP13]</span>) היא בדיוק ניצול של "ערוץ הזמן הקטן" שהתקן השאיר. לפי השקף:
+    </p>
+    <ul>
+      <li>היא כוללת גם התקפות הבחנה וגם <strong>שחזור מלא של הטקסט הגלוי</strong>, נגד מימושי <span dir="ltr">TLS-CBC</span> <strong>שעושים בדיוק מה שתקן TLS 1.2 המליץ</strong>.</li>
+      <li>היא חלה על כל הגרסאות של <span dir="ltr">SSL/TLS</span> עד <span dir="ltr">TLS 1.2</span>: <span dir="ltr">SSLv3.0, TLS 1.0/1.1/1.2, DTLS</span>.</li>
+      <li>היא הודגמה במעבדה נגד <span dir="ltr">OpenSSL</span> ו-<span dir="ltr">GnuTLS</span>.</li>
+    </ul>
+    <p>
+      מאיפה הזמן? בפענוח, TLS מסיר את הריפוד ואת תג ה-<span dir="ltr">MAC</span> כדי להגיע לתוכן, ואז מחשב <span dir="ltr">HMAC</span> על <span dir="ltr">SQN || HDR || PAYLOAD</span>.
+      ה-<span dir="ltr">HMAC</span> מוסיף לפחות 9 בתים, ומריץ שוב ושוב את
+      <span class="term" data-term="compression-function">פונקציית הדחיסה</span> (<span dir="ltr">compression function</span>) של פונקציית הגיבוב (למשל <span dir="ltr">MD5, SHA-1, SHA-256</span>).
+      לכן זמן הריצה תלוי ב-<span dir="ltr">L</span>, האורך בבתים של <span dir="ltr">SQN || HDR || PAYLOAD</span>:
+    </p>
+    <table>
+      <thead><tr><th>האורך L</th><th>מספר הפעלות של פונקציית הדחיסה</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">L ≤ 55</span> (<span dir="ltr">= 64 − 9</span>)</td><td>4</td></tr>
+        <tr><td><span dir="ltr">56 ≤ L ≤ 119</span> (<span dir="ltr">= 128 − 9</span>)</td><td>5</td></tr>
+        <tr><td><span dir="ltr">120 ≤ L</span></td><td>6 לפחות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לקפיצה: בית אחד יותר, מ-55 ל-56, מוסיף הפעלה שלמה של פונקציית הדחיסה. זה ההבדל שהתוקף ימדוד.
+    </p>
+    <aside class="callout callout-key">
+      <p>זמן החישוב של <span dir="ltr">HMAC</span> "קופץ" בגבולות קבועים של האורך. אם התוקף גורם לכך שבמקרה אחד <span dir="ltr">L</span> יהיה 55 ובמקרה אחר 56, יש ביניהם הבדל של הפעלת דחיסה אחת.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה: מאיפה המספרים 64, 9 ו-13 (לא נדרש למבחן)</summary>
+      <p>פונקציות כמו <span dir="ltr">SHA-1</span> מעבדות את הקלט בבלוקים של 64 בתים, ולפני כן מוסיפות לו לפחות 9 בתים משלהן (בית סימון ושמונה בתים של אורך). לכן 55 הוא האורך הגדול ביותר שנכנס לבלוק אחד. 13 הבתים של <span dir="ltr">SQN || HDR</span> הם מספר רצף של 8 בתים וכותרת של 5 בתים, ולפי מחברי ההתקפה משם בא השם <span dir="ltr">Lucky 13</span>.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 28–29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. שלושת המקרים, ולמה רק אחד מהיר</h2>
+    <p>
+      הדוגמה בשקפים היא <span dir="ltr">HMAC-SHA-1</span> (תג של 20 בתים) עם <span dir="ltr">AES-CBC</span> (בלוקים של 16 בתים).
+      התוקף בונה רשומה של ארבעה בלוקים מוצפנים, <span dir="ltr">R<sub>1</sub>, R<sub>2</sub>, C<sub>t-1</sub>, C<sub>t</sub></span>, כלומר 64 בתים, ו-<span dir="ltr">SQN || HDR</span> מוסיפים 13 בתים.
+      הפעם הוא עושה <span dir="ltr">XOR</span> של <strong>שני בתים</strong>, <span dir="ltr">Δ</span>, לתוך סוף <span dir="ltr">C<sub>t-1</sub></span>.
+      לפי השקף, סוף <span dir="ltr">P<sub>t</sub></span> יהיה אחד משלושה דברים:
+    </p>
+    <table>
+      <thead><tr><th>מקרה</th><th>סוף P<sub>t</sub></th><th>מה השרת מסיר</th><th>L</th><th>הפעלות SHA-1</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span dir="ltr">"01 01"</span> (או ריפוד תקין ארוך יותר)</td><td>ריפוד של 2 בתים ותג של 20</td><td><span dir="ltr">13 + 16 + 16 + 10 = 55</span></td><td>4</td></tr>
+        <tr><td>2</td><td><span dir="ltr">"00"</span></td><td>ריפוד של בית אחד ותג של 20</td><td>56</td><td>5</td></tr>
+        <tr><td>3</td><td>ריפוד פגום</td><td>לפי התיקון: ריפוד באורך אפס, ותג של 20</td><td>57</td><td>5</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/43-padding-oracle-lucky13/lucky13-case1.png" alt="שקף Case 1: 0101 (or Longer Valid Padding). שרשרת IV, R1, R2, C t-1, C t; בשורה התחתונה SQN||HDR כחול, בלוקים ירוקים, חלק כתום של תג ה-MAC ובית צהוב של ריפוד. מתחת: 13 + 16 + 16 + 10 = 55 bytes, 4 SHA-1 compression function evaluations, ו-20 bytes לתג" loading="lazy">
+      <figcaption>מקרה 1: ריפוד <span dir="ltr">"01 01"</span> משאיר 55 בתים, ולכן רק 4 הפעלות של <span dir="ltr">SHA-1</span> · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 31 (מקרים 2 ו-3 בעמ׳ 32–33)</figcaption>
+    </figure>
+    <p>
+      בכל שלושת המקרים השרת שולח הודעת שגיאה של TLS, כי ה-<span dir="ltr">MAC</span> לא יכול להתאים לרשומה שהתוקף שינה. התוקף מודד את הזמן עד השגיאה.
+      ההבדל בין מקרה <span dir="ltr">0101</span> לשני האחרים הוא <strong>הפעלה אחת</strong> של פונקציית הדחיסה של <span dir="ltr">SHA-1</span>.
+      לפי השקף, אפשר למדוד אותו על אותו מחשב, ברשת מקומית, או כמה קפיצות (<span dir="ltr">hops</span>) משם. לשם השוואה, באורקל הריפוד המקורי ההבדל היה 2 מילישניות.
+    </p>
+    <p>
+      ברגע שהתוקף זיהה את מקרה <span dir="ltr">0101</span>, הוא יודע את <strong>שני הבתים האחרונים</strong> של הטקסט הגלוי בבלוק המטרה, ב"אלגברת <span dir="ltr">CBC</span>" של בלוק 4.
+      משם, לפי השקף, ההתקפה מתרחבת בקלות לכל הבתים, כמו באורקל ריפוד רגיל.
+    </p>
+    <aside class="callout callout-note">
+      <p>למה פתאום שני בתים ולא אחד כמו בבלוק 4? באורקל הריפוד המקורי חיפשו את <span dir="ltr">"00"</span>, בית אחד. ב-<span dir="ltr">Lucky 13</span> רק <span dir="ltr">"01 01"</span> (או ריפוד ארוך יותר) מוריד את <span dir="ltr">L</span> ל-55 ונותן את הזמן הקצר, ו-<span dir="ltr">"01 01"</span> הוא שני בתים, אז צריך לשלוט בשניהם.</p>
+    </aside>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="43-hmac-length"></div>
+      <figcaption>בחרו אחד משלושת המקרים, או גררו את <span dir="ltr">L</span>, וראו מתי הקלט ל-<span dir="ltr">HMAC</span> גולש לבלוק נוסף של 64 בתים. שימו לב שרק מקרה <span dir="ltr">01 01</span> נשאר בבלוק אחד · <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 29–33</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>התיקון "חשב <span dir="ltr">MAC</span> תמיד" השווה את הזמן בין ריפוד טוב לרע, אבל לא את <strong>האורך</strong> שעליו מחשבים. ריפוד <span dir="ltr">"01 01"</span> מקצר את הקלט ל-55 בתים וחוסך הפעלת דחיסה אחת, וזה מספיק כדי לשחזר טקסט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 30–34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. מה עוד אפשר לעשות נגד Lucky 13?</h2>
+    <p>השקף מונה ארבע אפשרויות, כל אחת עם בעיה משלה:</p>
+    <table>
+      <thead><tr><th>אפשרות</th><th>מה כתוב עליה בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>להוסיף השהיות אקראיות בזמן הפענוח</td><td>"לא יעיל באופן מפתיע" (<span dir="ltr">surprisingly ineffective</span>)</td></tr>
+        <tr><td>לתכנן מחדש את TLS</td><td><span dir="ltr">Pad-MAC-Encrypt</span> או <span dir="ltr">Pad-Encrypt-MAC</span>? (ראינו בבלוק 5 שזה לא קרה)</td></tr>
+        <tr><td>לעבור ל-<span dir="ltr">TLS 1.2</span> ומעלה</td><td>תמיכה ב-<span dir="ltr">AES-GCM</span> (<span class="term" data-term="gcm"><span dir="ltr">GCM</span></span>) וב-<span dir="ltr">AES-CCM</span>, אבל אז זה עוד לא נתמך באופן רחב בדפדפנים ובשרתים</td></tr>
+        <tr><td>לעבור ל-<span class="term" data-term="rc4"><span dir="ltr">RC4</span></span></td><td>הומלץ (שוב) על ידי אנשים רבים. "האם זה רעיון טוב?"</td></tr>
+      </tbody>
+    </table>
+    <p>
+      השקף לא מסביר למה השהיות אקראיות לא עוזרות. ועל השאלה "האם <span dir="ltr">RC4</span> רעיון טוב?" עונה הפרק הבא: <a href="44-rc4-attacks.html">התקפות על RC4 ב-TLS</a>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בפתרון המקוצר של מבחן התרגול לדוגמה מופיעה "TLS גרסה 2.1". אין גרסה כזו בשקפים: הגרסאות הן <span dir="ltr">SSL 3.0</span> ו-<span dir="ltr">TLS 1.0</span> עד <span dir="ltr">TLS 1.3</span>, ולפי עמ׳ 28 <span dir="ltr">Lucky 13</span> חלה על כל הגרסאות עד <span dir="ltr">TLS 1.2</span>. במבחן כדאי לכתוב לפי השקפים.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הבעיה היא במבנה <span dir="ltr">CBC</span> עם <span dir="ltr">MAC-Encode-Encrypt</span>, לכן כל טלאי השאיר משהו. הפתרונות האמיתיים היו להחליף את שיטת ההצפנה, ו-<a href="45-tls13.html">TLS 1.3</a> אכן הוציא את <span dir="ltr">AES-CBC</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 11, 28, 35; <span dir="ltr">sample-exam.docx</span>, פתרון שאלה 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח ש-<span dir="ltr">TLS</span> היה מאמץ את הסדר <span dir="ltr">Pad-Encrypt-MAC</span>: מרפדים, מצפינים, ורק אז מחשבים <span dir="ltr">MAC</span> על הטקסט המוצפן. מה השרת היה עושה עם רשומה שתוקף שינה בה בית?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כשה-MAC מכסה את הטקסט המוצפן, כולל הריפוד, השרת יכול לבדוק את התג לפני שהוא מפענח ובודק ריפוד. רשומה ששונתה נדחית מיד, ולשאלה אם הריפוד תקין אין השפעה על הזמן. זו הסיבה שהשקף הציע לתכנן מחדש כך שהריפוד יהיה מכוסה.">בודק את התג קודם ודוחה את הרשומה, בלי להגיע בכלל לבדיקת הריפוד</button></li>
+        <li><button data-feedback="לא. זה מה שקורה ב-MAC-Encode-Encrypt, שבו הריפוד לא מכוסה ולכן חייבים לבדוק אותו לפני התג. בסדר שבשאלה התג מכסה את הכול.">בודק ריפוד קודם, ואם הוא רע מחזיר שגיאה מהר, כמו היום</button></li>
+        <li><button data-feedback="לא. סדר הפעולות לא מונע פענוח. ההבדל הוא שהשרת יודע שהרשומה שונתה עוד לפני שהוא מפענח.">לא יכול לפענח את הרשומה בכלל, גם כשהיא תקינה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת מחזיר בדיוק אותה הודעת שגיאה על ריפוד רע ועל <span dir="ltr">MAC</span> רע. אבל כשהריפוד רע הוא עוצר מיד, וכשהריפוד טוב הוא קודם מחשב <span dir="ltr">MAC</span>. האם הוא מוגן מ<span class="term" data-term="padding-oracle">אורקל ריפוד</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. התוקף לא צריך את הטקסט של השגיאה. הוא מודד מתי היא מגיעה, וכאן ריפוד טוב מוסיף זמן של חישוב MAC.">כן, כי התוקף רואה אותה שגיאה בשני המקרים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הדליפה היא לא תוכן השגיאה אלא הזמן שלה. כל עוד ה-MAC מחושב רק אחרי ריפוד תקין, ריפוד טוב מחזיר שגיאה מאוחר יותר, וזה האורקל.">לא, כי ריפוד טוב עדיין מחזיר שגיאה מאוחר יותר, והזמן מסגיר אותו</button></li>
+        <li><button data-feedback="לא. סגירת המושב היא קושי, לא הגנה: לפי השקף התוקף פשוט משתמש בהרבה מושבים שבהם אותו טקסט גלוי חוזר באותו מקום.">כן, כי כל שגיאה סוגרת את המושב, אז אי אפשר לנסות שוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כל ניסיון כושל באורקל הריפוד סוגר את מושב ה-<span dir="ltr">TLS</span>. באיזה מצב זה בכל זאת לא עוצר את התוקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הקושי הוא אמיתי: אחרי שגיאה המושב נסגר. השאלה היא איך ממשיכים בכל זאת.">כשהשרת לא באמת סוגר את המושב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה הפתרון בשקף: הרבה מושבי TLS, כשאותו טקסט גלוי חוזר באותו מקום בכל מושב. כך כל ניסיון במושב חדש בודק את אותו בית, למשל של סיסמה שנשלחת שוב ושוב.">כשאותו טקסט גלוי, למשל סיסמה, נשלח שוב ושוב באותו מקום בהרבה מושבים</button></li>
+        <li><button data-feedback="לא. ניסיון אחד בדרך כלל לא מספיק; לבית אחד יש 256 ערכים אפשריים. בגלל זה צריך הרבה מושבים.">כשהתוקף צריך רק ניסיון אחד לכל בית</button></li>
+        <li><button data-feedback="לא. אם הטקסט הגלוי משתנה בכל מושב, כל ניסיון בודק בית אחר, והתוקף לא מתקדם. דווקא טקסט שחוזר הוא מה שמאפשר את ההתקפה.">כשהטקסט הגלוי משתנה בכל מושב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בפענוח <span dir="ltr">CBC</span>, <span dir="ltr">P<sub>t</sub> = d<sub>K</sub>(C<sub>t</sub>) ⊕ C<sub>t-1</sub></span>. מישהו הופך כמה ביטים <strong>בבית השלישי</strong> של <span dir="ltr">C<sub>t-1</sub></span> ולא נוגע ב-<span dir="ltr">C<sub>t</sub></span>. מה משתנה ב-<span dir="ltr">P<sub>t</sub></span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. d_K(C_t) לא השתנה, כי C_t לא השתנה. השינוי נכנס רק דרך ה-XOR עם C_t-1, ולכן בדיוק אותו בית ב-P_t משתנה, באותם ביטים. זו התכונה שאורקל הריפוד נשען עליה.">רק הבית השלישי של <span dir="ltr">P<sub>t</sub></span>, ובדיוק באותם ביטים שהפכו</button></li>
+        <li><button data-feedback="לא. כל P_t היה הופך לאקראי אם C_t עצמו היה משתנה, כי אז d_K נותן פלט אחר. כאן C_t לא השתנה.">כל <span dir="ltr">P<sub>t</sub></span> הופך לערך אקראי</button></li>
+        <li><button data-feedback="לא. C_t-1 משתתף ישירות בנוסחה של P_t דרך ה-XOR, ולכן שינוי בו כן מגיע ל-P_t.">שום דבר ב-<span dir="ltr">P<sub>t</sub></span>, רק הבלוק שלפניו</button></li>
+        <li><button data-feedback="לא. XOR לא מאפס בית. הבית החדש הוא הבית הישן XOR השינוי, וזה 00 רק במקרה מיוחד.">הבית השלישי של <span dir="ltr">P<sub>t</sub></span> הופך תמיד ל-00</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה של <span class="term" data-term="lucky13">Lucky 13</span> (תג של 20 בתים, בלוקים של 16, ו-13 בתים של <span dir="ltr">SQN || HDR</span>) התוקף בונה רשומה של 4 בלוקים. נניח שהוא בונה במקום זה 5 בלוקים (80 בתים). מה יקרה לשלושת המקרים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. בחמישה בלוקים, 13 + 80 − 2 − 20 = 71. זה כבר לא 55, ו-71 נמצא בטווח של 5 הפעלות.">מקרה <span dir="ltr">"01 01"</span> עדיין ייתן 4 הפעלות, והשניים האחרים 5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. L יוצא 71, 72 ו-73, וכולם בטווח 56 עד 119, כלומר 5 הפעלות. אין הבדל זמן. לכן התוקף בוחר אורך שבו מקרה 01 01 נופל בדיוק על 55, ממש לפני הקפיצה.">בכל שלושתם יהיו 5 הפעלות, ולכן לא יהיה הבדל זמן למדוד</button></li>
+        <li><button data-feedback="לא. ההבדל לא גדל עם האורך. מה שקובע הוא אם המקרים נופלים משני צדי גבול כמו 55/56. כאן כולם באותו טווח.">ההבדל יגדל, כי רשומה ארוכה יותר לוקחת יותר זמן</button></li>
+        <li><button data-feedback="לא. 6 הפעלות מתחילות רק מ-120 בתים, וכאן L הוא 71 עד 73.">מקרה <span dir="ltr">"01 01"</span> ייתן 5 הפעלות והאחרים 6</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מממש אומר: ״עכשיו אני מחשב <span dir="ltr">MAC</span> תמיד, גם כשהריפוד שגוי (בהנחת ריפוד באורך אפס), אז זמן העיבוד כבר לא יכול להיות תלוי בריפוד.״ מה הפגם בטיעון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לפי מה שהוא תיאר, ה-MAC כן מחושב גם על ריפוד שגוי. זה בדיוק התיקון של TLS 1.2, והבעיה נמצאת במקום אחר.">ה-MAC עדיין לא מחושב כשהריפוד שגוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כמה ריפוד מסירים קובע את האורך L שעליו מחושב ה-HMAC, וזמן ה-HMAC קופץ בגבולות כמו 55/56. ריפוד של שני בתים יכול לחסוך הפעלה שלמה של פונקציית הדחיסה. זה הפתח ש-Lucky 13 ניצלה.">האורך שעליו מחושב ה-MAC תלוי בריפוד שהוסר, וזמן ה-<span dir="ltr">HMAC</span> תלוי באורך</button></li>
+        <li><button data-feedback="לא. הודעת השגיאה זהה בכל המקרים. הדליפה היא דרך הזמן, לא דרך הטקסט.">טקסט הודעת השגיאה שונה בין המקרים</button></li>
+        <li><button data-feedback="לא. Lucky 13 מכוונת בדיוק למימושים שעושים מה שתקן TLS 1.2 המליץ, ולכן ההמלצה לבדה לא מצילה אותו.">אין פגם; Lucky 13 פוגעת רק בגרסאות שלפני <span dir="ltr">TLS 1.2</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מבין האפשרויות הבאות, איזו מוציאה את הבעיה של אורקל הריפוד ושל Lucky 13 מהשורש, במקום להוסיף עוד טלאי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. השקף אומר שהשהיות אקראיות היו לא יעילות באופן מפתיע. הן לא מוציאות את המבנה שגורם לדליפה.">להוסיף השהיה אקראית לפני כל הודעת שגיאה</button></li>
+        <li><button data-feedback="לא. זה התיקון של TLS 1.2, ו-Lucky 13 עקפה אותו דרך התלות של זמן ה-HMAC באורך.">לדאוג להודעות שגיאה אחידות ולחשב MAC תמיד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבעיה היא במבנה של CBC עם MAC-Encode-Encrypt. הצפנה מאומתת כמו AES-GCM לא משתמשת בריפוד הזה, ולכן אין מה לבדוק ואין הבדל זמן. TLS 1.3 אכן הוציא את AES-CBC.">לעבור להצפנה מאומתת כמו <span class="term" data-term="gcm">AES-GCM</span>, בלי CBC וריפוד</button></li>
+        <li><button data-feedback="לא. גם עם פונקציית גיבוב אחרת, זמן ה-HMAC תלוי במספר ההפעלות של פונקציית הדחיסה, ולכן באורך. הגבולות זזים, אבל הם נשארים.">להחליף את SHA-1 ב-SHA-256 בתוך ה-HMAC</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שרת רץ ב-<span dir="ltr">TLS 1.2</span>, אבל מאפשר רק ערכות הצפנה עם <span dir="ltr">AES-GCM</span>, בלי אף ערכה של <span dir="ltr">CBC</span>. האם Lucky 13 רלוונטית אליו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. Lucky 13 חלה על מימושי TLS-CBC בכל הגרסאות עד 1.2. מספר הגרסה לבדו לא מספיק: צריך גם CBC עם ריפוד ו-HMAC.">כן, כי היא חלה על כל הגרסאות עד <span dir="ltr">TLS 1.2</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. Lucky 13 מנצלת את הריפוד של CBC ואת זמן ה-HMAC שאחריו. בלי CBC אין ריפוד כזה ואין את המבנה הזה, גם אם הגרסה היא 1.2.">לא, כי היא תוקפת מימושים של <span dir="ltr">TLS-CBC</span>, וכאן אין <span dir="ltr">CBC</span></button></li>
+        <li><button data-feedback="לא. הריפוד שההתקפה מנצלת שייך להצפנת CBC, שעובדת על בלוקים שלמים. GCM לא משתמש במבנה הזה.">כן, כי גם ב-GCM יש ריפוד שנבדק לפני ה-MAC</button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 21–35</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+<script src="../viz/43-hmac-length.js" defer></script>
+</body>
+</html>

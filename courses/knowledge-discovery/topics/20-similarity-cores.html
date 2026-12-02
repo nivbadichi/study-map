@@ -104,6 +104,10 @@
         <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">J(2,3) = 3/4</span>.</div>
       </div>
     </div>
+    <figure class="viz-wrap">
+      <div class="viz" data-viz="20-jaccard-pairs"></div>
+      <figcaption>בחרו שני צמתים בגרף (או זוג מהשקף), ואז הפעילו ובטלו את "<span dir="ltr">N(v)</span> כולל את <span dir="ltr">v</span>". שימו לב מה קורה לזוג מחובר ומה לזוג לא מחובר · <span dir="ltr">lecture-06.pdf</span>, עמ׳ 6–9</figcaption>
+    </figure>
     <aside class="callout callout-key">
       <p>ב-<span dir="ltr">Jaccard</span> הסופי כל צומת נספר כשכן של עצמו. כך שני צמתים מחוברים עם אותם שכנים מקבלים ציון 1.</p>
     </aside>
@@ -319,77 +323,76 @@ Output: core[v] - core number for each node
     <h2>11. בדקו את עצמכם</h2>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף של 7 הצמתים, מה <span dir="ltr">J(4,6)</span> בגרסה הסופית של <span dir="ltr">Jaccard</span> (שבה <span dir="ltr">N(v)</span> כולל את <span dir="ltr">v</span>)?</p>
+      <p class="quiz-q">לשני צמתים <span dir="ltr">u</span> ו-<span dir="ltr">v</span> יש כמה שכנים משותפים, אבל אין קשת ביניהם. מוסיפים את הקשת <span dir="ltr">u–v</span>. מה קורה לדמיון <span dir="ltr">Jaccard</span> שלהם בגרסה הראשונה ובגרסה הסופית?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זו התוצאה של הניסיון הראשון, שבו הצומת לא נספר כשכן של עצמו."><span dir="ltr">1/3</span></button></li>
-        <li><button data-correct="true" data-feedback="נכון. החיתוך הוא {4,5,6,7} (ארבעה צמתים) והאיחוד הוא {2,3,4,5,6,7} (שישה), ולכן 4/6 = 2/3."><span dir="ltr">2/3</span></button></li>
-        <li><button data-feedback="ציון 1 מתקבל עבור J(5,6), שלשניהם אותה שכנות בדיוק. ל-4 יש שכנים 2 ו-3 שאין ל-6.">1</button></li>
-        <li><button data-feedback="ל-4 ול-6 יש שכנים משותפים (5 ו-7), ובגרסה הסופית גם הם עצמם, ולכן הציון לא 0.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בגרסה הראשונה v נכנס ל-N(u) ו-u ל-N(v), אבל אף אחד מהם לא ברשימה של עצמו, אז הם מגדילים רק את האיחוד, והציון יורד. בגרסה הסופית שניהם כבר באיחוד (כל צומת שכן של עצמו), ועכשיו הם נכנסים גם לחיתוך, אז הציון עולה. בדיוק בשביל זה תיקנו.">בגרסה הראשונה הוא יורד, ובסופית הוא עולה</button></li>
+        <li><button data-feedback="זו הייתה הבעיה של הגרסה הראשונה: קשת ישירה רק מגדילה בה את האיחוד, אז הציון יורד. רק בגרסה הסופית הוא עולה.">בשתי הגרסאות הוא עולה, כי עכשיו הם מחוברים</button></li>
+        <li><button data-feedback="קשת אחת משנה את קבוצות השכנים של שני הצמתים, ולכן את החיתוך או את האיחוד. היא לא נייטרלית באף גרסה.">בשתי הגרסאות הוא לא משתנה, כי השכנים המשותפים נשארו אותו דבר</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">למה תיקנו את הגרסה הראשונה של <span dir="ltr">Jaccard</span>?</p>
+      <p class="quiz-q">בגרף עם הקשתות <span dir="ltr">A–B, A–C, B–C, C–D, D–E</span>, מה <span dir="ltr">J(C,D)</span> בגרסה הסופית של <span dir="ltr">Jaccard</span>?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="החישוב לא כבד במיוחד; הבעיה הייתה בתוצאות, לא בזמן.">כי היא הייתה איטית מדי לחישוב</button></li>
-        <li><button data-correct="true" data-feedback="נכון. צמתים שמחוברים ישירות קיבלו ציון נמוך, ובשקף כתוב שהסרת הקשתות (4,6) ו-(5,6) הייתה דווקא מעלה את הציון.">כי היא הענישה צמתים שמחוברים ישירות זה לזה</button></li>
-        <li><button data-feedback="Jaccard מחזיר תמיד ערך בין 0 ל-1; זו לא הייתה הבעיה.">כי היא נתנה ערכים גדולים מ-1</button></li>
-        <li><button data-feedback="הגרסה הראשונה כן הוגדרה גם לצמתים לא מחוברים, למשל J(1,5) = 0.">כי היא לא עבדה על צמתים שאינם מחוברים</button></li>
+        <li><button data-feedback="זו התוצאה של הגרסה הראשונה: N(C) = {A,B,D} ו-N(D) = {C,E} בלי חיתוך. בגרסה הסופית כל צומת כולל את עצמו, ואז C ו-D משותפים.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. N(C) = {A,B,C,D} ו-N(D) = {C,D,E}. החיתוך {C,D}, שני צמתים; האיחוד {A,B,C,D,E}, חמישה. 2/5."><span dir="ltr">2/5</span></button></li>
+        <li><button data-feedback="כאן חילקו בגודל N(D) בלבד. המכנה ב-Jaccard הוא האיחוד של שתי הקבוצות, {A,B,C,D,E}, חמישה צמתים."><span dir="ltr">2/3</span></button></li>
+        <li><button data-feedback="האיחוד הוא לא ארבעה צמתים. יש בו את A ו-B מצד C ואת E מצד D, וגם את C ו-D עצמם: חמישה."><span dir="ltr">1/2</span></button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בווקטורי השכנות <span dir="ltr">(1,1,1,1,0,0,0)</span> של צומת 2 ו-<span dir="ltr">(0,0,0,1,1,1,1)</span> של צומת 5, מה <span dir="ltr">cos(2,5)</span>?</p>
+      <p class="quiz-q">לשני צמתים יש וקטורי שכנות (כולל עצמם) עם ארבעה אחדים כל אחד, ושניים מהם במקומות משותפים. מה <span dir="ltr">Cosine</span> ומה <span dir="ltr">Jaccard</span> שלהם, ומה זה מסביר בהשוואה על הגרף של שלוש הקבוצות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="1/2 היה מתקבל אם המכפלה הסקלרית הייתה 2. כאן יש מקום משותף אחד בלבד (צומת 4)."><span dir="ltr">1/2</span></button></li>
-        <li><button data-feedback="0 פירושו שאין שום מקום משותף, אבל לשניהם יש 1 במקום של צומת 4.">0</button></li>
-        <li><button data-correct="true" data-feedback="נכון. המכפלה הסקלרית היא 1, ולכל וקטור נורמה 2, ולכן 1/(2·2) = 1/4."><span dir="ltr">1/4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. Cosine: מכפלה 2 חלקי 2·2 (שורש 4 כפול שורש 4) = 1/2. Jaccard: חיתוך 2 חלקי איחוד 4 + 4 − 2 = 6, כלומר 1/3. המכנה של Jaccard, האיחוד, גדול יותר, ולכן על אותו זוג Cosine יוצא גבוה יותר. זה מתאים לכך שמעל 0.6 היו 74 זוגות ב-Cosine ורק 14 ב-Jaccard."><span dir="ltr">Cosine</span> 1/2, <span dir="ltr">Jaccard</span> 1/3: <span dir="ltr">Cosine</span> נדיב יותר על אותו זוג</button></li>
+        <li><button data-feedback="המספרים הוחלפו. ב-Jaccard מחלקים באיחוד, 6, ולכן הוא יוצא 1/3. ב-Cosine מחלקים במכפלת הנורמות, 2·2 = 4, ולכן 1/2."><span dir="ltr">Cosine</span> 1/3, <span dir="ltr">Jaccard</span> 1/2</button></li>
+        <li><button data-feedback="שני המדדים סופרים את אותם מקומות משותפים, אבל מחלקים במכנים שונים: Cosine במכפלת הנורמות, Jaccard באיחוד. לכן התוצאות שונות.">שניהם 1/2, כי שניהם סופרים שכנים משותפים</button></li>
+        <li><button data-feedback="נשכח השורש בנורמה. הנורמה של וקטור עם ארבעה אחדים היא √4 = 2, לא 4, ולכן Cosine = 2/(2·2) = 1/2."><span dir="ltr">Cosine</span> 1/8, <span dir="ltr">Jaccard</span> 1/3</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזה משפט נכון על דמיון לפי מרחק <span dir="ltr">d(u,v)</span>?</p>
+      <p class="quiz-q">סטודנט רוצה למצוא לכל צומת את הצמתים הכי דומים לו. הוא מחשב <span dir="ltr">d(u,v)</span> ובוחר את הצמתים עם הערך <strong>הגבוה</strong> ביותר, כמו שעשה עם <span dir="ltr">Jaccard</span>. מה הבעיה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="זה נכון ל-Jaccard ול-Cosine. במרחק הכיוון הפוך.">ערך גדול יותר פירושו צמתים דומים יותר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. בשקף: Here smaller is better, בניגוד ל-Jaccard ול-Cosine.">ערך קטן יותר עדיף</button></li>
-        <li><button data-feedback="השקף לא מגביל את המרחק לטווח 0 עד 1, ובכל מקרה זה לא מה שמבדיל אותו.">הוא תמיד בין 0 ל-1, כמו <span dir="ltr">Jaccard</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. במדד לפי מרחק הכיוון הפוך: קטן יותר עדיף. הערך הגבוה ביותר הוא הצומת הרחוק ביותר, כלומר הכי פחות דומה.">במרחק קטן יותר פירושו דומה יותר, אז הוא בחר את הצמתים הכי רחוקים</button></li>
+        <li><button data-feedback="אין בעיה של טווח; גם מרחק גדול הוא ערך תקין. הבעיה היא הכיוון: במרחק, קטן יותר עדיף.">אין בעיה, רק צריך קודם לנרמל את המרחקים ל-0 עד 1</button></li>
+        <li><button data-feedback="מרחק מוגדר לכל זוג צמתים שיש ביניהם מסלול, לא רק לשכנים. הבעיה היא שהוא בחר בכיוון ההפוך.">מרחק מוגדר רק לצמתים שכנים</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">בגרף מהמודל של שלוש הקבוצות (30 צמתים), כמה זוגות עברו דמיון של 0.6?</p>
+      <p class="quiz-q">בגרף יש משולש <span dir="ltr">A–B–C</span> וקשת נוספת <span dir="ltr">C–D</span>, ותו לא. איזו טענה נכונה?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="המספרים הפוכים: ל-Jaccard היו 14 ול-Cosine 74."><span dir="ltr">Jaccard</span>: 74, <span dir="ltr">Cosine</span>: 14</button></li>
-        <li><button data-correct="true" data-feedback="נכון. Cosine נדיב יותר ונותן הרבה יותר זוגות עם ציון גבוה."><span dir="ltr">Cosine</span>: 74, <span dir="ltr">Jaccard</span>: 14</button></li>
-        <li><button data-feedback="המספרים בשקף שונים מאוד זה מזה, 74 מול 14.">שניהם בערך אותו מספר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אף צומת לא מחובר גם ל-C וגם ל-D (A ו-B מחוברים ל-C בלבד), אז אי אפשר להגדיל את {C,D}: היא מקסימלית. אבל המשולש גדול ממנה, אז היא לא מקסימום.">‏<span dir="ltr">{C,D}</span> היא קליקה מקסימלית, אבל לא קליקת מקסימום</button></li>
+        <li><button data-feedback="אפשר להוסיף ל-{A,B} את C, שמחובר לשניהם, ולקבל משולש. לכן {A,B} ניתנת להגדלה, והיא לא מקסימלית.">‏<span dir="ltr">{A,B}</span> היא קליקה מקסימלית</button></li>
+        <li><button data-feedback="קשת אחת היא קליקה של 2 צמתים: כל צומת בה מחובר לשני. דרגה נמוכה של D לא משנה את זה.">‏<span dir="ltr">{C,D}</span> היא לא קליקה, כי ל-D יש רק שכן אחד</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">מה ההבדל בין קליקה מקסימלית לקליקת מקסימום?</p>
+      <p class="quiz-q">גרף כוכב: צומת מרכזי עם 10 עלים, ואין קשתות בין העלים. מה מספר הליבה של המרכז?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ההפך: קליקת מקסימום היא תמיד גם מקסימלית, אבל לא כל מקסימלית היא מקסימום.">אין הבדל, אלה שני שמות לאותו דבר</button></li>
-        <li><button data-correct="true" data-feedback="נכון. מקסימלית: לא ניתן להוסיף לה צומת. מקסימום: הגדולה ביותר בגרף. בציור, הקשת הכחולה מקסימלית אבל לא מקסימום.">מקסימלית אי אפשר להגדיל; מקסימום היא הגדולה ביותר בגרף</button></li>
-        <li><button data-feedback="אין דרישה כזו. קליקה מקסימלית יכולה להיות קטנה, למשל קשת אחת של 2 צמתים.">מקסימלית חייבת להכיל לפחות 4 צמתים</button></li>
+        <li><button data-feedback="מספר ליבה הוא לא הדרגה. ב-k-core צריך k שכנים בתוך הקבוצה, ולעלים אין 10 שכנים, אז הם לא יכולים להיות בליבה כזו יחד עם המרכז.">10, כמו הדרגה שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל הגרף הוא 1-core. כדי להגיע ל-2-core מוחקים את העלים (דרגה 1), ואז למרכז לא נשאר אף שכן, אז גם הוא נמחק. לכן ה-k הגבוה ביותר שבו הוא נמצא הוא 1.">1</button></li>
+        <li><button data-feedback="למרכז יש דרגה 10, אז הוא בוודאי ב-1-core. 0 שמור לצומת מבודד, בלי שכנים בכלל.">0</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">איזו טענה על <span dir="ltr">k-core</span> מופיעה בשקפים?</p>
+      <p class="quiz-q">מחפשים קבוצות צפופות ברשת חברתית, שבה בקבוצות חברים אמיתיות כמעט אף פעם לא כולם מכירים את כולם. למה <span dir="ltr">k-core</span> מתאים כאן יותר מקליקות?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="ההכלה הפוכה: הליבה הגבוהה יותר נמצאת בתוך הנמוכה."><span dir="ltr">k-core ⊆ (k+1)-core</span></button></li>
-        <li><button data-feedback="זו הגדרה של קליקה, לא של k-core. ב-k-core מספיק שכל צומת יחובר ל-k צמתים בקבוצה.">כל צומת ב-<span dir="ltr">k-core</span> מחובר לכל שאר הצמתים בו</button></li>
-        <li><button data-correct="true" data-feedback="נכון. ככל ש-k גדל, הליבה קטנה ויושבת בתוך הליבה הקודמת."><span dir="ltr">(k+1)-core ⊆ k-core</span></button></li>
-        <li><button data-feedback="מספר הליבה הוא ה-k הגבוה ביותר שבו הצומת עדיין בליבה, ולא בהכרח שווה לדרגה.">מספר הליבה של צומת שווה תמיד לדרגה שלו</button></li>
+        <li><button data-feedback="ההפך. קליקה דורשת שכולם יכירו את כולם, וזו בדיוק הדרישה שלא מתקיימת כאן. k-core מקל עליה.">כי <span dir="ltr">k-core</span> דורש שכל צומת יהיה מחובר לכל השאר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. קליקה נשברת מספיק שזוג אחד לא מכיר. ב-k-core מספיק שלכל אחד יהיו לפחות k חברים בתוך הקבוצה, אז קבוצה צפופה עם כמה קשרים חסרים עדיין נמצאת.">כי <span dir="ltr">k-core</span> מסתפק בכך שלכל צומת יש לפחות k שכנים בתוך הקבוצה</button></li>
+        <li><button data-feedback="k-core לא מגדיר קבוצות בגודל קבוע. הוא קובע מינימום של k שכנים לכל צומת בקבוצה, ובגודל הקבוצה אין הגבלה.">כי <span dir="ltr">k-core</span> מחזיר תמיד קבוצות בגודל k בדיוק</button></li>
       </ul>
     </div>
 
     <div class="quiz">
-      <p class="quiz-q">במועדון הקראטה של <span dir="ltr">Zachary</span>, כמה קליקות מקסימליות בגודל 3 יש?</p>
+      <p class="quiz-q">באלגוריתם הפירוק לליבות, אחרי ש&quot;מוחקים&quot; צומת, מורידים 1 מהדרגה של השכנים שלו שעוד לא טופלו. למה זה הכרחי?</p>
       <ul class="quiz-opts">
-        <li><button data-feedback="11 הוא מספר הקליקות המקסימליות בגודל 2.">11</button></li>
-        <li><button data-correct="true" data-feedback="נכון. 11 בגודל 2, 21 בגודל 3, 2 בגודל 4 ו-2 בגודל 5.">21</button></li>
-        <li><button data-feedback="2 הוא מספר הקליקות בגודל 4, וגם בגודל 5.">2</button></li>
+        <li><button data-feedback="הדרגה המקורית לא מספיקה. מה שקובע הוא כמה שכנים לצומת נשארו בתת-הגרף, ולכן כל מחיקה צריכה להתעדכן אצל השכנים.">זה לא הכרחי; מספר הליבה הוא ממילא הדרגה המקורית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. k-core נבדק בתוך מה שנשאר. כשצומת נמחק, השכנים שלו מאבדים שכן, ואולי יורדים מתחת ל-k ונמחקים גם הם, וחוזר חלילה. בלי העדכון האלגוריתם היה משאיר בליבה צמתים שכבר אין להם k שכנים בתוכה.">כי ליבה נבדקת לפי השכנים שנשארו, ומחיקה יכולה להוריד שכנים מתחת ל-k בשרשרת</button></li>
+        <li><button data-feedback="המיון נעשה כדי לעבור על הצמתים מהדרגה הנמוכה לגבוהה. העדכון קיים כי מחיקת צומת משנה את הדרגה של שכניו בתוך מה שנשאר.">כדי שהמיון לפי דרגה ירוץ מהר יותר</button></li>
       </ul>
     </div>
   </section>
@@ -398,5 +401,6 @@ Output: core[v] - core number for each node
 <script src="../course.js"></script>
 <script src="../glossary.js"></script>
 <script src="../../../assets/hub.js"></script>
+<script src="../viz/20-jaccard-pairs.js" defer></script>
 </body>
 </html>

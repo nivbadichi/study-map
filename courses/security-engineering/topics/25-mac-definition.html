@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קוד אימות הודעה (MAC)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="25-mac-definition">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מי שלח, והאם שינו בדרך</h2>
+    <p>
+      בפרק <a href="22-hash-functions-intro.html">פונקציות גיבוב</a> ראינו שגיבוב עוזר לבדוק שהודעה לא שונתה, אבל רק אם את התג עצמו מעבירים בערוץ מאובטח.
+      בדרך כלל אין לנו ערוץ כזה. הפתרון בפרק הזה: להכניס לחישוב התג <strong>מפתח סודי</strong>, כך שרק מי שמחזיק במפתח יכול לייצר תג נכון.
+    </p>
+    <p>השקף מגדיר שני סוגים של אימות:</p>
+    <table>
+      <thead><tr><th>סוג</th><th>מה בודקים</th></tr></thead>
+      <tbody>
+        <tr>
+          <td rowspan="2">אימות הודעה (<span dir="ltr">Message Authentication</span>)</td>
+          <td><span class="term" data-term="authenticity">אותנטיות</span> (<span dir="ltr">Authenticity</span>): מי המקור של ההודעה</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="integrity">שלמות</span> (<span dir="ltr">Integrity</span>): שההודעה לא שונתה בזמן המעבר</td>
+        </tr>
+        <tr>
+          <td><span class="term" data-term="entity-authentication">אימות ישות</span> (<span dir="ltr">Entity Authentication</span>)</td>
+          <td>הזהות של נקודת קצה בתקשורת (מכשיר, משתמש), לפי כך שהיא מחזיקה מזהה קריפטוגרפי כלשהו (סיסמה, מפתח, …)</td>
+        </tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>אותנטיות: ההודעה באה ממי שטוען ששלח אותה. שלמות: ההודעה לא שונתה בדרך. אימות ישות: מי שבצד השני הוא מי שהוא טוען, כי יש בידיו סוד כמו סיסמה או מפתח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 20–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שלוש שיטות לחשב תג</h2>
+    <p>
+      לפי השקף, שיטות קריפטוגרפיות לאימות הודעה מחשבות <strong>תג</strong> <span dir="ltr">T</span> קצר באורך קבוע מתוך ההודעה <span dir="ltr">M</span>, ובחלק מהמקרים גם מתוך מפתח <span dir="ltr">K</span>.
+      ההבדל בין השיטות הוא מי יכול לחשב את התג ומי יכול לבדוק אותו:
+    </p>
+    <table>
+      <thead><tr><th>שיטה</th><th>מפתח</th><th>מי מחשב את <span dir="ltr">T</span></th><th>מי בודק את <span dir="ltr">T</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="hash-function">פונקציית גיבוב</span> <span dir="ltr">H</span></td><td>בלי מפתח (<span dir="ltr">Unkeyed</span>)</td><td>כל אחד</td><td>כל אחד</td></tr>
+        <tr><td><span class="term" data-term="mac">קוד אימות הודעה</span> (<span dir="ltr">MAC</span>) <span dir="ltr">H<sub>K<sub>AB</sub></sub></span></td><td>מפתח סימטרי <span dir="ltr">K<sub>AB</sub></span></td><td><span dir="ltr">A</span> ו-<span dir="ltr">B</span></td><td><span dir="ltr">A</span> ו-<span dir="ltr">B</span></td></tr>
+        <tr><td><span class="term" data-term="digital-signature">חתימה</span> (<span dir="ltr">Signature</span>) <span dir="ltr">S<sub>K<sub>A</sub></sub></span></td><td>מפתח אסימטרי <span dir="ltr">K<sub>A</sub></span></td><td>רק <span dir="ltr">A</span></td><td>כל אחד</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/25-mac-definition/hash-mac-signature.png" alt="שלוש עמודות: פונקציית גיבוב בלי מפתח, כל אחד מחשב וכל אחד בודק; MAC עם מפתח סימטרי K_AB, רק A ו-B מחשבים ובודקים; חתימה עם מפתח אסימטרי K_A, רק A מחשב וכל אחד בודק" loading="lazy">
+      <figcaption>גיבוב, <span dir="ltr">MAC</span> וחתימה: מי מחשב ומי בודק · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <p>
+      המשמעות: בגיבוב כל אחד, כולל התוקף, יכול לחשב תג חדש להודעה ששינה. ב-<span dir="ltr">MAC</span> רק מי שמחזיק את המפתח המשותף יכול,
+      ובחתימה רק בעל המפתח הפרטי יכול לחתום, אבל כל אחד יכול לבדוק. על חתימות לומדים בפרק החתימות הדיגיטליות שבחלק על הצפנה אסימטרית, ושוב בהמשך החלק הזה.
+    </p>
+    <aside class="callout callout-exam">
+      <p>
+        המושג <span dir="ltr">MAC</span> נשאל בחלק המושגים של מבחן 2024, מועד ב׳, ומופיע גם ברשימת המושגים של שאלות התרגול.
+        התשובה הקצרה שבקובץ המבחן: אימות של הודעה המבוסס על הצפנה סימטרית, כלומר מפתח משותף לשני הצדדים, כמו בעמודה האמצעית בטבלה.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 22; <span dir="ltr">exam-2024-b.docx</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שלמות בלי סודיות</h2>
+    <p>
+      חלק חדש במצגת: שלמות הודעה וקודי אימות. המטרה כאן היא <strong>שלמות</strong>, <strong>בלי</strong> סודיות. ההודעה יכולה להיות גלויה לגמרי; רק אסור שיוכלו לשנות אותה בלי שנגלה.
+    </p>
+    <p>שתי הדוגמאות בשקף:</p>
+    <ul>
+      <li>הגנה על קבצי הרצה ציבוריים (<span dir="ltr">public binaries</span>) שנמצאים על הדיסק.</li>
+      <li>הגנה על פרסומות באנר (<span dir="ltr">banner ads</span>) בדפי אינטרנט.</li>
+    </ul>
+    <p>בשתיהן אין שום סוד בתוכן, אבל חשוב שאף אחד לא יחליף אותו.</p>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 23–24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ההגדרה: זוג אלגוריתמים S ו-V</h2>
+    <p>
+      <strong>הגדרה</strong> (מהשקף): <span dir="ltr">MAC I = (S,V)</span> מוגדר מעל <span dir="ltr">(K,M,T)</span>, כלומר מעל מרחב מפתחות, מרחב הודעות ומרחב תגים, והוא זוג אלגוריתמים:
+    </p>
+    <ul>
+      <li><span dir="ltr">S(k,m)</span>, האלגוריתם שמייצר את התג (<span dir="ltr">Generate tag</span>), מחזיר תג <span dir="ltr">t ∈ T</span>.</li>
+      <li><span dir="ltr">V(k,m,t)</span>, האלגוריתם שבודק את התג (<span dir="ltr">Verify tag</span>), מחזיר "כן" או "לא".</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/25-mac-definition/mac-sign-verify.png" alt="לאליס ולבוב יש אותו מפתח k. אליס מחשבת tag ← S(k, m) ושולחת את ההודעה m עם התג. בוב בודק אם V(k, m, tag) מחזיר yes" loading="lazy">
+      <figcaption>אליס מייצרת תג, בוב בודק אותו, ושניהם מחזיקים את אותו מפתח <span dir="ltr">k</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+<pre><code>Alice (has k):   tag &lt;- S(k, m)          sends (m, tag)
+Bob   (has k):   V(k, m, tag) == 'yes' ?</code></pre>
+    <p>
+      שימו לב שההודעה <span dir="ltr">m</span> נשלחת גלויה, והתג נשלח לידה באותו ערוץ. כאן אין צורך בערוץ מאובטח נפרד כמו בגיבוב:
+      את התג אפשר לחשב רק עם <span dir="ltr">k</span>, ולכן תוקף שמשנה את <span dir="ltr">m</span> לא יוכל להתאים לה תג חדש.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">MAC</span> הוא זוג <span dir="ltr">(S,V)</span>: <span dir="ltr">S(k,m)</span> מייצר תג, <span dir="ltr">V(k,m,t)</span> אומר "כן" או "לא". שני הצדדים חולקים את אותו מפתח סודי <span dir="ltr">k</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שלמות דורשת מפתח סודי: למה CRC לא מספיק</h2>
+    <p>
+      מה אם נוותר על המפתח? השקף מראה ניסיון כזה: אליס מחשבת <span dir="ltr">tag ← CRC(m)</span> ובוב בודק <span dir="ltr">V(m, tag)</span>, בלי מפתח.
+    </p>
+    <ul>
+      <li>תוקף יכול בקלות לשנות את ההודעה <span dir="ltr">m</span> ו<strong>לחשב מחדש</strong> את ה-<span dir="ltr">CRC</span>. בוב יקבל הודעה מזויפת עם תג תקין.</li>
+      <li><span class="term" data-term="crc"><span dir="ltr">CRC</span></span> תוכנן לגלות שגיאות <strong>מקריות</strong>, לא שגיאות זדוניות.</li>
+    </ul>
+    <p>
+      זה בדיוק מה שראינו בטבלה של בלוק 2: כשאין מפתח, כל אחד יכול לחשב את התג, כולל התוקף. לכן שלמות מול תוקף <strong>דורשת סוד</strong>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>טעות נפוצה: לחשוב שסכום ביקורת כמו <span dir="ltr">CRC</span>, או גיבוב בלי מפתח, מגן מפני שינוי מכוון. הם מגלים רק שינוי שמי ששינה לא טרח לתקן. תוקף פשוט מחשב אותם מחדש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מתי MAC בטוח</h2>
+    <p>כדי להגדיר ביטחון, השקף קובע מה התוקף יכול לעשות ומה הוא מנסה להשיג.</p>
+    <p>
+      <strong>כוח התוקף: <span class="term" data-term="chosen-message-attack">התקפת הודעה נבחרת</span></strong> (<span dir="ltr">chosen message attack</span>).
+      התוקף בוחר הודעות <span dir="ltr">m<sub>1</sub>, m<sub>2</sub>, …, m<sub>q</sub></span>, ומקבל את התגים שלהן <span dir="ltr">t<sub>i</sub> ← S(k,m<sub>i</sub>)</span>.
+    </p>
+    <p>
+      <strong>מטרת התוקף: <span class="term" data-term="existential-forgery">זיוף קיומי</span></strong> (<span dir="ltr">existential forgery</span>).
+      לייצר זוג הודעה ותג <strong>חדש</strong> <span dir="ltr">(m,t)</span> שעובר את הבדיקה, כש-<span dir="ltr">(m,t) ∉ {(m<sub>1</sub>,t<sub>1</sub>), …, (m<sub>q</sub>,t<sub>q</sub>)}</span>.
+    </p>
+    <p>MAC בטוח אם תוקף כזה לא מצליח. ומה נובע מזה, לפי השקף:</p>
+    <ul>
+      <li>התוקף לא יכול לייצר תג תקין להודעה חדשה.</li>
+      <li>יותר מזה: גם בהינתן זוג <span dir="ltr">(m,t)</span>, הוא לא יכול אפילו לייצר <span dir="ltr">(m,t′)</span> עם <span dir="ltr">t′ ≠ t</span>, כלומר תג אחר לאותה הודעה.</li>
+    </ul>
+    <p>
+      למה ההגדרה כל כך חזקה? התוקף מקבל המון עזרה (תגים לכל הודעה שהוא רוצה), ועדיין צריך להיכשל במשימה הכי קלה (זוג חדש כלשהו, אפילו חסר משמעות).
+      אם MAC עומד בזה, הוא עומד בכל התקפה חלשה יותר.
+    </p>
+    <aside class="callout callout-key">
+      <p>MAC בטוח: גם אחרי שהתוקף קיבל תגים להודעות שבחר, הוא לא מסוגל לייצר אף זוג <span dir="ltr">(m,t)</span> תקין וחדש, לא להודעה חדשה ולא תג חדש להודעה ישנה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. דוגמה: הגנה על קבצי המערכת</h2>
+    <p>השקף מסיים בדוגמה שמראה MAC בפעולה:</p>
+    <ol>
+      <li>בזמן ההתקנה, המערכת מחשבת לכל קובץ <span dir="ltr">F<sub>i</sub></span> תג <span dir="ltr">t<sub>i</sub> = S(k, F<sub>i</sub>)</span>. בציור, שם הקובץ (<span dir="ltr">filename</span>) הוא חלק ממה שנכנס לתג.</li>
+      <li>המפתח <span dir="ltr">k</span> נגזר מהסיסמה של המשתמש.</li>
+      <li>מאוחר יותר וירוס מדביק את המערכת ומשנה קבצי מערכת.</li>
+      <li>המשתמש מאתחל למערכת הפעלה נקייה ומקליד את הסיסמה שלו.</li>
+      <li>אז: כי ה-<span dir="ltr">MAC</span> בטוח, <strong>כל</strong> הקבצים ששונו יתגלו.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/25-mac-definition/system-files.png" alt="קבצים F1, F2 עד Fn, לכל אחד שם קובץ, ומתחת לכל אחד התג t_i = S(k, F_i). בצד: k נגזר מהסיסמה של המשתמש. למטה: וירוס משנה קבצי מערכת, המשתמש מאתחל למערכת נקייה ומקליד סיסמה, ו-MAC בטוח מבטיח שכל הקבצים ששונו יתגלו" loading="lazy">
+      <figcaption>הגנה על קבצי מערכת בעזרת <span dir="ltr">MAC</span> · <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <p>
+      למה הווירוס לא יכול פשוט לחשב תגים חדשים לקבצים ששינה? כי הוא לא יודע את <span dir="ltr">k</span>, שנגזר מהסיסמה ולא נשמר בדיסק.
+      זה בדיוק "זיוף קיומי": לייצר תג תקין לקובץ חדש. ו-<span dir="ltr">MAC</span> בטוח אומר שזה בלתי אפשרי.
+    </p>
+    <aside class="callout callout-note">
+      <p>אגב, זה גם קשר יפה לפרקי הנוזקות בהמשך הקורס: וירוס שמשנה קבצי מערכת הוא בדיוק סוג האיום שהדוגמה הזאת מגינה מפניו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חברת תוכנה רוצה שמיליוני משתמשים יוכלו לבדוק שעדכון שהורידו לא שונה, ושרק החברה תוכל לייצר תג תקף. מפתח מציע <span dir="ltr">MAC</span>, עם המפתח המשותף מוטמע בכל עותק של האפליקציה. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מפתח שמוטמע במיליוני עותקים כבר לא סודי מול המשתמשים עצמם. וכל אחד מהם יכול לחשב בו תג, לא רק לבדוק.">אין בעיה, כי המפתח סודי</button></li>
+        <li><button data-feedback="MAC לא נוגע בסודיות: ההודעה נשלחת גלויה בכל מקרה. הבעיה היא מי יכול לייצר תג.">הבעיה היא שה-<span dir="ltr">MAC</span> יחשוף את תוכן העדכון</button></li>
+        <li><button data-feedback="בגיבוב בלי מפתח כל אחד מחשב תג, כולל התוקף. אם התג מגיע באותו ערוץ כמו העדכון, התוקף פשוט יחשב תג לעדכון הזדוני.">עדיף גיבוב בלי מפתח, כי אז אין מפתח שאפשר לחלץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-MAC מי שיכול לבדוק יכול גם לחשב תג, כי זה אותו מפתח. בחתימה רק בעל המפתח הפרטי חותם, וכל אחד בודק עם המפתח הציבורי.">מי שמחזיק את המפתח יכול גם לתייג, כלומר כל משתמש</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אליס ובוב חולקים מפתח <span dir="ltr">MAC</span>. בוב מקבל הודעה עם תג תקף ורוצה להוכיח לכרמל שאליס שלחה אותה. האם כרמל צריכה להשתכנע, גם אם בוב ייתן לה את המפתח והיא תבדוק בעצמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי הטבלה, ב-MAC גם A וגם B יכולים לחשב את התג. מול בוב עצמו התג מראה שההודעה באה מאליס, כי הוא יודע שלא הוא חישב אותה, אבל מול צד שלישי זה לא מוכיח כלום.">לא: גם בוב יכול היה לחשב את התג</button></li>
+        <li><button data-feedback="הבדיקה מראה שהתג חושב עם המפתח המשותף. מי מהשניים חישב אותו, היא לא יכולה להראות.">כן, כי התג עובר בדיקה עם המפתח</button></li>
+        <li><button data-feedback="אורך התג קובע כמה קשה לזייף אותו למי שאין לו מפתח. לבוב יש מפתח, ולכן אורך התג לא עוזר כאן.">כן, אם התג ארוך מספיק</button></li>
+        <li><button data-feedback="MAC דווקא נותן שלמות ואותנטיות בין A ל-B. מה שהוא לא נותן הוא הוכחה שצד שלישי יכול לסמוך עליה.">לא, כי <span dir="ltr">MAC</span> לא נותן שלמות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף ביקש וקיבל תגים להודעות "העבר 10 לבוב" ו"העבר 20 לכרמל", ואז הצליח לייצר תג תקף לרצף התווים חסר המשמעות <span dir="ltr">xq#7</span>. האם ה-<span dir="ltr">MAC</span> שבור לפי ההגדרה בשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההגדרה לא דורשת הודעה בעלת משמעות. מטרת התוקף היא זיוף קיומי: זוג חדש כלשהו שעובר את V.">לא, כי להודעה אין משמעות ואף אחד לא יפעל לפיה</button></li>
+        <li><button data-feedback="קבלת תגים להודעות שבחר היא בדיוק כוח התוקף בהגדרה, התקפת הודעה נבחרת. MAC בטוח צריך לעמוד גם מולה.">לא, כי התוקף קיבל קודם תגים להודעות אחרות, וזה לא הוגן</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגדרה מחמירה בכוונה: התוקף מנצח בכל זוג חדש ותקף. אם הוא מסוגל לזה, אין ביטחון שלא ימצא בהמשך דרך לזייף גם הודעה שימושית.">כן: זה זוג <span dir="ltr">(m, t)</span> חדש שעובר את הבדיקה, וזה זיוף קיומי, גם אם להודעה אין משמעות</button></li>
+        <li><button data-feedback="האורך לא משנה. כל זוג (m, t) שלא היה ברשימת הזוגות שקיבל ועובר את הבדיקה הוא זיוף.">רק אם ההודעה החדשה ארוכה מההודעות שתויגו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוקף הקליט זוג <span dir="ltr">(m, t)</span> תקין שאליס שלחה לבוב, ושולח אותו שוב לבוב למחרת. לפי ההגדרה של <span dir="ltr">MAC</span> בטוח, האם ה-<span dir="ltr">MAC</span> אמור לעצור את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="התוקף לא ייצר כאן כלום: הוא העתיק זוג שאליס ייצרה. ההגדרה עוסקת בזוגות חדשים.">כן, כי <span dir="ltr">MAC</span> בטוח לא מאפשר לייצר אף זוג תקף בלי המפתח</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגדרה דורשת ש-(m,t) לא יהיה ברשימת הזוגות שהתוקף כבר ראה. זוג ישן ותקף עובר את V גם ב-MAC בטוח לגמרי, ולכן הגנה מפני שליחה חוזרת דורשת משהו מעבר ל-MAC עצמו.">לא: זה זוג ישן, וההגדרה אוסרת רק זוגות חדשים</button></li>
+        <li><button data-feedback="V(k,m,t) לא זוכרת מה כבר נבדק. אותו זוג יקבל &quot;כן&quot; בכל פעם שייבדק.">כן, כי תג תקף רק פעם אחת</button></li>
+        <li><button data-feedback="לתוקף אין מפתח בכלל. הזוג עובר כי הוא נוצר במקור עם המפתח של אליס.">לא, כי למפתח של התוקף אין קשר למפתח של אליס</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות מחליף את ה-<span dir="ltr">CRC</span> בגיבוב חזק: לכל הודעה מצרפים <span dir="ltr">SHA-256(m)</span>, באותו ערוץ כמו ההודעה ובלי מפתח. תוקף באמצע הדרך משנה את ההודעה. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי הטבלה, בגיבוב בלי מפתח כל אחד מחשב וכל אחד בודק, כולל התוקף. החוזק של הגיבוב לא עוזר כשאין סוד: שלמות מול תוקף דורשת מפתח.">התוקף יחשב <span dir="ltr">SHA-256</span> של ההודעה החדשה ויחליף את התג, והבדיקה תעבור</button></li>
+        <li><button data-feedback="התוקף לא צריך התנגשות. הוא לא מנסה להתאים לתג הישן, אלא מחליף אותו בתג חדש שחישב בעצמו.">התוקף ייכשל, כי <span dir="ltr">SHA-256</span> עמידה להתנגשויות</button></li>
+        <li><button data-feedback="מקור שני היה נחוץ אם התג היה מוגן מפני שינוי. כאן התג עובר באותו ערוץ, ולכן פשוט מחשבים תג חדש.">התוקף יצליח רק אם ימצא מקור שני, בערך 2<sup>256</sup> ניסיונות</button></li>
+        <li><button data-feedback="ל-SHA-256 אין מפתח בכלל. זו בדיוק הבעיה.">הבדיקה תיכשל, כי לתג של <span dir="ltr">SHA-256</span> יש מפתח מובנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה של קבצי המערכת, מפתח מחליט לשמור את <span dir="ltr">k</span> על הדיסק, ליד התגים, כדי שלא יצטרכו להקליד סיסמה. מה ישתנה כשווירוס ידביק את המערכת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ביטחון ה-MAC מניח שהתוקף לא מחזיק את המפתח. כשהמפתח בדיסק שהווירוס שולט בו, ההנחה הזו נשברת.">כלום, כי ה-<span dir="ltr">MAC</span> בטוח</button></li>
+        <li><button data-feedback="עם k ביד, הווירוס מחשב תגים תקפים לכל קובץ שהוא משנה, ולכן גם הקבצים ששונו יעברו את הבדיקה.">הבדיקה תגלה את הקבצים ששונו, אבל לא קבצים חדשים</button></li>
+        <li><button data-feedback="התוכן גלוי בכל מקרה, כי ה-MAC לא נועד לסודיות. השאלה היא אם שינוי יתגלה, ועם k ביד הוא לא יתגלה.">הווירוס יוכל לקרוא את תוכן הקבצים, אבל לא לשנות אותם בלי שיתגלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל ההגנה נשענת על כך שהווירוס לא יודע את k. בדוגמה בשקף k נגזר מהסיסמה ולא נשמר בדיסק; ברגע שהוא בדיסק, הווירוס יכול לתייג בעצמו.">הווירוס יוכל לקרוא את <span dir="ltr">k</span>, לשנות קבצים ולחשב להם תגים חדשים, והבדיקה לא תגלה כלום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה של קבצי המערכת, נניח שהתג מחושב רק על התוכן של הקובץ, בלי שם הקובץ. הווירוס לא יודע את <span dir="ltr">k</span>, אבל מעתיק קובץ מערכת אחר, יחד עם התג שלו, למקום של הקובץ <span dir="ltr">F<sub>1</sub></span>. האם הבדיקה תגלה את זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הוא לא צריך את k: הוא משתמש בתג שהמערכת עצמה חישבה. מה שחסר הוא קשר בין התג לשם הקובץ.">כן, כי הווירוס לא יודע את <span dir="ltr">k</span></button></li>
+        <li><button data-feedback="V רק בודקת שהתג מתאים להודעה. אם ההודעה היא התוכן בלבד, אותו תוכן עם אותו תג תמיד יעבור.">כן, כי <span dir="ltr">MAC</span> בטוח לא מאפשר להשתמש באותו תג פעמיים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הווירוס לא זייף תג, רק העביר זוג תקף למקום אחר. לכן בציור שם הקובץ הוא חלק ממה שנכנס לתג: כך התג קשור גם לקובץ שבו הוא אמור להיות, ותג של קובץ אחר לא יתאים.">לא: הזוג שהועתק תקף, והתג לא קשור לשם הקובץ</button></li>
+        <li><button data-feedback="הגודל לא משנה. התג מחושב על התוכן, והתוכן הועתק יחד עם התג שלו.">לא, אבל רק אם שני הקבצים באותו גודל</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>
