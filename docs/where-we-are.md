@@ -81,6 +81,18 @@
 - Proven: the home page in a browser at desktop, phone (375px) and dark mode, the card's link and its
   continue button go to the right pages, no console errors, the checker 0 errors.
 
+## Made for sharing (2026-12-02)
+- His words: "the site is built for me personally ... when I send it to people it becomes less good;
+  make it more global." The home page no longer greets him by name or says "my": the title is
+  "מפת לימוד", a time-of-day greeting with no name, a line saying it is free, needs no sign-up and
+  keeps progress only in the visitor's browser. Added a tab icon on every page and a link preview
+  (title, description and a 1200x630 picture) for the home page and the course map, so a link sent
+  in WhatsApp or similar shows a proper card. The picture was drawn with headless Chrome from a
+  one-off page kept in the session scratchpad.
+- Proven: in a browser at desktop and phone width, no name anywhere on the home page, the icon on
+  the home and a chapter page, no console errors, the checker 0 errors. Not proven: how WhatsApp
+  itself draws the preview (it caches and was not tried).
+
 ## Not checked yet
 - Opening pages by double-click (file://) in a real browser.
 - The Docker image was not built (it would download the nginx image).

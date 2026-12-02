@@ -972,6 +972,8 @@ body.home { min-height: 100vh; display: flex; flex-direction: column; align-item
 }
 .home-hero h1 { color: #fff; font-size: clamp(2.6rem, 6.5vw, 4.4rem); letter-spacing: -.03em; line-height: 1.02; margin: 0 0 .7rem; }
 .home-hero p { color: var(--shell-soft); margin: 0 0 1.3rem; font-size: 1.06rem; line-height: 1.7; max-width: 56ch; }
+.home-hero .hh-greet { display: inline-block; margin-bottom: .6rem; font-family: var(--font-display); font-weight: 600; font-size: .95rem; color: var(--hl); }
+.home-hero p.hh-note { margin-top: -.6rem; font-size: .9rem; color: var(--shell-soft); opacity: .85; }
 .home-tools { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
 .home-hero .school { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; font-weight: 500; color: var(--shell-soft); }
 .home-hero .school::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--hl); }

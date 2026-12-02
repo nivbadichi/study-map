@@ -15,7 +15,6 @@
               its own progress before the course was first opened; the checker keeps it honest
    ===================================================================== */
 window.STUDY_HUB = {
-  greetName: 'ניב',            // used in the home page greeting
   school: 'שנקר · הנדסת תוכנה',
   semesters: [
     {

@@ -4,6 +4,12 @@ Live at https://nivbadichi.github.io/study-map/ (GitHub Pages from `main`; a pus
 Idea and inspiration: the study-hub site by niv1999 (https://niv1999.github.io/study-hub/); keep the
 credit in the home page footer and the README.
 
+The site is shared with other students (the owner's word, 2026-12-02: "when I send it to people it
+becomes less good, make it more global"). Nothing a visitor sees is written for one person: no
+name in the greeting, no "my courses". Progress lives in each visitor's own browser. The home page
+and each course map carry a link preview (title, description, `assets/share.png`); a new course's
+`index.html` gets the same tags. `assets/icon.svg` is the tab icon on every page (the engine adds it).
+
 This repo is a static study site (Hebrew, right-to-left) with one site per university course.
 It is served as plain files (GitHub Pages, or `START-HERE.bat` locally). No build step, no packages.
 

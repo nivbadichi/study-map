@@ -1084,7 +1084,7 @@
     var hr = new Date().getHours();
     var hello = hr >= 5 && hr < 12 ? 'בוקר טוב' : hr >= 12 && hr < 17 ? 'צהריים טובים' : hr >= 17 && hr < 22 ? 'ערב טוב' : 'לילה טוב';
     if (hub.school) $('.home-hero .school').textContent = hub.school;
-    var h1 = $('.home-hero h1'); if (h1) h1.textContent = hello + (hub.greetName ? ', ' + hub.greetName : '');
+    var greet = $('.home-hero .hh-greet'); if (greet) greet.textContent = hello;   // for any visitor, no name
     var wk = $('.home-week'); if (wk) wk.innerHTML = weekStrip();
     var lastAny = store('studyhub:last');
 
@@ -1160,6 +1160,10 @@
      ===================================================================== */
   function boot() {
     initSpotlight();
+    if (!document.querySelector('link[rel="icon"]')) {   // one tab icon for every page, without editing each page
+      var fav = document.createElement('link'); fav.rel = 'icon'; fav.type = 'image/svg+xml'; fav.href = ROOT + 'assets/icon.svg';
+      document.head.appendChild(fav);
+    }
     if (PAGE === 'home') { buildHome(); initTheme(); return; }   // no search on the home page (owner's call, 2026-12-02)
     if (!COURSE) {
       var m = $('main') || body;
