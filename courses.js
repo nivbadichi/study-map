@@ -27,7 +27,11 @@ window.STUDY_HUB = {
         { slug: 'system-programming', title: 'תכנות מערכות', titleEn: 'System Programming',
           mark: 'ת', color: 'clay', chapters: 11,
           desc: 'מערכת ההפעלה וה-kernel, מצבי המעבד, מהמחשב הריק עד מערכת מותקנת, מערכת הקבצים EXT4 וקריאות מערכת לעבודה עם קבצים.',
-          chips: ['יצחק נודלר', 'בהמשך הסמסטר: עוד 11 נושאים'] }
+          chips: ['יצחק נודלר', 'בהמשך הסמסטר: עוד 11 נושאים'] },
+        { slug: 'algorithm-design', title: 'שיטות בתכנון אלגוריתמים', titleEn: 'Methods in Algorithm Design',
+          mark: 'א', color: 'sage', chapters: 18,
+          desc: 'אלגוריתמי קירוב, קירוב בעזרת תכנון ליניארי ודואליות, ומציאת פריטים דומים עם Minhash ו-LSH.',
+          chips: ['פרופ׳ אביבית לוי', 'בהמשך הסמסטר: עוד 4 נושאים'] }
       ]
     }
     // {

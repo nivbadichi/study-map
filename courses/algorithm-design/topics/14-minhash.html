@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minhash וחתימות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="14-minhash">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: חתימה קטנה במקום קבוצה ענקית</h2>
+    <p>
+      בפרק הקודם הפכנו כל מסמך לקבוצת שינגלים. הבעיה: הקבוצות האלה בדרך כלל גדולות מדי לזיכרון הראשי.
+      הפתרון בשקף הוא <span class="term" data-term="minhash-signature">חתימות</span> (<span dir="ltr">Signatures</span>): מחליפים כל קבוצה גדולה בייצוג קטן בהרבה.
+    </p>
+    <p>
+      התכונה החשובה של החתימות: משווים בין החתימות, ומקבלים הערכה קרובה של דמיון ז׳קאר בין הקבוצות המקוריות.
+      לכן הן נקראות סיכומים שומרי-דמיון (<span dir="ltr">Similarity-Preserving Summaries</span>).
+    </p>
+    <p>
+      הדוגמה בשקף: מסמך של 50,000 בתים נותן קבוצת שינגלים מגובבים של 200,000 בתים. אם מחליפים אותה בחתימה של 1,000 בתים,
+      בדרך כלל ההערכה של הדמיון בין מסמכים מאבדת רק אחוזים בודדים של דיוק.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה היא סיכום קטן של קבוצה, שבעזרתו אפשר להעריך את דמיון ז׳קאר בלי להחזיק את הקבוצה עצמה בזיכרון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. המטריצה המאפיינת</h2>
+    <p>
+      כדי לעבוד עם הרבה קבוצות יחד, מסדרים אותן ב<span class="term" data-term="characteristic-matrix">מטריצה מאפיינת</span> (<span dir="ltr">characteristic matrix</span>):
+      כל עמודה היא קבוצה, וכל שורה היא איבר. בתא בשורה <span dir="ltr">r</span> ובעמודה <span dir="ltr">c</span> יש 1 אם האיבר של שורה <span dir="ltr">r</span> שייך לקבוצה של עמודה <span dir="ltr">c</span>, ואחרת 0.
+    </p>
+    <p>הדוגמה שתלווה אותנו גם בפרק הבא:</p>
+    <ul>
+      <li><span dir="ltr">S<sub>1</sub> = {a, d}</span>, <span dir="ltr">S<sub>2</sub> = {c}</span>, <span dir="ltr">S<sub>3</sub> = {b, d, e}</span>, <span dir="ltr">S<sub>4</sub> = {a, c, d}</span></li>
+    </ul>
+    <table>
+      <thead><tr><th>איבר</th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">a</span></td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td><span dir="ltr">b</span></td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td><span dir="ltr">c</span></td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><td><span dir="ltr">d</span></td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td><span dir="ltr">e</span></td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>במציאות המטריצות האלה דלילות (<span dir="ltr">sparse</span>): רובן אפסים. לכן, לפי השקף, שומרים רק את המקומות של ה-1.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ערך Minhash של עמודה</h2>
+    <p>
+      ההגדרה בשקף (<span class="term" data-term="minhash">Minhash</span>): בוחרים תמורה (<span dir="ltr">permutation</span>), כלומר סדר חדש, של שורות המטריצה המאפיינת.
+      ערך ה-<span dir="ltr">minhash</span> של עמודה הוא השורה הראשונה, בסדר החדש, שבה לעמודה יש 1.
+    </p>
+    <p>
+      הדוגמה: בוחרים את הסדר <span dir="ltr">beadc</span>. התמורה מגדירה פונקציית <span dir="ltr">minhash</span> בשם <span dir="ltr">h</span> שממפה כל קבוצה לשורה.
+      יורדים בטבלה בסדר החדש, ולכל עמודה עוצרים ב-1 הראשון:
+    </p>
+    <table>
+      <thead><tr><th>איבר (בסדר <span dir="ltr">beadc</span>)</th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">b</span></td><td>0</td><td>0</td><td><strong>1</strong></td><td>0</td></tr>
+        <tr><td><span dir="ltr">e</span></td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+        <tr><td><span dir="ltr">a</span></td><td><strong>1</strong></td><td>0</td><td>0</td><td><strong>1</strong></td></tr>
+        <tr><td><span dir="ltr">d</span></td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td><span dir="ltr">c</span></td><td>0</td><td><strong>1</strong></td><td>0</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p>התוצאה בשקף: <span dir="ltr">h(S<sub>1</sub>) = a</span>, <span dir="ltr">h(S<sub>2</sub>) = c</span>, <span dir="ltr">h(S<sub>3</sub>) = b</span>, <span dir="ltr">h(S<sub>4</sub>) = a</span>.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/14-minhash/minhash-beadc.png" alt="המטריצה המאפיינת בסדר השורות beadc, עם ה-1 הראשון בכל עמודה מסומן בעיגול: S3 בשורה b, S1 ו-S4 בשורה a, S2 בשורה c" loading="lazy">
+      <figcaption>ה-1 הראשון בכל עמודה בסדר <span dir="ltr">beadc</span> · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בשקף כתוב שערך ה-<span dir="ltr">minhash</span> הוא "מספר השורה הראשונה" (<span dir="ltr">the number of the first row</span>), אבל בדוגמה עצמה הערכים הם אותיות השורות (<span dir="ltr">a, c, b, a</span>). בדוגמה הגדולה בעמ׳ 20 (בלוק 6) הערכים כבר מספרים: המקום של השורה בסדר החדש. שתי הצורות אומרות אותו דבר: איזו שורה מגיעה ראשונה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>לפי השקף, אי אפשר באמת לסדר מחדש מטריצה מאפיינת גדולה. מסדרים את השורות רק "בעקיפין". איך עושים את זה בפועל, בעזרת פונקציות גיבוב, נראה ב<a href="15-minhash-practice.html">פרק הבא</a>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. המשפט: ההסתברות לערך זהה שווה לדמיון ז׳קאר</h2>
+    <p>זה הלב של הפרק. המשפט בשקף:</p>
+    <aside class="callout callout-key">
+      <p>ההסתברות שפונקציית <span dir="ltr">minhash</span> של תמורה אקראית של השורות נותנת את אותו ערך לשתי קבוצות שווה לדמיון ז׳קאר שלהן: <span dir="ltr">Pr[h(S<sub>1</sub>) = h(S<sub>2</sub>)] = SIM(S<sub>1</sub>, S<sub>2</sub>)</span>.</p>
+    </aside>
+    <p>למה? ההוכחה בשקפים, צעד אחרי צעד:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1: שלושה סוגי שורות.</strong> לכל שתי קבוצות <span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>2</sub></span> מחלקים את השורות לשלושה סוגים:
+          <ul>
+            <li>סוג <span dir="ltr">X</span>: 1 בשתי העמודות.</li>
+            <li>סוג <span dir="ltr">Y</span>: 1 בעמודה אחת ו-0 בשנייה.</li>
+            <li>סוג <span dir="ltr">Z</span>: 0 בשתי העמודות.</li>
+          </ul>
+          בגלל שהמטריצה דלילה, רוב השורות הן מסוג <span dir="ltr">Z</span>.
+        </div>
+        <div class="reveal-step"><strong>שלב 2: הדמיון במונחי הסוגים.</strong> נסמן ב-<span dir="ltr">x</span> את מספר השורות מסוג <span dir="ltr">X</span> וב-<span dir="ltr">y</span> את מספר השורות מסוג <span dir="ltr">Y</span>. שורות <span dir="ltr">X</span> הן החיתוך, ושורות <span dir="ltr">X</span> ו-<span dir="ltr">Y</span> יחד הן האיחוד, ולכן
+          <span dir="ltr">SIM(S<sub>1</sub>, S<sub>2</sub>) = |S<sub>1</sub> ∩ S<sub>2</sub>| / |S<sub>1</sub> ∪ S<sub>2</sub>| = x / (x + y)</span>.
+        </div>
+        <div class="reveal-step"><strong>שלב 3: מה קובע אם הערכים שווים.</strong> יורדים בשורות בסדר האקראי. שורות מסוג <span dir="ltr">Z</span> לא משנות כלום, כי אין בהן 1 לאף אחת מהעמודות. מה שקובע הוא איזו שורה שאינה מסוג <span dir="ltr">Z</span> מגיעה ראשונה.
+          ההסתברות שהשורה הראשונה שאינה מסוג <span dir="ltr">Z</span> היא מסוג <span dir="ltr">X</span> היא <span dir="ltr">x / (x + y)</span>.
+        </div>
+        <div class="reveal-step"><strong>שלב 4: אם היא מסוג X.</strong> אז בוודאות <span dir="ltr">h(S<sub>1</sub>) = h(S<sub>2</sub>)</span>: לשתי העמודות יש 1 באותה שורה, וזו הראשונה לשתיהן.</div>
+        <div class="reveal-step"><strong>שלב 5: אם היא מסוג Y.</strong> אז <span dir="ltr">h(S<sub>1</sub>) ≠ h(S<sub>2</sub>)</span>: עמודה אחת עוצרת בשורה הזאת, והשנייה ממשיכה הלאה.</div>
+        <div class="reveal-step"><strong>מסקנה:</strong> ההסתברות ש-<span dir="ltr">h(S<sub>1</sub>) = h(S<sub>2</sub>)</span> היא <span dir="ltr">x / (x + y)</span>, בדיוק דמיון ז׳קאר.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/14-minhash/minhash-proof.png" alt="שקף ההוכחה: שלושה סוגי שורות X, Y, Z, הנוסחה SIM = x/(x+y), וההסבר שאם השורה הראשונה שאינה מסוג Z היא מסוג X הערכים שווים, ואם מסוג Y הם שונים" loading="lazy">
+      <figcaption>ההוכחה המלאה כפי שהיא בשקף · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> במטריצה של בלוק 2, סווגו את השורות לפי <span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>4</sub></span>. מה <span dir="ltr">x</span>, מה <span dir="ltr">y</span>, ומה ההסתברות ש-<span dir="ltr">h(S<sub>1</sub>) = h(S<sub>4</sub>)</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> שורה <span dir="ltr">a</span>: 1 ו-1, סוג <span dir="ltr">X</span>. שורה <span dir="ltr">b</span>: 0 ו-0, סוג <span dir="ltr">Z</span>. שורה <span dir="ltr">c</span>: 0 ו-1, סוג <span dir="ltr">Y</span>. שורה <span dir="ltr">d</span>: 1 ו-1, סוג <span dir="ltr">X</span>. שורה <span dir="ltr">e</span>: 0 ו-0, סוג <span dir="ltr">Z</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">x = 2</span> ו-<span dir="ltr">y = 1</span>, ולכן ההסתברות היא <span dir="ltr">2 / (2 + 1) = 2/3</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> בתמורה <span dir="ltr">beadc</span> השורה הראשונה שאינה מסוג <span dir="ltr">Z</span> היא <span dir="ltr">a</span>, מסוג <span dir="ltr">X</span>, ולכן שם באמת יצא <span dir="ltr">h(S<sub>1</sub>) = h(S<sub>4</sub>) = a</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 13–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חתימת Minhash ומטריצת החתימות</h2>
+    <p>
+      ערך <span dir="ltr">minhash</span> אחד הוא רק ניסוי אחד: או שהערכים שווים או שלא. כדי לקבל הערכה טובה חוזרים על זה הרבה פעמים.
+      לפי השקף, בוחרים באקראי <span dir="ltr">k</span> תמורות של שורות המטריצה המאפיינת <span dir="ltr">M</span>, ומסמנים ב-<span dir="ltr">h<sub>1</sub>, …, h<sub>k</sub></span> את פונקציות ה-<span dir="ltr">minhash</span> שלהן.
+    </p>
+    <ul>
+      <li><strong>חתימת <span dir="ltr">minhash</span></strong> (<span dir="ltr">minhash signature</span>) של קבוצה <span dir="ltr">S</span> היא הווקטור <span dir="ltr">[h<sub>1</sub>(S), …, h<sub>k</sub>(S)]</span>.</li>
+      <li>ב<span class="term" data-term="signature-matrix">מטריצת החתימות</span> (<span dir="ltr">signature matrix</span>) מחליפים את העמודה ה-<span dir="ltr">i</span> של <span dir="ltr">M</span> בחתימת ה-<span dir="ltr">minhash</span> של הקבוצה שלה. השורות הן <span dir="ltr">h<sub>1</sub></span> עד <span dir="ltr">h<sub>k</sub></span>, והעמודות הן הקבוצות.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>כאן <span dir="ltr">k</span> הוא מספר התמורות (מספר השורות בחתימה), לא אורך השינגל כמו בפרק הקודם.</p>
+    </aside>
+    <p>
+      למה זה עובד, לפי השקף: התמורות נבחרות באופן בלתי תלוי, ולכן כל שורה של מטריצת החתימות היא ניסוי בלתי תלוי (<span dir="ltr">independent experiment</span>).
+      בכל שורה, ההסתברות ששתי עמודות שוות היא דמיון ז׳קאר שלהן (המשפט מבלוק 4). והשגיאה הצפויה בהערכה קטנה ככל ש-<span dir="ltr">k</span> גדל.
+      לפי השקף, <span dir="ltr">k = 100</span> תמורות יספיקו.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב ש"המספר הצפוי של שורות שבהן שתי עמודות מסכימות שווה לדמיון ז׳קאר" (<span dir="ltr">the expected number of rows</span>), אבל הכוונה ל<strong>שבר</strong> הצפוי של השורות. המספר הצפוי הוא <span dir="ltr">k · SIM</span>: למשל, עם <span dir="ltr">k = 100</span> ו-<span dir="ltr">SIM = 0.6</span> מצפים ל-60 שורות שוות, כלומר שבר של 0.6.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מעריכים את דמיון ז׳קאר של שתי קבוצות לפי שבר השורות בחתימה שבהן הערכים שלהן שווים. ככל שיש יותר שורות (<span dir="ltr">k</span> גדול יותר), ההערכה מדויקת יותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 17–19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. דוגמה מלאה: שלוש תמורות</h2>
+    <p>
+      בשקף הזה יש מטריצה של 7 שורות (שינגלים) ו-4 עמודות (מסמכים), ושלוש תמורות. כל תמורה היא עמודה צבעונית של מספרים:
+      המספר ליד כל שורה הוא המקום של השורה הזאת בסדר החדש. ערך החתימה של עמודה הוא המספר הקטן ביותר מבין השורות שבהן יש לה 1.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/14-minhash/three-permutations.png" alt="שלוש תמורות (2 3 7 6 1 5 4, 4 2 1 3 6 7 5, 3 4 7 2 6 1 5), מטריצת קלט של 7 שינגלים על 4 מסמכים, מטריצת החתימות 2 1 2 1 / 2 1 4 1 / 1 2 1 2, וטבלת דמיון: עמודות 1-3 ו-2-4 0.75 מול חתימות 0.67 ו-1.00" loading="lazy">
+      <figcaption>שלוש תמורות, מטריצת החתימות וטבלת הדמיון · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <p>מטריצת החתימות שיוצאת בשקף:</p>
+    <table>
+      <thead><tr><th>תמורה</th><th>עמודה 1</th><th>עמודה 2</th><th>עמודה 3</th><th>עמודה 4</th></tr></thead>
+      <tbody>
+        <tr><td>ראשונה</td><td>2</td><td>1</td><td>2</td><td>1</td></tr>
+        <tr><td>שנייה</td><td>2</td><td>1</td><td>4</td><td>1</td></tr>
+        <tr><td>שלישית</td><td>1</td><td>2</td><td>1</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>ואז משווים את הדמיון האמיתי (בין העמודות) לדמיון שמעריכים מהחתימות:</p>
+    <table>
+      <thead><tr><th>זוג</th><th><span dir="ltr">1-3</span></th><th><span dir="ltr">2-4</span></th><th><span dir="ltr">1-2</span></th><th><span dir="ltr">3-4</span></th></tr></thead>
+      <tbody>
+        <tr><td>עמודה מול עמודה (<span dir="ltr">Col/Col</span>)</td><td>0.75</td><td>0.75</td><td>0</td><td>0</td></tr>
+        <tr><td>חתימה מול חתימה (<span dir="ltr">Sig/Sig</span>)</td><td>0.67</td><td>1.00</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p><strong>איך מגיעים למספרים?</strong> נסו קודם לבד, ואז פתחו.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">הצגת ההסבר</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>הסבר שלנו לפי הטבלה שבשקף.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> לעמודה 1 יש 1 בשורות 1, 2, 6, 7. בתמורה הראשונה המספרים של השורות האלה הם 2, 3, 5, 4. הקטן ביותר הוא 2, וזה הערך בחתימה.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> לעמודה 3 יש 1 בשורות 1, 6, 7. בתמורה השנייה המספרים שלהן הם 4, 7, 5, והקטן ביותר הוא 4. לכן בשורה השנייה של החתימה עמודה 3 מקבלת 4.</div>
+        <div class="reveal-step"><strong>שלב 3, הדמיון האמיתי של 1-3:</strong> עמודה 3 היא <span dir="ltr">{1, 6, 7}</span> ועמודה 1 היא <span dir="ltr">{1, 2, 6, 7}</span>. החיתוך 3, האיחוד 4, ולכן 0.75.</div>
+        <div class="reveal-step"><strong>שלב 4, הדמיון בחתימות של 1-3:</strong> החתימות הן <span dir="ltr">(2, 2, 1)</span> ו-<span dir="ltr">(2, 4, 1)</span>. הן שוות ב-2 שורות מתוך 3, ולכן <span dir="ltr">2/3 ≈ 0.67</span>.</div>
+        <div class="reveal-step"><strong>שלב 5, הזוג 2-4:</strong> החתימות <span dir="ltr">(1, 1, 2)</span> ו-<span dir="ltr">(1, 1, 2)</span> שוות בכל 3 השורות, ולכן 1.00, אף שהדמיון האמיתי הוא 0.75. עם 3 תמורות בלבד ההערכה גסה.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>בשקף הזה מטריצת החתימות נקראת <span dir="ltr">M</span>, אבל בעמ׳ 17 האות <span dir="ltr">M</span> היא המטריצה המאפיינת. שימו לב לפי ההקשר לאיזו מטריצה הכוונה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הנוסחה וכמה מקום החתימה תופסת</h2>
+    <p>סיכום השקף:</p>
+    <ul>
+      <li>בוחרים <span dir="ltr">k = 100</span> תמורות אקראיות של השורות.</li>
+      <li>חושבים על <span dir="ltr">SIG(c)</span> כעל וקטור עבור העמודה <span dir="ltr">c</span>.</li>
+      <li><span dir="ltr">SIG(i, c)</span> הוא האינדקס של השורה הראשונה שיש בה 1 בעמודה <span dir="ltr">c</span>, לפי התמורה ה-<span dir="ltr">i</span>.</li>
+    </ul>
+<pre><code>SIG(i, c) = min( π_i(c) )</code></pre>
+    <p>
+      כלומר: מבין השורות שבהן לעמודה <span dir="ltr">c</span> יש 1, לוקחים את המקום הקטן ביותר שהתמורה <span dir="ltr">π<sub>i</sub></span> נותנת להן. זה בדיוק מה שעשינו בדוגמה של בלוק 6.
+    </p>
+    <p>
+      והמקום: לפי השקף, החתימה של מסמך קטנה, בערך <span dir="ltr">100 × 4 = 400</span> בתים (100 ערכים של 4 בתים כל אחד). "דחסנו" וקטורים ארוכים של ביטים לחתימות קצרות.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">SIG(i, c) = min(π<sub>i</sub>(c))</span>: לכל תמורה לוקחים את המקום הראשון שבו לעמודה יש 1. עם 100 תמורות החתימה תופסת כ-400 בתים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">במטריצה של <span dir="ltr">S<sub>1</sub>…S<sub>4</sub></span> (בלוק 2) בוחרים את סדר השורות <span dir="ltr">edcba</span>. לאילו שתי קבוצות יהיה אותו ערך <span dir="ltr">minhash</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. שורה e: רק ל-S3 יש 1, ולכן h(S3) = e. שורה d: ל-S1 ול-S4 יש 1, ולכן שתיהן מקבלות d. S2 מגיעה ל-1 רק בשורה c."><span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>4</sub></span></button></li>
+        <li><button data-feedback="לא. S3 עוצרת כבר בשורה e, ו-S4 עוצרת בשורה d."><span dir="ltr">S<sub>3</sub></span> ו-<span dir="ltr">S<sub>4</sub></span></button></li>
+        <li><button data-feedback="לא. S2 = {c} מקבלת c, ו-S4 עוצרת קודם, בשורה d."><span dir="ltr">S<sub>2</sub></span> ו-<span dir="ltr">S<sub>4</sub></span></button></li>
+        <li><button data-feedback="לא. S1 ו-S4 מקבלות שתיהן d, בשורה השנייה בסדר.">אין שתי קבוצות עם אותו ערך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה אומר המשפט על <span dir="ltr">Pr[h(S<sub>1</sub>) = h(S<sub>2</sub>)]</span> כשהתמורה אקראית?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההסתברות תלויה בקבוצות עצמן: היא גבוהה יותר כשהן דומות יותר.">היא תמיד 1/2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, ההסתברות שווה לדמיון ז׳קאר של שתי הקבוצות.">היא שווה ל-<span dir="ltr">SIM(S<sub>1</sub>, S<sub>2</sub>)</span></button></li>
+        <li><button data-feedback="לא. ההסתברות היא x/(x+y): שורות מסוג Z לא נכנסות לחשבון בכלל.">היא שווה לשבר השורות מסוג Z</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהוכחה, איזה סוג שורות לא משפיע על השאלה אם <span dir="ltr">h(S<sub>1</sub>) = h(S<sub>2</sub>)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אם שורה מסוג X מגיעה ראשונה, הערכים בוודאות שווים.">סוג <span dir="ltr">X</span> (1 בשתי העמודות)</button></li>
+        <li><button data-feedback="לא. אם שורה מסוג Y מגיעה ראשונה, הערכים בוודאות שונים.">סוג <span dir="ltr">Y</span> (1 רק באחת)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשורה מסוג Z אין 1 לאף עמודה, ולכן היא לא עוצרת אף אחת מהן. מה שקובע הוא איזו שורה שאינה מסוג Z מגיעה ראשונה.">סוג <span dir="ltr">Z</span> (0 בשתי העמודות)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לשתי קבוצות יש 3 שורות מסוג <span dir="ltr">X</span>, שורה אחת מסוג <span dir="ltr">Y</span> ו-500 שורות מסוג <span dir="ltr">Z</span>. מה ההסתברות שערכי ה-<span dir="ltr">minhash</span> שלהן שווים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. x/(x+y) = 3/(3+1) = 3/4. שורות Z לא משנות.">3/4</button></li>
+        <li><button data-feedback="לא. שורות מסוג Z לא נכנסות לחשבון; ההסתברות היא x/(x+y).">3/504</button></li>
+        <li><button data-feedback="1/4 היא ההסתברות שהשורה הראשונה שאינה מסוג Z היא מסוג Y, כלומר שהערכים שונים.">1/4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בחתימה של <span dir="ltr">k = 100</span> שורות, ודמיון ז׳קאר של שתי קבוצות הוא 0.6. בכמה שורות מצפים שהערכים שלהן יהיו שווים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מה שהניסוח בשקף נשמע כאילו אומר, אבל 0.6 הוא השבר הצפוי, לא המספר.">0.6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל שורה היא ניסוי בלתי תלוי עם הסתברות 0.6, ולכן המספר הצפוי הוא k · SIM = 100 · 0.6 = 60.">60</button></li>
+        <li><button data-feedback="לא. 100 שורות שוות היו מתאימות לדמיון 1.">100</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה עם שלוש התמורות (עמ׳ 20), מה הדמיון שמעריכים מהחתימות לעמודות 1 ו-3?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.75 הוא הדמיון האמיתי בין העמודות, לא ההערכה מהחתימות.">0.75</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החתימות (2, 2, 1) ו-(2, 4, 1) שוות ב-2 מתוך 3 שורות: 0.67.">0.67</button></li>
+        <li><button data-feedback="1.00 הוא ההערכה לזוג 2-4, שהחתימות שלו שוות בכל השורות.">1.00</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה קורה לשגיאה הצפויה בהערכת הדמיון כשמגדילים את <span dir="ltr">k</span>, מספר התמורות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לפי השקף השגיאה הצפויה יורדת כש-k גדל.">עולה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, השגיאה הצפויה בהערכת דמיון ז׳קאר יורדת כש-k גדל, ו-k = 100 יספיק.">יורדת</button></li>
+        <li><button data-feedback="לא. יותר ניסויים בלתי תלויים נותנים הערכה מדויקת יותר.">לא משתנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי השקף, כמה מקום תופסת חתימה של מסמך עם 100 תמורות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="200,000 בתים הוא גודל קבוצת השינגלים המגובבים בדוגמה של עמ׳ 10, לפני הכיווץ.">200,000 בתים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בערך 100 × 4 = 400 בתים: 100 ערכים, 4 בתים לכל ערך.">בערך 400 בתים</button></li>
+        <li><button data-feedback="100 הוא מספר הערכים בחתימה; כל ערך תופס 4 בתים.">100 בתים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

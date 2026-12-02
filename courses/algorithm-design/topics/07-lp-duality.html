@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תכנון ליניארי ודואליות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="07-lp-duality">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מאיפה מביאים חסם תחתון?</h2>
+    <p>
+      כדי להוכיח שאלגוריתם קירוב טוב, צריך להשוות את הפתרון שלו לפתרון האופטימלי. הבעיה: את האופטימום אנחנו לא יודעים לחשב.
+      לכן תמיד מחפשים <strong>חסם תחתון</strong> על האופטימום, משהו שאנחנו יודעים בוודאות שהאופטימום לא יכול להיות קטן ממנו.
+    </p>
+    <p>
+      היחידה הזאת נותנת כלי כללי לחסמים כאלה: <span class="term" data-term="linear-programming">תכנון ליניארי</span> (<span dir="ltr">Linear Programming</span>, בקיצור <span dir="ltr">LP</span>)
+      והתוכנית ה<span class="term" data-term="dual">דואלית</span> שלו. בפרק הזה נראה, על דוגמה אחת קטנה, איך מכל תוכנית ליניארית של מינימום בונים תוכנית "אחות" של מקסימום,
+      שכל פתרון שלה הוא חסם תחתון. בפרקים הבאים נשתמש בזה כדי לנתח אלגוריתמים לכיסוי קבוצות.
+    </p>
+    <aside class="callout callout-key">
+      <p>בבעיית מינימום, כל פתרון חוקי נותן חסם <strong>עליון</strong> על האופטימום. התוכנית הדואלית נותנת חסמים <strong>תחתונים</strong>. כשהשניים נפגשים, מצאנו את האופטימום.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 2, 8, 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מהי תוכנית ליניארית</h2>
+    <p>ההגדרה בשקף: נתונים</p>
+    <ul>
+      <li>מטריצה <span dir="ltr">A</span> בגודל <span dir="ltr">m × n</span>,</li>
+      <li>וקטור <span dir="ltr">b</span> באורך <span dir="ltr">m</span>,</li>
+      <li>וקטור <span dir="ltr">c</span> באורך <span dir="ltr">n</span>.</li>
+    </ul>
+    <p>מחפשים וקטור <span dir="ltr">x</span> באורך <span dir="ltr">n</span> ש:</p>
+<pre><code>minimize:    Σ_{i=1..n} c_i · x_i
+subject to:  A · x ≥ b
+             ∀i, x_i ≥ 0</code></pre>
+    <p>
+      במילים: יש <span dir="ltr">n</span> משתנים, ולכל משתנה "מחיר" <span dir="ltr">c<sub>i</sub></span>. רוצים את הצירוף הזול ביותר,
+      בתנאי שהוא עומד ב-<span dir="ltr">m</span> אילוצים מהצורה "צירוף ליניארי של המשתנים ≥ מספר", ושאף משתנה אינו שלילי.
+      שימו לב: המשתנים יכולים לקבל כל ערך ממשי, גם שבר, ולא רק מספרים שלמים. בפרק הבא זה יהיה ההבדל החשוב.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>ידוע שתוכנית ליניארית אפשר לפתור בזמן פולינומי. זה לא כתוב בשקפים, אבל זו הסיבה שבהמשך המצגת האלגוריתמים פשוט "קוראים" לפתרון של תוכנית ליניארית כצעד אחד.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הדוגמה הרצה: חסם עליון וחסם תחתון</h2>
+    <p>כל הפרק בנוי על תוכנית אחת קטנה עם שלושה משתנים ושני אילוצים:</p>
+<pre><code>minimize:    7x1 + x2 + 5x3
+subject to:  x1 − x2 + 3x3 ≥ 10
+             5x1 + 2x2 − x3 ≥ 6
+             x1, x2, x3 ≥ 0</code></pre>
+    <p>
+      <strong>חסם עליון.</strong> הווקטור <span dir="ltr">x = (2,1,3)</span> הוא <span class="term" data-term="feasible-solution">פתרון חוקי</span> (<span dir="ltr">feasible solution</span>):
+      הוא עומד בכל האילוצים. ערך המטרה שלו הוא <span dir="ltr">7·2 + 1 + 5·3 = 30</span>. לכן האופטימום לכל היותר 30, וזו השאלה שבשקף: <span dir="ltr">Is x* ≤ 30?</span>
+    </p>
+    <p>
+      <strong>חסם תחתון, ניסיון ראשון.</strong> כל המשתנים אינם שליליים, ולכן אפשר להשוות מקדמים איבר אחר איבר.
+      בכל משתנה, המקדם בפונקציית המטרה גדול או שווה למקדם באילוץ הראשון (<span dir="ltr">7 ≥ 1</span>, <span dir="ltr">1 ≥ −1</span>, <span dir="ltr">5 ≥ 3</span>), ולכן:
+    </p>
+    <p><span dir="ltr">7x<sub>1</sub> + x<sub>2</sub> + 5x<sub>3</sub> ≥ x<sub>1</sub> − x<sub>2</sub> + 3x<sub>3</sub> ≥ 10</span>, כלומר <span dir="ltr">x* ≥ 10</span>.</p>
+    <p>
+      <strong>חסם תחתון טוב יותר.</strong> מחברים את שני האילוצים:
+    </p>
+    <p><span dir="ltr">7x<sub>1</sub> + x<sub>2</sub> + 5x<sub>3</sub> ≥ (x<sub>1</sub> − x<sub>2</sub> + 3x<sub>3</sub>) + (5x<sub>1</sub> + 2x<sub>2</sub> − x<sub>3</sub>) ≥ 16</span>, כלומר <span dir="ltr">x* ≥ 16</span>.</p>
+    <p>
+      זה עובד כי סכום האילוצים הוא <span dir="ltr">6x<sub>1</sub> + x<sub>2</sub> + 2x<sub>3</sub></span>, וכל מקדם בו עדיין קטן או שווה למקדם המתאים במטרה.
+    </p>
+    <p>
+      <strong>הרעיון הכללי</strong> (כך בשקף): למצוא מכפילים <u>אי-שליליים</u> ל<u>אילוצים</u>, כך שבסכום המוכפל המקדם של כל <span dir="ltr">x<sub>i</sub></span> נשלט על ידי (קטן או שווה ל) המקדם שלו בפונקציית המטרה.
+      אז צד ימין של הסכום הוא חסם תחתון על האופטימום.
+    </p>
+    <aside class="callout callout-note">
+      <p>בשקפים 2–5 הסימן <span dir="ltr">x*</span> הוא <strong>ערך</strong> האופטימום, מספר (למשל <span dir="ltr">x* ≥ 16</span>). מעמוד 10 והלאה <span dir="ltr">x*</span> הוא <strong>וקטור</strong> הפתרון האופטימלי, <span dir="ltr">x* = (x<sub>1</sub>*, …, x<sub>n</sub>*)</span>. קראו לפי ההקשר.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> ודאו ש-<span dir="ltr">x = (2,1,3)</span> באמת עומד בשני האילוצים.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (השקף רק אומר שהוא חוקי).</div>
+        <div class="reveal-step"><strong>אילוץ 1:</strong> <span dir="ltr">2 − 1 + 3·3 = 10 ≥ 10</span>. מתקיים, ואפילו בשוויון.</div>
+        <div class="reveal-step"><strong>אילוץ 2:</strong> <span dir="ltr">5·2 + 2·1 − 3 = 9 ≥ 6</span>. מתקיים.</div>
+        <div class="reveal-step"><strong>אי-שליליות:</strong> <span dir="ltr">2, 1, 3 ≥ 0</span>. לכן הפתרון חוקי, וערכו 30 הוא חסם עליון.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 2–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. התוכנית הדואלית: מחפשים את המכפילים הטובים ביותר</h2>
+    <p>
+      נקרא למכפיל של האילוץ הראשון <span dir="ltr">y<sub>1</sub></span> ולמכפיל של השני <span dir="ltr">y<sub>2</sub></span>. הרעיון מהבלוק הקודם, כשכותבים אותו כתוכנית ליניארית בעצמו, נראה כך:
+    </p>
+<pre><code>maximize:    10y1 + 6y2
+subject to:  y1 + 5y2 ≤ 7
+             −y1 + 2y2 ≤ 1
+             3y1 − y2 ≤ 5
+             y1, y2 ≥ 0</code></pre>
+    <ul>
+      <li><strong>המטרה</strong> <span dir="ltr">10y<sub>1</sub> + 6y<sub>2</sub></span> היא החסם שמתקבל: צד ימין של כל אילוץ כפול המכפיל שלו. רוצים אותו גדול ככל האפשר, ולכן <span dir="ltr">maximize</span>.</li>
+      <li><strong>כל אילוץ</strong> שייך למשתנה אחד <span dir="ltr">x<sub>i</sub></span>: המקדם שלו בסכום המוכפל חייב להיות לכל היותר המקדם שלו במטרה (7, 1 ו-5).</li>
+      <li><strong>המכפילים אי-שליליים</strong>, כי הכפלה של אילוץ <span dir="ltr">≥</span> במספר שלילי הופכת את כיוונו.</li>
+    </ul>
+    <p>
+      לתוכנית המקורית קוראים ה<span class="term" data-term="primal">פרימל</span> (<span dir="ltr">primal program</span>), ולתוכנית החדשה הדואל (<span dir="ltr">dual program</span>).
+      לפי השקף יש דרך שיטתית לקבל את הדואל של <em>כל</em> תוכנית ליניארית, <strong>והדואל של הדואל הוא הפרימל עצמו</strong>.
+    </p>
+    <p>ומה זה נותן? שני משפטים מהשקף:</p>
+    <ul>
+      <li>כל פתרון חוקי של הדואל הוא <u>חסם תחתון</u> על ערך האופטימום של הפרימל.</li>
+      <li>כל פתרון חוקי של הפרימל הוא <u>חסם עליון</u> על ערך האופטימום של הדואל.</li>
+    </ul>
+    <p><strong>נסו בעצמכם:</strong> החסם 16 מהבלוק הקודם התקבל מחיבור שני האילוצים. לאיזה פתרון של הדואל זה מתאים?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> חיבור פשוט של שני האילוצים פירושו מכפיל 1 לכל אחד: <span dir="ltr">y = (1,1)</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> האילוצים של הדואל: <span dir="ltr">1 + 5 = 6 ≤ 7</span>, <span dir="ltr">−1 + 2 = 1 ≤ 1</span>, <span dir="ltr">3 − 1 = 2 ≤ 5</span>. כולם מתקיימים, אז הפתרון חוקי.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> ערך המטרה: <span dir="ltr">10·1 + 6·1 = 16</span>. בדיוק החסם מהשקף.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>משתנה דואלי אחד לכל אילוץ של הפרימל, ואילוץ דואלי אחד לכל משתנה של הפרימל. המינימום הופך למקסימום, ו-<span dir="ltr">≥</span> הופך ל-<span dir="ltr">≤</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 6–8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. כשהחסמים נפגשים: 26</h2>
+    <p>
+      בדוגמה, <span dir="ltr">x = (7/4, 0, 11/4)</span> בפרימל ו-<span dir="ltr">y = (2,1)</span> בדואל משיגים <strong>שניהם</strong> ערך מטרה 26.
+      לכן, כך בשקף, שניהם אופטימליים.
+    </p>
+    <p>
+      למה זה מספיק? ה-<span dir="ltr">y</span> נותן חסם תחתון: אף פתרון של הפרימל לא זול מ-26. ה-<span dir="ltr">x</span> מראה שאפשר להגיע ל-26 בדיוק.
+      אז 26 הוא האופטימום של הפרימל, ובאותו אופן גם של הדואל.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lp-duality/both-optimal-26.png" alt="השקף עם הפרימל (מינימום 7x1+x2+5x3) והדואל (מקסימום 10y1+6y2) זה לצד זה, ומתחתם: x=(7/4,0,11/4) ו-y=(2,1) משיגים שניהם 26 ולכן אופטימליים" loading="lazy">
+      <figcaption>הפרימל והדואל של הדוגמה, ושני פתרונות שערכם 26 · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> בדקו את שני הערכים, וגם שכל אחד מהפתרונות חוקי.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (השקף נותן רק את התוצאה 26).</div>
+        <div class="reveal-step"><strong>ערך הפרימל:</strong> <span dir="ltr">7·7/4 + 0 + 5·11/4 = 49/4 + 55/4 = 104/4 = 26</span>.</div>
+        <div class="reveal-step"><strong>אילוצי הפרימל:</strong> <span dir="ltr">7/4 − 0 + 33/4 = 40/4 = 10 ≥ 10</span>, ו-<span dir="ltr">35/4 + 0 − 11/4 = 24/4 = 6 ≥ 6</span>. שניהם מתקיימים בשוויון.</div>
+        <div class="reveal-step"><strong>ערך הדואל:</strong> <span dir="ltr">10·2 + 6·1 = 26</span>.</div>
+        <div class="reveal-step"><strong>אילוצי הדואל:</strong> <span dir="ltr">2 + 5 = 7 ≤ 7</span>, <span dir="ltr">−2 + 2 = 0 ≤ 1</span>, <span dir="ltr">6 − 1 = 5 ≤ 5</span>. כולם מתקיימים.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הצורה הכללית ומשפט הדואליות</h2>
+    <p>עכשיו אותו דבר בכתיב כללי. המקדמים <span dir="ltr">a<sub>ij</sub></span>, <span dir="ltr">b<sub>i</sub></span> ו-<span dir="ltr">c<sub>j</sub></span> נתונים:</p>
+<pre><code>Primal program                          Dual program
+minimize:   Σ_{j=1..n} c_j x_j          maximize:   Σ_{i=1..m} b_i y_i
+subject to:                             subject to:
+  Σ_{j=1..n} a_ij x_j ≥ b_i, i=1..m       Σ_{i=1..m} a_ij y_i ≤ c_j, j=1..n
+  x_j ≥ 0,                  j=1..n        y_i ≥ 0,                  i=1..m</code></pre>
+    <table>
+      <thead><tr><th>בפרימל</th><th>בדואל</th></tr></thead>
+      <tbody>
+        <tr><td>מינימום של <span dir="ltr">Σ c<sub>j</sub>x<sub>j</sub></span></td><td>מקסימום של <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub></span></td></tr>
+        <tr><td><span dir="ltr">n</span> משתנים <span dir="ltr">x<sub>j</sub> ≥ 0</span></td><td><span dir="ltr">n</span> אילוצים מסוג <span dir="ltr">≤ c<sub>j</sub></span></td></tr>
+        <tr><td><span dir="ltr">m</span> אילוצים מסוג <span dir="ltr">≥ b<sub>i</sub></span></td><td><span dir="ltr">m</span> משתנים <span dir="ltr">y<sub>i</sub> ≥ 0</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      <span class="term" data-term="lp-duality">משפט הדואליות</span> (<span dir="ltr">LP-Duality Theorem</span>): לפרימל יש אופטימום סופי <strong>אם ורק אם</strong> לדואל יש אופטימום סופי.
+      יותר מזה, אם <span dir="ltr">x* = (x<sub>1</sub>*, …, x<sub>n</sub>*)</span> ו-<span dir="ltr">y* = (y<sub>1</sub>*, …, y<sub>m</sub>*)</span> פתרונות אופטימליים, אז
+    </p>
+    <p><span dir="ltr">Σ<sub>j=1..n</sub> c<sub>j</sub>x<sub>j</sub>* = Σ<sub>i=1..m</sub> b<sub>i</sub>y<sub>i</sub>*</span></p>
+    <p>כלומר, תמיד יש פתרון דואלי שמגיע בדיוק עד האופטימום, כמו ה-26 בדוגמה. אין "רווח" בין שני האופטימומים.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lp-duality/general-primal-dual.png" alt="השקף עם הפרימל והדואל בכתיב כללי, ומתחתם ניסוח משפט הדואליות: אופטימום סופי לאחד אם ורק אם לשני, וערכי האופטימום שווים" loading="lazy">
+      <figcaption>הזוג הכללי ומשפט הדואליות · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>כאן <span dir="ltr">x*</span> כבר וקטור, לא מספר: ערך האופטימום הוא <span dir="ltr">Σ c<sub>j</sub>x<sub>j</sub>*</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. משפט הדואליות החלשה והוכחתו</h2>
+    <p>
+      <span class="term" data-term="weak-duality">משפט הדואליות החלשה</span> (<span dir="ltr">Weak-Duality Theorem</span>): אם <span dir="ltr">x = (x<sub>1</sub>, …, x<sub>n</sub>)</span> ו-<span dir="ltr">y = (y<sub>1</sub>, …, y<sub>m</sub>)</span>
+      הם פתרונות חוקיים של הפרימל ושל הדואל, בהתאמה, אז
+    </p>
+    <p><span dir="ltr">Σ<sub>j=1..n</sub> c<sub>j</sub>x<sub>j</sub> ≥ Σ<sub>i=1..m</sub> b<sub>i</sub>y<sub>i</sub></span></p>
+    <p>זה בדיוק "כל פתרון דואלי הוא חסם תחתון", אבל עכשיו עם הוכחה. ההוכחה בשקף היא שלושה צעדים:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>צעד 1:</strong> <span dir="ltr">y</span> חוקי בדואל, כלומר <span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span> לכל <span dir="ltr">j</span>, וה-<span dir="ltr">x<sub>j</sub></span> אינם שליליים. לכן
+          <span dir="ltr">Σ<sub>j=1..n</sub> c<sub>j</sub>x<sub>j</sub> ≥ Σ<sub>j=1..n</sub> (Σ<sub>i=1..m</sub> a<sub>ij</sub>y<sub>i</sub>) x<sub>j</sub></span>.</div>
+        <div class="reveal-step"><strong>צעד 2:</strong> באותו אופן, <span dir="ltr">x</span> חוקי בפרימל, כלומר <span dir="ltr">Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> ≥ b<sub>i</sub></span>, וה-<span dir="ltr">y<sub>i</sub></span> אינם שליליים. לכן
+          <span dir="ltr">Σ<sub>i=1..m</sub> (Σ<sub>j=1..n</sub> a<sub>ij</sub>x<sub>j</sub>) y<sub>i</sub> ≥ Σ<sub>i=1..m</sub> b<sub>i</sub>y<sub>i</sub></span>.</div>
+        <div class="reveal-step"><strong>צעד 3:</strong> שני הסכומים הכפולים באמצע שווים, כי זה אותו סכום של <span dir="ltr">a<sub>ij</sub>y<sub>i</sub>x<sub>j</sub></span> על כל הזוגות, רק בסדר אחר:
+          <span dir="ltr">Σ<sub>j</sub> (Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub>) x<sub>j</sub> = Σ<sub>i</sub> (Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub>) y<sub>i</sub></span>. משרשרים את שני אי-השוויונות ומקבלים את המשפט.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>בשני הצעדים הראשונים האי-שליליות היא מה שמאפשר לכפול אי-שוויון בלי להפוך אותו. בלי <span dir="ltr">x ≥ 0</span> ו-<span dir="ltr">y ≥ 0</span> ההוכחה לא עובדת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. תנאי המשלימות (Complementary Slackness)</h2>
+    <p>
+      המשפט האחרון בפרק אומר מתי זוג פתרונות הוא <strong>אופטימלי</strong>, בלי לחשב את הערכים.
+      יהיו <span dir="ltr">x</span> ו-<span dir="ltr">y</span> פתרונות חוקיים של הפרימל ושל הדואל. אז שניהם אופטימליים <strong>אם ורק אם</strong> מתקיימים שני סוגי
+      <span class="term" data-term="complementary-slackness">תנאי משלימות</span> (<span dir="ltr">Complementary Slackness Conditions</span>):
+    </p>
+    <table>
+      <thead><tr><th>סוג התנאי</th><th>מה הוא אומר</th><th>במילים</th></tr></thead>
+      <tbody>
+        <tr><td>תנאי המשלימות של הפרימל (<span dir="ltr">Primal</span>)</td><td>לכל <span dir="ltr">j = 1, …, n</span>: או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">Σ<sub>i=1..m</sub> a<sub>ij</sub>y<sub>i</sub> = c<sub>j</sub></span></td><td>משתנה פרימלי שאינו אפס מחייב שהאילוץ הדואלי שלו יתקיים בשוויון</td></tr>
+        <tr><td>תנאי המשלימות של הדואל (<span dir="ltr">Dual</span>)</td><td>לכל <span dir="ltr">i = 1, …, m</span>: או <span dir="ltr">y<sub>i</sub> = 0</span> או <span dir="ltr">Σ<sub>j=1..n</sub> a<sub>ij</sub>x<sub>j</sub> = b<sub>i</sub></span></td><td>משתנה דואלי שאינו אפס מחייב שהאילוץ הפרימלי שלו יתקיים בשוויון</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-lp-duality/complementary-slackness.png" alt="השקף של משפט תנאי המשלימות: תנאי הפרימל ותנאי הדואל, וענן שאומר שהם ממלאים תפקיד חיוני בתכנון אלגוריתמים מדויקים ואלגוריתמי קירוב" loading="lazy">
+      <figcaption>משפט תנאי המשלימות · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <p>
+      בענן בשקף כתוב שהתנאים האלה ממלאים תפקיד חיוני בתכנון אלגוריתמים, גם מדויקים וגם אלגוריתמי קירוב.
+      ביחידה הזאת הם חוזרים בסכמת הפרימל-דואל, ושם מרככים אותם בעזרת שני פרמטרים.
+    </p>
+    <p><strong>נסו בעצמכם:</strong> בדקו את תנאי המשלימות על הזוג מבלוק 5, <span dir="ltr">x = (7/4, 0, 11/4)</span> ו-<span dir="ltr">y = (2,1)</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>תנאי הפרימל:</strong> <span dir="ltr">x<sub>1</sub> = 7/4 ≠ 0</span>, ולכן צריך <span dir="ltr">y<sub>1</sub> + 5y<sub>2</sub> = 7</span>: <span dir="ltr">2 + 5 = 7</span>, מתקיים. <span dir="ltr">x<sub>2</sub> = 0</span>, אז אין דרישה (ואכן <span dir="ltr">−2 + 2 = 0</span>, לא בשוויון ל-1). <span dir="ltr">x<sub>3</sub> = 11/4 ≠ 0</span>, ולכן צריך <span dir="ltr">3y<sub>1</sub> − y<sub>2</sub> = 5</span>: <span dir="ltr">6 − 1 = 5</span>, מתקיים.</div>
+        <div class="reveal-step"><strong>תנאי הדואל:</strong> <span dir="ltr">y<sub>1</sub> = 2 ≠ 0</span>, ולכן האילוץ הראשון בפרימל צריך להתקיים בשוויון: <span dir="ltr">10 = 10</span>. <span dir="ltr">y<sub>2</sub> = 1 ≠ 0</span>, והאילוץ השני: <span dir="ltr">6 = 6</span>. מתקיים.</div>
+        <div class="reveal-step"><strong>מסקנה:</strong> כל התנאים מתקיימים, ולכן לפי המשפט שני הפתרונות אופטימליים. זה מתאים למה שראינו ב-26.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>אופטימליות = כל משתנה שאינו אפס "יושב" על אילוץ הדוק בצד השני. זה הכלי שיחזור באלגוריתמי הקירוב של היחידה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בבעיית מינימום, מה נותן פתרון חוקי כלשהו של הפרימל?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ערכו של כל פתרון חוקי הוא לפחות האופטימום, ולכן הוא חסם עליון. כך x=(2,1,3) נותן x* ≤ 30.">חסם עליון על האופטימום</button></li>
+        <li><button data-feedback="לא. חסם תחתון מגיע מהדואל. פתרון חוקי של בעיית מינימום יכול רק להיות יקר מהאופטימום או שווה לו.">חסם תחתון על האופטימום</button></li>
+        <li><button data-feedback="לא בהכרח. x=(2,1,3) חוקי וערכו 30, אבל האופטימום הוא 26.">את האופטימום עצמו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה מהשקפים, איזה חסם מתקבל מחיבור שני האילוצים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="10 התקבל מהשוואת מקדמים מול האילוץ הראשון בלבד.">x* ≥ 10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 10 + 6 = 16, וכל מקדם בסכום 6x1 + x2 + 2x3 קטן או שווה למקדם במטרה.">x* ≥ 16</button></li>
+        <li><button data-feedback="26 הוא האופטימום עצמו, והוא מתקבל מהמכפילים y = (2,1), לא מחיבור פשוט.">x* ≥ 26</button></li>
+        <li><button data-feedback="30 הוא חסם עליון שנותן הפתרון החוקי (2,1,3), לא חסם תחתון.">x* ≥ 30</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה המכפילים <span dir="ltr">y<sub>i</sub></span> בדואל חייבים להיות אי-שליליים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המטרה של הדואל היא דווקא מקסימום, והאי-שליליות לא קשורה לכיוון האופטימיזציה.">כדי שהמטרה תהיה מינימום</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האילוצים בפרימל הם מסוג ≥. הכפלה במספר שלילי הופכת את הכיוון, ואז הסכום כבר לא נותן חסם תחתון.">כי הכפלת אילוץ ≥ במספר שלילי הופכת את כיוון האי-שוויון</button></li>
+        <li><button data-feedback="לא. גם ערכים שאינם שלמים מותרים, כמו x = (7/4, 0, 11/4). הדרישה היא רק אי-שליליות.">כי הם חייבים להיות מספרים שלמים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפרימל יש 5 משתנים ו-3 אילוצים (חוץ מאי-השליליות). כמה משתנים וכמה אילוצים יהיו בדואל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה אותו מבנה כמו הפרימל. בדואל התפקידים מתחלפים.">5 משתנים ו-3 אילוצים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. משתנה דואלי אחד לכל אילוץ פרימלי (3), ואילוץ דואלי אחד לכל משתנה פרימלי (5). כך בדוגמה: 3 משתני x נתנו 3 אילוצים, ו-2 אילוצים נתנו 2 משתני y.">3 משתנים ו-5 אילוצים</button></li>
+        <li><button data-feedback="לא. המספרים לא מוכפלים; הם פשוט מתחלפים.">15 משתנים ו-15 אילוצים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מצאתם פתרון חוקי לפרימל של בעיית מינימום שערכו 40, ופתרון חוקי לדואל שערכו 40. מה אפשר להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לפי הדואליות החלשה אף פתרון פרימלי לא יורד מתחת לפתרון דואלי חוקי, אז אין מה לשפר.">צריך להמשיך לחפש, אולי יש פרימל זול יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כמו ה-26 בדוגמה: הדואל אומר שאי אפשר מתחת ל-40, והפרימל מגיע ל-40. לכן שניהם אופטימליים.">שני הפתרונות אופטימליים</button></li>
+        <li><button data-feedback="לא. שוויון ערכים הוא בדיוק המצב שמשפט הדואליות מבטיח באופטימום, לא סתירה.">יש טעות, כי פרימל ודואל לא יכולים להיות שווים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי תנאי המשלימות של הפרימל, מה חייב לקרות אם בפתרון אופטימלי <span dir="ltr">x<sub>3</sub> = 2</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. x3 ≠ 0, ולכן האילוץ הדואלי של x3 חייב להתקיים בשוויון: Σ a_i3 y_i = c_3.">האילוץ הדואלי של <span dir="ltr">x<sub>3</sub></span> מתקיים בשוויון</button></li>
+        <li><button data-feedback="לא. התנאי לא מאפס משתנים דואליים; הוא קושר משתנה פרימלי לאילוץ הדואלי שלו.">כל המשתנים הדואליים שווים לאפס</button></li>
+        <li><button data-feedback="זה תנאי מסוג אחר: תנאי הדואל קושר y_i לאילוץ הפרימלי ה-i. כאן מדובר במשתנה פרימלי.">האילוץ הפרימלי השלישי מתקיים בשוויון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה, נניח שמישהו מציע את הדואל <span dir="ltr">y = (0,1)</span>. מה הוא נותן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בדקו את האילוץ השני: −0 + 2·1 = 2, וזה יותר מ-1. הפתרון לא חוקי, ולכן לא נותן חסם.">חסם תחתון 6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האילוץ −y1 + 2y2 ≤ 1 נותן 2 ≤ 1, שקר. פתרון דואלי שאינו חוקי לא מבטיח שום חסם.">שום חסם, כי הוא לא חוקי</button></li>
+        <li><button data-feedback="לא. פתרונות דואליים נותנים חסמים תחתונים, ורק כשהם חוקיים.">חסם עליון 6</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

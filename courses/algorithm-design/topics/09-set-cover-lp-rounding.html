@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עיגול לכיסוי קבוצות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="09-set-cover-lp-rounding">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: פותרים בשברים, ואז מעגלים</h2>
+    <p>
+      ב<a href="08-set-cover-dual-fitting.html">פרק הקודם</a> ראינו שאת <span class="term" data-term="set-cover">כיסוי הקבוצות</span> אפשר לכתוב כתוכנית בשלמים, ושה<span class="term" data-term="lp-relaxation">רלקסציה</span> שלה
+      מתירה "חלקי קבוצות": <span dir="ltr">x<sub>S</sub> = 1/2</span> פירושו "חצי מהקבוצה <span dir="ltr">S</span>". את הרלקסציה פותרים, אבל התשובה שלה בדרך כלל לא כיסוי אמיתי.
+    </p>
+    <p>
+      <span class="term" data-term="lp-rounding">עיגול</span> (<span dir="ltr">Rounding</span>) הוא הצעד שהופך פתרון שברי לפתרון שלם: מחליטים, לכל קבוצה, אם לקחת אותה (1) או לא (0), לפי הערך השברי שלה.
+      השאלה היא איך לעגל כך שהתוצאה תהיה כיסוי חוקי, ושהעלות שלה לא תתנפח יותר מדי.
+    </p>
+    <aside class="callout callout-key">
+      <p>עיגול = (1) פותרים את הרלקסציה, (2) הופכים כל ערך שברי ל-0 או 1 לפי כלל פשוט, (3) מוכיחים שהתוצאה מכסה הכול ושעלותה קרובה לאופטימום השברי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 15–16, 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. התדירות f</h2>
+    <p>
+      הכלל של הפרק תלוי במספר אחד, <span class="term" data-term="frequency-f">התדירות</span> <span dir="ltr">f</span>. בשורה הראשונה של האלגוריתם מוגדר
+      <span dir="ltr">f ⟵ max<sub>x∈X</sub> frequency(x)</span>, והמשמעות, כפי שהיא מופיעה במילים בהוכחה: כל איבר <span dir="ltr">x</span> מופיע <strong>לכל היותר ב-<span dir="ltr">f</span> קבוצות</strong>.
+    </p>
+    <p>כלומר, <span dir="ltr">frequency(x)</span> הוא מספר הקבוצות ב-<span dir="ltr">F</span> שמכילות את <span dir="ltr">x</span>, ו-<span dir="ltr">f</span> הוא הגדול מביניהם.</p>
+    <aside class="callout callout-warn">
+      <p>בשקף 25 משתמשים ב-<span dir="ltr">f</span> וב-<span dir="ltr">frequency(x)</span> בלי להגדיר אותם. ההגדרה מופיעה רק במילים, בהוכחה שבשקף 26 ("<span dir="ltr">x appears in at most f sets</span>").</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> מה <span dir="ltr">f</span> בדוגמת המשולש מהפרק הקודם, <span dir="ltr">S<sub>1</sub> = {e,h}</span>, <span dir="ltr">S<sub>2</sub> = {h,g}</span>, <span dir="ltr">S<sub>3</sub> = {e,g}</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">e</span> נמצא ב-<span dir="ltr">S<sub>1</sub></span> וב-<span dir="ltr">S<sub>3</sub></span>; <span dir="ltr">h</span> ב-<span dir="ltr">S<sub>1</sub></span> וב-<span dir="ltr">S<sub>2</sub></span>; <span dir="ltr">g</span> ב-<span dir="ltr">S<sub>2</sub></span> וב-<span dir="ltr">S<sub>3</sub></span>. לכל איבר תדירות 2.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> המקסימום הוא <span dir="ltr">f = 2</span>. זה גם הערך שהמצגת עצמה רושמת לדוגמה הזאת בהמשך (עמ׳ 49).</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 25–26, 49</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. האלגוריתם: Set-Cover-via-LP-Rounding</h2>
+    <p>כך הוא מופיע בשקף:</p>
+<pre><code>Set-Cover-via-LP-Rounding(X,F)
+1) f ⟵ max_{x∈X} frequency(x)
+2) C ⟵ ∅
+3) X_S ⟵ LP-RelaxationSolution(X,F)
+4) for each S ∈ F do
+5)     If x_S ≥ 1/f then
+6)         C ⟵ C ∪ {S}
+7) return C</code></pre>
+    <p>
+      במילים: פותרים את הרלקסציה (שורה 3), ולוקחים לכיסוי <strong>כל קבוצה שהערך השברי שלה לפחות <span dir="ltr">1/f</span></strong>. קבוצות עם ערך קטן יותר נזרקות.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשורה 3 כתוב <span dir="ltr">X<sub>S</sub></span> באות גדולה, ובשורה 5 <span dir="ltr">x<sub>S</sub></span> באות קטנה. זה אותו דבר: הערך השברי של הקבוצה <span dir="ltr">S</span> בפתרון של הרלקסציה. אין קשר ל-<span dir="ltr">X</span>, קבוצת האיברים.</p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/09-set-cover-lp-rounding/lp-rounding-algorithm.png" alt="שקף האלגוריתם Set-Cover-via-LP-Rounding, עם שלושה עננים: עיגול כל משתנה שאינו אפס ל-1, האסטרטגיה הפשוטה עלולה להגדיל את העלות פי Ω(n) אבל הבטחת היחס שלה היא f, והאלגוריתם המתוקן מבטיח f ובדרך כלל בוחר פחות קבוצות" loading="lazy">
+      <figcaption>האלגוריתם ושלושת העננים שלצידו · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. העננים שליד האלגוריתם</h2>
+    <p>לצד הקוד יש שלושה עננים. כך הם כתובים:</p>
+    <ul>
+      <li>פתרון של הרלקסציה אפשר להפוך לפתרון שלם על ידי עיגול <strong>כל</strong> המשתנים שאינם אפס ל-1.</li>
+      <li>האסטרטגיה הפשוטה הזאת עלולה להגדיל את העלות פי <span dir="ltr">Ω(n)</span>, אולם הבטחת יחס הקירוב שלה היא <span dir="ltr">f</span>.</li>
+      <li>האלגוריתם המתוקן המוצע (עם הסף <span dir="ltr">1/f</span>) מבטיח יחס קירוב <span dir="ltr">f</span>, ובדרך כלל בוחר פחות קבוצות.</li>
+    </ul>
+    <p>
+      למה "פחות קבוצות"? כל קבוצה שעוברת את הסף <span dir="ltr">1/f</span> היא בפרט לא אפס, ולכן נבחרת גם בעיגול הפשוט. ההפך לא נכון: קבוצה עם ערך קטן מאוד מעל אפס נבחרת בעיגול הפשוט בלבד (הסבר שלנו, לא מהשקפים).
+    </p>
+    <aside class="callout callout-note">
+      <p>שני המשפטים בענן השני ("<span dir="ltr">Ω(n)</span>" מול "<span dir="ltr">f</span>") נראים במבט ראשון כסותרים. השקפים לא מסבירים איך הם מתיישבים. זה בדיוק מה ששאלה 1 בתרגיל הבית מבקשת להראות, ולכן לא נפתור את זה כאן.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (תרגיל 2, שאלה 1): שנו את האלגוריתם <span dir="ltr">Set-Cover via LP rounding</span> כך שיבחר את כל הקבוצות שאינן אפס בפתרון השברי, והראו שגם הוא משיג יחס <span dir="ltr">f</span>. רמז מהדף: השתמשו בתנאי המשלימות של הפרימל.</p>
+      <p><span dir="ltr">"Modify Algorithm Set-Cover via LP rounding so that it picks all sets that are non-zero in the fractional solution. Show that the algorithm also achieves a factor of f. Hint: Use the primal complementary conditions to prove this."</span></p>
+      <p>מה עוזר: תנאי המשלימות בבלוק 8 של <a href="07-lp-duality.html">הפרק על דואליות</a>, תוכניות הכיסוי והאריזה ב<a href="08-set-cover-dual-fitting.html">פרק הקודם</a>, וההגדרה של <span dir="ltr">f</span> בבלוק 2 כאן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 25; <span dir="ltr">ex2-lp.docx</span>, שאלה 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. המשפט: יחס קירוב f</h2>
+    <p><strong>משפט:</strong> <span class="term" data-term="approximation-ratio">יחס הקירוב</span> של <span dir="ltr">Set-Cover-via-LP-Rounding</span> הוא <span dir="ltr">f</span>.</p>
+    <p>ההוכחה בשקף מראה שני דברים: שהתוצאה היא כיסוי, ושהיא לא יקרה מדי.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>חלק א׳, כיסוי חוקי.</strong> ניקח איבר כלשהו <span dir="ltr">x</span>. הוא מופיע לכל היותר ב-<span dir="ltr">f</span> קבוצות, ולכן לפחות אחת מהן חייבת לקבל בפתרון השברי (שורה 3) ערך של לפחות <span dir="ltr">1/f</span>.</div>
+        <div class="reveal-step"><strong>למה "חייבת"?</strong> (הסבר שלנו, לא מהשקפים): אילוץ הכיסוי של <span dir="ltr">x</span> אומר שסכום הערכים של הקבוצות שלו לפחות 1. אם כל אחת מלכל היותר <span dir="ltr">f</span> הקבוצות הייתה קטנה מ-<span dir="ltr">1/f</span>, הסכום היה קטן מ-1.</div>
+        <div class="reveal-step"><strong>מסקנת חלק א׳:</strong> הקבוצה הזאת נבחרת, ולכן <span dir="ltr">x</span> מכוסה על ידי <span dir="ltr">C</span>. זה נכון לכל איבר, אז <span dir="ltr">C</span> הוא כיסוי חוקי.</div>
+        <div class="reveal-step"><strong>חלק ב׳, עלות.</strong> העיגול מגדיל את <span dir="ltr">x<sub>S</sub></span> של כל <span dir="ltr">S ∈ C</span> פי <span dir="ltr">f</span> לכל היותר, כי <span dir="ltr">x<sub>S</sub> ≥ 1/f</span> והוא עולה ל-1.</div>
+        <div class="reveal-step"><strong>מסקנת חלק ב׳:</strong> לכן עלות <span dir="ltr">C</span> היא לכל היותר <span dir="ltr">f</span> כפול עלות הכיסוי השברי, וזו לכל היותר עלות הפתרון השלם האופטימלי.</div>
+      </div>
+    </div>
+    <p>אותה הוכחה בשרשרת אחת (הניסוח בסימנים שלנו, לא מהשקפים; התוכן הוא של שקף 26):</p>
+    <p><span dir="ltr">c(C) = Σ<sub>S∈C</sub> c(S) ≤ Σ<sub>S∈C</sub> c(S) · f · x<sub>S</sub> ≤ f · Σ<sub>S∈F</sub> c(S) x<sub>S</sub> = f · OPT<sub>f</sub> ≤ f · OPT</span></p>
+    <figure class="pdf-figure">
+      <img src="../figures/09-set-cover-lp-rounding/rounding-theorem.png" alt="שקף המשפט: יחס הקירוב של Set-Cover-via-LP-Rounding הוא f, עם ההוכחה במילים: כל איבר מכוסה כי אחת מלכל היותר f קבוצותיו קיבלה לפחות 1/f, והעיגול מגדיל כל x_S פי f לכל היותר" loading="lazy">
+      <figcaption>המשפט וההוכחה כפי שהם בשקף · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>שני הצדדים של אותו <span dir="ltr">f</span>: הסף <span dir="ltr">1/f</span> נמוך מספיק כדי שכל איבר ייתפס, וגבוה מספיק כדי שהעיגול ל-1 יעלה לכל היותר פי <span dir="ltr">f</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 26</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. דוגמה: המשולש</h2>
+    <p>
+      נריץ את האלגוריתם על דוגמת המשולש מהפרק הקודם: <span dir="ltr">X = {e, h, g}</span>, שלוש קבוצות בעלות 1, ו-<span dir="ltr">f = 2</span>.
+      בפרק הקודם ראינו כיסוי שברי שבו כל קבוצה מקבלת <span dir="ltr">1/2</span>, בעלות <span dir="ltr">3/2</span>.
+    </p>
+    <p><strong>נסו בעצמכם:</strong> אילו קבוצות האלגוריתם בוחר, מה עלות הכיסוי, ואיך זה מתיישב עם המשפט?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (השקפים לא מריצים את האלגוריתם הזה על דוגמה).</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> הסף הוא <span dir="ltr">1/f = 1/2</span>. לכל קבוצה <span dir="ltr">x<sub>S</sub> = 1/2 ≥ 1/2</span>, ולכן כל שלוש הקבוצות נבחרות.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> עלות הכיסוי 3. הוא חוקי (בעצם יותר ממספיק).</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> המשפט מבטיח <span dir="ltr">c(C) ≤ f · OPT<sub>f</sub> = 2 · 3/2 = 3</span>. בדיוק על הגבול.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> מול האופטימום האמיתי, 2, היחס הוא <span dir="ltr">3/2</span>, וזה לכל היותר <span dir="ltr">f = 2</span>, כמו שהמשפט מבטיח.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 16, 25–26, 49 (ההרצה עצמה שלנו)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מתרגיל הבית: שאלה 3</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (תרגיל 2, שאלה 3): תנו דוגמה נגדית לטענה הבאה. במופע של כיסוי קבוצות שבו כל איבר נמצא ב<strong>בדיוק</strong> <span dir="ltr">f</span> קבוצות, יש פתרון שברי אופטימלי שהוא <span dir="ltr">(1/f)</span>-שלם, כלומר שבו כל קבוצה נבחרת בכפולה שלמה של <span dir="ltr">1/f</span>.</p>
+      <p><span dir="ltr">"Give a counter-example to the following claim. A set cover instance in which each element is in exactly f sets has a (1/f)-integral optimal fractional solution (i.e., where each set is picked an integral multiple of 1/f)."</span></p>
+      <p>מה עוזר: תוכנית הכיסוי (הרלקסציה) ב<a href="08-set-cover-dual-fitting.html">פרק הקודם</a>, <a href="07-lp-duality.html">הפרק על דואליות</a>, וההגדרה של <span dir="ltr">f</span> בבלוק 2 כאן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">ex2-lp.docx</span>, שאלה 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מודד <span dir="ltr">f</span> באלגוריתם העיגול?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. f לא קשור לגודל הקבוצות אלא לאיברים: בכמה קבוצות כל איבר מופיע.">את מספר האיברים בקבוצה הגדולה ביותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. f = max frequency(x): כל איבר מופיע לכל היותר ב-f קבוצות.">את המספר המרבי של קבוצות שאיבר אחד מופיע בהן</button></li>
+        <li><button data-feedback="לא. זה n, מספר האיברים. f מוגדר דרך התדירות של האיברים.">את מספר האיברים ב-<span dir="ltr">X</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איבר <span dir="ltr">x</span> מופיע בשלוש קבוצות בלבד, ו-<span dir="ltr">f = 3</span>. בפתרון השברי הערכים שלהן <span dir="ltr">0.2, 0.3, 0.5</span>. אילו מהן ייבחרו?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.3 קטן מ-1/3 ≈ 0.333, ולכן לא עובר את הסף.">שתיים: אלה עם <span dir="ltr">0.3</span> ו-<span dir="ltr">0.5</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסף 1/3. רק 0.5 ≥ 1/3. וזה מתאים להוכחה: הסכום 0.2 + 0.3 + 0.5 = 1, ולכן לפחות אחת חייבת להיות לפחות 1/3.">רק זו עם <span dir="ltr">0.5</span></button></li>
+        <li><button data-feedback="כך היה בעיגול הפשוט (כל מה שאינו אפס). באלגוריתם של השקף יש סף 1/f.">כל שלוש</button></li>
+        <li><button data-feedback="אי אפשר: לפי ההוכחה, לפחות אחת מהקבוצות של x מקבלת לפחות 1/f.">אף אחת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה מובטח שכל איבר מכוסה על ידי <span dir="ltr">C</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. האיבר נמצא בלכל היותר f קבוצות, וסכום הערכים שלהן לפחות 1, אז אחת מהן לפחות 1/f ונבחרת.">כי אחת מלכל היותר <span dir="ltr">f</span> הקבוצות שלו מקבלת בפתרון השברי לפחות <span dir="ltr">1/f</span></button></li>
+        <li><button data-feedback="לא. האלגוריתם לא לוקח את כל הקבוצות; הוא זורק כל קבוצה מתחת לסף.">כי האלגוריתם בוחר את כל הקבוצות</button></li>
+        <li><button data-feedback="לא. ערך כזה לא מובטח. הרלקסציה יכולה לתת לכל קבוצה ערך שברי.">כי בפתרון השברי לכל איבר יש קבוצה עם ערך 1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">פתרון הרלקסציה עולה <span dir="ltr">OPT<sub>f</sub> = 10</span>, ו-<span dir="ltr">f = 4</span>. מה החסם על עלות הכיסוי שהאלגוריתם מחזיר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. העיגול מעלה ערכים, ולכן העלות יכולה לעלות מעל OPT_f.">לכל היותר 10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל x_S ≥ 1/4 עולה ל-1, כלומר פי 4 לכל היותר, ולכן העלות לכל היותר 4 · 10 = 40.">לכל היותר 40</button></li>
+        <li><button data-feedback="2.5 הוא OPT_f חלקי f, לא כפול f.">לכל היותר 2.5</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">Vertex Cover</span> כל צלע היא "איבר" וכל צומת הוא "קבוצה" של הצלעות שנוגעות בו. מה <span dir="ltr">f</span> שם, ואיזה יחס נותן העיגול?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="f נמדד לפי איברים: בכמה קבוצות (צמתים) מופיעה כל צלע, לא כמה צלעות יש לצומת.">f הוא הדרגה המרבית, והיחס הוא הדרגה המרבית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל צלע בדיוק שני קצוות, אז כל איבר מופיע בדיוק ב-2 קבוצות: f = 2, והמשפט נותן יחס 2. (ניתוח שלנו, לא מהשקפים.)"><span dir="ltr">f = 2</span>, ויחס 2</button></li>
+        <li><button data-feedback="לא. f תלוי במבנה המופע, לא במספר הצמתים; כאן כל צלע נוגעת בשני צמתים בדיוק.">f שווה למספר הצמתים, ויחס n</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה שונה בין "לעגל כל משתנה שאינו אפס ל-1" לבין האלגוריתם עם הסף <span dir="ltr">1/f</span>, לפי העננים בשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. העננים לא אומרים שהעיגול הפשוט לא חוקי; הוא מכסה כל איבר, כי לכל איבר יש קבוצה שאינה אפס.">העיגול הפשוט לא תמיד נותן כיסוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי העננים שני האלגוריתמים מבטיחים יחס f, והמתוקן בדרך כלל בוחר פחות קבוצות (כל קבוצה שעוברת את הסף בוחרת גם בעיגול הפשוט).">שניהם מבטיחים <span dir="ltr">f</span>, והמתוקן בדרך כלל בוחר פחות קבוצות</button></li>
+        <li><button data-feedback="לא. לפי הענן, האלגוריתם המתוקן מבטיח f, לא H(n). H(n) הוא היחס של החמדן מהפרק הקודם.">המתוקן מבטיח רק <span dir="ltr">H(n)</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

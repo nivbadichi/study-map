@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כיסוי קבוצות (Set Cover) והאלגוריתם החמדן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="05-set-cover">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לכסות הכול בכמה שפחות קבוצות</h2>
+    <p>
+      יש לנו אוסף של איברים, ורשימה של קבוצות מוכנות, שכל אחת מכסה חלק מהאיברים. רוצים לבחור <strong>כמה שפחות</strong> קבוצות,
+      כך שכל איבר יכוסה לפחות פעם אחת. זו בעיית <span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover, SC</span>).
+    </p>
+    <p>
+      לפי השקף הבעיה <span class="term" data-term="np-complete">NP-שלמה</span>, ולכן לא מצפים למצוא את הפתרון האופטימלי מהר.
+      במקום זה נראה <span class="term" data-term="greedy-algorithm">אלגוריתם חמדן</span> (<span dir="ltr">greedy</span>) פשוט מאוד:
+      בכל צעד בוחרים את הקבוצה שמכסה הכי הרבה איברים שעוד לא כוסו. אחר כך נוכיח שהוא אף פעם לא גרוע מהאופטימום ביותר מפקטור של בערך <span dir="ltr">ln n + 1</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>החמדן לכיסוי קבוצות הוא <span class="term" data-term="approximation-algorithm">אלגוריתם קירוב</span> שיחס הקירוב שלו אינו קבוע: הוא גדל לאט עם גודל הקבוצה הגדולה ביותר, <span dir="ltr">H(max|S|) ≤ ln n + 1</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 28–31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ההגדרה והדוגמה מהשקף</h2>
+    <p>
+      מופע <span dir="ltr">(X, F)</span> של בעיית כיסוי הקבוצות מורכב מקבוצה סופית <span dir="ltr">X</span> של <span dir="ltr">n</span> איברים,
+      ומשפחה <span dir="ltr">F</span> של תת-קבוצות של <span dir="ltr">X</span>, כך שכל איבר מופיע באחת מהן לפחות:
+    </p>
+<pre><code>X = ⋃_{S ∈ F} S</code></pre>
+    <p>
+      אומרים שתת-קבוצה <span dir="ltr">S ∈ F</span> <strong>מכסה</strong> (<span dir="ltr">covers</span>) את האיברים שלה.
+      הבעיה: למצוא תת-משפחה <span dir="ltr">C ⊆ F</span> בגודל מינימלי, כך ש-<span dir="ltr">X = ⋃<sub>S ∈ C</sub> S</span>.
+      הגודל נמדד במספר הקבוצות שנבחרו, <span dir="ltr">|C|</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/05-set-cover/instance.png" alt="שקף ההגדרה של כיסוי קבוצות: 12 נקודות בטבלה של 3 עמודות ו-4 שורות, מוקפות בשש קבוצות צבעוניות S1 עד S6, והכיסוי האופטימלי C* = {S3, S4, S5} בגודל 3" loading="lazy">
+      <figcaption>המופע של השקף: 12 נקודות ושש קבוצות, וכיסוי אופטימלי בגודל 3 · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <p>
+      בדוגמה <span dir="ltr">F = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>, S<sub>4</sub>, S<sub>5</sub>, S<sub>6</sub>}</span>,
+      והכיסוי האופטימלי הוא <span dir="ltr">C* = {S<sub>3</sub>, S<sub>4</sub>, S<sub>5</sub>}</span>, כלומר <span dir="ltr">|C*| = 3</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>בענן של השקף כתוב גם "<span dir="ltr">SC generalizes VC!</span>": כיסוי קבוצות מכליל את <span class="term" data-term="vertex-cover">כיסוי צמתים</span>. השקף לא מפרט מעבר לזה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (שאלה 5): הראו שגרסת ההכרעה של כיסוי קבוצות היא NP-שלמה, ברדוקציה מכיסוי צמתים.
+      <span dir="ltr">(Show that the decision version of Set-Cover is Np-complete by reduction from Vertex-Cover.)</span></p>
+      <p>מה עוזר: ההגדרה בבלוק הזה, ההגדרה של כיסוי צמתים בפרק על כיסוי צמתים, וההגדרה של רדוקציה בפרק המבוא. הפתרון לא מופיע באתר, כי התרגיל מוגש לציון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. האלגוריתם החמדן Greedy-Set-Cover</h2>
+    <p>הפסאודו-קוד כפי שהוא בשקף:</p>
+<pre><code>Greedy-Set-Cover(X,F)
+1) U ⟵ X
+2) C ⟵ ∅
+3) while U ≠ ∅ do
+4)     Select an S ∈ F that maximizes |S ∩ U|
+5)     U ⟵ U − S
+6)     C ⟵ C ∪ {S}
+7) return C</code></pre>
+    <ul>
+      <li><span dir="ltr">U</span> הוא קבוצת האיברים שעוד <strong>לא</strong> כוסו. בהתחלה זה כל <span dir="ltr">X</span>.</li>
+      <li>בשורה 4 בוחרים את הקבוצה שמכסה הכי הרבה איברים מתוך <span dir="ltr">U</span>, כלומר הכי הרבה איברים <strong>חדשים</strong>. זו הבחירה החמדנית.</li>
+      <li>בשורות 5–6 מוציאים את האיברים שכוסו מ-<span dir="ltr">U</span> ומוסיפים את הקבוצה לכיסוי <span dir="ltr">C</span>. עוצרים כשכל האיברים כוסו.</li>
+    </ul>
+    <p>
+      בדוגמה של השקף החמדן בוחר לפי הסדר <span dir="ltr">S<sub>1</sub>, S<sub>4</sub>, S<sub>5</sub>, S<sub>3</sub></span>, ומקבל
+      <span dir="ltr">C = {S<sub>1</sub>, S<sub>4</sub>, S<sub>5</sub>, S<sub>3</sub>}</span> עם <span dir="ltr">|C| = 4</span>, לעומת האופטימום 3.
+    </p>
+    <table>
+      <thead><tr><th>זמן ריצה</th><th>לפי השקף</th></tr></thead>
+      <tbody>
+        <tr><td>מימוש ישיר</td><td><span dir="ltr">O(|X|·|F|·min(|X|, |F|))</span></td></tr>
+        <tr><td>מימוש זהיר, ליניארי</td><td><span dir="ltr">O(∑<sub>S ∈ F</sub> |S|)</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p>החמדן לא תמיד אופטימלי: בדוגמה של השקף הוא מחזיר 4 קבוצות כשאפשר להסתפק ב-3. השאלה היא כמה גרוע הוא יכול להיות, ועל זה עונה המשפט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 29–30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. המשפט והמספר ההרמוני H(m)</h2>
+    <p>המשפט, כפי שהוא בשקף:</p>
+    <aside class="callout callout-note">
+      <p><span dir="ltr">Greedy-Set-Cover is a polynomial-time ρ(n)-approximation algorithm for SC, where ρ(n) = H(max<sub>S∈F</sub> |S|) ≤ ln n + 1.</span></p>
+    </aside>
+    <p>
+      במילים: <span class="term" data-term="approximation-ratio">יחס הקירוב</span> של החמדן הוא <span dir="ltr">H</span> של גודל הקבוצה הגדולה ביותר ב-<span dir="ltr">F</span>,
+      וזה לכל היותר <span dir="ltr">ln n + 1</span>, כש-<span dir="ltr">n = |X|</span>.
+    </p>
+    <p>
+      <span dir="ltr">H(m)</span> הוא <span class="term" data-term="harmonic-number">הסכום ההרמוני</span> (<span dir="ltr">Harmonic sum</span>):
+    </p>
+<pre><code>H(m) = ∑_{k=1..m} 1/k  =  1 + 1/2 + 1/3 + … + 1/m   ≤   ln m + 1</code></pre>
+    <p>
+      למשל <span dir="ltr">H(1) = 1</span>, <span dir="ltr">H(2) = 1.5</span>, <span dir="ltr">H(3) = 1 + 1/2 + 1/3 ≈ 1.83</span>.
+      בהוכחה נשתמש גם ב-<span dir="ltr">H(0) = 0</span> (סכום ריק).
+    </p>
+    <aside class="callout callout-warn">
+      <p>בענן שבעמודים 32 ו-34–36 כתוב <span dir="ltr">H(m) = ∑1/k = ln m + 1</span>, עם סימן שוויון. אבל בעמודים 31 ו-33 כתוב, נכון, <span dir="ltr">≤ ln m + 1</span>. השוויון לא נכון לכל <span dir="ltr">m ≥ 2</span>: למשל <span dir="ltr">H(2) = 1.5</span>, ואילו <span dir="ltr">ln 2 + 1 ≈ 1.69</span>. הקשר הנכון הוא <span dir="ltr">H(m) ≤ ln m + 1</span>, וזה מה שההוכחה צריכה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 31–36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. רעיון ההוכחה: מחלקים את המחיר בין האיברים</h2>
+    <p>
+      הטריק של ההוכחה: כל קבוצה שהחמדן בוחר "עולה" 1. את המחיר הזה מחלקים <strong>שווה בשווה</strong> בין האיברים שהקבוצה מכסה <strong>בפעם הראשונה</strong>.
+      אם <span dir="ltr">S<sub>i</sub></span> היא הקבוצה ה-<span dir="ltr">i</span> שהאלגוריתם בחר, ואיבר <span dir="ltr">x</span> כוסה לראשונה על ידה, המחיר שלו הוא:
+    </p>
+<pre><code>c_x = 1 / |S_i − (S_1 ∪ S_2 ∪ … ∪ S_{i−1})|</code></pre>
+    <p>המכנה הוא מספר האיברים החדשים ש-<span dir="ltr">S<sub>i</sub></span> כיסתה. כך זה נראה בדוגמה של השקף:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/05-set-cover/cost-split.png" alt="שקף חלוקת המחיר: איברי S1 מקבלים 1/6, איברי S4 פחות S1 מקבלים 1/3, איברי S5 החדשים 1/2, והאיבר האחרון ב-S3 מקבל 1" loading="lazy">
+      <figcaption>חלוקת המחיר בדוגמה · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 32</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>צעד</th><th>הקבוצה שנבחרה</th><th>איברים חדשים</th><th>המחיר של כל איבר חדש</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><span dir="ltr">S<sub>1</sub></span></td><td><span dir="ltr">S<sub>1</sub></span></td><td><span dir="ltr">1/6</span></td></tr>
+        <tr><td>2</td><td><span dir="ltr">S<sub>4</sub></span></td><td><span dir="ltr">S<sub>4</sub> − S<sub>1</sub></span></td><td><span dir="ltr">1/3</span></td></tr>
+        <tr><td>3</td><td><span dir="ltr">S<sub>5</sub></span></td><td><span dir="ltr">S<sub>5</sub> − (S<sub>1</sub> ∪ S<sub>4</sub>)</span></td><td><span dir="ltr">1/2</span></td></tr>
+        <tr><td>4</td><td><span dir="ltr">S<sub>3</sub></span></td><td><span dir="ltr">S<sub>3</sub> − (S<sub>1</sub> ∪ S<sub>4</sub> ∪ S<sub>5</sub>)</span></td><td><span dir="ltr">1</span></td></tr>
+      </tbody>
+    </table>
+    <p><strong>נסו בעצמכם:</strong> לפי המחירים בטבלה, כמה איברים חדשים כיסתה כל קבוצה, ומה סכום כל המחירים?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> <strong>שלב 1:</strong> מחיר <span dir="ltr">1/k</span> פירושו שהקבוצה כיסתה <span dir="ltr">k</span> איברים חדשים: 6, אחר כך 3, אחר כך 2, ובסוף 1. יחד <span dir="ltr">6 + 3 + 2 + 1 = 12</span>, כל הנקודות בציור.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> סכום המחירים: <span dir="ltr">6·(1/6) + 3·(1/3) + 2·(1/2) + 1·1 = 1 + 1 + 1 + 1 = 4</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> יצא בדיוק <span dir="ltr">|C| = 4</span>. זה לא מקרה: כל קבוצה תורמת 1 בדיוק, וזה השוויון הראשון של ההוכחה בבלוק הבא.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>מחיר של איבר גבוה כשהוא כוסה "ביחד עם מעט אחרים". האיבר האחרון בדוגמה שילם 1 שלם, כי הקבוצה שכיסתה אותו לא כיסתה אף איבר חדש אחר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 31–32</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. ההוכחה: שני אי-שוויונות שמרכיבים את המשפט</h2>
+    <p>
+      הזמן פולינומי, כבר ראינו. נשאר להשוות את <span dir="ltr">|C|</span> ל-<span dir="ltr">|C*|</span>.
+      ההוכחה בשקף 33 בנויה משני אי-שוויונות, (1) ו-(2), שמחוברים יחד בסוף.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת השלבים">ההוכחה בשלבים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> בכל צעד של האלגוריתם מחולקת יחידת מחיר אחת, ולכן <span dir="ltr">|C| = ∑<sub>x∈X</sub> c<sub>x</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 2, אי-שוויון (1):</strong> המחיר ש"מוקצה" לכיסוי האופטימלי, אם סוכמים לכל קבוצה ב-<span dir="ltr">C*</span> את מחירי האיברים שלה, הוא לפחות סכום המחירים של כל האיברים:
+<pre><code>∑_{S∈C*} ∑_{x∈S} c_x  ≥  ∑_{x∈X} c_x  =  |C|        (1)</code></pre></div>
+        <div class="reveal-step"><strong>הסבר שלנו, לא מהשקפים:</strong> למה <span dir="ltr">≥</span>? כי <span dir="ltr">C*</span> הוא כיסוי, אז כל איבר <span dir="ltr">x</span> נמצא לפחות בקבוצה אחת של <span dir="ltr">C*</span> ונספר לפחות פעם אחת. איבר שנמצא בכמה קבוצות נספר יותר מפעם אחת, והמחירים חיוביים.</div>
+        <div class="reveal-step"><strong>שלב 3, אי-שוויון (2):</strong> לכל קבוצה <span dir="ltr">S ∈ F</span>, סכום המחירים של האיברים שלה הוא לכל היותר <span dir="ltr">H(|S|)</span>:
+<pre><code>∑_{x∈S} c_x  ≤  H(|S|)        (2)</code></pre>
+        את (2) מוכיחים בבלוק הבא.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> מחברים את (1) ו-(2):
+<pre><code>|C| ≤ ∑_{S∈C*} H(|S|) ≤ |C*| · H(max_{S∈F} |S|) ≤ |C*| · (ln n + 1)</code></pre>
+        וזה המשפט.</div>
+        <div class="reveal-step"><strong>הסבר שלנו, לא מהשקפים:</strong> האי-שוויון האמצעי נכון כי כל אחד מ-<span dir="ltr">|C*|</span> המחוברים הוא לכל היותר <span dir="ltr">H</span> של הקבוצה הגדולה ביותר. האחרון נכון כי כל קבוצה מוכלת ב-<span dir="ltr">X</span>, ולכן <span dir="ltr">max|S| ≤ n</span>, ו-<span dir="ltr">H(m) ≤ ln m + 1</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>המבנה: <span dir="ltr">|C|</span> = סכום כל המחירים ≤ המחיר שמוקצה לקבוצות של <span dir="ltr">C*</span> ≤ <span dir="ltr">|C*|</span> פעמים <span dir="ltr">H</span> של הקבוצה הגדולה ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הוכחת אי-שוויון (2): סכום טלסקופי</h2>
+    <p>
+      לוקחים קבוצה כלשהי <span dir="ltr">S ∈ F</span> (לא בהכרח אחת שהחמדן בחר) ועוקבים אחרי כמה מהאיברים שלה עוד לא כוסו אחרי כל צעד:
+    </p>
+<pre><code>u_i = |S − (S_1 ∪ S_2 ∪ … ∪ S_i)|      i = 1, 2, …, |C|
+u_0 = |S|</code></pre>
+    <p>
+      <span dir="ltr">u<sub>i</sub></span> הוא מספר האיברים של <span dir="ltr">S</span> שעדיין לא מכוסים אחרי שנבחרו <span dir="ltr">S<sub>1</sub>, …, S<sub>i</sub></span>.
+      יהי <span dir="ltr">k</span> האינדקס הקטן ביותר שבו <span dir="ltr">u<sub>k</sub> = 0</span>. אז <span dir="ltr">u<sub>i−1</sub> ≥ u<sub>i</sub></span>,
+      ובצעד <span dir="ltr">i</span> מכוסים לראשונה בדיוק <span dir="ltr">u<sub>i−1</sub> − u<sub>i</sub></span> איברים של <span dir="ltr">S</span>, לכל <span dir="ltr">i = 1, …, k</span>.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת השלבים">ההוכחה בשלבים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> כל איבר שמכוסה בצעד <span dir="ltr">i</span> משלם <span dir="ltr">1/|S<sub>i</sub> − (S<sub>1</sub> ∪ … ∪ S<sub>i−1</sub>)|</span>, ולכן:
+<pre><code>∑_{x∈S} c_x = ∑_{i=1..k} (u_{i−1} − u_i) · 1 / |S_i − (S_1 ∪ … ∪ S_{i−1})|</code></pre></div>
+        <div class="reveal-step"><strong>שלב 2, הבחירה החמדנית:</strong> בצעד <span dir="ltr">i</span> החמדן בחר את <span dir="ltr">S<sub>i</sub></span> ולא את <span dir="ltr">S</span>, ולכן <span dir="ltr">S<sub>i</sub></span> כיסתה לפחות כמה איברים חדשים ש-<span dir="ltr">S</span> הייתה מכסה:
+<pre><code>|S_i − (S_1 ∪ … ∪ S_{i−1})|  ≥  |S − (S_1 ∪ … ∪ S_{i−1})|  =  u_{i−1}</code></pre>
+        מכנה גדול יותר נותן שבר קטן יותר, ולכן:
+<pre><code>∑_{x∈S} c_x ≤ ∑_{i=1..k} (u_{i−1} − u_i) · 1/u_{i−1}</code></pre></div>
+        <div class="reveal-step"><strong>שלב 3:</strong> כותבים את <span dir="ltr">(u<sub>i−1</sub> − u<sub>i</sub>) · 1/u<sub>i−1</sub></span> כסכום של <span dir="ltr">u<sub>i−1</sub> − u<sub>i</sub></span> איברים זהים:
+<pre><code>= ∑_{i=1..k} ∑_{j=u_i+1..u_{i−1}} 1/u_{i−1}</code></pre></div>
+        <div class="reveal-step"><strong>שלב 4:</strong> בסכום הפנימי <span dir="ltr">j ≤ u<sub>i−1</sub></span>, ולכן <span dir="ltr">1/u<sub>i−1</sub> ≤ 1/j</span>:
+<pre><code>≤ ∑_{i=1..k} ∑_{j=u_i+1..u_{i−1}} 1/j
+= ∑_{i=1..k} ( ∑_{j=1..u_{i−1}} 1/j − ∑_{j=1..u_i} 1/j )
+= ∑_{i=1..k} ( H(u_{i−1}) − H(u_i) )</code></pre></div>
+        <div class="reveal-step"><strong>שלב 5, הסכום הטלסקופי:</strong> כמעט כל האיברים מבטלים זה את זה, ונשארים רק הראשון והאחרון:
+<pre><code>= H(u_0) − H(u_k) = H(u_0) − H(0) = H(u_0) = H(|S|)</code></pre>
+        וזה בדיוק אי-שוויון (2).</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/05-set-cover/telescoping.png" alt="שקף סיום ההוכחה: שרשרת השוויונות והאי-שוויונות מהסכום של c_x עד H(|S|), דרך סכום כפול של 1/j וסכום טלסקופי של הפרשי H" loading="lazy">
+      <figcaption>סוף ההוכחה כפי שהוא בשקף (הענן בפינה כתוב עם "=", ראו את האזהרה בבלוק 4) · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 36</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>שני רעיונות עושים את כל העבודה: <strong>הבחירה החמדנית</strong> (המכנה תמיד לפחות <span dir="ltr">u<sub>i−1</sub></span>), ו<strong>הסכום הטלסקופי</strong> של <span dir="ltr">H(u<sub>i−1</sub>) − H(u<sub>i</sub>)</span>, שמתכווץ ל-<span dir="ltr">H(|S|)</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 34–36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה בוחר <span dir="ltr">Greedy-Set-Cover</span> בכל צעד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. גודל הקבוצה כולה לא מעניין את החמדן; מה שקובע הוא כמה איברים שעוד לא כוסו היא מכסה.">את הקבוצה הגדולה ביותר ב-F</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שורה 4: Select an S ∈ F that maximizes |S ∩ U|, כש-U הם האיברים שעוד לא כוסו.">את הקבוצה שמכסה הכי הרבה איברים שעוד לא כוסו</button></li>
+        <li><button data-feedback="לא. החמדן לא יודע מה האופטימום; הוא מסתכל רק על האיברים שעוד לא כוסו.">קבוצה מתוך הכיסוי האופטימלי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה של השקף, מה גודל הכיסוי שהחמדן מחזיר ומה גודל האופטימום?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. C = {S1, S4, S5, S3} בגודל 4, ו-C* = {S3, S4, S5} בגודל 3.">חמדן 4, אופטימום 3</button></li>
+        <li><button data-feedback="לא. בדוגמה החמדן לא מוצא את האופטימום: הוא בוחר 4 קבוצות.">שניהם 3</button></li>
+        <li><button data-feedback="לא. האופטימום בשקף הוא C* = {S3, S4, S5}, שלוש קבוצות.">חמדן 4, אופטימום 2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">החמדן בחר קבוצה שכיסתה 5 איברים חדשים. מה המחיר <span dir="ltr">c<sub>x</sub></span> של כל אחד מהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כל קבוצה עולה 1, והמחיר מתחלק בין האיברים החדשים, לא מוכפל.">5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. c_x = 1 / (מספר האיברים החדשים) = 1/5.">1/5</button></li>
+        <li><button data-feedback="לא. מחיר 1 משלם איבר רק כשהוא האיבר החדש היחיד שהקבוצה כיסתה.">1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הערך של <span dir="ltr">H(4)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה H(3) = 1 + 1/2 + 1/3. חסר המחובר 1/4.">בערך 1.83</button></li>
+        <li><button data-correct="true" data-feedback="נכון. H(4) = 1 + 1/2 + 1/3 + 1/4 = 25/12 ≈ 2.08.">בערך 2.08</button></li>
+        <li><button data-feedback="לא. ln 4 + 1 ≈ 2.39 הוא חסם עליון ל-H(4), לא הערך עצמו.">בערך 2.39</button></li>
+        <li><button data-feedback="לא. H(m) הוא סכום של 1/k, לא של k.">10</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בכל הקבוצות של מופע מסוים יש לכל היותר 3 איברים, והאופטימום הוא <span dir="ltr">|C*| = 10</span>. מה המשפט מבטיח על הכיסוי של החמדן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. החמדן לא תמיד אופטימלי; בדוגמה של השקף הוא מחזיר 4 מול 3.">שגודלו בדיוק 10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. |C| ≤ |C*|·H(max|S|) = 10·H(3) = 10·(1 + 1/2 + 1/3) ≈ 18.3, כלומר לכל היותר 18 קבוצות.">שגודלו לכל היותר בערך 18.3, כלומר לכל היותר 18</button></li>
+        <li><button data-feedback="לא. יחס 2 לא מופיע במשפט; היחס הוא H(max|S|), וכאן H(3) ≈ 1.83.">שגודלו לכל היותר 20</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה מקום בהוכחת אי-שוויון (2) משתמשים בכך שהאלגוריתם חמדן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההגדרה u_0 = |S| היא רק נקודת התחלה ולא תלויה באלגוריתם.">בהגדרה <span dir="ltr">u<sub>0</sub> = |S|</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בגלל הבחירה החמדנית S_i כיסתה לפחות כמה איברים חדשים ש-S הייתה מכסה, כלומר |S_i − (S_1 ∪ … ∪ S_{i−1})| ≥ u_{i−1}.">בכך שהמכנה <span dir="ltr">|S<sub>i</sub> − (S<sub>1</sub> ∪ … ∪ S<sub>i−1</sub>)|</span> הוא לפחות <span dir="ltr">u<sub>i−1</sub></span></button></li>
+        <li><button data-feedback="לא. הסכום הטלסקופי הוא חשבון טהור על H, ולא תלוי באלגוריתם.">בסכום הטלסקופי <span dir="ltr">∑(H(u<sub>i−1</sub>) − H(u<sub>i</sub>))</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בענן של חלק מהשקפים כתוב <span dir="ltr">H(m) = ln m + 1</span>. מה נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. כבר ב-m = 2: H(2) = 1.5, אבל ln 2 + 1 ≈ 1.69.">השוויון נכון לכל <span dir="ltr">m</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הקשר הנכון הוא H(m) ≤ ln m + 1, כמו בשקפים 31 ו-33. למשל H(2) = 1.5 < 1.69.">הקשר הנכון הוא <span dir="ltr">H(m) ≤ ln m + 1</span></button></li>
+        <li><button data-feedback="לא. H(m) לא גדול מ-ln m + 1; למשל H(2) = 1.5 קטן מ-1.69.">הקשר הנכון הוא <span dir="ltr">H(m) ≥ ln m + 1</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

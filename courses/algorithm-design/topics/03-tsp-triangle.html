@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הסוכן הנוסע עם אי-שוויון המשולש</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="03-tsp-triangle">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: סיור זול, בעזרת עץ</h2>
+    <p>
+      סוכן צריך לעבור בכל הערים ולחזור הביתה, בכל עיר פעם אחת בדיוק, ובמחיר הנמוך ביותר. זו <span class="term" data-term="tsp">בעיית הסוכן הנוסע</span>
+      (<span dir="ltr">The Traveling Salesman Problem</span>, בקיצור <span dir="ltr">TSP</span>), ומציאת הסיור הזול ביותר קשה.
+    </p>
+    <p>
+      בפרק הזה מוסיפים הנחה אחת שמתקיימת במצבים מעשיים רבים: הדרך הזולה מעיר לעיר היא ישר, בלי עקיפה דרך עיר שלישית.
+      תחת ההנחה הזאת המרצה מראה אלגוריתם פשוט: בונים עץ פורש מינימלי, עוברים עליו לפי הסדר, ומקבלים סיור שעולה <strong>לכל היותר פי 2</strong> מהסיור הזול ביותר.
+    </p>
+    <aside class="callout callout-key">
+      <p>עם אי-שוויון המשולש: עץ פורש מינימלי ← מעבר <span dir="ltr">preorder</span> ← סיור. התוצאה היא <span class="term" data-term="approximation-algorithm">אלגוריתם קירוב</span> עם יחס 2.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 15–16, 19, 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ההגדרה ודוגמה של ארבע ערים</h2>
+    <p>ההגדרה בשקף:</p>
+    <ul>
+      <li>
+        הסוכן רוצה לבצע <span class="term" data-term="tour">סיור</span> (<span dir="ltr">tour</span>) שעובר בכל עיר. כל עיר היא צומת בגרף <strong>שלם</strong> <span dir="ltr">G = (V, E)</span>.
+        הסיור מבקר בכל עיר <strong>בדיוק פעם אחת</strong> וחוזר לעיר שממנה התחיל.
+      </li>
+      <li>לנסיעה מעיר <span dir="ltr">i</span> לעיר <span dir="ltr">j</span> יש עלות <span dir="ltr">c(i, j)</span> (בשקף: עלות שלמה, <span dir="ltr">integer cost</span>; ראו את ההערה בבלוק 4).</li>
+      <li>הסוכן רוצה את הסיור שעלותו מינימלית, כשהעלות של סיור <span dir="ltr">τ</span> היא סכום עלויות הצלעות שבו:</li>
+    </ul>
+<pre><code>c(τ) = Σ_{(i,j) ∈ τ} c(i, j)</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/03-tsp-triangle/tsp-four-cities.png" alt="שקף ההגדרה של TSP: גרף שלם על ארבע ערים u, v, x, w עם עלויות u–v 4, u–x 3, u–w 1, v–x 1, v–w 2, x–w 5; הסיור האופטימלי מודגש ו-c(τ*) = 7; ענן: How to find TSP? TSP is NP-Complete" loading="lazy">
+      <figcaption>ארבע ערים, והסיור האופטימלי בעלות 7 · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <p>
+      בדוגמה יש ארבע ערים <span dir="ltr">u, v, x, w</span> ושש צלעות (גרף שלם):
+      <span dir="ltr">c(u,v) = 4, c(u,x) = 3, c(u,w) = 1, c(v,x) = 1, c(v,w) = 2, c(x,w) = 5</span>.
+      הצלעות המודגשות בשקף הן <span dir="ltr">u–x, x–v, v–w, w–u</span>, והעלות שלהן <span dir="ltr">3 + 1 + 2 + 1 = 7</span>.
+      זה הסיור האופטימלי, <span dir="ltr">c(τ<sup>*</sup>) = 7</span>.
+    </p>
+    <p>
+      ובענן: "<span dir="ltr">How to find TSP? TSP is NP-Complete</span>" (על המונח <span class="term" data-term="np-complete">NP-שלמה</span> ראו את ההערה ב<a href="01-intro-approximation.html">פרק המבוא</a>).
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. אי-שוויון המשולש</h2>
+    <p>
+      "במצבים מעשיים רבים, הדרך הזולה ביותר לנסוע מעיר <span dir="ltr">i</span> לעיר <span dir="ltr">j</span> היא לנסוע ישירות."
+      באופן פורמלי, פונקציית העלות <span dir="ltr">c</span> מקיימת את <span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span> (<span dir="ltr">the triangle inequality</span>):
+      לכל שלושה צמתים <span dir="ltr">u, v, w ∈ V</span>,
+    </p>
+<pre><code>c(u, w) ≤ c(u, v) + c(v, w)</code></pre>
+    <p>
+      במילים: נסיעה ישירה מ-<span dir="ltr">u</span> ל-<span dir="ltr">w</span> לא עולה יותר מעקיפה דרך <span dir="ltr">v</span>.
+      לפי השקף, המרחק האוקלידי (וכל מטריקה) מקיים את התנאי הזה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/03-tsp-triangle/triangle-violation.png" alt="אותו גרף של ארבע ערים, עם המשולש u, x, w מסומן באדום: u–x 3, u–w 1, x–w 5; ענן: The example does not satisfy this condition" loading="lazy">
+      <figcaption>הדוגמה מעמ׳ 15 לא מקיימת את אי-שוויון המשולש · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <p>
+      בשקף, המשולש <span dir="ltr">u, x, w</span> מסומן באדום, ובענן: "<span dir="ltr">The example does not satisfy this condition</span>".
+      <strong>נסו בעצמכם:</strong> למה?
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">הצגת ההסבר</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> הנסיעה הישירה מ-<span dir="ltr">x</span> ל-<span dir="ltr">w</span> עולה <span dir="ltr">c(x, w) = 5</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> העקיפה דרך <span dir="ltr">u</span> עולה <span dir="ltr">c(x, u) + c(u, w) = 3 + 1 = 4</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">5 &gt; 4</span>: הדרך הישירה יקרה מהעקיפה, ולכן אי-שוויון המשולש לא מתקיים.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>אי-שוויון המשולש: <span dir="ltr">c(u, w) ≤ c(u, v) + c(v, w)</span>. מספיק משולש אחד שמפר אותו, וכל הגרף לא מקיים את התנאי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. דוגמת הרשת: שמונה נקודות</h2>
+    <p>
+      הדוגמה הגדולה של הפרק: הצמתים הם נקודות שיושבות על רשת של מספרים שלמים, כשכל צלע ברשת עולה יחידה אחת.
+      העלות בין כל שתי נקודות היא המרחק האוקלידי ביניהן. לכן הדוגמה הזו מקיימת את אי-שוויון המשולש. יש שמונה נקודות, <span dir="ltr">a</span> עד <span dir="ltr">h</span>.
+    </p>
+    <p>בענן שבשקף: "<span dir="ltr">TSP with TIE is NP-Complete</span>", כלומר גם עם ההנחה הזאת הבעיה נשארת קשה.</p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקפים כתוב "<span dir="ltr">TIE</span>" (בעמ׳ 17–19) בלי הסבר. הכוונה ל-<span dir="ltr">Triangle Inequality</span>, אי-שוויון המשולש. "<span dir="ltr">TSP with TIE</span>" הוא הסוכן הנוסע עם אי-שוויון המשולש.
+      </p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>
+        בהגדרה בעמ׳ 15 כתוב שהעלות שלמה (<span dir="ltr">integer cost</span>), אבל בדוגמת הרשת העלות היא מרחק אוקלידי, ולא תמיד יוצא מספר שלם.
+        למשל, <span dir="ltr">b</span> ו-<span dir="ltr">c</span> נמצאות בשני קצוות האלכסון של משבצת אחת, ולכן המרחק ביניהן <span dir="ltr">√2</span>;
+        ובין <span dir="ltr">c</span> ל-<span dir="ltr">h</span> (שתי משבצות ימינה ואחת למטה) המרחק <span dir="ltr">√5</span>. בדוגמה הזו, אם כך, העלויות אינן שלמות.
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/03-tsp-triangle/grid-optimal.png" alt="רשת עם שמונה נקודות a עד h, והסיור האופטימלי מסומן: a, b, c, h, f, g, e, d וחזרה ל-a" loading="lazy">
+      <figcaption>הסיור האופטימלי ברשת · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <p>
+      לפי השקף, הסיור האופטימלי <span dir="ltr">τ<sup>*</sup></span> מבקר בצמתים בסדר <span dir="ltr">a, b, c, h, f, g, e, d</span>, ומשם חוזר ל-<span dir="ltr">a</span> (בציור יש צלע <span dir="ltr">d–a</span>).
+      השקף לא נותן את עלות הסיור הזה, ולכן גם אנחנו לא.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקפים (עמ׳ 18, 21, 22) הסיורים כתובים בסוגריים מסולסלים, כמו <span dir="ltr">{a, b, c, h, f, g, e, d}</span>, שזה סימון של קבוצה. אבל בסיור <strong>הסדר קובע</strong>:
+        אותן שמונה נקודות בסדר אחר הן סיור אחר, בעלות אחרת. קראו את הרשימות האלה כרשימות מסודרות.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 15, 17–18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. האלגוריתם APPROX-TSP-TOUR</h2>
+    <p>האלגוריתם, בדיוק כמו בשקף:</p>
+<pre><code>Approx-TSP-Tour(G)
+1) Select r ∈ V[G]
+2) T ⟵ MSTPrim(G, c, r)
+3) L ⟵ Preorder(T)
+4) τ ⟵ Tour(L)
+5) return τ</code></pre>
+    <ol>
+      <li>בוחרים צומת כלשהו <span dir="ltr">r</span>, שישמש שורש.</li>
+      <li>מחשבים <span class="term" data-term="minimum-spanning-tree">עץ פורש מינימלי</span> (<span dir="ltr">MST</span>) <span dir="ltr">T</span> בעזרת האלגוריתם של <span dir="ltr">Prim</span>, החל מ-<span dir="ltr">r</span>. השקפים מניחים שהאלגוריתם של <span dir="ltr">Prim</span> מוכר.</li>
+      <li>עוברים על העץ ב<span class="term" data-term="preorder-walk">סדר <span dir="ltr">preorder</span></span>, ומקבלים רשימת צמתים <span dir="ltr">L</span>.</li>
+      <li>הסיור <span dir="ltr">τ</span> מבקר בצמתים לפי הסדר של <span dir="ltr">L</span>.</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>
+        השקף לא מגדיר מה זה <span dir="ltr">Tour(L)</span>. מהדוגמה בעמ׳ 22 רואים מה הכוונה: הסיור עובר בצמתים בסדר שבו הם מופיעים ב-<span dir="ltr">L</span>,
+        ומהצומת האחרון חוזר לראשון (בציור יש צלע <span dir="ltr">g–a</span>).
+      </p>
+    </aside>
+    <p>בענן שבשקף: "<span dir="ltr">Approximating TSP with TIE is easy: Θ(V<sup>2</sup>)</span>", זמן הריצה ריבועי במספר הצמתים.</p>
+    <p><strong>על דוגמת הרשת</strong>, שלב אחר שלב:</p>
+    <figure class="pdf-figure">
+      <img src="../figures/03-tsp-triangle/grid-mst.png" alt="העץ הפורש המינימלי T על הרשת: הצלעות a–b, a–d, b–c, b–h, d–e, e–f, e–g" loading="lazy">
+      <figcaption>שלב 2: העץ הפורש המינימלי <span dir="ltr">T</span> · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <ul>
+      <li><strong>העץ</strong> (עמ׳ 20): הצלעות <span dir="ltr">a–b, a–d, b–c, b–h, d–e, e–f, e–g</span>.</li>
+      <li><strong>מעבר <span dir="ltr">preorder</span></strong> (עמ׳ 21): נותן את הרשימה <span dir="ltr">L = a, b, c, h, d, e, f, g</span>. הרשימה מתחילה ב-<span dir="ltr">a</span>, ולכן השורש שנבחר הוא <span dir="ltr">a</span>.</li>
+      <li><strong>הסיור</strong> (עמ׳ 22): <span dir="ltr">τ</span> מבקר בצמתים בסדר <span dir="ltr">a, b, c, h, d, e, f, g</span> וחוזר ל-<span dir="ltr">a</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/03-tsp-triangle/grid-tour.png" alt="הסיור τ שהאלגוריתם מחזיר על הרשת: a, b, c, h, d, e, f, g וחזרה ל-a, כולל הצלעות הארוכות h–d ו-g–a" loading="lazy">
+      <figcaption>שלב 4: הסיור שהאלגוריתם מחזיר · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <p>
+      השוו לסיור האופטימלי מבלוק 4: ארבעת הצמתים הראשונים זהים (<span dir="ltr">a, b, c, h</span>), ואז הדרכים נפרדות.
+      הסיור של האלגוריתם קופץ מ-<span dir="ltr">h</span> ל-<span dir="ltr">d</span> וחוזר מ-<span dir="ltr">g</span> ל-<span dir="ltr">a</span>, שתי צלעות ארוכות שאין בסיור האופטימלי.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 19–22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. המשפט: APPROX-TSP-TOUR הוא קירוב-2</h2>
+    <p>
+      <strong>משפט</strong> (מהשקף): <span dir="ltr">Approx-TSP-Tour</span> הוא אלגוריתם קירוב פולינומי עם <span class="term" data-term="approximation-ratio">יחס קירוב</span> 2 ל-<span dir="ltr">TSP</span> עם אי-שוויון המשולש.
+      כלומר, תמיד <span dir="ltr">c(τ) ≤ 2c(τ<sup>*</sup>)</span>.
+    </p>
+    <p>ההוכחה בשקף, בשלבים:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה שבשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, זמן פולינומי:</strong> "כבר הראינו" (<span dir="ltr">Θ(V<sup>2</sup>)</span>).</div>
+        <div class="reveal-step"><strong>שלב 2, חסם תחתון לאופטימום:</strong> אם מוחקים צלע כלשהי מהסיור האופטימלי <span dir="ltr">τ<sup>*</sup></span>, מקבלים עץ פורש. לכן <span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>.</div>
+        <div class="reveal-step"><strong>שלב 3, הליכה מלאה:</strong> הליכת <span dir="ltr">preorder</span> מלאה <span dir="ltr">W</span> על <span dir="ltr">T</span> עוברת על כל צלע של <span dir="ltr">T</span> פעמיים, ולכן <span dir="ltr">c(W) = 2c(T)</span>.</div>
+        <div class="reveal-step"><strong>שלב 4, מסקנה:</strong> <span dir="ltr">c(τ) ≤ c(W) ≤ 2c(τ<sup>*</sup>)</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>
+        השקף לא אומר <strong>למה</strong> <span dir="ltr">c(τ) ≤ c(W)</span>. דווקא כאן משתמשים באי-שוויון המשולש, וזו הסיבה שהמשפט דורש אותו.
+        ההסבר בהמשך הבלוק הוא שלנו.
+      </p>
+    </aside>
+    <p><strong>פתרון שלנו, לא מהשקפים:</strong> שלושת הצעדים של ההוכחה, מוסברים על דוגמת הרשת.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">הצגת ההסבר</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>למה <span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>:</strong> מוחקים צלע אחת מ-<span dir="ltr">τ<sup>*</sup></span> ומקבלים עץ פורש, שעולה לכל היותר כמו <span dir="ltr">τ<sup>*</sup></span> (מחקנו צלע, והעלויות כאן מרחקים, לא שליליים). <span dir="ltr">T</span> הוא עץ פורש <em>מינימלי</em>, ולכן הוא לא יקר מאף עץ פורש, ובפרט לא מהעץ הזה.</div>
+        <div class="reveal-step"><strong>ההליכה המלאה <span dir="ltr">W</span> ברשת:</strong> מתחילים ב-<span dir="ltr">a</span>, יורדים לכל ילד וחוזרים ממנו: <span dir="ltr">a, b, c, b, h, b, a, d, e, f, e, g, e, d, a</span>. בעץ יש 7 צלעות, ובהליכה 14 צעדים: כל צלע פעמיים, ולכן <span dir="ltr">c(W) = 2c(T)</span>.</div>
+        <div class="reveal-step"><strong>מ-<span dir="ltr">W</span> ל-<span dir="ltr">τ</span>:</strong> מוחקים מ-<span dir="ltr">W</span> כל צומת שכבר ביקרנו בו (חוץ מהחזרה הסופית ל-<span dir="ltr">a</span>). נשאר <span dir="ltr">a, b, c, h, d, e, f, g, a</span>, בדיוק הסיור מעמ׳ 22.</div>
+        <div class="reveal-step"><strong>איפה אי-שוויון המשולש:</strong> כל מחיקה מחליפה עקיפה בנסיעה ישירה. למשל, במקום <span dir="ltr">h → b → a → d</span> הסיור נוסע ישר <span dir="ltr">h → d</span>. לפי אי-שוויון המשולש, נסיעה ישירה לא יקרה מהעקיפה, ולכן כל מחיקה לא מייקרת, ו-<span dir="ltr">c(τ) ≤ c(W)</span>.</div>
+        <div class="reveal-step"><strong>חיבור הכול:</strong> <span dir="ltr">c(τ) ≤ c(W) = 2c(T) ≤ 2c(τ<sup>*</sup>)</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>שלושה צעדים: העץ זול מהסיור האופטימלי (<span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span>), ההליכה המלאה עולה פעמיים את העץ (<span dir="ltr">c(W) = 2c(T)</span>), והסיור לא יקר מההליכה בזכות אי-שוויון המשולש (<span dir="ltr">c(τ) ≤ c(W)</span>).</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>
+        <strong>מתרגיל הבית</strong> (שאלה 4): נניח שהצמתים של מופע <span dir="ltr">TSP</span> הם נקודות במישור, והעלות <span dir="ltr">c(u, v)</span> היא המרחק האוקלידי בין הנקודות <span dir="ltr">u</span> ו-<span dir="ltr">v</span>. הראו שסיור אופטימלי לעולם לא חוצה את עצמו.
+        <span dir="ltr">(Suppose that the vertices for an instance of TSP are points in the plane and that the cost c(u,v) is the Euclidean distance between point u and v. Show that an optimal tour never crosses itself.)</span>
+        מה שעוזר: אי-שוויון המשולש בבלוק 3, ודוגמת הרשת (מרחק אוקלידי) בבלוק 4.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 23; <span dir="ltr">ex1-approximation.docx</span>, שאלה 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי ההגדרה בשקף, מה זה סיור (<span dir="ltr">tour</span>) בבעיית הסוכן הנוסע?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. סיור חייב לחזור לעיר שממנה התחיל.">מסלול שעובר בכל עיר פעם אחת ונגמר בעיר האחרונה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מבקרים בכל עיר בדיוק פעם אחת וחוזרים לעיר ההתחלה.">מסלול שמבקר בכל עיר בדיוק פעם אחת וחוזר לעיר ההתחלה</button></li>
+        <li><button data-feedback="לא. זה עץ פורש מינימלי, שמשמש באלגוריתם, אבל הוא לא סיור.">קבוצת צלעות זולה ביותר שמחברת את כל הערים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף על שלוש ערים <span dir="ltr">c(p, q) = 2</span>, <span dir="ltr">c(q, s) = 3</span>, <span dir="ltr">c(p, s) = 6</span>. האם העלויות מקיימות את אי-שוויון המשולש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בדקו את c(p, s): הנסיעה הישירה עולה 6, והעקיפה דרך q רק 2 + 3 = 5.">כן, כל העלויות חיוביות</button></li>
+        <li><button data-correct="true" data-feedback="נכון. c(p, s) = 6 > c(p, q) + c(q, s) = 5, אז הדרך הישירה יקרה מהעקיפה.">לא, כי <span dir="ltr">6 &gt; 2 + 3</span></button></li>
+        <li><button data-feedback="אין דרישה כזו. התנאי הוא c(u, w) ≤ c(u, v) + c(v, w) לכל שלושה צמתים.">לא, כי העלויות לא שוות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה פירוש "<span dir="ltr">TIE</span>" בשקפים של הפרק?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. השקפים לא מסבירים את הקיצור, והכוונה ל-Triangle Inequality, אי-שוויון המשולש.">אי-שוויון המשולש</button></li>
+        <li><button data-feedback="לא. זה לא קשור לשוויון עלויות; הקיצור מופיע ב-TSP with TIE, הסוכן הנוסע עם אי-שוויון המשולש.">מצב שבו לשני סיורים אותה עלות</button></li>
+        <li><button data-feedback="לא. העץ הפורש המינימלי נקרא בשקפים MST.">עץ פורש מינימלי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עץ עם שורש <span dir="ltr">r</span>, ולו שני ילדים: <span dir="ltr">s</span> (משמאל) ו-<span dir="ltr">t</span>. ל-<span dir="ltr">s</span> יש ילד אחד, <span dir="ltr">q</span>. איזה סיור יחזיר <span dir="ltr">Approx-TSP-Tour</span> אם זה העץ <span dir="ltr">T</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה סדר לפי רמות. ב-preorder יורדים קודם עד הסוף בענף של s.">r, s, t, q וחזרה ל-r</button></li>
+        <li><button data-correct="true" data-feedback="נכון. preorder: קודם השורש, אחר כך כל תת-העץ של s (s ואז q), ואז t. הסיור עובר לפי הסדר וחוזר ל-r.">r, s, q, t וחזרה ל-r</button></li>
+        <li><button data-feedback="זה מתחיל בעלה. preorder מתחיל תמיד בשורש.">q, s, t, r וחזרה ל-q</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף עם אי-שוויון המשולש, העץ הפורש המינימלי <span dir="ltr">T</span> עולה <span dir="ltr">c(T) = 10</span>. מה <span dir="ltr">c(W)</span>, עלות ההליכה המלאה על העץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההליכה המלאה עוברת על כל צלע פעמיים, לא פעם אחת.">10</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף c(W) = 2c(T) = 20.">20</button></li>
+        <li><button data-feedback="אין בשקף קשר כזה. כל צלע נספרת פעמיים, אז c(W) = 2c(T).">100</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באותו גרף, <span dir="ltr">c(T) = 10</span>. מה אפשר להסיק על <span dir="ltr">c(τ<sup>*</sup>)</span>, עלות הסיור האופטימלי?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף c(T) ≤ c(τ*), ולכן הסיור האופטימלי עולה לפחות 10.">לפחות 10</button></li>
+        <li><button data-feedback="הכיוון הפוך. השקף אומר c(T) ≤ c(τ*), כלומר העץ הוא חסם תחתון.">לכל היותר 10</button></li>
+        <li><button data-feedback="20 הוא c(W), והוא חסם עליון לסיור של האלגוריתם, לא ערך מדויק של האופטימום.">בדיוק 20</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה צעד של ההוכחה משתמשים באי-שוויון המשולש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הצעד הזה נכון גם בלי אי-שוויון המשולש: מוחקים צלע מהסיור האופטימלי ומקבלים עץ פורש.">ב-<span dir="ltr">c(T) ≤ c(τ<sup>*</sup>)</span></button></li>
+        <li><button data-feedback="זו ספירה: כל צלע של העץ נעברת פעמיים. אי-שוויון המשולש לא נדרש כאן.">ב-<span dir="ltr">c(W) = 2c(T)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הסיור מדלג על צמתים שכבר ביקרנו בהם, ונסיעה ישירה לא יקרה מהעקיפה רק בזכות אי-שוויון המשולש. השקף לא אומר זאת במפורש.">ב-<span dir="ltr">c(τ) ≤ c(W)</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה זמן הריצה של <span dir="ltr">Approx-TSP-Tour</span> לפי השקפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="Θ(E) הוא זמן הריצה של האלגוריתם לכיסוי צמתים מהפרק הקודם.">ליניארי במספר הצלעות, <span dir="ltr">Θ(E)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. בענן שבשקף: Approximating TSP with TIE is easy: Θ(V²).">ריבועי במספר הצמתים, <span dir="ltr">Θ(V<sup>2</sup>)</span></button></li>
+        <li><button data-feedback="לא. האלגוריתם המקרב פולינומי; רק מציאת הסיור האופטימלי קשה.">מעריכי</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

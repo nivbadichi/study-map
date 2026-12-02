@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הסוכן הנוסע הכללי: אין קירוב בקבוע</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="04-tsp-general">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: בלי אי-שוויון המשולש, אין קירוב טוב</h2>
+    <p>
+      בפרק הקודם ראינו שאם המחירים בגרף מקיימים את <span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span>
+      (<span dir="ltr">triangle inequality</span>), יש <span class="term" data-term="approximation-algorithm">אלגוריתם קירוב</span>
+      פשוט לבעיית <span class="term" data-term="tsp">הסוכן הנוסע</span> (<span dir="ltr">TSP</span>), שמחזיר סיור שעולה לכל היותר פי 2 מהאופטימום.
+    </p>
+    <p>
+      הפרק הזה שואל: ומה אם מורידים את ההנחה הזאת, כלומר מחירים כלשהם? התשובה של המרצה חדה:
+      אז אין אלגוריתם פולינומי עם <span class="term" data-term="approximation-ratio">יחס קירוב</span> קבוע בכלל, לא 2, לא 100 ולא מיליון,
+      אלא אם <span dir="ltr">P = NP</span>.
+    </p>
+    <p>
+      איך מוכיחים דבר כזה? מראים שאילו היה קירוב כזה, אפשר היה להשתמש בו כדי לפתור בזמן פולינומי בעיה אחרת שידוע שהיא קשה:
+      בעיית <span class="term" data-term="hamiltonian-cycle">המעגל ההמילטוני</span> (<span dir="ltr">Hamiltonian Cycle, HC</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>תוצאה שלילית: ל-<span dir="ltr">TSP</span> הכללי (בלי אי-שוויון המשולש) אין קירוב פולינומי ביחס קבוע <span dir="ltr">ρ ≥ 1</span>, אלא אם <span dir="ltr">P = NP</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. המשפט ומבנה ההוכחה</h2>
+    <p>המשפט כפי שהוא בשקף:</p>
+    <aside class="callout callout-note">
+      <p><span dir="ltr">If P ≠ NP, then for any constant ρ ≥ 1, there is no polynomial-time algorithm with approximation ratio ρ for the general TSP.</span></p>
+      <p>במילים: אם <span dir="ltr">P ≠ NP</span>, אז לכל קבוע <span dir="ltr">ρ ≥ 1</span> אין אלגוריתם בזמן פולינומי עם יחס קירוב <span dir="ltr">ρ</span> ל-<span dir="ltr">TSP</span> הכללי.</p>
+    </aside>
+    <p>ההוכחה היא <strong>בדרך השלילה</strong> (<span dir="ltr">By contradiction</span>), בארבעה צעדים:</p>
+    <ol>
+      <li>מניחים שיש אלגוריתם <span dir="ltr">A</span> שהוא <span dir="ltr">ρ</span>-קירוב פולינומי ל-<span dir="ltr">TSP</span>.</li>
+      <li>בלי הגבלת הכלליות (<span dir="ltr">w.l.o.g.</span>) מניחים ש-<span dir="ltr">ρ</span> שלם; אם לא, מעגלים אותו.</li>
+      <li>מראים איך להשתמש ב-<span dir="ltr">A</span> כדי לפתור את בעיית המעגל ההמילטוני בזמן פולינומי.</li>
+      <li>ידוע ש-<span dir="ltr">HC</span> היא <span class="term" data-term="np-complete">NP-שלמה</span> (<span dir="ltr">NP-complete</span>), ולכן פתרון פולינומי שלה גורר <span dir="ltr">P = NP</span>. זו סתירה להנחה <span dir="ltr">P ≠ NP</span>.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p><strong>הסבר שלנו, לא מהשקפים:</strong> למה מותר לעגל את <span dir="ltr">ρ</span>? אם מעגלים כלפי מעלה למספר שלם <span dir="ltr">ρ' ≥ ρ</span>, אלגוריתם שמחזיר לכל היותר פי <span dir="ltr">ρ</span> מהאופטימום מחזיר בוודאי גם לכל היותר פי <span dir="ltr">ρ'</span>. כך אפשר לעבוד עם מספר שלם בלי לאבד דבר.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>זה דפוס הוכחה שחוזר: "אילו היה קירוב טוב, הוא היה פותר בעיה NP-שלמה". מכאן שקירוב כזה לא קיים, אלא אם <span dir="ltr">P = NP</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תזכורת: בעיית המעגל ההמילטוני</h2>
+    <p>
+      נתון גרף <span dir="ltr">G = (V, E)</span>, ורוצים <strong>להכריע</strong> אם יש בו מעגל המילטוני:
+      מעגל <strong>פשוט</strong> שעובר ב<strong>כל צומת</strong> של <span dir="ltr">V</span>. "פשוט" פירושו שאף צומת לא חוזר על עצמו בדרך.
+      זו בעיית הכרעה, עם תשובה של כן או לא, ולפי השקף היא NP-שלמה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-tsp-general/hc-examples.png" alt="שני גרפים: משמאל גרף על הצמתים u, v, x, w עם מעגל המילטוני מודגש וסימן וי; מימין גרף על u, v, x, w, z בלי מעגל המילטוני וסימן איקס" loading="lazy">
+      <figcaption>גרף עם מעגל המילטוני (וי) וגרף בלי (איקס) · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 25</figcaption>
+    </figure>
+    <p>
+      בגרף השמאלי המעגל המודגש עובר בכל ארבעת הצמתים <span dir="ltr">u, x, v, w</span> וחוזר להתחלה, ולכן התשובה "כן".
+      בגרף הימני, עם הצומת הנוסף <span dir="ltr">z</span>, אין מעגל כזה, והתשובה "לא".
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">למה בגרף הימני אין מעגל המילטוני?</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (השקף רק מסמן איקס). הצלעות שבציור: <span dir="ltr">u–v, u–w, x–v, x–w, z–v, z–w</span>.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> במעגל המילטוני כל צומת משתמש בדיוק בשתי צלעות. לצמתים <span dir="ltr">u</span>, <span dir="ltr">x</span> ו-<span dir="ltr">z</span> יש בדיוק שתי צלעות כל אחד, ולכן כל הצלעות שלהם חייבות להיות במעגל.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> אבל אז הצומת <span dir="ltr">v</span> מקבל שלוש צלעות במעגל (אל <span dir="ltr">u</span>, <span dir="ltr">x</span> ו-<span dir="ltr">z</span>), וזה לא ייתכן במעגל פשוט. לכן אין מעגל המילטוני.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 25</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הבנייה: מגרף של HC למופע של TSP</h2>
+    <p>
+      לוקחים מופע כלשהו של <span dir="ltr">HC</span>, גרף <span dir="ltr">G = (V, E)</span>, ובונים ממנו בזמן פולינומי מופע <span dir="ltr">(G', c)</span> של <span dir="ltr">TSP</span>:
+      <span dir="ltr">G' = (V, E')</span> הוא <strong>גרף מלא</strong> על אותם צמתים, ופונקציית המחיר היא:
+    </p>
+<pre><code>c(u,v) = 1            if (u,v) ∈ E
+c(u,v) = ρ·|V| + 1    if (u,v) ∉ E</code></pre>
+    <p>
+      כלומר: צלע שהייתה בגרף המקורי זולה (מחיר 1), וצלע ש"הוספנו" כדי להשלים לגרף מלא יקרה מאוד (<span dir="ltr">ρ·|V| + 1</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-tsp-general/reduction-costs.png" alt="שקף הבנייה: פונקציית המחיר c(u,v) שווה 1 לצלע ב-E ו-ρ·|V|+1 לצלע שלא ב-E, והחישוב שמראה שסיור בלי מעגל המילטוני עולה יותר מ-ρ·|V|" loading="lazy">
+      <figcaption>פונקציית המחיר והחישוב של שני המקרים · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <p>עכשיו בודקים את שני המקרים האפשריים:</p>
+    <table>
+      <thead><tr><th>המקרה</th><th>מה קורה ב-<span dir="ltr">G'</span></th><th>המחיר</th></tr></thead>
+      <tbody>
+        <tr><td>ב-<span dir="ltr">G</span> יש מעגל המילטוני <span dir="ltr">H</span></td><td>כל צלע של <span dir="ltr">H</span> מקבלת מחיר 1, ולכן <span dir="ltr">H</span> הוא סיור ב-<span dir="ltr">G'</span></td><td>יש סיור במחיר <span dir="ltr">|V|</span></td></tr>
+        <tr><td>ב-<span dir="ltr">G</span> אין מעגל המילטוני</td><td>כל סיור ב-<span dir="ltr">G'</span> חייב להשתמש לפחות בצלע אחת שאינה ב-<span dir="ltr">E</span></td><td>כל סיור עולה לפחות <span dir="ltr">ρ·|V| + |V| &gt; ρ·|V|</span></td></tr>
+      </tbody>
+    </table>
+    <p>החישוב של המקרה השני, מהשקף:</p>
+<pre><code>(ρ·|V| + 1) + (|V| − 1) = ρ·|V| + |V| > ρ·|V|</code></pre>
+    <p>
+      איך לקרוא אותו: לסיור על <span dir="ltr">|V|</span> צמתים יש <span dir="ltr">|V|</span> צלעות. אחת מהן לפחות יקרה (<span dir="ltr">ρ·|V| + 1</span>),
+      וכל אחת מ-<span dir="ltr">|V| − 1</span> הצלעות האחרות עולה לפחות 1.
+    </p>
+    <aside class="callout callout-key">
+      <p>הבנייה יוצרת <strong>פער</strong>: אם יש מעגל המילטוני, יש סיור במחיר <span dir="ltr">|V|</span>; אם אין, כל סיור עולה יותר מ-<span dir="ltr">ρ·|V|</span>. לפי השקף יש פער של לפחות <span dir="ltr">ρ·|V|</span> בין שתי האפשרויות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 26–27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. סגירת ההוכחה: הקירוב היה מכריע HC</h2>
+    <p>
+      מריצים את אלגוריתם הקירוב <span dir="ltr">A</span> על <span dir="ltr">G'</span>. מובטח ש-<span dir="ltr">A</span> מחזיר סיור שמחירו לכל היותר פי <span dir="ltr">ρ</span> מהסיור האופטימלי. לכן:
+    </p>
+    <ul>
+      <li>אם ב-<span dir="ltr">G</span> יש מעגל המילטוני, יש סיור במחיר <span dir="ltr">|V|</span>, ו-<span dir="ltr">A</span> יחזיר סיור במחיר <strong>לכל היותר <span dir="ltr">ρ·|V|</span></strong>.</li>
+      <li>אם אין, כל סיור, וגם זה ש-<span dir="ltr">A</span> מחזיר, עולה <strong>יותר מ-<span dir="ltr">ρ·|V|</span></strong>.</li>
+    </ul>
+    <p>
+      אז מספיק להסתכל על המחיר שהחזיר <span dir="ltr">A</span>: עד <span dir="ltr">ρ·|V|</span> פירושו "יש מעגל המילטוני", יותר מזה פירושו "אין".
+      הבנייה פולינומית ו-<span dir="ltr">A</span> פולינומי, ולכן הכרענו <span dir="ltr">HC</span> בזמן פולינומי. זו הסתירה.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת השלבים">ההוכחה כולה בשלבים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> נניח בשלילה שיש <span dir="ltr">ρ</span>-קירוב פולינומי <span dir="ltr">A</span> ל-<span dir="ltr">TSP</span>, עם <span dir="ltr">ρ</span> שלם.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> בהינתן גרף <span dir="ltr">G = (V, E)</span>, בונים גרף מלא <span dir="ltr">G'</span>: מחיר 1 לצלעות של <span dir="ltr">E</span>, ומחיר <span dir="ltr">ρ·|V| + 1</span> לכל השאר.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> אם יש מעגל המילטוני ב-<span dir="ltr">G</span>, יש ב-<span dir="ltr">G'</span> סיור במחיר <span dir="ltr">|V|</span>; אם אין, כל סיור עולה לפחות <span dir="ltr">ρ·|V| + |V| &gt; ρ·|V|</span>.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> מריצים את <span dir="ltr">A</span> על <span dir="ltr">G'</span>. אם הוא מחזיר מחיר של לכל היותר <span dir="ltr">ρ·|V|</span>, יש מעגל המילטוני; אחרת אין.</div>
+        <div class="reveal-step"><strong>שלב 5:</strong> הכרענו את <span dir="ltr">HC</span>, שהיא NP-שלמה, בזמן פולינומי, ולכן <span dir="ltr">P = NP</span>. סתירה להנחה <span dir="ltr">P ≠ NP</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p><strong>הערה שלנו, לא מהשקפים:</strong> למה זה לא סותר את הקירוב-2 מהפרק הקודם? כי המחירים בבנייה לא מקיימים את אי-שוויון המשולש: אם <span dir="ltr">(u,w)</span> לא בגרף אבל <span dir="ltr">(u,v)</span> ו-<span dir="ltr">(v,w)</span> כן, אז <span dir="ltr">c(u,w) = ρ·|V| + 1</span> גדול מ-<span dir="ltr">c(u,v) + c(v,w) = 2</span>. הקירוב-2 עובד רק כשההנחה הזאת מתקיימת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה בדיוק טוען המשפט של הפרק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. המשפט לא אומר שאין קירוב בכלל, אלא שאין קירוב ביחס קבוע ρ, ורק בתנאי ש-P ≠ NP.">ל-TSP הכללי אין שום אלגוריתם קירוב</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אם P ≠ NP, אז לכל קבוע ρ ≥ 1 אין אלגוריתם פולינומי עם יחס קירוב ρ ל-TSP הכללי.">אם <span dir="ltr">P ≠ NP</span>, אין ל-TSP הכללי קירוב פולינומי ביחס קבוע <span dir="ltr">ρ</span></button></li>
+        <li><button data-feedback="לא. קירוב-2 קיים רק כשמתקיים אי-שוויון המשולש (הפרק הקודם). כאן מדובר במקרה הכללי.">ל-TSP הכללי יש קירוב-2 בעזרת עץ פורש מינימלי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו בעיה NP-שלמה ההוכחה פותרת בעזרת אלגוריתם הקירוב המדומה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="SAT מופיעה במבוא, אבל ההוכחה כאן משתמשת בבעיה אחרת.">SAT</button></li>
+        <li><button data-feedback="כיסוי צמתים היא בעיה אחרת בפרק. ההוכחה כאן בונה מופע TSP מגרף ושואלת על מעגל שעובר בכל הצמתים.">כיסוי צמתים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מראים שאילו היה ρ-קירוב, אפשר היה להכריע בזמן פולינומי אם בגרף יש מעגל המילטוני.">מעגל המילטוני (<span dir="ltr">HC</span>)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בבנייה, מה המחיר של צלע <span dir="ltr">(u,v)</span> שאינה בגרף המקורי <span dir="ltr">E</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מחיר 1 מקבלות דווקא הצלעות שכן ב-E.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. c(u,v) = ρ·|V| + 1 לכל צלע שלא ב-E.">ρ·|V| + 1</button></li>
+        <li><button data-feedback="ρ·|V| הוא הסף שמפריד בין התשובות. המחיר של צלע חסרה גבוה ממנו ב-1.">ρ·|V|</button></li>
+        <li><button data-feedback="לא. הבנייה מגדירה מחיר סופי לכל צלע, כי G' הוא גרף מלא.">אינסוף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">גרף עם <span dir="ltr">|V| = 4</span> צמתים, ונניח קירוב עם <span dir="ltr">ρ = 2</span>. מה מחיר צלע שאינה בגרף, ומה הסף שלפיו מחליטים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. c = ρ·|V| + 1 = 2·4 + 1 = 9, והסף הוא ρ·|V| = 8: מחיר עד 8 פירושו שיש מעגל המילטוני.">מחיר 9, סף 8</button></li>
+        <li><button data-feedback="לא. ρ·|V| + 1 = 2·4 + 1 = 9, לא 8. הסף עצמו הוא ρ·|V| = 8.">מחיר 8, סף 9</button></li>
+        <li><button data-feedback="לא. 5 = |V| + 1 שוכח לכפול ב-ρ. המחיר הוא ρ·|V| + 1 = 9.">מחיר 5, סף 4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באותו גרף (<span dir="ltr">|V| = 4</span>, <span dir="ltr">ρ = 2</span>) אין מעגל המילטוני. מה המחיר המינימלי האפשרי של סיור ב-<span dir="ltr">G'</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="4 הוא מחיר הסיור כשיש מעגל המילטוני: כל ארבע הצלעות במחיר 1.">4</button></li>
+        <li><button data-feedback="9 הוא מחיר צלע יקרה אחת בלבד. לסיור יש 4 צלעות, והשלוש האחרות עולות לפחות 1 כל אחת.">9</button></li>
+        <li><button data-correct="true" data-feedback="נכון. (ρ·|V| + 1) + (|V| − 1) = 9 + 3 = 12, ו-12 > 8 = ρ·|V|.">12</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אלגוריתם הקירוב <span dir="ltr">A</span> החזיר סיור במחיר שגדול מ-<span dir="ltr">ρ·|V|</span>. מה מסיקים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אילו היה מעגל המילטוני, היה סיור במחיר |V|, ו-A היה מחזיר לכל היותר ρ·|V|.">שיש ב-G מעגל המילטוני</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף: אם A מחזיר סיור יקר יותר מ-ρ·|V|, ב-G אין מעגל המילטוני.">שאין ב-G מעגל המילטוני</button></li>
+        <li><button data-feedback="לא. כל ההוכחה בנויה על כך שהמחיר של A מכריע את השאלה בוודאות, בזכות הפער.">שאי אפשר לדעת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה הבנייה הזאת לא סותרת את הקירוב-2 ל-TSP עם אי-שוויון המשולש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הגרף G' בבנייה הוא דווקא גרף מלא, כמו בהגדרת TSP.">כי G' אינו גרף מלא</button></li>
+        <li><button data-correct="true" data-feedback="נכון. צלע חסרה עולה ρ·|V| + 1, יותר מסכום שתי צלעות במחיר 1 שעוקפות אותה, ולכן אי-שוויון המשולש לא מתקיים.">כי המחירים בבנייה לא מקיימים את אי-שוויון המשולש</button></li>
+        <li><button data-feedback="לא. אין צורך שהמחירים יהיו שונים זה מזה; הבעיה היא היחס בין צלע יקרה לבין עקיפה דרך שתי צלעות זולות.">כי בבנייה יש צלעות עם אותו מחיר</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

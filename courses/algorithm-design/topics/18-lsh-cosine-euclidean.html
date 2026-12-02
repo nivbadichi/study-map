@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LSH למדדי מרחק אחרים: קוסינוס ואוקלידי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="18-lsh-cosine-euclidean">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אותו מתכון, שני מדדים חדשים</h2>
+    <p>
+      ב<a href="17-ls-families.html">פרק הקודם</a> ראינו את המתכון הכללי ל-<span class="term" data-term="lsh">LSH</span>: מתכננים
+      <span class="term" data-term="locality-sensitive-family">משפחה רגישת-מקום</span> (<span dir="ltr">(d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub>)-sensitive</span>) של פונקציות גיבוב
+      <em>למדד המרחק הספציפי</em>, ואז מגבירים אותה בבניות AND ו-OR (<span class="term" data-term="amplification">הגברה</span>).
+      ל-Min-Hash ולמרחק ז׳קאר כבר יש משפחה כזאת. בפרק הזה נבנה משפחות לשני מדדים נוספים, כמו בשקף:
+    </p>
+    <ul>
+      <li><strong>מרחק קוסינוס:</strong> על-מישורים אקראיים (<span dir="ltr">Random hyperplanes</span>).</li>
+      <li><strong>מרחק אוקלידי:</strong> הטלה על ישרים (<span dir="ltr">Project on lines</span>).</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>בכל מדד השאלה היא אחת: איזו פונקציית גיבוב אקראית שולחת נקודות קרובות לאותו דלי בהסתברות גבוהה, ונקודות רחוקות בהסתברות נמוכה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מרחק קוסינוס</h2>
+    <p>
+      לפי השקף, <span class="term" data-term="cosine-distance">מרחק קוסינוס</span> (<span dir="ltr">Cosine distance</span>) הוא הזווית בין הווקטורים מהראשית אל הנקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span>:
+    </p>
+<pre><code>d(x, y) = θ = arccos( x·y / (‖x‖·‖y‖) )</code></pre>
+    <ul>
+      <li>הטווח שלו הוא <span dir="ltr">[0, π]</span>, כלומר <span dir="ltr">[0, 180°]</span>.</li>
+      <li>אפשר לחלק את <span dir="ltr">θ</span> ב-<span dir="ltr">π</span> כדי לקבל מרחק בטווח <span dir="ltr">[0, 1]</span>.</li>
+      <li>הבועה בשקף: בדיוק, ההגדרה הזאת היא של <span class="term" data-term="angular-distance">מרחק זוויתי</span> (<span dir="ltr">Angular distance</span>).</li>
+      <li>עוד בועה: שני וקטורים, בכל ממד שהוא, מגדירים מישור שבו מודדים את הזווית.</li>
+    </ul>
+    <p>
+      <span class="term" data-term="cosine-similarity">דמיון קוסינוס</span> (<span dir="ltr">Cosine similarity</span>): בשקף כתוב שהוא <span dir="ltr">1 − d(x, y)</span>.
+      אבל השקף מוסיף שלעתים קרובות מגדירים אותו כ-<span dir="ltr">cos θ = x·y / (‖x‖·‖y‖)</span>, ואז הטווח שלו <span dir="ltr">[−1, 1]</span> לווקטורים כלליים,
+      ו-<span dir="ltr">[0, 1]</span> לווקטורים אי-שליליים (זוויות עד 90°).
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        בשקפים 16–19 כתוב "<span dir="ltr">Cosine similarity is 1 − d(x, y)</span>", אבל <span dir="ltr">d</span> נע בין 0 ל-<span dir="ltr">π</span>, כך ש-<span dir="ltr">1 − d</span> יכול לצאת שלילי (עד <span dir="ltr">1 − π</span>).
+        צריך להיות <span dir="ltr">1 − d(x, y)/π</span>: קודם מחלקים ב-<span dir="ltr">π</span> כדי לקבל מרחק בין 0 ל-1, כמו שהשקף עצמו מציע שורה קודם.
+      </p>
+    </aside>
+    <p>שלוש התמונות בשקפים 17–19 מראות את שלושת המקרים:</p>
+    <table>
+      <thead><tr><th>הווקטורים</th><th>הזווית</th><th>הקוסינוס של הזווית</th></tr></thead>
+      <tbody>
+        <tr><td>קרובים מאוד</td><td>קרוב ל-0°</td><td>קרוב ל-1</td></tr>
+        <tr><td>לא קשורים</td><td>קרוב ל-90°</td><td>קרוב ל-0</td></tr>
+        <tr><td>כמעט הפוכים</td><td>קרוב ל-180°</td><td>קרוב ל-−1</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/18-lsh-cosine-euclidean/cosine-opposite.png" alt="שקף מרחק הקוסינוס עם ההגדרה θ = arccos(x·y/(‖x‖·‖y‖)), ותמונה של שני וקטורים x ו-y כמעט הפוכים: זווית קרובה ל-180° וקוסינוס קרוב ל-−1" loading="lazy">
+      <figcaption>ההגדרה, והמקרה של וקטורים כמעט הפוכים · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 19</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 16–19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. על-מישורים אקראיים: המשפחה</h2>
+    <p>
+      לפי השקף, למרחק קוסינוס יש טכניקה דומה ל-<span class="term" data-term="minhash">Min-Hashing</span>.
+      שיטת <span class="term" data-term="random-hyperplanes">על-המישורים האקראיים</span> (<span dir="ltr">Random Hyperplanes</span>) היא משפחה
+      (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, (1 − d<sub>1</sub>/π), (1 − d<sub>2</sub>/π)</span>)-רגישה, לכל <span dir="ltr">d<sub>1</sub></span> ו-<span dir="ltr">d<sub>2</sub></span>.
+    </p>
+    <p>
+      מה זה <span class="term" data-term="hyperplane">על-מישור</span> (<span dir="ltr">hyperplane</span>)? הבועות בשקף עונות: הוא מכליל את הרעיון של מישור שטוח במרחב תלת-ממדי לכל מספר ממדים.
+      זה תת-מרחב עם ממד אחד פחות מהמרחב שהוא נמצא בו. במרחב דו-ממדי על-מישור הוא ישר, ובמרחב תלת-ממדי הוא מישור שטוח.
+    </p>
+    <p>כל וקטור <span dir="ltr">v</span> קובע פונקציית גיבוב <span dir="ltr">h<sub>v</sub></span> עם שני דליים:</p>
+<pre><code>h_v(x) = +1   if v·x ≥ 0
+         −1   otherwise</code></pre>
+    <p>
+      המשפחה הרגישה <span dir="ltr">H</span> היא קבוצת כל הפונקציות שנגזרות מוקטור <span dir="ltr">v</span> כלשהו.
+      במילים: <span dir="ltr">v</span> הוא הנורמל של על-מישור, ו-<span dir="ltr">h<sub>v</sub></span> אומרת באיזה צד של העל-מישור נמצאת הנקודה.
+    </p>
+    <p><strong>הטענה בשקף:</strong> לנקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span>,</p>
+<pre><code>Pr[h(x) = h(y)] = 1 − d(x, y)/π</code></pre>
+    <aside class="callout callout-key">
+      <p>על-מישור אקראי: שתי נקודות נופלות לאותו דלי (אותו צד) בהסתברות <span dir="ltr">1 − θ/π</span>. ככל שהזווית קטנה, ההסתברות גדלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 20–21</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ההוכחה שבשקף, ושגיאה אחת בה</h2>
+    <figure class="pdf-figure">
+      <img src="../figures/18-lsh-cosine-euclidean/hyperplanes-proof.png" alt="שקף ההוכחה: וקטורים x ו-y עם זווית θ ביניהם, וקטור כחול v שהעל-מישור שלו (קו מקווקו כחול) משאיר את x ו-y באותו צד, ווקטור אדום v′ שהעל-מישור שלו (קו מקווקו אדום) עובר ביניהם" loading="lazy">
+      <figcaption>שני על-מישורים: הנורמל ל-<span dir="ltr">v</span> לא מפריד בין <span dir="ltr">x</span> ל-<span dir="ltr">y</span>, הנורמל ל-<span dir="ltr">v′</span> מפריד · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 22</figcaption>
+    </figure>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה שבשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> מסתכלים על הנקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span>. כדי לבחור על-מישור אקראי, בפועל בוחרים וקטור נורמל <span dir="ltr">v</span> אליו.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> מנתחים שני על-מישורים: הנורמל לוקטור <span dir="ltr">v</span> והנורמל לוקטור <span dir="ltr">v′</span>. הקווים המקווקווים בציור הם ההטלות של שני העל-מישורים.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> לעל-מישור הנורמל ל-<span dir="ltr">v</span>, הנקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> באותו צד, ולכן <span dir="ltr">h(x) = h(y)</span>.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> לעל-מישור הנורמל ל-<span dir="ltr">v′</span>, הנקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> בצדדים שונים, ולכן <span dir="ltr">h(x) ≠ h(y)</span>.</div>
+        <div class="reveal-step"><strong>שלב 5 (כפי שכתוב בשקף):</strong> "<span dir="ltr">The probability for the first case is: θ/π = d(x, y)/π</span>".</div>
+      </div>
+    </div>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף כתוב שההסתברות למקרה הראשון היא <span dir="ltr">θ/π = d(x, y)/π</span>. אבל המקרה הראשון הוא העל-מישור של <span dir="ltr">v</span>, שמשאיר את <span dir="ltr">x</span> ו-<span dir="ltr">y</span> באותו צד,
+        וההסתברות שלו היא <span dir="ltr">1 − θ/π</span>. ההסתברות <span dir="ltr">θ/π</span> שייכת למקרה השני, של <span dir="ltr">v′</span>, שמפריד ביניהן.
+        הטענה שבראש אותו שקף, <span dir="ltr">Pr[h(x) = h(y)] = 1 − d(x, y)/π</span>, נכונה.
+      </p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן: למה דווקא θ/π (הסבר שלנו, לא מהשקפים)</summary>
+      <p>
+        במישור שבו נמצאים <span dir="ltr">x</span> ו-<span dir="ltr">y</span>, העל-מישור נראה כקו דרך הראשית, והכיוון שלו אקראי: כל הכיוונים בטווח של <span dir="ltr">π</span> (180°) אפשריים באותה מידה.
+        הקו מפריד בין <span dir="ltr">x</span> ל-<span dir="ltr">y</span> רק כשהוא עובר בתוך הזווית <span dir="ltr">θ</span> שביניהם, כמו הקו המקווקו האדום בציור.
+        לכן הסתברות ההפרדה היא <span dir="ltr">θ/π</span>, וההסתברות לאותו צד היא <span dir="ltr">1 − θ/π</span>.
+      </p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חתימות למרחק קוסינוס</h2>
+    <p>מה עושים עם המשפחה בפועל, לפי השקף:</p>
+    <ul>
+      <li>בוחרים מספר וקטורים אקראיים, ומגבבים כל נקודה לפי כל וקטור.</li>
+      <li>התוצאה היא חתימה (<span dir="ltr">sketch</span>) של <span dir="ltr">+1</span>-ים ו-<span dir="ltr">−1</span>-ים לכל נקודה.</li>
+      <li>משתמשים בה ל-LSH כמו שהשתמשנו בחתימות Min-Hash למרחק ז׳קאר, ומגבירים בבניות <span class="term" data-term="and-construction">AND</span>/<span class="term" data-term="or-construction">OR</span>.</li>
+    </ul>
+    <p>
+      <strong>הבעיה:</strong> יקר לבחור וקטור אקראי ב-<span dir="ltr">N</span> ממדים כש-<span dir="ltr">N</span> גדול (צריך לייצר <span dir="ltr">N</span> מספרים אקראיים).
+      <strong>גישה יעילה יותר:</strong> מספיק לבחור רק וקטורים <span dir="ltr">v</span> שהרכיבים שלהם <span dir="ltr">+1</span> ו-<span dir="ltr">−1</span>.
+      למה? לפי השקף, בהנחה שהנתונים אקראיים, וקטורים של <span dir="ltr">±1</span> מכסים את כל המרחב באופן שווה ולא מטים אותו בשום כיוון.
+    </p>
+    <aside class="callout callout-key">
+      <p>חתימה לקוסינוס היא וקטור של <span dir="ltr">±1</span>: רכיב אחד לכל וקטור אקראי, שאומר באיזה צד של העל-מישור שלו נמצאת הנקודה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. מרחק אוקלידי: הטלה על ישרים</h2>
+    <p>
+      <span class="term" data-term="euclidean-distance">מרחק אוקלידי</span> (<span dir="ltr">L<sub>2</sub>-norm</span>) בין נקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> במרחב <span dir="ltr">n</span>-ממדי:
+      <span dir="ltr">√( Σ<sub>i=1..n</sub> (x<sub>i</sub> − y<sub>i</sub>)<sup>2</sup> )</span>.
+    </p>
+    <p><strong>הרעיון בשקף:</strong> פונקציות הגיבוב מתאימות לישרים.</p>
+    <ul>
+      <li>מחלקים את הישר לדליים בגודל <span dir="ltr">a</span>.</li>
+      <li>מגבבים כל נקודה לדלי שמכיל את ההטלה שלה על הישר.</li>
+      <li>רכיב אחד ב"חתימה" הוא מספר הדלי עבור ישר הטלה נתון.</li>
+      <li>נקודות קרובות תמיד קרובות זו לזו גם על הישר; נקודות רחוקות רק לעתים רחוקות באותו דלי.</li>
+    </ul>
+    <p>השקפים מראים שלושה מקרים עם שלוש נקודות (ירוקה וכחולה קרובות, אדומה רחוקה):</p>
+    <table>
+      <thead><tr><th>המקרה</th><th>מה קורה</th></tr></thead>
+      <tbody>
+        <tr><td>"מזל" (<span dir="ltr">Lucky</span>)</td><td>הנקודות הקרובות באותו דלי, והרחוקה בדלי אחר</td></tr>
+        <tr><td>"חוסר מזל" 1: חלוקה לא מוצלחת (<span dir="ltr">Unlucky quantization</span>)</td><td>הנקודות הקרובות נופלות לדליים שונים, כי גבול בין דליים עובר ביניהן</td></tr>
+        <tr><td>"חוסר מזל" 2: הטלה לא מוצלחת (<span dir="ltr">Unlucky projection</span>)</td><td>נקודות רחוקות נופלות לאותו דלי, כי הישר מאונך בערך לכיוון שמפריד ביניהן</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/18-lsh-cosine-euclidean/projection-unlucky.png" alt="משמאל: המקרה המוצלח, הירוקה והכחולה מוטלות לאותו דלי והאדומה לדלי אחר. מימין: ישר אנכי שעליו שלוש הנקודות, גם האדומה הרחוקה, מוטלות לאותו דלי" loading="lazy">
+      <figcaption>המקרה המוצלח מול הטלה לא מוצלחת · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 26</figcaption>
+    </figure>
+    <p>הפתרון בשקף: משתמשים בכמה הטלות, על כמה ישרים בכיוונים שונים.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/18-lsh-cosine-euclidean/multiple-projections.png" alt="אותן שלוש נקודות מוטלות על שלושה ישרים בכיוונים שונים, כל ישר מחולק לדליים" loading="lazy">
+      <figcaption>כמה הטלות על ישרים שונים · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 27</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 24–27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הניתוח: כשהנקודות קרובות וכשהן רחוקות</h2>
+    <p>
+      בציורים של עמ׳ 28–29 יש שתי נקודות במרחק <span dir="ltr">d</span>, ישר שנבחר באקראי ומחולק לדליים בגודל <span dir="ltr">a</span>.
+      <span dir="ltr">θ</span> כאן היא הזווית בין הקטע שמחבר את הנקודות לבין כיוון הישר (זו לא הזווית של מרחק הקוסינוס),
+      ו-<span dir="ltr">w</span> הוא המרחק בין ההטלות שלהן על הישר. הבועה בשקף מזכירה: <span dir="ltr">w = d · cos θ</span>.
+    </p>
+    <p><strong>מקרה 1: <span dir="ltr">d ≪ a</span></strong> (הנקודות קרובות ביחס לגודל הדלי). לפי השקף, הסיכוי שהן באותו דלי הוא לפחות <span dir="ltr">1 − d/a</span>. למה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הנימוק">הצגת הנימוק שבשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">P(same bucket | θ) = (a − w)/a = 1 − w/a = 1 − d·cos θ / a</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> אבל <span dir="ltr">w ≤ d</span>, ולכן <span dir="ltr">P(same bucket) ≥ 1 − d/a</span>.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/18-lsh-cosine-euclidean/projection-d-small.png" alt="שתי נקודות קרובות במרחק d מעל ישר שנבחר באקראי ומחולק לדליים בגודל a; w הוא המרחק בין ההטלות ו-θ הזווית, עם הנוסחה P(same bucket|θ) = 1 − d·cos θ / a ≥ 1 − d/a" loading="lazy">
+      <figcaption>נקודות קרובות: לפחות <span dir="ltr">1 − d/a</span> סיכוי לאותו דלי · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 28</figcaption>
+    </figure>
+    <p>
+      <strong>מקרה 2: <span dir="ltr">d ≫ a</span></strong> (הנקודות רחוקות). לפי השקף, <span dir="ltr">θ</span> חייבת להיות קרובה ל-90° כדי שיהיה סיכוי לקבל <span dir="ltr">w &lt; a</span>
+      והנקודות ייכנסו לאותו דלי. לכן במקרה הזה: <span dir="ltr">cos θ &lt; a/d</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>המפתח הוא <span dir="ltr">w = d·cos θ</span>: נקודות קרובות כמעט תמיד מוטלות קרוב, ונקודות רחוקות מוטלות קרוב רק כשהזווית קרובה ל-90°.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 28–29</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. המשפחה (a/2, 2a, 1/2, 1/3)</h2>
+    <p>השקף מסכם את שני המקרים לשני מספרים, צעד אחר צעד:</p>
+    <ol>
+      <li>אם המרחק בין הנקודות <span dir="ltr">d ≤ a/2</span>, ההסתברות שהן באותו דלי היא לפחות <span dir="ltr">1 − d/a = ½</span>.</li>
+      <li>אם המרחק <span dir="ltr">d &gt; 2a</span>, הן יכולות להיות באותו דלי רק אם <span dir="ltr">w = d·cos θ ≤ a</span>.</li>
+      <li>אבל אז <span dir="ltr">cos θ ≤ a/d &lt; ½</span>, ולכן <span dir="ltr">60° &lt; θ</span>.</li>
+      <li>לכן (בגלל סימטריה, בלי הגבלת הכלליות <span dir="ltr">θ ≤ 90°</span>): <span dir="ltr">P(60° &lt; θ ≤ 90° | θ ≤ 90°) ≤ (90° − 60°)/90° = 30°/90° = 1/3</span>.</li>
+      <li>מתקבלת משפחה (<span dir="ltr">a/2, 2a, 1/2, 1/3</span>)-רגישה של פונקציות גיבוב, לכל <span dir="ltr">a</span>.</li>
+      <li>מגבירים אותה בשרשראות AND-OR.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>
+        בשקף כתוב "לפחות <span dir="ltr">1 − d/a = ½</span>". בדיוק: כש-<span dir="ltr">d ≤ a/2</span> מתקיים <span dir="ltr">1 − d/a ≥ ½</span>, והשוויון ל-½ רק כש-<span dir="ltr">d = a/2</span>.
+        לכן "לפחות ½" הוא מה שנכנס ל-<span dir="ltr">p<sub>1</sub></span>.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>הטלה על ישר עם דליים בגודל <span dir="ltr">a</span>: קרובות (עד <span dir="ltr">a/2</span>) יחד בהסתברות לפחות ½; רחוקות (מעל <span dir="ltr">2a</span>) יחד בהסתברות לכל היותר 1/3.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי ההגדרה בשקף, מה ערכה של <span dir="ltr">h<sub>v</sub>(x)</span> כש-<span dir="ltr">v·x = 0</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ההגדרה היא +1 אם v·x ≥ 0, ולכן גם 0 נותן +1.">+1</button></li>
+        <li><button data-feedback="−1 מתקבל רק כש-v·x &lt; 0 ('otherwise').">−1</button></li>
+        <li><button data-feedback="לפונקציה יש רק שני דליים: +1 ו-−1.">0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נסו בעצמכם: הזווית בין <span dir="ltr">x</span> ל-<span dir="ltr">y</span> היא 45° (כלומר <span dir="ltr">π/4</span>). מה ההסתברות שעל-מישור אקראי ישים אותן באותו דלי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="1/4 היא θ/π, ההסתברות שהעל-מישור מפריד ביניהן. זו בדיוק הטעות שבשקף 22.">1/4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי הטענה: 1 − d/π = 1 − (π/4)/π = 1 − 1/4 = 3/4.">3/4</button></li>
+        <li><button data-feedback="cos 45° ≈ 0.71 הוא דמיון הקוסינוס בהגדרה הנפוצה, לא ההסתברות של על-מישור אקראי.">בערך 0.71</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בשקף 22 כתוב שההסתברות ל"מקרה הראשון" (העל-מישור של <span dir="ltr">v</span>, שלא מפריד) היא <span dir="ltr">θ/π</span>. מה נכון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אם זה היה נכון, ההסתברות לאותו דלי הייתה θ/π, בסתירה לטענה שבראש אותו שקף.">השקף צודק, והטענה <span dir="ltr">1 − d/π</span> שגויה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האפשרות שהעל-מישור לא מפריד היא 1 − θ/π, וזה מתאים לטענה Pr[h(x) = h(y)] = 1 − d/π. θ/π שייכת ל-v′.">למקרה הראשון ההסתברות <span dir="ltr">1 − θ/π</span>; <span dir="ltr">θ/π</span> היא של המקרה השני, המפריד</button></li>
+        <li><button data-feedback="לא. שני המקרים משלימים זה את זה, ולכן ההסתברויות שלהם לא יכולות להיות שוות (חוץ מכש-θ = π/2).">לשני המקרים אותה הסתברות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הבעיה בשקפים 16–19 בנוסחה "<span dir="ltr">Cosine similarity is 1 − d(x, y)</span>"?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. d בטווח [0, π], ולכן 1 − d יכול לצאת שלילי. צריך 1 − d/π.">צריך לחלק ב-<span dir="ltr">π</span>: <span dir="ltr">1 − d(x, y)/π</span></button></li>
+        <li><button data-feedback="לא. ההגדרה cos θ היא הגדרה חלופית שהשקף עצמו מזכיר, לא תיקון ל-1 − d.">צריך להיות <span dir="ltr">cos d(x, y)</span></button></li>
+        <li><button data-feedback="לא. d הוא זווית בטווח [0, π], ולכן 1 − d יכול לצאת עד 1 − π, מספר שלילי.">אין בעיה, כי <span dir="ltr">d</span> תמיד בין 0 ל-1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה השקף מציע לבחור וקטורים אקראיים שהרכיבים שלהם רק <span dir="ltr">+1</span> ו-<span dir="ltr">−1</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. השקף לא טוען שהחישוב נעשה מדויק יותר, אלא שהבחירה זולה יותר ועדיין לא מטה את המרחב.">כי הם נותנים הסתברות מדויקת יותר מ-<span dir="ltr">1 − d/π</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. וקטור אקראי כללי ב-N ממדים יקר לבחירה. לפי השקף, בהנחה שהנתונים אקראיים, וקטורים של ±1 מכסים את המרחב באופן שווה ולא מטים אותו.">כי בחירת וקטור אקראי כללי ב-<span dir="ltr">N</span> ממדים יקרה, ווקטורי <span dir="ltr">±1</span> מכסים את המרחב באופן שווה (בהנחה שהנתונים אקראיים)</button></li>
+        <li><button data-feedback="לא. החתימה היא של ±1 בגלל שלפונקציה שני דליים, בלי קשר לרכיבי v.">כי רק כך החתימה יוצאת וקטור של <span dir="ltr">±1</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נסו בעצמכם: גודל הדלי <span dir="ltr">a</span>, ושתי נקודות במרחק <span dir="ltr">d = a/4</span>. לפי השקף, מה החסם התחתון על ההסתברות שהן באותו דלי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="½ הוא החסם לכל d ≤ a/2. כאן d קטן יותר, ולכן החסם 1 − d/a גבוה יותר.">½</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 1 − d/a = 1 − 1/4 = 3/4.">3/4</button></li>
+        <li><button data-feedback="1/4 הוא d/a. החסם הוא 1 − d/a.">1/4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שתי נקודות קרובות נופלות לדליים שונים כי גבול בין דליים עובר בדיוק ביניהן. איך השקף קורא למקרה הזה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הטלה לא מוצלחת היא המקרה ההפוך: נקודות רחוקות שנופלות לאותו דלי.">הטלה לא מוצלחת (<span dir="ltr">Unlucky projection</span>)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 'Unlucky case 1': נקודות קרובות בדליים שונים, Unlucky quantization.">חלוקה לא מוצלחת (<span dir="ltr">Unlucky quantization</span>)</button></li>
+        <li><button data-feedback="במקרה המוצלח הנקודות הקרובות באותו דלי והרחוקה בדלי אחר.">המקרה המוצלח (<span dir="ltr">Lucky case</span>)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה אומרת המשפחה (<span dir="ltr">a/2, 2a, 1/2, 1/3</span>)-רגישה על נקודות במרחק גדול מ-<span dir="ltr">2a</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="½ הוא p1, ההבטחה לנקודות קרובות (עד a/2), והיא חסם תחתון.">שהן באותו דלי בהסתברות לפחות ½</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, אז cos θ &lt; ½, כלומר θ &gt; 60°, וההסתברות לכך לכל היותר 30°/90° = 1/3.">שהן באותו דלי בהסתברות לכל היותר 1/3</button></li>
+        <li><button data-feedback="לא. גם נקודות רחוקות יכולות ליפול לאותו דלי, כשהזווית קרובה ל-90° (הטלה לא מוצלחת).">שהן אף פעם לא באותו דלי</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

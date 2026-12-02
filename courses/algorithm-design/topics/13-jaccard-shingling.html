@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>דמיון ז׳קאר ושינגלים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="13-jaccard-shingling">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: למצוא פריטים דומים בלי לבדוק כל זוג</h2>
+    <p>
+      בעיה בסיסית בכריית נתונים היא למצוא בתוך אוסף גדול פריטים "דומים": מסמכים כמעט זהים, עמודי אינטרנט מועתקים, עבודות שהועתקו.
+      הדרך הישירה היא לעבור על כל זוג פריטים ולבדוק אותו. הבעיה: יש להרבה מאוד זוגות, והעלות של זה ריבועית (<span dir="ltr">quadratic cost</span>).
+      לפי השקף, זה יכול להיות בלתי אפשרי גם כשיש הרבה חומרה.
+    </p>
+    <p>
+      הפתרון שהקורס בונה לאורך כמה פרקים נקרא <span class="term" data-term="lsh">גיבוב רגיש-מקום</span> (<span dir="ltr">Locality-Sensitive Hashing, LSH</span>):
+      משפחה של שיטות שמתמקדות רק בזוגות שסביר שהם דומים, בלי להסתכל על כל הזוגות.
+    </p>
+    <p>הרעיון בשקף, בשני משפטים:</p>
+    <ul>
+      <li>בוחרים פונקציות גיבוב שתוכננו בזהירות כך שלזוג פריטים יש סיכוי גבוה בהרבה ליפול לאותו דלי (<span dir="ltr">bucket</span>) אם הם דומים, מאשר אם הם לא דומים.</li>
+      <li>אחר כך בודקים רק את <span class="term" data-term="candidate-pair">הזוגות המועמדים</span> (<span dir="ltr">candidate pairs</span>): זוגות שנפלו לאותו דלי לפחות באחת מפונקציות הגיבוב.</li>
+    </ul>
+    <p>
+      יש לזה מחיר: ייתכנו <span class="term" data-term="false-negative">שליליים שגויים</span> (<span dir="ltr">false negatives</span>), כלומר זוגות דומים שהשיטה מפספסת.
+      לכן צריך כוונון זהיר: להקטין את שיעור הפספוסים, במחיר של הגדלת מספר הזוגות שבודקים.
+    </p>
+    <aside class="callout callout-key">
+      <p>השוואת כל הזוגות עולה זמן ריבועי. <span dir="ltr">LSH</span> בודק רק זוגות מועמדים, שנפלו לאותו דלי, ומשלם על זה בסיכון לפספס חלק מהזוגות הדומים.</p>
+    </aside>
+    <p>
+      בפרק הזה נלמד את שני הצעדים הראשונים: איך מודדים דמיון בין שתי קבוצות (דמיון ז׳קאר), ואיך הופכים מסמך לקבוצה (שינגלים).
+      בפרקים הבאים נכווץ את הקבוצות לחתימות קטנות (<a href="14-minhash.html">פרק Minhash</a>), ורק אחר כך נגיע לשיטת ה-<span dir="ltr">LSH</span> עצמה.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 1–3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. דמיון ז׳קאר בין שתי קבוצות</h2>
+    <p>
+      כדי לדבר על "דומים" צריך מספר שמודד דמיון. ההגדרה בשקף היא <span class="term" data-term="jaccard-similarity">דמיון ז׳קאר</span> (<span dir="ltr">Jaccard Similarity of Sets</span>):
+      לשתי קבוצות <span dir="ltr">S</span> ו-<span dir="ltr">T</span>,
+    </p>
+<pre><code>SIM(S, T) = |S ∩ T| / |S ∪ T|</code></pre>
+    <p>
+      במילים: כמה איברים משותפים לשתי הקבוצות, מתוך כל האיברים שמופיעים לפחות באחת מהן.
+      אם הקבוצות זהות התוצאה 1, ואם אין להן אף איבר משותף התוצאה 0.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-jaccard-shingling/jaccard-venn.png" alt="דיאגרמת ון של שתי קבוצות S ו-T: שלוש נקודות בחיתוך ושמונה נקודות בסך הכול, ולצידה SIM(S,T) = 3/8" loading="lazy">
+      <figcaption>ההגדרה והדוגמה: 3 איברים בחיתוך מתוך 8 באיחוד · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 4</figcaption>
+    </figure>
+    <p>
+      בדוגמה שבשקף יש בחיתוך 3 נקודות, ובאיחוד 8 נקודות (3 רק ב-<span dir="ltr">S</span>, 3 בחיתוך, 2 רק ב-<span dir="ltr">T</span>). לכן <span dir="ltr">SIM(S, T) = 3/8</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>דמיון ז׳קאר = גודל החיתוך חלקי גודל האיחוד. הוא תמיד בין 0 ל-1.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. למה זה שימושי: דמיון טקסטואלי</h2>
+    <p>
+      לפי השקף, דמיון ז׳קאר מתאים היטב למציאת מסמכים דומים מבחינת הטקסט שלהם באוסף גדול, כמו האינטרנט או אוסף כתבות חדשות. שתי דוגמות:
+    </p>
+    <table>
+      <thead><tr><th>שימוש</th><th>מה קורה שם</th></tr></thead>
+      <tbody>
+        <tr><td>זיהוי העתקות (<span dir="ltr">Plagiarism detection</span>)</td><td>המעתיק עשוי לקחת רק חלקים ממסמך, לשנות כמה מילים או את סדר המשפטים. המסמכים לא זהים, אבל דומים מאוד.</td></tr>
+        <tr><td>עמודי מראה (<span dir="ltr">Mirror pages</span>)</td><td>אתרים חשובים או פופולריים משוכפלים בכמה שרתים כדי לחלק את העומס.</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>הדמיון כאן הוא דמיון של אותיות ומילים (בשקף הבא: <span dir="ltr">lexically similar</span>), לא דמיון של משמעות. שני מסמכים שאומרים אותו דבר במילים אחרות לא ייחשבו דומים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 5–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שינגלים: איך הופכים מסמך לקבוצה</h2>
+    <p>
+      דמיון ז׳קאר מוגדר על קבוצות, אבל מסמך הוא רצף של תווים. הגשר הוא <span class="term" data-term="shingling">שינגלים</span> (<span dir="ltr">k-Shingles</span>):
+      שינגל באורך <span dir="ltr">k</span> של מסמך הוא כל תת-מחרוזת באורך <span dir="ltr">k</span> שמופיעה בו. קבוצת כל השינגלים מייצגת את המסמך.
+    </p>
+    <p>הדוגמה בשקף:</p>
+    <ul>
+      <li><span dir="ltr">D = abcdabd</span>, <span dir="ltr">k = 2</span></li>
+      <li>קבוצת השינגלים באורך 2: <span dir="ltr">{ab, bc, cd, da, bd}</span></li>
+    </ul>
+    <p>
+      שימו לב: המחרוזת <span dir="ltr">ab</span> מופיעה פעמיים במסמך (בהתחלה ובאמצע), אבל בקבוצה היא נספרת פעם אחת. זו קבוצה, לא רשימה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/13-jaccard-shingling/shingles-example.png" alt="שקף ההגדרה של k-שינגלים עם הדוגמה D = abcdabd וקבוצת השינגלים באורך 2: ab, bc, cd, da, bd" loading="lazy">
+      <figcaption>הגדרת שינגל באורך k והדוגמה <span dir="ltr">abcdabd</span> · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>האות <span dir="ltr">k</span> משמשת בשקפים של הנושא הזה לכמה דברים שונים. כאן היא אורך השינגל. בפרק הבא היא מספר התמורות או פונקציות הגיבוב בחתימה, ובפרק על <span dir="ltr">LSH</span> היא מספר הדליים. בכל פעם בדקו מה היא מסמנת.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> מה דמיון ז׳קאר בין קבוצת השינגלים באורך 2 של <span dir="ltr">abcdabd</span> לבין זו של <span dir="ltr">abcab</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> השינגלים של <span dir="ltr">abcdabd</span> מהשקף: <span dir="ltr">{ab, bc, cd, da, bd}</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> ב-<span dir="ltr">abcab</span> התת-מחרוזות באורך 2 הן <span dir="ltr">ab, bc, ca, ab</span>, ולכן הקבוצה היא <span dir="ltr">{ab, bc, ca}</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> החיתוך הוא <span dir="ltr">{ab, bc}</span>, כלומר 2 איברים. האיחוד הוא <span dir="ltr">{ab, bc, cd, da, bd, ca}</span>, כלומר 6 איברים.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> <span dir="ltr">SIM = 2/6 = 1/3</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. מה עושים עם רווחים</h2>
+    <p>דוגמה 2 בשקף מראה שההחלטה אם להשאיר רווחים משנה את התוצאה:</p>
+    <ul>
+      <li><span dir="ltr">D = The plane was ready for touch down</span></li>
+      <li><span dir="ltr">D′ = The quarterback scored a touchdown</span></li>
+    </ul>
+    <table>
+      <thead><tr><th>עם <span dir="ltr">k = 9</span></th><th>השינגלים של <span dir="ltr">D</span> כוללים</th><th>השינגלים של <span dir="ltr">D′</span> כוללים</th></tr></thead>
+      <tbody>
+        <tr><td>משאירים רווחים (<span dir="ltr">retaining whitespaces</span>)</td><td><span dir="ltr">touch dow</span>, <span dir="ltr">ouch down</span></td><td><span dir="ltr">touchdown</span></td></tr>
+        <tr><td>מוחקים רווחים (<span dir="ltr">eliminating whitespaces</span>)</td><td><span dir="ltr">touchdown</span></td><td><span dir="ltr">touchdown</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      כשהרווחים נשארים, "<span dir="ltr">touch down</span>" ו-"<span dir="ltr">touchdown</span>" נותנים שינגלים שונים, ושני המשפטים נראים פחות דומים.
+      כשמוחקים את הרווחים, לשניהם יש את השינגל <span dir="ltr">touchdown</span>.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. איך בוחרים את k</h2>
+    <p>
+      הכלל בשקף: צריך לבחור <span dir="ltr">k</span> גדול מספיק כך שההסתברות ששינגל מסוים יופיע במסמך מסוים תהיה נמוכה.
+      אם <span dir="ltr">k</span> קטן מדי, כמעט כל שינגל מופיע כמעט בכל מסמך, ואז כל המסמכים נראים דומים.
+    </p>
+    <table>
+      <thead><tr><th>סוג מסמך</th><th><span dir="ltr">k</span> לפי השקף</th><th>הנימוק</th></tr></thead>
+      <tbody>
+        <tr><td>הודעות דואר (<span dir="ltr">e-mails</span>)</td><td><span dir="ltr">k = 5</span></td><td>בהודעות מופיעים רק אותיות ותו רווח כללי אחד, כלומר 27 תווים. לכן יש <span dir="ltr">27<sup>5</sup> = 14,348,907</span> שינגלים אפשריים, והודעה טיפוסית קצרה בהרבה מזה.</td></tr>
+        <tr><td>מסמכים גדולים, למשל מאמרי מחקר</td><td><span dir="ltr">k = 9</span></td><td>לפי השקף, עדיף להם.</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/13-jaccard-shingling/choose-k.png" alt="שקף איך לבחור k: k גדול מספיק כדי שהסתברות הופעת שינגל במסמך תהיה נמוכה; k=5 להודעות דואר עם 27 בחזקת 5 = 14,348,907 שינגלים אפשריים; k=9 למסמכים גדולים" loading="lazy">
+      <figcaption>בחירת <span dir="ltr">k</span>: 5 להודעות דואר, 9 למסמכים גדולים · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בוחרים <span dir="ltr">k</span> גדול מספיק כדי ששינגל מסוים יהיה נדיר במסמך מסוים. לפי השקף: 5 להודעות דואר, 9 למסמכים ארוכים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. גיבוב שינגלים: מספרים במקום מחרוזות</h2>
+    <p>
+      במקום לשמור את השינגלים כמחרוזות, מפעילים עליהם פונקציית גיבוב שממפה כל מחרוזת באורך <span dir="ltr">k</span> לדלי, ומתייחסים למספר הדלי כאל השינגל.
+      המסמך מיוצג אז על ידי קבוצת מספרי הדליים (מספרים שלמים) של השינגלים שמופיעים בו (<span dir="ltr">Hashing Shingles</span>).
+    </p>
+    <p>הדוגמה בשקף, למסמכים גדולים:</p>
+    <ul>
+      <li>ממפים כל שינגל באורך 9 למספר דלי בטווח <span dir="ltr">0</span> עד <span dir="ltr">2<sup>32</sup> − 1</span>.</li>
+      <li>כך כל שינגל תופס 4 בתים במקום 9.</li>
+      <li>זה מבחין בין מסמכים טוב יותר משינגלים באורך 4, אף שהמקום זהה (4 בתים). הסיבה לפי השקף: רוב הרצפים של 4 בתים לא סבירים במסמכים טיפוסיים.</li>
+      <li>יתרון נוסף: אפשר לעבוד על שינגלים מגובבים בפעולות מכונה על מילה אחת (<span dir="ltr">single-word machine operations</span>).</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>במילים אחרות: שינגל באורך 4 ומספר דלי של 4 בתים תופסים אותו מקום. אבל אם שומרים ישר את 4 התווים, רוב הצירופים האפשריים של 4 בתים כמעט לא מופיעים בטקסט אמיתי, והמקום מבוזבז. מספר דלי של שינגל באורך 9 מנצל את אותם 4 בתים ומבחין טוב יותר בין מסמכים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה דמיון ז׳קאר בין <span dir="ltr">S = {a, b, c}</span> לבין <span dir="ltr">T = {b, c, d}</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="2/3 יוצא אם מחלקים את החיתוך (2) בגודל של קבוצה אחת (3). צריך לחלק בגודל האיחוד.">2/3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החיתוך {b, c} בגודל 2, האיחוד {a, b, c, d} בגודל 4, ולכן 2/4 = 1/2.">1/2</button></li>
+        <li><button data-feedback="1/4 יוצא אם סופרים רק איבר משותף אחד. יש שניים: b ו-c.">1/4</button></li>
+        <li><button data-feedback="2 הוא גודל החיתוך, לא הדמיון. דמיון ז׳קאר הוא תמיד בין 0 ל-1.">2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה איברים יש בקבוצת השינגלים באורך 2 של המסמך <span dir="ltr">D = abab</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="יש 3 תת-מחרוזות באורך 2 (ab, ba, ab), אבל ab חוזרת פעמיים, ובקבוצה היא נספרת פעם אחת.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התת-מחרוזות הן ab, ba, ab, והקבוצה היא {ab, ba}: שני איברים, כמו ש-ab נספרה פעם אחת בדוגמה abcdabd.">2</button></li>
+        <li><button data-feedback="4 הוא אורך המסמך, לא מספר השינגלים.">4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה לא פשוט משווים כל זוג פריטים באוסף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, לבדוק כל זוג עולה זמן ריבועי, וזה יכול להיות בלתי אפשרי גם עם הרבה חומרה.">כי העלות ריבועית, וזה יכול להיות יקר מדי גם עם הרבה חומרה</button></li>
+        <li><button data-feedback="לא. השוואת כל הזוגות דווקא לא מפספסת כלום. הבעיה היא העלות.">כי השוואת כל הזוגות מפספסת זוגות דומים</button></li>
+        <li><button data-feedback="לא. דמיון ז׳קאר מוגדר לכל שתי קבוצות. הבעיה היא מספר הזוגות.">כי אי אפשר לחשב דמיון ז׳קאר בין שני מסמכים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהו שלילי שגוי (<span dir="ltr">false negative</span>) בהקשר של <span dir="ltr">LSH</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה הפוך: זוג לא דומה שנבדק הוא חיובי שגוי, לא שלילי שגוי.">זוג לא דומה שנבחר כזוג מועמד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, שלילי שגוי הוא פריטים דומים שהשיטה מפספסת.">זוג דומה שהשיטה מפספסת</button></li>
+        <li><button data-feedback="לא. שינגל שחוזר במסמך פשוט נספר פעם אחת בקבוצה; זה לא קשור לשגיאות.">שינגל שמופיע פעמיים באותו מסמך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">עם <span dir="ltr">k = 9</span> ובלי למחוק רווחים, האם קבוצת השינגלים של "<span dir="ltr">The plane was ready for touch down</span>" כוללת את <span dir="ltr">touchdown</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. במשפט יש רווח בין touch ל-down, ולכן השינגלים הם למשל touch dow ו-ouch down.">כן, כמו במשפט על הקוורטרבק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כשמשאירים רווחים, השינגלים הם touch dow ו-ouch down. רק כשמוחקים רווחים מופיע touchdown.">לא, רק אם מוחקים את הרווחים</button></li>
+        <li><button data-feedback="אורך touchdown הוא בדיוק 9, כך שהוא יכול להיות שינגל ב-k = 9. הבעיה היא הרווח.">לא, כי touchdown ארוך מ-9 תווים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מאיפה מגיע המספר <span dir="ltr">14,348,907</span> בשקף על בחירת <span dir="ltr">k</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בהודעות דואר יש 27 תווים אפשריים (אותיות ותו רווח), ושינגל באורך 5, ולכן 27⁵ = 14,348,907.">מספר השינגלים האפשריים באורך 5 מעל 27 תווים: <span dir="ltr">27<sup>5</sup></span></button></li>
+        <li><button data-feedback="לא. 5 בחזקת 27 גדול בהרבה. החזקה היא אורך השינגל, 5.">מספר השינגלים האפשריים: <span dir="ltr">5<sup>27</sup></span></button></li>
+        <li><button data-feedback="לא. השקף רק אומר שהודעה טיפוסית קצרה בהרבה מהמספר הזה.">האורך של הודעת דואר טיפוסית בתווים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מרוויחים מגיבוב כל שינגל באורך 9 למספר בטווח <span dir="ltr">0</span> עד <span dir="ltr">2<sup>32</sup> − 1</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הגיבוב לא משנה את הדמיון בין המסמכים; הוא חוסך מקום ומאפשר פעולות מכונה מהירות.">דמיון ז׳קאר מדויק יותר מהדמיון של השינגלים המקוריים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, כל שינגל תופס 4 בתים במקום 9, אפשר לעבוד עליו בפעולת מכונה על מילה אחת, וזה מבחין טוב יותר משינגלים באורך 4 באותו מקום.">4 בתים לשינגל במקום 9, ופעולות מכונה על מילה אחת</button></li>
+        <li><button data-feedback="לא. השקף אומר שהגיבוב של 9-שינגלים מבחין טוב יותר משינגלים באורך 4, לא שהוא זהה להם.">אותה תוצאה בדיוק כמו שינגלים באורך 4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שני מסמכים נותנים בדיוק את אותה קבוצת שינגלים. מה דמיון ז׳קאר שלהם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0 יוצא רק כשאין אף שינגל משותף.">0</button></li>
+        <li><button data-feedback="לא. כשהקבוצות זהות, החיתוך שווה לאיחוד.">0.5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. החיתוך והאיחוד הם אותה קבוצה, ולכן היחס הוא 1.">1</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

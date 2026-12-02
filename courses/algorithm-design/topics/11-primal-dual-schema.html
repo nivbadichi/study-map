@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סכמת הפרימל-דואל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="11-primal-dual-schema">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: תנאי משלימות, אבל "בערך"</h2>
+    <p>
+      בפרק על <a href="07-lp-duality.html">תכנון ליניארי ודואליות</a> ראינו את
+      <span class="term" data-term="complementary-slackness">תנאי המשלימות</span> (<span dir="ltr">Complementary Slackness Conditions</span>):
+      פתרון <span class="term" data-term="primal">פרימלי</span> ופתרון <span class="term" data-term="dual">דואלי</span> אפשריים הם שניהם אופטימליים אם ורק אם התנאים מתקיימים.
+      הבעיה: לרלקסציה של בעיה קשה, בדרך כלל אין פתרון אופטימלי שלם. אז אי אפשר פשוט לחפש פתרון שלם שמקיים את התנאים בדיוק.
+    </p>
+    <p>
+      השקף אומר שזה לא פוסל את הגישה. מקיימים את התנאים רק "בערך", ומשלמים על זה ביחס הקירוב.
+      זו <span class="term" data-term="primal-dual-schema">סכמת הפרימל-דואל</span> (<span dir="ltr">The Primal-Dual Schema</span>), והיא הדרך הנפוצה ביותר לתכנן אלגוריתמי קירוב מבוססי פרימל-דואל (אבל לא הדרך היחידה).
+    </p>
+    <ul>
+      <li>באלגוריתמי קירוב, הסכמה נותנת אלגוריתמים קומבינטוריים עם יחס קירוב טוב וזמני ריצה טובים.</li>
+      <li>באלגוריתמים מדויקים, הסכמה נתנה את האלגוריתמים היעילים ביותר לכמה בעיות יסוד: שידוך (<span dir="ltr">matching</span>), זרימה ברשת (<span dir="ltr">network flow</span>) ומסלולים קצרים (<span dir="ltr">shortest paths</span>). לרלקסציות שלהן יש פתרונות שלמים.</li>
+    </ul>
+    <p>בפרק הזה נראה את הסכמה הכללית, ובפרק הבא נפעיל אותה על <a href="12-set-cover-primal-dual.html">כיסוי קבוצות</a>.</p>
+    <aside class="callout callout-key">
+      <p>סכמת הפרימל-דואל: במקום לדרוש את תנאי המשלימות בדיוק, דורשים אותם עד פקטור <span dir="ltr">α</span> בצד אחד ו-<span dir="ltr">β</span> בצד השני, ומקבלים יחס קירוב <span dir="ltr">αβ</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 36</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. זוג התוכניות הסטנדרטי</h2>
+    <p>
+      הסכמה עובדת על הזוג הסטנדרטי שכבר פגשנו, כאשר <span dir="ltr">a<sub>ij</sub></span>, <span dir="ltr">b<sub>i</sub></span> ו-<span dir="ltr">c<sub>j</sub></span> נתונים בקלט:
+    </p>
+    <table>
+      <thead><tr><th>התוכנית הפרימלית (<span dir="ltr">Primal</span>)</th><th>התוכנית הדואלית (<span dir="ltr">Dual</span>)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">minimize Σ<sub>j=1..n</sub> c<sub>j</sub>x<sub>j</sub></span></td><td><span dir="ltr">maximize Σ<sub>i=1..m</sub> b<sub>i</sub>y<sub>i</sub></span></td></tr>
+        <tr><td><span dir="ltr">Σ<sub>j=1..n</sub> a<sub>ij</sub>x<sub>j</sub> ≥ b<sub>i</sub>,  i = 1, …, m</span></td><td><span dir="ltr">Σ<sub>i=1..m</sub> a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub>,  j = 1, …, n</span></td></tr>
+        <tr><td><span dir="ltr">x<sub>j</sub> ≥ 0,  j = 1, …, n</span></td><td><span dir="ltr">y<sub>i</sub> ≥ 0,  i = 1, …, m</span></td></tr>
+      </tbody>
+    </table>
+    <p>תזכורת מהפרק על דואליות, תנאי המשלימות המדויקים:</p>
+    <ul>
+      <li><strong>פרימליים:</strong> לכל <span dir="ltr">j</span>, או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> = c<sub>j</sub></span>.</li>
+      <li><strong>דואליים:</strong> לכל <span dir="ltr">i</span>, או <span dir="ltr">y<sub>i</sub> = 0</span> או <span dir="ltr">Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> = b<sub>i</sub></span>.</li>
+    </ul>
+    <p>
+      לפי השקף, רוב האלגוריתמים הידועים שמשתמשים בסכמה מבטיחים קבוצה אחת של תנאים במלואה, ומרככים את השנייה במידה מתאימה.
+      בסוף, אם התנאים הפרימליים מובטחים קובעים <span dir="ltr">α = 1</span>, ואם התנאים הדואליים מובטחים קובעים <span dir="ltr">β = 1</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף 37 כתוב "<span dir="ltr">we set α = 1 … we set β = 1</span>", אבל <span dir="ltr">α</span> ו-<span dir="ltr">β</span> מוגדרים רק בשקף הבא (38), בתנאי המשלימות המרוככים. כדאי לקרוא את שני השקפים יחד: <span dir="ltr">α</span> הוא פקטור הריכוך של התנאים הפרימליים, ו-<span dir="ltr">β</span> של הדואליים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 37 (תזכורת: עמ׳ 12)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. תנאי המשלימות המרוככים</h2>
+    <p>
+      אלה <span class="term" data-term="relaxed-complementary-slackness">תנאי המשלימות המרוככים</span> (<span dir="ltr">relaxed complementary slackness conditions</span>), עם שני פרמטרים:
+    </p>
+    <table>
+      <thead><tr><th>תנאים</th><th>הפרמטר</th><th>מה כתוב בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>פרימליים</td><td><span dir="ltr">α ≥ 1</span></td><td>לכל <span dir="ltr">j = 1, …, n</span>, או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">c<sub>j</sub>/α ≤ Σ<sub>i=1..m</sub> a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span></td></tr>
+        <tr><td>דואליים</td><td><span dir="ltr">β ≥ 1</span></td><td>לכל <span dir="ltr">i = 1, …, m</span>, או <span dir="ltr">y<sub>i</sub> = 0</span> או <span dir="ltr">b<sub>i</sub> ≤ Σ<sub>j=1..n</sub> a<sub>ij</sub>x<sub>j</sub> ≤ β · b<sub>i</sub></span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      איך לקרוא את זה: בתנאי המדויק, משתנה פרימלי שאינו אפס דורש שהאילוץ הדואלי שלו יתקיים בשוויון. בתנאי המרוכך מספיק שהוא יהיה "מלא" לפחות עד <span dir="ltr">1/α</span> מ-<span dir="ltr">c<sub>j</sub></span>.
+      באותו אופן, משתנה דואלי שאינו אפס מרשה לאילוץ הפרימלי שלו להיות מכוסה עד פי <span dir="ltr">β</span> מ-<span dir="ltr">b<sub>i</sub></span>, ולא בדיוק <span dir="ltr">b<sub>i</sub></span>.
+    </p>
+    <p>
+      כש-<span dir="ltr">α = 1</span> התנאי הפרימלי המרוכך הופך לתנאי המדויק (<span dir="ltr">c<sub>j</sub> ≤ Σ ≤ c<sub>j</sub></span>, כלומר שוויון). כש-<span dir="ltr">β = 1</span> אותו דבר בצד הדואלי.
+      זה מסביר את המשפט של שקף 37: הצד שמובטח במלואו מקבל פרמטר 1.
+    </p>
+    <aside class="callout callout-note">
+      <p>החלק הימני בתנאי הפרימלי, <span dir="ltr">Σ a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span>, הוא בדיוק אילוץ של התוכנית הדואלית. החלק השמאלי בתנאי הדואלי, <span dir="ltr">b<sub>i</sub> ≤ Σ a<sub>ij</sub>x<sub>j</sub></span>, הוא בדיוק אילוץ של התוכנית הפרימלית. החדש באמת הוא רק <span dir="ltr">c<sub>j</sub>/α</span> מצד אחד ו-<span dir="ltr">β · b<sub>i</sub></span> מהצד השני. (הבחנה שלנו, לא מהשקפים.)</p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/11-primal-dual-schema/relaxed-conditions.png" alt="שקף תנאי המשלימות המרוככים: התנאי הפרימלי עם אלפא גדול או שווה ל-1, התנאי הדואלי עם בטא גדול או שווה ל-1, והלמה שעלות הפרימלי לכל היותר אלפא כפול בטא כפול ערך הדואלי" loading="lazy">
+      <figcaption>התנאים המרוככים והלמה · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 38</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 38</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הלמה: עלות הפרימלי לכל היותר <span dir="ltr">αβ</span> כפול הדואלי</h2>
+    <p>
+      <strong>למה (<span dir="ltr">Complementary Slackness</span>):</strong> אם <span dir="ltr">x</span> ו-<span dir="ltr">y</span> הם פתרונות אפשריים של הפרימלי ושל הדואלי, ומקיימים את תנאי המשלימות המרוככים, אז:
+    </p>
+<pre><code>Σ_{j=1..n} c_j·x_j  ≤  α · β · Σ_{i=1..m} b_i·y_i</code></pre>
+    <p>
+      למה זה מה שצריך לקירוב: הצד השמאלי הוא העלות של הפתרון שהאלגוריתם מחזיר. הצד הימני הוא ערך של פתרון דואלי אפשרי, וכל פתרון דואלי אפשרי הוא חסם תחתון על האופטימום
+      (זו הדואליות החלשה, <span dir="ltr">Weak Duality</span>, מהפרק על <a href="07-lp-duality.html">דואליות</a>).
+      אז העלות שלנו היא לכל היותר <span dir="ltr">αβ</span> כפול משהו שקטן מהאופטימום.
+    </p>
+    <aside class="callout callout-key">
+      <p>הלמה היא הלב של הסכמה: מי שמקיים את התנאים המרוככים מקבל יחס קירוב <span dir="ltr">αβ</span> "בחינם", בלי לנתח את האלגוריתם עצמו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 38–39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ההוכחה: מנגנון תשלום מקומי</h2>
+    <p>
+      ההוכחה בשקפים בנויה כסיפור על כסף, שנקרא <span class="term" data-term="local-paying-mechanism">מנגנון תשלום מקומי</span> (<span dir="ltr">local paying mechanism</span>):
+      המשתנים הדואליים "קונים" את הפתרון הפרימלי. אם יש להם מספיק כסף לשלם על כל העלות, העלות לא גבוהה מכמות הכסף.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה שלב אחר שלב</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, כמה כסף יש:</strong> נניח שלמשתנה הדואלי <span dir="ltr">y<sub>i</sub></span> יש <span dir="ltr">αβ·b<sub>i</sub>y<sub>i</sub></span> כסף. אז לכל הדואלי יחד יש בדיוק הצד הימני של אי-השוויון, <span dir="ltr">αβ · Σ b<sub>i</sub>y<sub>i</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 2, מי משלם למי:</strong> משתנים דואליים מתאימים לאילוצים פרימליים, ולהפך. <span dir="ltr">y<sub>i</sub></span> משלם <span dir="ltr">α·y<sub>i</sub>·a<sub>ij</sub>·x<sub>j</sub></span> למשתנה הפרימלי <span dir="ltr">x<sub>j</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 3, אף אחד לא משלם יותר ממה שיש לו:</strong> הסכום ש-<span dir="ltr">y<sub>i</sub></span> משלם הוא <span dir="ltr">α·y<sub>i</sub> · Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> ≤ αβ·b<sub>i</sub>y<sub>i</sub></span>, לפי התנאים הדואליים המרוככים (<span dir="ltr">Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> ≤ β·b<sub>i</sub></span> כש-<span dir="ltr">y<sub>i</sub> ≠ 0</span>).</div>
+        <div class="reveal-step"><strong>שלב 4, כל אחד מקבל מספיק:</strong> הסכום ש-<span dir="ltr">x<sub>j</sub></span> אוסף הוא <span dir="ltr">α·x<sub>j</sub> · Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> ≥ c<sub>j</sub>x<sub>j</sub></span>, לפי התנאים הפרימליים המרוככים (<span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> ≥ c<sub>j</sub>/α</span> כש-<span dir="ltr">x<sub>j</sub> ≠ 0</span>).</div>
+        <div class="reveal-step"><strong>שלב 5, השרשרת:</strong> הכסף שנאסף מכסה את עלות הפרימלי:
+          <span dir="ltr">Σ<sub>j</sub> c<sub>j</sub>x<sub>j</sub> ≤ Σ<sub>j</sub> α·x<sub>j</sub> Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> = α · Σ<sub>i</sub> y<sub>i</sub> Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> ≤ α·β · Σ<sub>i</sub> b<sub>i</sub>y<sub>i</sub></span>.
+          השוויון באמצע הוא רק החלפת סדר הסכימה; אי-השוויון האחרון בא מהתנאים הדואליים המרוככים.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/11-primal-dual-schema/paying-proof-1.png" alt="שקף ההוכחה בתשלום מקומי, חלק ראשון: לכל y_i יש אלפא בטא b_i y_i כסף, והוא משלם אלפא y_i a_ij x_j לכל x_j, ובסך הכול לא יותר ממה שיש לו" loading="lazy">
+      <figcaption>ההוכחה, חלק א׳: כמה כל משתנה דואלי משלם · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 39</figcaption>
+    </figure>
+    <figure class="pdf-figure">
+      <img src="../figures/11-primal-dual-schema/paying-proof-2.png" alt="שקף ההוכחה, חלק שני: כל x_j אוסף לפחות c_j x_j, ושרשרת אי-השוויונים שמסתיימת באלפא כפול בטא כפול סכום b_i y_i" loading="lazy">
+      <figcaption>ההוכחה, חלק ב׳: כמה כל משתנה פרימלי אוסף, והשרשרת · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 40</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>כל תנאי מרוכך עובד בצד אחר של ההוכחה: התנאי הדואלי (עם <span dir="ltr">β</span>) מבטיח שאף <span dir="ltr">y<sub>i</sub></span> לא משלם יותר ממה שיש לו; התנאי הפרימלי (עם <span dir="ltr">α</span>) מבטיח שכל <span dir="ltr">x<sub>j</sub></span> מקבל לפחות את העלות שלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 39–40</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הסכמה עצמה: איך בונים אלגוריתם</h2>
+    <p>השקף מתאר את מהלך האלגוריתם בחמישה שלבים:</p>
+    <ol>
+      <li>מתחילים מפתרון פרימלי <strong>לא אפשרי</strong> ומפתרון דואלי <strong>אפשרי</strong>. בדרך כלל אלה הפתרונות הטריוויאליים <span dir="ltr">x = 0</span> ו-<span dir="ltr">y = 0</span>.</li>
+      <li>משפרים בכל צעד את האפשריות של הפתרון הפרימלי ואת האופטימליות של הפתרון הדואלי, כך שבסוף יש פתרון פרימלי אפשרי, וכל תנאי הלמה מתקיימים עם בחירה מתאימה של <span dir="ltr">α</span> ו-<span dir="ltr">β</span>.</li>
+      <li>השיפורים בפרימלי ובדואלי הולכים יד ביד: הפתרון הפרימלי הנוכחי מראה איך לשפר את הדואלי, ולהפך.</li>
+      <li>הפתרון הפרימלי מורחב כך שיהיה שלם.</li>
+      <li>בסוף, ערך הפתרון הדואלי משמש חסם תחתון על <span dir="ltr">OPT</span>, ולכן לפי הלמה יחס הקירוב של האלגוריתם הוא <span dir="ltr">αβ</span>.</li>
+    </ol>
+    <p><strong>נסו בעצמכם:</strong> למה מספיק שהסכום הדואלי הוא חסם תחתון על <span dir="ltr">OPT</span> כדי לקבל יחס <span dir="ltr">αβ</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (הוא רק מחבר שני דברים שבשקפים).</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> לפי הלמה, עלות הפתרון השלם שהאלגוריתם מחזיר היא <span dir="ltr">Σ c<sub>j</sub>x<sub>j</sub> ≤ αβ · Σ b<sub>i</sub>y<sub>i</sub></span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">y</span> אפשרי לדואלי, ולכן לפי הדואליות החלשה <span dir="ltr">Σ b<sub>i</sub>y<sub>i</sub></span> קטן או שווה לאופטימום של הרלקסציה, שקטן או שווה ל-<span dir="ltr">OPT</span> של הבעיה השלמה.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> משני השלבים: עלות האלגוריתם <span dir="ltr">≤ αβ · OPT</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>מתכון הסכמה: מתחילים מ-<span dir="ltr">x = 0</span>, <span dir="ltr">y = 0</span>; מעלים את הדואלי ומוסיפים לפרימלי לסירוגין; שומרים על התנאים המרוככים לאורך כל הדרך; בסוף מקבלים יחס <span dir="ltr">αβ</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">למה אי אפשר פשוט לחפש פתרון שלם שמקיים את תנאי המשלימות המדויקים, כשמדובר ברלקסציה של בעיה קשה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לפי השקפים יש דרך שיטתית לבנות את הדואלי של כל תוכנית ליניארית. הבעיה היא בשלמות הפתרון.">כי לרלקסציה כזו אין תוכנית דואלית</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, לרלקסציה של בעיה קשה בדרך כלל אין פתרון אופטימלי שלם, ולכן מרככים את התנאים.">כי בדרך כלל אין לה פתרון אופטימלי שלם</button></li>
+        <li><button data-feedback="לא. גם התנאים המרוככים מדברים על x ו-y אפשריים. הבעיה היא שהאופטימום של הרלקסציה בדרך כלל לא שלם.">כי לרלקסציה אין פתרון אפשרי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהו התנאי הפרימלי המרוכך עבור משתנה <span dir="ltr">x<sub>j</sub></span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי שקף 38: או x_j = 0 או c_j/α ≤ Σ a_ij y_i ≤ c_j.">או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">c<sub>j</sub>/α ≤ Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> ≤ c<sub>j</sub></span></button></li>
+        <li><button data-feedback="זה התנאי הדואלי המרוכך, עבור y_i, עם הפרמטר β.">או <span dir="ltr">y<sub>i</sub> = 0</span> או <span dir="ltr">b<sub>i</sub> ≤ Σ<sub>j</sub> a<sub>ij</sub>x<sub>j</sub> ≤ β·b<sub>i</sub></span></button></li>
+        <li><button data-feedback="זה התנאי הפרימלי המדויק מהפרק על דואליות, כלומר המקרה α = 1.">או <span dir="ltr">x<sub>j</sub> = 0</span> או <span dir="ltr">Σ<sub>i</sub> a<sub>ij</sub>y<sub>i</sub> = c<sub>j</sub></span>, תמיד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אלגוריתם מקיים את התנאים המרוככים עם <span dir="ltr">α = 2</span> ו-<span dir="ltr">β = 3</span>, ומסיים עם פתרונות אפשריים. מה יחס הקירוב שהלמה מבטיחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הלמה כופלת את הפרמטרים, לא מחברת אותם.">5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Σ c_j x_j ≤ α·β·Σ b_i y_i, ולכן היחס הוא 2·3 = 6.">6</button></li>
+        <li><button data-feedback="לא. שני הפרמטרים נכנסים ליחס, לא רק הגדול מביניהם.">3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה קורה כש-<span dir="ltr">α = 1</span> וגם <span dir="ltr">β = 1</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. עם α = β = 1 הלמה נותנת Σ c x ≤ Σ b y, ויחד עם הדואליות החלשה זה שוויון.">היחס גדל לאינסוף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אלה בדיוק תנאי המשלימות המדויקים, והלמה נותנת יחס 1: לפי משפט תנאי המשלימות שני הפתרונות אופטימליים.">התנאים המרוככים הם בדיוק התנאים המדויקים, והפתרונות אופטימליים</button></li>
+        <li><button data-feedback="לא. הלמה לא דורשת ש-α או β יהיו גדולים מ-1; השקף מגדיר α ≥ 1 ו-β ≥ 1.">הלמה לא חלה, כי צריך <span dir="ltr">α, β &gt; 1</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהוכחה בתשלום מקומי, כמה כסף יש למשתנה הדואלי <span dir="ltr">y<sub>i</sub></span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה הסכום ש-y_i משלם למשתנה x_j אחד, לא כל הכסף שלו.">
+          <span dir="ltr">α·y<sub>i</sub>·a<sub>ij</sub>·x<sub>j</sub></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. כך כל הדואלי יחד שווה αβ·Σ b_i y_i, הצד הימני של הלמה.">
+          <span dir="ltr">αβ·b<sub>i</sub>y<sub>i</sub></span></button></li>
+        <li><button data-feedback="זה הסכום ש-x_j צריך לאסוף כדי לכסות את העלות שלו.">
+          <span dir="ltr">c<sub>j</sub>x<sub>j</sub></span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה מצב מתחיל אלגוריתם בסכמת הפרימל-דואל, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הפוך. x = 0 לא מכסה שום אילוץ פרימלי, ולכן הוא לא אפשרי; y = 0 אפשרי לדואלי.">פרימלי אפשרי ודואלי לא אפשרי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בדרך כלל x = 0 (לא אפשרי לפרימלי) ו-y = 0 (אפשרי לדואלי).">פרימלי לא אפשרי ודואלי אפשרי, בדרך כלל <span dir="ltr">x = 0</span> ו-<span dir="ltr">y = 0</span></button></li>
+        <li><button data-feedback="לא. הסכמה לא פותרת את ה-LP; היא בונה את שני הפתרונות בהדרגה.">פתרון אופטימלי של הרלקסציה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לאילו בעיות, לפי השקף, הסכמה נתנה את האלגוריתמים <strong>המדויקים</strong> היעילים ביותר, ולמה זה אפשרי שם?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי שקף 36: שידוך, זרימה ברשת ומסלולים קצרים, ולרלקסציות שלהן יש פתרונות שלמים.">שידוך, זרימה ברשת ומסלולים קצרים; לרלקסציות שלהן יש פתרונות שלמים</button></li>
+        <li><button data-feedback="לא. כיסוי קבוצות הוא בעיה קשה; עליה הסכמה נותנת קירוב, לא פתרון מדויק.">כיסוי קבוצות וכיסוי צמתים; הן קלות</button></li>
+        <li><button data-feedback="לא. השקף מדבר על שידוך, זרימה ומסלולים קצרים, והסיבה היא שלמות הפתרונות של הרלקסציות.">הסוכן הנוסע; כי יש לו אי-שוויון המשולש</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

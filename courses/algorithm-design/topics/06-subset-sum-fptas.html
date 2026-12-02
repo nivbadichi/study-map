@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סכום תת-קבוצה (Subset Sum): PTAS ו-FPTAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="06-subset-sum-fptas">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לבחור כמה קרוב לאופטימום אנחנו רוצים</h2>
+    <p>
+      עד עכשיו לכל אלגוריתם קירוב היה יחס קבוע מראש: 2 לכיסוי צמתים, 2 ל-<span dir="ltr">TSP</span> עם אי-שוויון המשולש.
+      בפרק הזה נראה משהו חזק יותר: אלגוריתם שמקבל <strong>כפרמטר</strong> את הדיוק הרצוי <span dir="ltr">ε</span>, ומחזיר פתרון שגרוע מהאופטימום לכל היותר פי <span dir="ltr">1 + ε</span>.
+      רוצים יותר דיוק? בוחרים <span dir="ltr">ε</span> קטן יותר, ומשלמים בזמן ריצה.
+    </p>
+    <p>
+      הבעיה היא <span class="term" data-term="subset-sum">סכום תת-קבוצה</span> (<span dir="ltr">Subset Sum, SS</span>). נתחיל מאלגוריתם מדויק שעובד עם רשימות של סכומים,
+      ואז נראה שאם "גוזמים" מהרשימות סכומים שקרובים מאוד זה לזה, הרשימות נשארות קצרות והאלגוריתם הופך ל<span class="term" data-term="fptas">סכמת קירוב פולינומית במלואה</span> (<span dir="ltr">FPTAS</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>המהלך כולו: אלגוריתם מדויק עם רשימות שיכולות לגדול באופן מעריכי, ועוד צעד <span dir="ltr">Trim</span> שמוחק כל סכום שקרוב מדי לסכום שכבר נשמר. השגיאה קטנה והרשימות קצרות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 37–41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הבעיה והדוגמה</h2>
+    <p>
+      מופע <span dir="ltr">(S, t)</span> של בעיית סכום תת-קבוצה הוא קבוצה סופית <span dir="ltr">S</span> של <span dir="ltr">n</span> מספרים שלמים חיוביים
+      <span dir="ltr">{x<sub>1</sub>, x<sub>2</sub>, …, x<sub>n</sub>}</span>, ומספר שלם חיובי <span dir="ltr">t</span>.
+      הבעיה: למצוא תת-קבוצה <span dir="ltr">S'</span> של <span dir="ltr">S</span> שסכום האיברים שלה <strong>מקסימלי</strong>, בתנאי:
+    </p>
+<pre><code>∑_{x ∈ S'} x ≤ t</code></pre>
+    <p>
+      כלומר מתקרבים ל-<span dir="ltr">t</span> מלמטה ככל האפשר, בלי לעבור אותו. הדוגמה שתלווה אותנו כל הפרק:
+    </p>
+    <table>
+      <thead><tr><th>מה</th><th>בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>הקלט</td><td><span dir="ltr">S = {104, 102, 201, 101}</span>, <span dir="ltr">t = 308</span></td></tr>
+        <tr><td><span class="term" data-term="optimal-solution">הפתרון האופטימלי</span></td><td><span dir="ltr">OPT = {104, 102, 101}</span></td></tr>
+        <tr><td>הסכום האופטימלי</td><td><span dir="ltr">OPT<sub>SUM</sub> = 307</span></td></tr>
+      </tbody>
+    </table>
+    <p>לפי השקף <span dir="ltr">SS</span> היא <span class="term" data-term="np-complete">NP-שלמה</span>.</p>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 37</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. האלגוריתם המדויק Exact-Subset-Sum</h2>
+    <p>
+      הרעיון: מחזיקים רשימה ממוינת <span dir="ltr">L<sub>i</sub></span> של כל הסכומים שאפשר לקבל מהאיברים <span dir="ltr">x<sub>1</sub>, …, x<sub>i</sub></span> (עד <span dir="ltr">t</span>).
+      בכל סיבוב מוסיפים איבר חדש: כל סכום ישן נשאר, ולצידו נוצר סכום חדש עם האיבר החדש.
+    </p>
+<pre><code>Exact-Subset-Sum(S,t)
+1) n ⟵ |S|
+2) L_0 ⟵ ⟨0⟩
+3) for i ⟵ 1 to n do
+4)     L_i ⟵ MergeLists(L_{i−1}, L_{i−1} + x_i)
+5)     remove from L_i any element greater than t
+6) return the largest element in L_n</code></pre>
+    <ul>
+      <li><span dir="ltr">L<sub>i−1</sub> + x<sub>i</sub></span> היא הרשימה שמתקבלת כשמוסיפים <span dir="ltr">x<sub>i</sub></span> לכל איבר של <span dir="ltr">L<sub>i−1</sub></span>.</li>
+      <li><span dir="ltr">MergeLists(L, L')</span> מחזירה את המיזוג הממוין של שתי הרשימות, בזמן <span dir="ltr">O(|L| + |L'|)</span>.</li>
+      <li>בשורה 5 זורקים כל סכום שעבר את <span dir="ltr">t</span>, כי ממנו אי אפשר להגיע לפתרון חוקי.</li>
+    </ul>
+    <p>
+      נסמן ב-<span dir="ltr">P<sub>i</sub></span> את קבוצת כל הערכים שמתקבלים מסכום של תת-קבוצה כלשהי של <span dir="ltr">{x<sub>1</sub>, …, x<sub>i</sub>}</span>. אז:
+    </p>
+<pre><code>P_i = P_{i−1} ∪ {P_{i−1} + x_i}</code></pre>
+    <p>
+      <strong>טענה (מהשקף):</strong> <span dir="ltr">L<sub>i</sub></span> מכילה כל איבר של <span dir="ltr">P<sub>i</sub></span> שערכו אינו גדול מ-<span dir="ltr">t</span>.
+      בשקף כתוב רק "<span dir="ltr">Proof: By induction on i</span>", בלי ההוכחה עצמה.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההסבר">רעיון האינדוקציה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> <strong>בסיס:</strong> <span dir="ltr">P<sub>0</sub> = {0}</span> (הסכום של תת-הקבוצה הריקה), ו-<span dir="ltr">L<sub>0</sub> = ⟨0⟩</span>.</div>
+        <div class="reveal-step"><strong>צעד:</strong> ערך <span dir="ltr">y ∈ P<sub>i</sub></span> עם <span dir="ltr">y ≤ t</span> הוא או ערך של <span dir="ltr">P<sub>i−1</sub></span>, או <span dir="ltr">y' + x<sub>i</sub></span> עם <span dir="ltr">y' ∈ P<sub>i−1</sub></span>. בשני המקרים הערך מ-<span dir="ltr">P<sub>i−1</sub></span> קטן או שווה ל-<span dir="ltr">y ≤ t</span>, ולכן לפי ההנחה הוא ב-<span dir="ltr">L<sub>i−1</sub></span>. אחרי שורה 4, <span dir="ltr">y</span> נמצא ב-<span dir="ltr">L<sub>i</sub></span>, ושורה 5 לא מוחקת אותו כי <span dir="ltr">y ≤ t</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p>לפי השקף ל-<span dir="ltr">Exact-Subset-Sum</span> יש <strong>זמן ריצה מעריכי</strong> (<span dir="ltr">exponential cost</span>). <strong>הסבר שלנו:</strong> בכל סיבוב הרשימה יכולה כמעט להכפיל את עצמה, ולכן <span dir="ltr">L<sub>i</sub></span> יכולה להגיע לסדר גודל של <span dir="ltr">2<sup>i</sup></span> סכומים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 38–39</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. סכמות קירוב: PTAS ו-FPTAS</h2>
+    <p>
+      <span class="term" data-term="approximation-scheme">סכמת קירוב</span> (<span dir="ltr">approximation scheme</span>) לבעיית אופטימיזציה היא אלגוריתם קירוב שמקבל את המופע ועוד פרמטר <span dir="ltr">ε &gt; 0</span>,
+      כך שלכל <span dir="ltr">ε</span> קבוע, הסכמה היא <span dir="ltr">(1 + ε)</span>-קירוב.
+    </p>
+    <table>
+      <thead><tr><th>סוג</th><th>הדרישה על זמן הריצה</th><th>הדוגמה בשקף</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="ptas">PTAS</span> (<span dir="ltr">polynomial-time approximation scheme</span>)</td><td>לכל <span dir="ltr">ε</span> קבוע, פולינומי בגודל הקלט <span dir="ltr">n</span></td><td><span dir="ltr">O(n<sup>2/ε</sup>)</span></td></tr>
+        <tr><td><span dir="ltr">FPTAS</span> (<span dir="ltr">fully polynomial-time approximation scheme</span>)</td><td>פולינומי <strong>גם</strong> ב-<span dir="ltr">n</span> <strong>וגם</strong> ב-<span dir="ltr">1/ε</span></td><td><span dir="ltr">O((1/ε)<sup>2</sup> n<sup>3</sup>)</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      ההבדל בדוגמאות: ב-<span dir="ltr">O(n<sup>2/ε</sup>)</span> ה-<span dir="ltr">ε</span> יושב <strong>במעריך</strong>. לכל <span dir="ltr">ε</span> קבוע זה פולינום, אבל כש-<span dir="ltr">ε</span> קטן החזקה מתפוצצת.
+      ב-<span dir="ltr">O((1/ε)<sup>2</sup> n<sup>3</sup>)</span> גם <span dir="ltr">1/ε</span> מופיע רק כבסיס של חזקה קבועה, ולכן זה FPTAS.
+    </p>
+    <aside class="callout callout-key">
+      <p>כל FPTAS הוא גם PTAS, אבל לא להפך. השאלה המבחינה: האם זמן הריצה פולינומי ב-<span dir="ltr">1/ε</span>, או ש-<span dir="ltr">ε</span> נכנס למעריך של <span dir="ltr">n</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 40</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. גיזום רשימה: Trim</h2>
+    <p>
+      הרעיון של <span class="term" data-term="trimming">הגיזום</span> (<span dir="ltr">Trim</span>): אם שני סכומים ברשימה קרובים מאוד זה לזה, מספיק לשמור אחד מהם.
+      הסכום שנשאר "מייצג" את זה שנמחק, ומאבדים מעט מאוד דיוק. הפרמטר <span dir="ltr">δ</span> קובע מה נחשב "קרוב".
+    </p>
+<pre><code>Trim(L,δ)
+1) m ⟵ |L|
+2) L' ⟵ ⟨y_1⟩
+3) last ⟵ y_1
+4) for i ⟵ 2 to m do
+5)     if y_i > last · (1 + δ) then
+6)         append y_i to the end of L'
+7)         last ⟵ y_i
+8) return L'</code></pre>
+    <ul>
+      <li>הרשימה <span dir="ltr">L = ⟨y<sub>1</sub>, …, y<sub>m</sub>⟩</span> ממוינת. עוברים עליה פעם אחת משמאל לימין.</li>
+      <li><span dir="ltr">last</span> הוא האיבר האחרון ששמרנו. איבר חדש נשמר רק אם הוא גדול מ-<span dir="ltr">last</span> ביותר מפקטור <span dir="ltr">1 + δ</span>; אחרת הוא נמחק, ו-<span dir="ltr">last</span> "מייצג" אותו.</li>
+      <li>זמן הריצה של <span dir="ltr">Trim</span> הוא <span dir="ltr">Θ(m)</span>.</li>
+    </ul>
+    <p>התכונה שהגיזום מבטיח, מהשקף: לכל איבר <span dir="ltr">y</span> שהוסר מ-<span dir="ltr">L</span> יש <span dir="ltr">z ∈ L'</span> כך ש:</p>
+<pre><code>y / (1 + δ)  ≤  z  ≤  y</code></pre>
+    <aside class="callout callout-key">
+      <p>כל סכום שנמחק מיוצג על ידי סכום שנשאר, שקטן ממנו לכל היותר בפקטור <span dir="ltr">1 + δ</span>. זו כל השגיאה שהגיזום מכניס בסיבוב אחד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. האלגוריתם Approx-Subset-Sum</h2>
+    <p>זה האלגוריתם המדויק, עם שורה אחת נוספת: גיזום בכל סיבוב, עם <span dir="ltr">δ = ε/2n</span>.</p>
+<pre><code>Approx-Subset-Sum(S,t,ε)
+1) n ⟵ |S|
+2) L_0 ⟵ ⟨0⟩
+3) for i ⟵ 1 to n do
+4)     L_i ⟵ MergeLists(L_{i−1}, L_{i−1} + x_i)
+5)     L_i ⟵ Trim(L_i, ε/2n)
+6)     remove from L_i any element greater than t
+7) return z* - the largest element in L_n</code></pre>
+    <p>
+      בשקף מודגש ש-<span dir="ltr">0 &lt; ε &lt; 1</span>. למה <span dir="ltr">δ = ε/2n</span> ולא <span dir="ltr">ε</span>? כי גוזמים <span dir="ltr">n</span> פעמים, פעם בכל סיבוב, והשגיאות מצטברות.
+      מחלקים את "תקציב השגיאה" בין הסיבובים, וכך בסוף הכול נשאר בתוך <span dir="ltr">1 + ε</span> (ההוכחה בבלוק 8).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/06-subset-sum-fptas/approx-and-trim.png" alt="שקף האלגוריתם: Approx-Subset-Sum משמאל ו-Trim מימין, עם העננים 0 < ε < 1, זמן ריצה Θ(m) לגיזום, והתכונה y/(1+δ) ≤ z ≤ y" loading="lazy">
+      <figcaption><span dir="ltr">Approx-Subset-Sum</span> ו-<span dir="ltr">Trim</span> באותו שקף · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 41</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (שאלה 6): איך הייתם משנים את סכמת הקירוב שהוצגה ל-Subset-Sum, כדי למצוא קירוב טוב לערך הקטן ביותר שאינו קטן מ-<span dir="ltr">t</span> ושהוא סכום של תת-קבוצה של רשימת הקלט?
+      <span dir="ltr">(How would you modify the approximation scheme presented for Subset-Sum to find a good approximation to the smallest value not less than t that is a sum of sum subset of the given input list?)</span></p>
+      <p>מה עוזר: הבלוקים על <span dir="ltr">Trim</span>, על <span dir="ltr">Approx-Subset-Sum</span> ועל ההוכחה (בלוקים 5, 6, 8 ו-9). הפתרון לא מופיע באתר, כי התרגיל מוגש לציון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 41</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הרצה על הדוגמה: ε = 0.4</h2>
+    <p>
+      הקלט: <span dir="ltr">S = {104, 102, 201, 101}</span>, <span dir="ltr">t = 308</span>, <span dir="ltr">ε = 0.4</span>.
+      כאן <span dir="ltr">n = 4</span>, ולכן <span dir="ltr">δ = ε/2n = ε/8 = 0.05</span>: בגיזום, איבר נשמר רק אם הוא גדול ביותר מ-5% מהאיבר האחרון ששמרנו.
+    </p>
+    <p><strong>נסו בעצמכם</strong> לפני שפותחים: הריצו את ארבעת הסיבובים, ובכל אחד כתבו את <span dir="ltr">L<sub>i</sub></span> אחרי שורות 4, 5 ו-6.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההרצה">הצגת ההרצה צעד אחר צעד</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שורה 2:</strong> <span dir="ltr">L<sub>0</sub> ⟵ ⟨0⟩</span>.</div>
+        <div class="reveal-step"><strong>סיבוב 1, <span dir="ltr">x<sub>1</sub> = 104</span>:</strong>
+          <br>שורה 4: <span dir="ltr">L<sub>1</sub> ⟵ ⟨0, 104⟩</span>
+          <br>שורה 5: <span dir="ltr">L<sub>1</sub> ⟵ ⟨0, 104⟩</span> (‏104 גדול מ-<span dir="ltr">0·1.05 = 0</span>, נשמר)
+          <br>שורה 6: <span dir="ltr">L<sub>1</sub> ⟵ ⟨0, 104⟩</span></div>
+        <div class="reveal-step"><strong>סיבוב 2, <span dir="ltr">x<sub>2</sub> = 102</span>:</strong>
+          <br>שורה 4: <span dir="ltr">L<sub>2</sub> ⟵ ⟨0, 102, 104, 206⟩</span>
+          <br>שורה 5: <span dir="ltr">L<sub>2</sub> ⟵ ⟨0, 102, 206⟩</span> (‏104 נמחק: הוא לא גדול מ-<span dir="ltr">102·1.05 = 107.1</span>)
+          <br>שורה 6: <span dir="ltr">L<sub>2</sub> ⟵ ⟨0, 102, 206⟩</span></div>
+        <div class="reveal-step"><strong>סיבוב 3, <span dir="ltr">x<sub>3</sub> = 201</span>:</strong>
+          <br>שורה 4: <span dir="ltr">L<sub>3</sub> ⟵ ⟨0, 102, 201, 206, 303, 407⟩</span>
+          <br>שורה 5: <span dir="ltr">L<sub>3</sub> ⟵ ⟨0, 102, 201, 303, 407⟩</span> (‏206 נמחק: לא גדול מ-<span dir="ltr">201·1.05 = 211.05</span>)
+          <br>שורה 6: <span dir="ltr">L<sub>3</sub> ⟵ ⟨0, 102, 201, 303⟩</span> (‏407 גדול מ-<span dir="ltr">t = 308</span>)</div>
+        <div class="reveal-step"><strong>סיבוב 4, <span dir="ltr">x<sub>4</sub> = 101</span>:</strong>
+          <br>שורה 4: <span dir="ltr">L<sub>4</sub> ⟵ ⟨0, 101, 102, 201, 203, 302, 303, 404⟩</span>
+          <br>שורה 5: <span dir="ltr">L<sub>4</sub> ⟵ ⟨0, 101, 201, 302, 404⟩</span> (‏102, 203 ו-303 נמחקים)
+          <br>שורה 6: <span dir="ltr">L<sub>4</sub> ⟵ ⟨0, 101, 201, 302⟩</span></div>
+        <div class="reveal-step"><strong>התוצאה:</strong> האלגוריתם מחזיר <span dir="ltr">z* = 302</span>, ו-
+          <span dir="ltr">OPT / z* = 307/302 &lt; 1.017 ≤ (1 + ε) = 1.4</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">החישובים שבסוגריים (למה כל איבר נמחק) הם שלנו, לפי שורה 5 של <span dir="ltr">Trim</span>; הרשימות עצמן מהשקפים.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/06-subset-sum-fptas/trace-l4.png" alt="שקף הסיבוב הרביעי: אחרי שורה 4 L4 = ⟨0,101,102,201,203,302,303,404⟩, אחרי הגיזום ⟨0,101,201,302,404⟩ ואחרי הסרת מה שמעל t ⟨0,101,201,302⟩" loading="lazy">
+      <figcaption>הסיבוב האחרון, כפי שהוא בשקף · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 46</figcaption>
+    </figure>
+    <figure class="pdf-figure">
+      <img src="../figures/06-subset-sum-fptas/trace-result.png" alt="שקף התוצאה: האלגוריתם מחזיר z* = 302, ו-OPT/z* = 307/302 < 1.017 ≤ 1 + ε = 1.4" loading="lazy">
+      <figcaption>התוצאה: 302 מול האופטימום 307 · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 47</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>האלגוריתם הבטיח רק יחס של <span dir="ltr">1.4</span>, ובפועל קיבל פחות מ-<span dir="ltr">1.017</span>. ההבטחה היא חסם עליון למקרה הגרוע, לא תחזית לכל קלט.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 42–47</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. המשפט: Approx-Subset-Sum הוא FPTAS, ויחס הקירוב</h2>
+    <p>
+      המשפט: <span dir="ltr">Approx-Subset-Sum</span> הוא סכמת קירוב פולינומית במלואה ל-<span dir="ltr">SS</span>.
+      צריך להראות שני דברים: שהיחס הוא לכל היותר <span dir="ltr">1 + ε</span> (בבלוק הזה), ושזמן הריצה פולינומי גם ב-<span dir="ltr">1/ε</span> וגם בגודל הקלט (בבלוק הבא).
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת השלבים">ההוכחה של יחס הקירוב בשלבים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> הגיזום בשורה 5 וההסרה בשורה 6 רק מוחקים איברים, ולכן כל איבר של <span dir="ltr">L<sub>i</sub></span> שייך ל-<span dir="ltr">P<sub>i</sub></span>. מכאן ש-<span dir="ltr">z*</span> שמוחזר בשורה 7 הוא באמת סכום של תת-קבוצה כלשהי של <span dir="ltr">S</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> יהי <span dir="ltr">y* ∈ P<sub>n</sub></span> הפתרון האופטימלי. בשקף כתוב: "<span dir="ltr">from line 6 we know: z* ≤ y*</span>".</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> באינדוקציה (שהשקף לא מפרט) מראים שלכל <span dir="ltr">y ∈ P<sub>i</sub></span> שהוא לכל היותר <span dir="ltr">t</span> יש <span dir="ltr">z ∈ L<sub>i</sub></span> כך ש:
+<pre><code>y / (1 + ε/2n)^i  ≤  z  ≤  y</code></pre></div>
+        <div class="reveal-step"><strong>שלב 4:</strong> זה נכון גם ל-<span dir="ltr">y* ∈ P<sub>n</sub></span>: יש <span dir="ltr">z ∈ L<sub>n</sub></span> עם <span dir="ltr">y*/(1 + ε/2n)<sup>n</sup> ≤ z ≤ y*</span>, כלומר <span dir="ltr">y*/z ≤ (1 + ε/2n)<sup>n</sup></span>.</div>
+        <div class="reveal-step"><strong>שלב 5:</strong> <span dir="ltr">z*</span> הוא האיבר הגדול ביותר ב-<span dir="ltr">L<sub>n</sub></span>, ולכן <span dir="ltr">z* ≥ z</span>, והאי-שוויון נשמר גם בשבילו: <span dir="ltr">y*/z* ≤ (1 + ε/2n)<sup>n</sup></span>.</div>
+        <div class="reveal-step"><strong>שלב 6:</strong> נשאר להראות ש-<span dir="ltr">(1 + ε/2n)<sup>n</sup> ≤ 1 + ε</span>. השקף:
+<pre><code>(1 + ε/2n)^n  ≤  e^(ε/2)  ≤  1 + ε/2 + (ε/2)^2  ≤  1 + ε</code></pre>
+        ומכאן <span dir="ltr">y*/z* ≤ 1 + ε</span>, יחס הקירוב הנדרש.</div>
+      </div>
+    </div>
+    <aside class="callout callout-note">
+      <p><strong>הערה שלנו, לא מהשקפים:</strong> בשקף כתוב ש-<span dir="ltr">z* ≤ y*</span> נובע "משורה 6". שורה 6 נותנת רק ש-<span dir="ltr">z* ≤ t</span>. הסיבה המלאה: <span dir="ltr">z*</span> הוא סכום של תת-קבוצה (שלב 1) שאינו עולה על <span dir="ltr">t</span>, ו-<span dir="ltr">y*</span> הוא <strong>הגדול ביותר</strong> מבין הסכומים האלה. לכן <span dir="ltr">z* ≤ y*</span>.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>גם כאן, כמו בטענה על האלגוריתם המדויק, השקף כותב "<span dir="ltr">By induction we can show</span>" ולא נותן את האינדוקציה עצמה. היא לא מופיעה בחומר הקורס.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>שני אי-השוויונות הראשונים בשלב 6 נשענים על עובדות ידועות מאנליזה: <span dir="ltr">1 + x ≤ e<sup>x</sup></span> לכל <span dir="ltr">x</span> (ולכן <span dir="ltr">(1 + ε/2n)<sup>n</sup> ≤ (e<sup>ε/2n</sup>)<sup>n</sup> = e<sup>ε/2</sup></span>), ו-<span dir="ltr">e<sup>x</sup> ≤ 1 + x + x<sup>2</sup></span> כש-<span dir="ltr">|x| ≤ 1</span>. האחרון, <span dir="ltr">1 + ε/2 + ε<sup>2</sup>/4 ≤ 1 + ε</span>, שקול ל-<span dir="ltr">ε ≤ 2</span>, וזה נכון כי <span dir="ltr">ε &lt; 1</span>.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 48–50</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. אורך הרשימות, ולכן זמן ריצה פולינומי</h2>
+    <p>
+      זמן הריצה פולינומי באורך הרשימות <span dir="ltr">L<sub>i</sub></span>, אז מספיק לחסום את האורך שלהן.
+      אחרי הגיזום, כל שני איברים סמוכים ברשימה רחוקים זה מזה ביותר מפקטור <span dir="ltr">1 + δ = 1 + ε/2n</span>.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב שאיברים סמוכים <span dir="ltr">z</span> ו-<span dir="ltr">z'</span> מקיימים <span dir="ltr">z/z' &gt; 1 + δ</span>. אבל אם <span dir="ltr">z'</span> הוא האיבר הבא, הגדול יותר (כך <span dir="ltr">Trim</span> שומר איברים: רק אם <span dir="ltr">y<sub>i</sub> &gt; last·(1 + δ)</span>), אז היחס הפוך: <span dir="ltr">z'/z &gt; 1 + δ</span>. הרעיון של ההוכחה לא משתנה.</p>
+    </aside>
+    <p>
+      לכן כל רשימה מכילה את הערך 0, אולי את הערך 1, ועוד לכל היותר <span dir="ltr">log<sub>1+ε/2n</sub> t</span> ערכים. מספר האיברים בכל <span dir="ltr">L<sub>i</sub></span> הוא לכל היותר:
+    </p>
+<pre><code>log_{1+ε/2n} t + 2  =  ln t / ln(1 + ε/2n) + 2
+                    ≤  2n(1 + ε/2n) ln t / ε + 2
+                    ≤  4n ln t / ε + 2</code></pre>
+    <p>
+      שני הכלים שבעננים של השקף: לכל <span dir="ltr">x &gt; −1</span> מתקיים <span dir="ltr">x/(1+x) ≤ ln(1+x) ≤ x</span>, ו-<span dir="ltr">0 &lt; ε &lt; 1</span>.
+      את הראשון מפעילים עם <span dir="ltr">x = ε/2n</span> כדי לחסום מלמטה את המכנה <span dir="ltr">ln(1 + ε/2n)</span>.
+    </p>
+    <p>
+      החסם <span dir="ltr">4n ln t / ε + 2</span> פולינומי בגודל הקלט, <span dir="ltr">n</span> ו-<span dir="ltr">ln t</span>, וגם ב-<span dir="ltr">1/ε</span>.
+      זמן הריצה פולינומי באורך הרשימות, ולכן האלגוריתם הוא FPTAS.
+    </p>
+    <aside class="callout callout-key">
+      <p>שני חצאי ההוכחה: הגיזום מכניס שגיאה של לכל היותר <span dir="ltr">(1 + ε/2n)<sup>n</sup> ≤ 1 + ε</span>, ובזכותו כל רשימה באורך לכל היותר <span dir="ltr">4n ln t / ε + 2</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 50–51</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל בין PTAS לבין FPTAS?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. שתיהן נותנות (1 + ε)-קירוב; ההבדל הוא רק בזמן הריצה.">FPTAS נותנת יחס קירוב טוב יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. PTAS פולינומית ב-n לכל ε קבוע; FPTAS פולינומית גם ב-n וגם ב-1/ε.">FPTAS פולינומית גם ב-<span dir="ltr">1/ε</span>, ו-PTAS רק ב-<span dir="ltr">n</span> לכל <span dir="ltr">ε</span> קבוע</button></li>
+        <li><button data-feedback="לא. שתיהן מקבלות את ε כפרמטר; זו ההגדרה של סכמת קירוב.">PTAS לא מקבלת את <span dir="ltr">ε</span> כפרמטר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לסכמת קירוב יש זמן ריצה <span dir="ltr">O(n<sup>1/ε</sup>)</span>. מה היא?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ε במעריך של n, ולכן זמן הריצה אינו פולינומי ב-1/ε.">FPTAS</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל ε קבוע זה פולינום ב-n, אבל ε יושב במעריך, כמו בדוגמה O(n^{2/ε}) שבשקף.">PTAS אבל לא FPTAS</button></li>
+        <li><button data-feedback="לא. לכל ε קבוע, n^{1/ε} הוא פולינום ב-n, ולכן זו PTAS.">אף אחת מהן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מחזירה <span dir="ltr">Trim(⟨10, 11, 12, 15⟩, 0.1)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. 11 אינו גדול מ-10·1.1 = 11, ולכן הוא נמחק.">⟨10, 11, 12, 15⟩</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 10 נשמר; 11 לא גדול מ-11, נמחק; 12 > 11, נשמר, last = 12; 15 > 13.2, נשמר.">⟨10, 12, 15⟩</button></li>
+        <li><button data-feedback="לא. ההשוואה היא מול האיבר האחרון ששמרנו (last), לא מול האיבר הקודם ברשימה. 12 > 10·1.1 = 11, ולכן נשמר.">⟨10, 15⟩</button></li>
+        <li><button data-feedback="לא. Trim תמיד שומרת את האיבר הראשון y_1.">⟨12, 15⟩</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מריצים <span dir="ltr">Approx-Subset-Sum</span> על קלט עם <span dir="ltr">n = 10</span> מספרים ו-<span dir="ltr">ε = 0.2</span>. באיזה <span dir="ltr">δ</span> משתמש <span dir="ltr">Trim</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. δ אינו ε עצמו; מחלקים אותו ב-2n כי גוזמים n פעמים.">0.2</button></li>
+        <li><button data-feedback="לא. זה ε/n. הנוסחה היא ε/2n.">0.02</button></li>
+        <li><button data-correct="true" data-feedback="נכון. δ = ε/2n = 0.2/20 = 0.01.">0.01</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהרצה מהשקף, למה 104 נמחק מ-<span dir="ltr">L<sub>2</sub></span> בגיזום?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. 104 קטן בהרבה מ-t = 308; ההסרה לפי t היא בשורה 6, וכאן מדובר בשורה 5.">כי הוא גדול מ-<span dir="ltr">t</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. last = 102, ו-104 אינו גדול מ-102·1.05 = 107.1, ולכן 102 מייצג אותו.">כי הוא קרוב מדי ל-102: אינו גדול מ-<span dir="ltr">102·1.05</span></button></li>
+        <li><button data-feedback="לא. ב-L2 יש גם 206, והוא נשמר. 104 נמחק בגלל הקרבה ל-102.">כי Trim שומרת רק שני איברים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהרצה מהשקף, מה מחזיר האלגוריתם ומה היחס לאופטימום?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. 307 הוא האופטימום; הגיזום מחק את הסכומים שהיו מובילים אליו.">307, יחס 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. z* = 302, ו-307/302 < 1.017, הרבה מתחת לחסם 1 + ε = 1.4.">302, יחס קטן מ-1.017</button></li>
+        <li><button data-feedback="לא. 303 נמחק בגיזום של הסיבוב הרביעי (קרוב מדי ל-302), והוא גם לא הסכום האופטימלי.">303, יחס בערך 1.013</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מבטיח שזמן הריצה של <span dir="ltr">Approx-Subset-Sum</span> פולינומי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה נכון גם לאלגוריתם המדויק, ושם זמן הריצה מעריכי.">שיש רק <span dir="ltr">n</span> סיבובים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בזכות הגיזום כל L_i באורך לכל היותר 4n ln t / ε + 2, פולינומי ב-n, ב-ln t וב-1/ε.">שכל רשימה <span dir="ltr">L<sub>i</sub></span> באורך לכל היותר <span dir="ltr">4n ln t / ε + 2</span></button></li>
+        <li><button data-feedback="לא. ההסרה מעל t קיימת גם באלגוריתם המדויק ולא מספיקה; מה שמקצר את הרשימות הוא הגיזום.">שמסירים כל איבר שגדול מ-<span dir="ltr">t</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

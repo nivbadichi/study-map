@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>חישוב חתימות Minhash בפועל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="15-minhash-practice">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: גיבוב שורות במקום תמורות</h2>
+    <p>
+      ב<a href="14-minhash.html">פרק הקודם</a> בנינו <span class="term" data-term="minhash-signature">חתימת Minhash</span> מ-<span dir="ltr">k</span> תמורות אקראיות של השורות.
+      הבעיה: לפי השקף, אי אפשר באמת לסדר מחדש מטריצה מאפיינת ענקית.
+    </p>
+    <p>
+      הטריק (<span dir="ltr">Implementation Trick</span>) נקרא גיבוב שורות (<span dir="ltr">Row hashing</span>):
+    </p>
+    <ul>
+      <li>בוחרים <span dir="ltr">k = 100</span> פונקציות גיבוב <span dir="ltr">h<sub>i</sub></span>.</li>
+      <li>הסדר של השורות לפי הערכים של <span dir="ltr">h<sub>i</sub></span> נותן תמורה אקראית של השורות.</li>
+      <li>במילים של השקף: מדמים את האפקט של תמורה בעזרת גיבוב אקראי של <span dir="ltr">N</span> שורות ל-<span dir="ltr">N</span> דליים.</li>
+    </ul>
+    <p>איך בוחרים פונקציית גיבוב אקראית? בעזרת <span class="term" data-term="universal-hashing">גיבוב אוניברסלי</span> (<span dir="ltr">Universal hashing</span>):</p>
+<pre><code>h_{a,b}(x) = ((a · x + b) mod p) mod N</code></pre>
+    <ul>
+      <li><span dir="ltr">a ∈ {1, …, p − 1}</span> ו-<span dir="ltr">b ∈ {0, …, p − 1}</span> הם מספרים שלמים אקראיים.</li>
+      <li><span dir="ltr">p</span> הוא מספר ראשוני, <span dir="ltr">p &gt; N</span>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>במקום לסדר מחדש את השורות, מחשבים לכל שורה <span dir="ltr">r</span> את <span dir="ltr">h<sub>i</sub>(r)</span>. ה-<span dir="ltr">minhash</span> של עמודה לפי <span dir="ltr">h<sub>i</sub></span> הוא הערך הקטן ביותר של <span dir="ltr">h<sub>i</sub></span> מבין השורות שבהן לעמודה יש 1.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 22</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. האלגוריתם SIG(M,k) במעבר אחד</h2>
+    <p>האלגוריתם בשקף עובר על המטריצה פעם אחת בלבד (<span dir="ltr">One-pass implementation</span>):</p>
+<pre><code>SIG(M,k)
+1)  for i ⟵ 1 to k do
+2)      for each column c ∈ M do
+3)          SIG(i,c) ⟵ ∞
+4)  for r ⟵ 0 to N − 1 do
+5)      for i ⟵ 1 to k do
+6)          h_ir ⟵ h_i(r)
+7)      for each column c ∈ M do
+8)          if M[r,c] ≠ 0 do
+9)              for i ⟵ 1 to k do
+10)                 SIG(i,c) ⟵ min{SIG(i,c), h_ir}
+11) return SIG</code></pre>
+    <table>
+      <thead><tr><th>שורות</th><th>מה הן עושות</th></tr></thead>
+      <tbody>
+        <tr><td>1–3</td><td>אתחול: כל תא במטריצת החתימות מתחיל ב-<span dir="ltr">∞</span>, כי עוד לא ראינו אף 1.</td></tr>
+        <tr><td>4–6</td><td>עוברים על השורות לפי הסדר <span dir="ltr">0, …, N − 1</span>. לכל שורה <span dir="ltr">r</span> מחשבים פעם אחת את ערכי כל <span dir="ltr">k</span> פונקציות הגיבוב, <span dir="ltr">h<sub>ir</sub></span>.</td></tr>
+        <tr><td>7–10</td><td>לכל עמודה שיש לה 1 בשורה <span dir="ltr">r</span>, מעדכנים כל אחד מ-<span dir="ltr">k</span> הערכים שלה למינימום בין הערך הנוכחי לבין <span dir="ltr">h<sub>ir</sub></span>. עמודה עם 0 בשורה הזאת לא משתנה.</td></tr>
+        <tr><td>11</td><td>מחזירים את מטריצת החתימות.</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הדוגמה: המטריצה ושתי פונקציות גיבוב</h2>
+    <p>
+      הדוגמה בשקף משתמשת באותה מטריצה של הפרק הקודם, רק שהשורות ממוספרות <span dir="ltr">0</span> עד <span dir="ltr">4</span> במקום <span dir="ltr">a</span> עד <span dir="ltr">e</span>.
+      יש שתי פונקציות גיבוב, <span dir="ltr">h<sub>1</sub>(x) = x + 1 mod 5</span> ו-<span dir="ltr">h<sub>2</sub>(x) = 3x + 1 mod 5</span>, והערכים שלהן כבר מחושבים לכל שורה:
+    </p>
+    <table>
+      <thead><tr><th>שורה</th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th><th><span dir="ltr">h<sub>1</sub>(x) = x + 1 mod 5</span></th><th><span dir="ltr">h<sub>2</sub>(x) = 3x + 1 mod 5</span></th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>2</td><td>4</td></tr>
+        <tr><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td><td>3</td><td>2</td></tr>
+        <tr><td>3</td><td>1</td><td>0</td><td>1</td><td>1</td><td>4</td><td>0</td></tr>
+        <tr><td>4</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/15-minhash-practice/hash-table.png" alt="טבלת הדוגמה: שורות 0 עד 4, עמודות S1 עד S4, ושתי עמודות של ערכי גיבוב h1(x)=x+1 mod 5 ו-h2(x)=3x+1 mod 5" loading="lazy">
+      <figcaption>המטריצה המאפיינת וערכי שתי פונקציות הגיבוב · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>למשל, <span dir="ltr">h<sub>2</sub>(3) = 3·3 + 1 = 10</span>, ו-<span dir="ltr">10 mod 5 = 0</span>. הסדר שהפונקציה <span dir="ltr">h<sub>2</sub></span> נותנת לשורות הוא בעצם תמורה: שורה 3 ראשונה (0), אחריה שורה 0 (1), שורה 2 (2), שורה 4 (3) ושורה 1 (4).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הרצה מלאה, שורה אחרי שורה</h2>
+    <p>נסו להריץ את האלגוריתם לבד על הטבלה מבלוק 3, ואז פתחו את השלבים ובדקו את עצמכם.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההרצה">הצגת ההרצה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>אתחול (שורות 1–3 באלגוריתם):</strong> כל התאים <span dir="ltr">∞</span>.
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">h<sub>1</sub></span></td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+              <tr><td><span dir="ltr">h<sub>2</sub></span></td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שורה 0:</strong> <span dir="ltr">h<sub>10</sub> = 1, h<sub>20</sub> = 1</span>. יש 1 ב-<span dir="ltr">S<sub>1</sub></span> וב-<span dir="ltr">S<sub>4</sub></span>, ולכן שתיהן מקבלות <span dir="ltr">min(∞, 1) = 1</span> בשתי השורות.
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">h<sub>1</sub></span></td><td>1</td><td>∞</td><td>∞</td><td>1</td></tr>
+              <tr><td><span dir="ltr">h<sub>2</sub></span></td><td>1</td><td>∞</td><td>∞</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שורה 1:</strong> <span dir="ltr">h<sub>11</sub> = 2, h<sub>21</sub> = 4</span>. יש 1 רק ב-<span dir="ltr">S<sub>3</sub></span>, והיא מקבלת 2 ו-4.
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">h<sub>1</sub></span></td><td>1</td><td>∞</td><td>2</td><td>1</td></tr>
+              <tr><td><span dir="ltr">h<sub>2</sub></span></td><td>1</td><td>∞</td><td>4</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שורה 2:</strong> <span dir="ltr">h<sub>12</sub> = 3, h<sub>22</sub> = 2</span>. יש 1 ב-<span dir="ltr">S<sub>2</sub></span> וב-<span dir="ltr">S<sub>4</sub></span>. <span dir="ltr">S<sub>2</sub></span> מקבלת 3 ו-2. ב-<span dir="ltr">S<sub>4</sub></span> כבר יש 1, ו-<span dir="ltr">min(1, 3) = 1</span>, <span dir="ltr">min(1, 2) = 1</span>, ולכן היא לא משתנה.
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">h<sub>1</sub></span></td><td>1</td><td>3</td><td>2</td><td>1</td></tr>
+              <tr><td><span dir="ltr">h<sub>2</sub></span></td><td>1</td><td>2</td><td>4</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שורה 3:</strong> <span dir="ltr">h<sub>13</sub> = 4, h<sub>23</sub> = 0</span>. יש 1 ב-<span dir="ltr">S<sub>1</sub></span>, <span dir="ltr">S<sub>3</sub></span>, <span dir="ltr">S<sub>4</sub></span>. בשורת <span dir="ltr">h<sub>1</sub></span> הערך 4 גדול מכל מה שיש שם, ולכן אין שינוי. בשורת <span dir="ltr">h<sub>2</sub></span> הערך 0 קטן יותר, ושלושתן יורדות ל-0.
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">h<sub>1</sub></span></td><td>1</td><td>3</td><td>2</td><td>1</td></tr>
+              <tr><td><span dir="ltr">h<sub>2</sub></span></td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>שורה 4:</strong> <span dir="ltr">h<sub>14</sub> = 0, h<sub>24</sub> = 3</span>. יש 1 רק ב-<span dir="ltr">S<sub>3</sub></span>. בשורת <span dir="ltr">h<sub>1</sub></span> היא יורדת מ-2 ל-0. בשורת <span dir="ltr">h<sub>2</sub></span> נשאר 0.
+          <table>
+            <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+            <tbody>
+              <tr><td><span dir="ltr">h<sub>1</sub></span></td><td>1</td><td>3</td><td>0</td><td>1</td></tr>
+              <tr><td><span dir="ltr">h<sub>2</sub></span></td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="reveal-step"><strong>התוצאה:</strong> מטריצת החתימות היא <span dir="ltr">h<sub>1</sub> = 1 3 0 1</span> ו-<span dir="ltr">h<sub>2</sub> = 0 2 0 0</span>, בדיוק כמו בשקף.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/15-minhash-practice/trace-row4.png" alt="השלב האחרון בהרצה: שורה 4 עם h14 = 0 ו-h24 = 3, ומטריצת החתימות הסופית h1 = 1 3 0 1, h2 = 0 2 0 0, לצד הקוד של SIG(M,k)" loading="lazy">
+      <figcaption>השלב האחרון, שורה 4, ומטריצת החתימות הסופית · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 30</figcaption>
+    </figure>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 25–30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. רק הערכה: חתימות מול הדמיון האמיתי</h2>
+    <p>
+      עכשיו משווים כל זוג עמודות בחתימה: בכמה מתוך 2 השורות הערכים שווים. ובמקביל מחשבים את דמיון ז׳קאר האמיתי מהמטריצה.
+      חשבו בעצמכם את שלושת הזוגות שבשקף, <span dir="ltr">S<sub>1</sub></span> מול <span dir="ltr">S<sub>4</sub></span>, מול <span dir="ltr">S<sub>3</sub></span> ומול <span dir="ltr">S<sub>2</sub></span>, ואז פתחו.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת התשובה">הצגת התשובה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong><span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>4</sub></span>:</strong> החתימות <span dir="ltr">(1, 0)</span> ו-<span dir="ltr">(1, 0)</span> שוות בשתי השורות, ולכן ההערכה היא 1. הדמיון האמיתי: <span dir="ltr">S<sub>1</sub> = {0, 3}</span>, <span dir="ltr">S<sub>4</sub> = {0, 2, 3}</span>, חיתוך 2 ואיחוד 3, כלומר <span dir="ltr">2/3</span>.</div>
+        <div class="reveal-step"><strong><span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>3</sub></span>:</strong> החתימות <span dir="ltr">(1, 0)</span> ו-<span dir="ltr">(0, 0)</span> שוות בשורה אחת מתוך 2, ולכן ההערכה היא <span dir="ltr">1/2</span>. הדמיון האמיתי: <span dir="ltr">S<sub>3</sub> = {1, 3, 4}</span>, חיתוך <span dir="ltr">{3}</span> ואיחוד <span dir="ltr">{0, 1, 3, 4}</span>, כלומר <span dir="ltr">1/4</span>.</div>
+        <div class="reveal-step"><strong><span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>2</sub></span>:</strong> החתימות <span dir="ltr">(1, 0)</span> ו-<span dir="ltr">(3, 2)</span> לא שוות באף שורה, ולכן 0. גם הדמיון האמיתי 0: אין להן אף איבר משותף.</div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>זוג</th><th>הערכה מהחתימות</th><th>דמיון ז׳קאר אמיתי</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">S<sub>1</sub>, S<sub>4</sub></span></td><td>1</td><td><span dir="ltr">2/3</span></td></tr>
+        <tr><td><span dir="ltr">S<sub>1</sub>, S<sub>3</sub></span></td><td><span dir="ltr">1/2</span></td><td><span dir="ltr">1/4</span></td></tr>
+        <tr><td><span dir="ltr">S<sub>1</sub>, S<sub>2</sub></span></td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/15-minhash-practice/estimate-vs-truth.png" alt="שקף ההשוואה: SIM של החתימות של S1 ו-S4 הוא 1 אבל הדמיון האמיתי 2/3; של S1 ו-S3 הוא 1/2 מול 1/4; של S1 ו-S2 שניהם 0" loading="lazy">
+      <figcaption>הערכה מול אמת לשלושה זוגות · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 31</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>החתימה נותנת רק הערכה של דמיון ז׳קאר האמיתי. עם 2 פונקציות גיבוב בלבד ההערכה גסה; לכן בפועל לוקחים הרבה יותר, למשל 100.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. האצה: לעבור רק על m השורות הראשונות</h2>
+    <p>
+      הרעיון בשקף (<span dir="ltr">Speeding-Up Min-Hashing</span>): לעבור רק על <span dir="ltr">m</span> השורות הראשונות במקום על כל <span dir="ltr">N</span> השורות.
+      אבל אז עלולה להיות עמודה שכולה אפסים ב-<span dir="ltr">m</span> השורות הראשונות, והערך שלה בחתימה יישאר <span dir="ltr">∞</span>.
+      איך משווים שתי עמודות בשורה של מטריצת החתימות כשיש בה <span dir="ltr">∞</span>? שלושה מקרים:
+    </p>
+    <table>
+      <thead><tr><th>מקרה</th><th>מה עושים לפי השקף</th></tr></thead>
+      <tbody>
+        <tr><td>1. לאף אחת משתי העמודות אין <span dir="ltr">∞</span> בשורה</td><td>אין שינוי: השורה נחשבת דוגמה לערכים שווים אם הם שווים, ולערכים שונים אם לא.</td></tr>
+        <tr><td>2. לעמודה אחת יש <span dir="ltr">∞</span> ולשנייה לא</td><td>השורה הזאת במטריצת החתימות נחשבת דוגמה לערכי <span dir="ltr">minhash</span> שונים.</td></tr>
+        <tr><td>3. לשתי העמודות יש <span dir="ltr">∞</span></td><td>מתעלמים מהשורה בחישוב הדמיון: היא לא דוגמה לערכים שווים ולא לערכים שונים.</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/15-minhash-practice/infinity-cases.png" alt="שקף שלושת המקרים כשיש ∞ בחתימה: אין ∞, ∞ רק בעמודה אחת, ∞ בשתי העמודות" loading="lazy">
+      <figcaption>שלושת המקרים של <span dir="ltr">∞</span> · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 33</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף, במקרה 3, כתוב "<span dir="ltr">ignore this column in similarity computation</span>" (התעלמו מה<strong>עמודה</strong>), אבל הכוונה ל<strong>שורה</strong>: מתעלמים רק מהשורה הזאת במטריצת החתימות, ולא מהעמודה כולה. המשפט הבא בשקף עצמו אומר "<span dir="ltr">This row…</span>".</p>
+    </aside>
+    <p>
+      לפי השקף, אם המקרה השלישי נדיר, עדיין מקבלים הערכה טובה של הדמיון. ואפשר להרשות לעצמנו יותר פונקציות גיבוב כדי לשפר את הדיוק.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 32–33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. SIG(M,k,m): חתימה מקבוצות של שורות</h2>
+    <p>
+      הגרסה המלאה בשקף: מחלקים את <span dir="ltr">N</span> השורות ל-<span dir="ltr">N/m</span> קבוצות, ומחשבים ערך <span dir="ltr">minhash</span> לכל פונקציית גיבוב ולכל קבוצה בגודל <span dir="ltr">m</span> בנפרד.
+      כך כל פונקציית גיבוב נותנת כמה שורות בחתימה, אחת לכל קבוצה.
+    </p>
+    <p>בדוגמה <span dir="ltr">m = 2</span>, עם אותה מטריצה ואותן <span dir="ltr">h<sub>1</sub></span>, <span dir="ltr">h<sub>2</sub></span>:</p>
+    <table>
+      <thead><tr><th></th><th><span dir="ltr">S<sub>1</sub></span></th><th><span dir="ltr">S<sub>2</sub></span></th><th><span dir="ltr">S<sub>3</sub></span></th><th><span dir="ltr">S<sub>4</sub></span></th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">h<sub>1,1</sub></span></td><td>1</td><td>∞</td><td>2</td><td>1</td></tr>
+        <tr><td><span dir="ltr">h<sub>2,1</sub></span></td><td>1</td><td>∞</td><td>4</td><td>1</td></tr>
+        <tr><td><span dir="ltr">h<sub>1,2</sub></span></td><td>4</td><td>3</td><td>4</td><td>3</td></tr>
+        <tr><td><span dir="ltr">h<sub>2,2</sub></span></td><td>0</td><td>2</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>
+      מהערכים רואים איך לקרוא את הסימון: <span dir="ltr">h<sub>i,j</sub></span> הוא פונקציה <span dir="ltr">h<sub>i</sub></span> על הקבוצה ה-<span dir="ltr">j</span>.
+      הקבוצה הראשונה היא שורות 0–1: ל-<span dir="ltr">S<sub>2</sub></span> אין בהן 1, ולכן היא נשארת <span dir="ltr">∞</span>. הקבוצה השנייה היא שורות 2–3: למשל ל-<span dir="ltr">S<sub>4</sub></span> יש 1 בשתיהן, ו-<span dir="ltr">h<sub>1,2</sub> = min(3, 4) = 3</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/15-minhash-practice/groups-m2.png" alt="שקף SIG(M,k,m) עם m = 2: חלוקת השורות לקבוצות של 2, ומטריצת חתימות של ארבע שורות h11, h21, h12, h22" loading="lazy">
+      <figcaption>חלוקה לקבוצות של <span dir="ltr">m = 2</span> שורות · <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>במטריצה יש 5 שורות, ועם <span dir="ltr">m = 2</span> הסוגריים בשקף מקיפים רק את שורות 0–1 ו-2–3. שורה 4 לא נכנסת לאף קבוצה בדוגמה, והשקף לא אומר מה עושים בה. לכן, למשל, הערך <span dir="ltr">h<sub>1</sub>(4) = 0</span> של <span dir="ltr">S<sub>3</sub></span> לא מופיע כאן, למרות שהוא הופיע בהרצה המלאה בבלוק 4.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 34</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">על אותה מטריצה (<span dir="ltr">S<sub>1</sub> = {0, 3}</span>) מוסיפים פונקציה שלישית <span dir="ltr">h<sub>3</sub>(x) = 2x + 1 mod 5</span>. מה יהיה <span dir="ltr">SIG(3, S<sub>1</sub>)</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. h3(0) = 1 ו-h3(3) = 7 mod 5 = 2. המינימום בין השורות של S1 הוא 1.">1</button></li>
+        <li><button data-feedback="2 הוא h3(3), אבל ל-S1 יש גם את שורה 0, שבה h3(0) = 1, וזה קטן יותר.">2</button></li>
+        <li><button data-feedback="0 מתקבל בשורה 2 (h3(2) = 5 mod 5 = 0), אבל ל-S1 אין 1 בשורה 2.">0</button></li>
+        <li><button data-feedback="לא. ל-S1 יש 1 בשורות 0 ו-3, ולכן הערך מתעדכן ולא נשאר ∞.">∞</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באלגוריתם <span dir="ltr">SIG(M,k)</span>, באיזה ערך מתחיל כל תא במטריצת החתימות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אם התא היה מתחיל ב-0, המינימום בשורה 10 של האלגוריתם תמיד היה נשאר 0.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שורה 3 באלגוריתם: SIG(i,c) ⟵ ∞, כך שהערך הראשון שנראה בעמודה תמיד יחליף אותו.">∞</button></li>
+        <li><button data-feedback="לא. ערכי הגיבוב מחושבים רק בלולאה על השורות, אחרי האתחול."><span dir="ltr">h<sub>i</sub>(0)</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהרצה על הדוגמה, למה <span dir="ltr">S<sub>4</sub></span> לא השתנתה בשורה 2, למרות שיש לה שם 1?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. האלגוריתם בודק כל עמודה שיש לה 1 בשורה, כולל S4.">כי האלגוריתם מעדכן כל עמודה רק פעם אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשורה 0 היא כבר קיבלה 1 ו-1, וערכי שורה 2 הם 3 ו-2. המינימום נשאר 1.">כי הערכים שכבר היו בה (1 ו-1) קטנים מ-3 ו-2</button></li>
+        <li><button data-feedback="לא. h1 ו-h2 מחושבות לכל שורה בשורות 5–6 של האלגוריתם.">כי פונקציות הגיבוב לא מוגדרות על שורה 2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי הדוגמה בעמ׳ 31, מה ההערכה מהחתימות לדמיון של <span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>3</sub></span>, ומה הדמיון האמיתי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה הזוג S1, S4: הערכה 1 ודמיון אמיתי 2/3.">הערכה 1, אמיתי <span dir="ltr">2/3</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. החתימות (1, 0) ו-(0, 0) שוות בשורה אחת מתוך 2, והדמיון האמיתי הוא חיתוך {3} חלקי איחוד {0, 1, 3, 4}.">הערכה <span dir="ltr">1/2</span>, אמיתי <span dir="ltr">1/4</span></button></li>
+        <li><button data-feedback="זה הזוג S1, S2: שניהם 0.">הערכה 0, אמיתי 0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרסה המהירה, בשורה מסוימת של מטריצת החתימות לשתי עמודות יש <span dir="ltr">∞</span>. מה עושים איתה בחישוב הדמיון?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. זה היה מנפח את ההערכה: שתי עמודות שלא ראו אף 1 לא באמת 'מסכימות'.">סופרים אותה כשורה שבה הערכים שווים</button></li>
+        <li><button data-feedback="לא. כך עושים כשרק לאחת מהן יש ∞ (מקרה 2).">סופרים אותה כשורה שבה הערכים שונים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מקרה 3: מתעלמים מהשורה הזאת. השקף כותב 'column', אבל הכוונה לשורה.">מתעלמים מהשורה הזאת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בטבלה של <span dir="ltr">m = 2</span> (עמ׳ 34) משתמשים בכל ארבע השורות כדי להעריך את הדמיון של <span dir="ltr">S<sub>1</sub></span> ו-<span dir="ltr">S<sub>4</sub></span>. מה יוצא?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון (חישוב שלנו לפי הטבלה). S1 = (1, 1, 4, 0) ו-S4 = (1, 1, 3, 0). אין ∞ באף אחת, והן שוות ב-3 שורות מתוך 4."><span dir="ltr">3/4</span></button></li>
+        <li><button data-feedback="לא. בשורה h1,2 הערכים שונים: 4 מול 3.">1</button></li>
+        <li><button data-feedback="2/3 הוא הדמיון האמיתי, לא ההערכה מהטבלה."><span dir="ltr">2/3</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגיבוב האוניברסלי <span dir="ltr">h<sub>a,b</sub>(x) = ((a·x + b) mod p) mod N</span>, מה הדרישה על <span dir="ltr">p</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לפי השקף, a ו-b הם האקראיים; p הוא ראשוני."><span dir="ltr">p</span> הוא מספר אקראי כלשהו קטן מ-<span dir="ltr">N</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, p הוא מספר ראשוני ו-p > N."><span dir="ltr">p</span> ראשוני וגדול מ-<span dir="ltr">N</span></button></li>
+        <li><button data-feedback="לא. N הוא מספר השורות (והדליים). השקף דורש ש-p יהיה ראשוני וגדול מ-N."><span dir="ltr">p = N</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה בכלל משתמשים בפונקציות גיבוב על השורות במקום בתמורות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, אי אפשר לסדר מחדש במפורש מטריצה מאפיינת גדולה. הסדר לפי ערכי h_i מדמה תמורה אקראית.">כי אי אפשר לסדר מחדש במפורש מטריצה ענקית, והסדר לפי <span dir="ltr">h<sub>i</sub></span> מדמה תמורה</button></li>
+        <li><button data-feedback="לא. גם עם גיבוב מקבלים רק הערכה, כמו שראינו בעמ׳ 31.">כי גיבוב נותן את דמיון ז׳קאר המדויק</button></li>
+        <li><button data-feedback="לא. גם בשיטה הזאת יש חתימה עם k ערכים לכל עמודה; ההבדל הוא באיך מחשבים אותה.">כי כך החתימה קצרה יותר</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

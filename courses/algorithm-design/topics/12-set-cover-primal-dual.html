@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כיסוי קבוצות בסכמת הפרימל-דואל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="12-set-cover-primal-dual">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מנפחים משתנה דואלי עד שקבוצה "מתמלאת"</h2>
+    <p>
+      בפרק הקודם ראינו את <a href="11-primal-dual-schema.html">סכמת הפרימל-דואל</a> באופן כללי: מתחילים מ-<span dir="ltr">x = 0</span> ו-<span dir="ltr">y = 0</span>, משפרים את שניהם יחד,
+      ושומרים על תנאי משלימות מרוככים עם פרמטרים <span dir="ltr">α</span> ו-<span dir="ltr">β</span>. התוצאה: יחס קירוב <span dir="ltr">αβ</span>.
+    </p>
+    <p>
+      עכשיו מפעילים את המתכון על <span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>). התמונה האינטואיטיבית:
+      לכל איבר יש "קופה" <span dir="ltr">y<sub>x</sub></span>, ולכל קבוצה יש מחיר <span dir="ltr">c(S)</span>. מנפחים את הקופה של איבר שעוד לא מכוסה, עד שהקופות של האיברים באיזו קבוצה מגיעות בדיוק למחיר שלה.
+      ברגע הזה הקבוצה "<span class="term" data-term="tight-set">הדוקה</span>" (<span dir="ltr">tight</span>), ולוקחים אותה.
+    </p>
+    <p>
+      התוצאה: קירוב <span dir="ltr">f</span>, כאשר <span dir="ltr"><span class="term" data-term="frequency-f">f</span></span> הוא המספר הגדול ביותר של קבוצות שאיבר אחד שייך אליהן.
+      זה אותו יחס כמו של <a href="09-set-cover-lp-rounding.html">העיגול</a>, אבל האלגוריתם כאן לא פותר את ה-LP בכלל: הוא רק מעלה ערכי <span dir="ltr">y</span> ובוחר קבוצות.
+    </p>
+    <aside class="callout callout-key">
+      <p>כיסוי קבוצות בפרימל-דואל: <span dir="ltr">α = 1</span>, <span dir="ltr">β = f</span>. בוחרים רק קבוצות הדוקות, ומקבלים קירוב <span dir="ltr">f</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 42, 44</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שתי התוכניות: כיסוי ואריזה</h2>
+    <p>אלה שתי התוכניות מהפרק על התאמת הדואלי, עכשיו זו לצד זו:</p>
+    <table>
+      <thead><tr><th>הרלקסציה: <span class="term" data-term="covering-lp">LP כיסוי</span> (<span dir="ltr">Covering LP</span>)</th><th>הדואלי: <span class="term" data-term="packing-lp">LP אריזה</span> (<span dir="ltr">Packing LP</span>)</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">minimize Σ<sub>S∈F</sub> c(S)·x<sub>S</sub></span></td><td><span dir="ltr">maximize Σ<sub>x∈X</sub> y<sub>x</sub></span></td></tr>
+        <tr><td><span dir="ltr">Σ<sub>S: x∈S</sub> x<sub>S</sub> ≥ 1,  x ∈ X</span></td><td><span dir="ltr">Σ<sub>x: x∈S</sub> y<sub>x</sub> ≤ c(S),  S ∈ F</span></td></tr>
+        <tr><td><span dir="ltr">x<sub>S</sub> ≥ 0,  S ∈ F</span></td><td><span dir="ltr">y<sub>x</sub> ≥ 0,  x ∈ X</span></td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>בפרימלי יש משתנה <span dir="ltr">x<sub>S</sub></span> לכל קבוצה ואילוץ לכל איבר: כל איבר מכוסה (לפחות שברית).</li>
+      <li>בדואלי יש משתנה <span dir="ltr">y<sub>x</sub></span> לכל איבר ואילוץ לכל קבוצה: סכום ה-<span dir="ltr">y</span> של האיברים בקבוצה לא עולה על המחיר שלה. קבוצה שבה הסכום עולה על המחיר נקראת בשקפים "ארוזה יתר על המידה" (<span dir="ltr">overpacked</span>).</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>
+        <span dir="ltr">f</span> הוא התדירות (<span dir="ltr">frequency</span>) המקסימלית: <span dir="ltr">f = max<sub>x∈X</sub> frequency(x)</span>, כאשר התדירות של איבר היא מספר הקבוצות שהוא מופיע בהן.
+        ההגדרה מופיעה בשורה הראשונה של האלגוריתם בפרק <a href="09-set-cover-lp-rounding.html">העיגול</a>.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 42 (וגם 16–17, 25)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. התנאים עם <span dir="ltr">α = 1</span> ו-<span dir="ltr">β = f</span></h2>
+    <p>השקף מציב <span dir="ltr">α = 1</span> ו-<span dir="ltr">β = f</span> בתנאי המשלימות המרוככים, ומקבל:</p>
+    <table>
+      <thead><tr><th>תנאים</th><th>בשקף</th><th>בענן שבשקף</th></tr></thead>
+      <tbody>
+        <tr><td>פרימליים</td><td><span dir="ltr">∀S ∈ F:  x<sub>S</sub> ≠ 0  ⇒  Σ<sub>x: x∈S</sub> y<sub>x</sub> = c(S)</span></td><td>בוחרים רק קבוצות הדוקות (<span dir="ltr">Pick only tight sets</span>)</td></tr>
+        <tr><td>דואליים</td><td><span dir="ltr">∀x ∈ X:  y<sub>x</sub> ≠ 0  ⇒  Σ<sub>S: x∈S</sub> x<sub>S</sub> ≤ f</span></td><td>בלי אריזת יתר (<span dir="ltr">No overpacking</span>)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      התנאי הפרימלי הוא שוויון ולא טווח, כי <span dir="ltr">α = 1</span>: אם לוקחים קבוצה, הסכום של <span dir="ltr">y</span> בה חייב להיות בדיוק המחיר שלה.
+      זו בדיוק ההגדרה של קבוצה הדוקה.
+    </p>
+    <p>
+      על התנאי הדואלי השקף מוסיף: מכיוון שמוצאים פתרון <span dir="ltr">0/1</span> עבור <span dir="ltr">x</span>, התנאי שקול לכך שכל איבר עם ערך דואלי שאינו אפס מכוסה לכל היותר <span dir="ltr">f</span> פעמים.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        ולמה זה תמיד מתקיים? כשכל <span dir="ltr">x<sub>S</sub></span> הוא 0 או 1, הסכום <span dir="ltr">Σ<sub>S: x∈S</sub> x<sub>S</sub></span> סופר כמה מהקבוצות של האיבר נבחרו.
+        האיבר נמצא בלכל היותר <span dir="ltr">f</span> קבוצות (זו ההגדרה של <span dir="ltr">f</span>), אז הוא לא יכול להיות מכוסה יותר מ-<span dir="ltr">f</span> פעמים. (הסבר שלנו, לא מהשקפים.)
+      </p>
+    </aside>
+    <figure class="pdf-figure">
+      <img src="../figures/12-set-cover-primal-dual/conditions-f.png" alt="שקף כיסוי קבוצות בסכמת הפרימל-דואל: LP הכיסוי ו-LP האריזה זה לצד זה, הבחירה אלפא שווה 1 ובטא שווה f, התנאים הפרימליים והדואליים, והשורה האדומה על פתרון 0/1" loading="lazy">
+      <figcaption>שתי התוכניות והתנאים עם <span dir="ltr">α = 1</span>, <span dir="ltr">β = f</span> · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 43</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>עם <span dir="ltr">x</span> של 0/1 התנאי הדואלי מתקיים מעצמו. כל העבודה של האלגוריתם היא לשמור על התנאי הפרימלי: לקחת רק קבוצות הדוקות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 42–43</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. האלגוריתם <span dir="ltr">Primal-Dual-Set-Cover</span></h2>
+    <p>
+      קבוצה <span dir="ltr">S</span> היא <strong>הדוקה</strong> אם <span dir="ltr">Σ<sub>x: x∈S</sub> y<sub>x</sub> = c(S)</span>: הקופות של האיברים שלה הגיעו בדיוק למחיר שלה. הפסאודו-קוד כפי שהוא בשקף:
+    </p>
+<pre><code>Primal-Dual-Set-Cover(X,F)
+1) U ← X
+2) C ← ∅
+3) x ← 0
+4) y ← 0
+5) while U ≠ ∅ do
+6)       Select x ∈ U
+7)       raise y_x until some set becomes tight
+8)       for each tight set S do
+9)             U ← U − S
+10)            C ← C ∪ {S}
+11) return C</code></pre>
+    <p>בשקפים 45–48 המרצה מוסיפה הערה ליד שורות שונות:</p>
+    <table>
+      <thead><tr><th>שורה</th><th>ההערה בשקף</th><th>במילים שלנו</th></tr></thead>
+      <tbody>
+        <tr><td>4: <span dir="ltr">y ← 0</span></td><td><span dir="ltr">We begin with no overpacked sets</span></td><td>עם <span dir="ltr">y = 0</span> שום קבוצה לא עוברת את המחיר שלה: הדואלי אפשרי מההתחלה.</td></tr>
+        <tr><td>5: <span dir="ltr">while U ≠ ∅</span></td><td><span dir="ltr">All elements will eventually be covered</span></td><td>הלולאה רצה עד שאין איבר לא מכוסה, אז בסוף הכיסוי תקין.</td></tr>
+        <tr><td>7: <span dir="ltr">raise y_x</span></td><td><span dir="ltr">By choosing the minimum value of y_x that causes a set to be tight we keep the invariant that no overpacked sets</span></td><td>עוצרים ברגע הראשון שקבוצה מתמלאת, ולכן אף קבוצה לא עוברת את המחיר שלה.</td></tr>
+        <tr><td>9: <span dir="ltr">U ← U − S</span></td><td><span dir="ltr">We "freeze" the sum of values of variables in the chosen set by marking them as covered</span></td><td>האיברים של הקבוצה יוצאים מ-<span dir="ltr">U</span>, ולכן אף אחד מהם לא ייבחר שוב בשורה 6, והסכום בקבוצה לא ישתנה יותר.</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/12-set-cover-primal-dual/pseudocode-invariant.png" alt="הפסאודו-קוד של Primal-Dual-Set-Cover עם ההערה ליד שורה 7: בחירת הערך המינימלי של y_x שהופך קבוצה להדוקה שומרת על כך שאין קבוצות ארוזות יתר" loading="lazy">
+      <figcaption>האלגוריתם, וההערה על השמורה "אין קבוצה ארוזה יתר" · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 47</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        בפסאודו-קוד האות <span dir="ltr">x</span> משמשת לשני דברים: בשורה 3 (<span dir="ltr">x ← 0</span>) היא הווקטור הפרימלי <span dir="ltr">x<sub>S</sub></span>, ובשורה 6 (<span dir="ltr">Select x ∈ U</span>) היא איבר.
+        בנוסף, אף שורה לא קובעת במפורש <span dir="ltr">x<sub>S</sub> = 1</span>; רק בדוגמה בשקף 52 רואים <span dir="ltr">x = (1,0,1)</span>.
+        כדאי לקרוא את שורה 10 כ"מוסיפים את <span dir="ltr">S</span> ל-<span dir="ltr">C</span> וקובעים <span dir="ltr">x<sub>S</sub> = 1</span>".
+      </p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> <span dir="ltr">X = {a, b}</span>, <span dir="ltr">S<sub>1</sub> = {a}</span> במחיר 2, <span dir="ltr">S<sub>2</sub> = {a, b}</span> במחיר 3. בוחרים קודם את <span dir="ltr">a</span>. עד איזה ערך עולה <span dir="ltr">y<sub>a</sub></span>, ומה האלגוריתם מחזיר בסוף?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> כשמעלים את <span dir="ltr">y<sub>a</sub></span>, הסכום ב-<span dir="ltr">S<sub>1</sub></span> וב-<span dir="ltr">S<sub>2</sub></span> הוא <span dir="ltr">y<sub>a</sub></span> (כי <span dir="ltr">y<sub>b</sub> = 0</span>). <span dir="ltr">S<sub>1</sub></span> מתמלאת ראשונה, ב-<span dir="ltr">y<sub>a</sub> = 2</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">S<sub>1</sub></span> נכנסת ל-<span dir="ltr">C</span>, ו-<span dir="ltr">U = {b}</span>. <span dir="ltr">S<sub>2</sub></span> לא הדוקה: הסכום בה 2 והמחיר 3.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> בוחרים את <span dir="ltr">b</span> ומעלים את <span dir="ltr">y<sub>b</sub></span>. הסכום ב-<span dir="ltr">S<sub>2</sub></span> הוא <span dir="ltr">2 + y<sub>b</sub></span>, ומגיע ל-3 ב-<span dir="ltr">y<sub>b</sub> = 1</span>.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> <span dir="ltr">C = {S<sub>1</sub>, S<sub>2</sub>}</span> בעלות 5, בזמן ש-<span dir="ltr">S<sub>2</sub></span> לבדה עולה 3. כאן <span dir="ltr">f = 2</span> (האיבר <span dir="ltr">a</span> בשתי קבוצות), ואכן <span dir="ltr">5 ≤ 2 · 3</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 44–48, 52</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. דוגמה 1: המשולש, <span dir="ltr">f = 2</span></h2>
+    <p>
+      הדוגמה של המרצה היא המשולש מהפרק על התאמת הדואלי:
+      <span dir="ltr">X = {e, h, g}</span>, <span dir="ltr">F = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>}</span>, כל קבוצה במחיר 1, כאשר
+      <span dir="ltr">S<sub>1</sub> = {e, h}</span>, <span dir="ltr">S<sub>2</sub> = {h, g}</span>, <span dir="ltr">S<sub>3</sub> = {e, g}</span>. כל איבר נמצא בשתי קבוצות, ולכן <span dir="ltr">f = 2</span>.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הריצה">הצגת הריצה שלב אחר שלב</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>אתחול:</strong> <span dir="ltr">U = {e, h, g}</span>, <span dir="ltr">C = ∅</span>, <span dir="ltr">x = 0</span>, <span dir="ltr">y = 0</span>.</div>
+        <div class="reveal-step"><strong>איטרציה:</strong> בוחרים את <span dir="ltr">e</span> ומעלים את <span dir="ltr">y<sub>e</sub></span> ל-1. <span dir="ltr">e</span> נמצא ב-<span dir="ltr">S<sub>1</sub></span> וב-<span dir="ltr">S<sub>3</sub></span>, ששתיהן במחיר 1, ולכן שתיהן נעשות הדוקות באותו רגע.</div>
+        <div class="reveal-step"><strong>שורות 8–10:</strong> שתי הקבוצות ההדוקות נכנסות ל-<span dir="ltr">C</span>, והאיברים שלהן יוצאים מ-<span dir="ltr">U</span>. מקבלים <span dir="ltr">U = ∅</span>, <span dir="ltr">C = {S<sub>1</sub>, S<sub>3</sub>}</span>, <span dir="ltr">x = (1,0,1)</span>, <span dir="ltr">y = (1,0,0)</span>.</div>
+        <div class="reveal-step"><strong>סיום:</strong> <span dir="ltr">U</span> ריקה, והאלגוריתם מחזיר <span dir="ltr">C = {S<sub>1</sub>, S<sub>3</sub>}</span> בעלות <span dir="ltr">2 = OPT</span>.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/12-set-cover-primal-dual/example-triangle.png" alt="שקף דוגמה 1: המשולש עם שלוש קבוצות במחיר 1, בוחרים את e ומעלים את y_e ל-1, S1 ו-S3 נעשות הדוקות, והאלגוריתם מחזיר את S1 ו-S3 בעלות 2 ששווה ל-OPT" loading="lazy">
+      <figcaption>דוגמה 1: מחזירים את <span dir="ltr">S<sub>1</sub>, S<sub>3</sub></span> בעלות 2, האופטימום · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 53</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        שימו לב לסדר הרכיבים: ב-<span dir="ltr">x = (1,0,1)</span> הסדר הוא <span dir="ltr">S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub></span>, וב-<span dir="ltr">y = (1,0,0)</span> הסדר הוא <span dir="ltr">e, h, g</span>.
+        ערך הדואלי הוא 1, והעלות 2 היא בדיוק <span dir="ltr">f · 1</span>. (החישוב האחרון שלנו, לא מהשקפים.)
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 49–53</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. דוגמה 2: מוסיפים קבוצה, <span dir="ltr">f = 3</span></h2>
+    <p>
+      אותו משולש, ועוד קבוצה אחת: <span dir="ltr">S<sub>4</sub> = {e, h, g}</span>, גם היא במחיר 1. עכשיו כל איבר נמצא בשלוש קבוצות, ולכן <span dir="ltr">f = 3</span>.
+    </p>
+    <ul>
+      <li>בוחרים את <span dir="ltr">e</span> ומעלים את <span dir="ltr">y<sub>e</sub></span> ל-1.</li>
+      <li>הפעם <span dir="ltr">S<sub>1</sub></span>, <span dir="ltr">S<sub>3</sub></span> ו-<span dir="ltr">S<sub>4</sub></span> נעשות הדוקות יחד, וכולן נכנסות ל-<span dir="ltr">C</span>.</li>
+      <li>בסוף: <span dir="ltr">U = ∅</span>, <span dir="ltr">C = {S<sub>1</sub>, S<sub>3</sub>, S<sub>4</sub>}</span>, <span dir="ltr">x = (1,0,1,1)</span>, <span dir="ltr">y = (1,0,0)</span>.</li>
+      <li>השקף מסכם: עלות <span dir="ltr">3 ≤ 3 · OPT</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/12-set-cover-primal-dual/example-f3.png" alt="שקף דוגמה 2: נוספה הקבוצה S4 שמכילה את e, h ו-g, f שווה 3, שלוש קבוצות נעשות הדוקות יחד והאלגוריתם מחזיר את S1, S3 ו-S4 בעלות 3, לכל היותר 3 כפול OPT" loading="lazy">
+      <figcaption>דוגמה 2: עם <span dir="ltr">S<sub>4</sub></span>, שלוש קבוצות נבחרות יחד · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 54</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>
+        השקף לא אומר את זה, אבל כדאי לשים לב: כאן <span dir="ltr">OPT = 1</span>, כי <span dir="ltr">S<sub>4</sub></span> לבדה מכסה את כל האיברים במחיר 1.
+        לכן העלות 3 היא <strong>בדיוק</strong> <span dir="ltr">f · OPT</span>: החסם <span dir="ltr">f</span> מושג במלואו, והאלגוריתם משלם פי 3 מהאופטימום כי הוא לוקח כל קבוצה הדוקה, גם כשהיא מיותרת. (הבחנה שלנו, לא מהשקפים.)
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 54</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. המשפט: יחס הקירוב הוא <span dir="ltr">f</span></h2>
+    <p><strong>משפט:</strong> יחס הקירוב של <span dir="ltr">Primal-Dual-Set-Cover</span> הוא <span dir="ltr">f</span>.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, שני הפתרונות אפשריים:</strong> בסוף האלגוריתם אין איברים לא מכוסים (הלולאה רצה עד <span dir="ltr">U = ∅</span>) ואין קבוצות ארוזות יתר (השמורה של שורה 7). לכן הפתרון הפרימלי והפתרון הדואלי אפשריים שניהם.</div>
+        <div class="reveal-step"><strong>שלב 2, התנאים מתקיימים:</strong> הפתרונות מקיימים את תנאי המשלימות המרוככים עם <span dir="ltr">α = 1</span> ו-<span dir="ltr">β = f</span>.</div>
+        <div class="reveal-step"><strong>שלב 3, הלמה:</strong> לפי למת המשלימות מ<a href="11-primal-dual-schema.html">פרק הסכמה</a>, יחס הקירוב הוא <span dir="ltr">αβ = 1 · f = f</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>ההוכחה קצרה כי כל העבודה נעשתה בלמה הכללית. כאן רק בודקים שהאלגוריתם שומר על אפשריות ועל התנאים, ומציבים <span dir="ltr">α = 1</span>, <span dir="ltr">β = f</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 55</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. מתרגיל הבית</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (תרגיל 2, שאלה 4): הראו שאם <span dir="ltr">x</span> ו-<span dir="ltr">y</span> הם פתרונות אפשריים של הפרימלי ושל הדואלי, ומקיימים את התנאים הפרימליים עם <span dir="ltr">α = 1</span> ואת התנאים הדואליים עם <span dir="ltr">β = f</span>, אז <span dir="ltr">y</span> משלם עבור <span dir="ltr">x</span> בקצב של <span dir="ltr">f</span>.</p>
+      <p><span dir="ltr">Show that if x and y are primal and dual feasible solutions and satisfy the primal conditions with α = 1 and the dual conditions with β = f then y pays for x at a rate of f.</span></p>
+      <p>בגיליון השאלה ממשיכה בנוסחה אחרי "<span dir="ltr">i.e.,</span>"; ראו אותה בגיליון עצמו: <a href="../sources/ex2-lp.docx"><span dir="ltr">ex2-lp.docx</span></a>.</p>
+      <p>מה בפרק עוזר: סעיף 3 כאן (התנאים עם <span dir="ltr">α = 1</span>, <span dir="ltr">β = f</span>), והסעיפים על הלמה ועל ההוכחה בתשלום מקומי ב<a href="11-primal-dual-schema.html">פרק הסכמה</a>. זה תרגיל מוגש לציון, ולכן אין כאן פתרון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">ex2-lp.docx</span>, שאלה 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">אילו ערכים של <span dir="ltr">α</span> ו-<span dir="ltr">β</span> בוחרים לכיסוי קבוצות בסכמת הפרימל-דואל?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הפוך. התנאי הפרימלי (בחירת קבוצות הדוקות בלבד) נשמר בדיוק, ולכן α = 1; הריכוך הוא בצד הדואלי.">
+          <span dir="ltr">α = f</span>, <span dir="ltr">β = 1</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי שקף 42: α = 1 ו-β = f, ולכן היחס הוא αβ = f.">
+          <span dir="ltr">α = 1</span>, <span dir="ltr">β = f</span></button></li>
+        <li><button data-feedback="אז היחס היה 1, כלומר פתרון מדויק לבעיה קשה. השקף בוחר α = 1 ו-β = f.">
+          <span dir="ltr">α = 1</span>, <span dir="ltr">β = 1</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתי קבוצה <span dir="ltr">S</span> נקראת הדוקה (<span dir="ltr">tight</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו קבוצה ארוזה יתר, מצב שהאלגוריתם לא מרשה אף פעם.">כש-<span dir="ltr">Σ<sub>x∈S</sub> y<sub>x</sub> &gt; c(S)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, קבוצה הדוקה מקיימת Σ_{x∈S} y_x = c(S).">כש-<span dir="ltr">Σ<sub>x∈S</sub> y<sub>x</sub> = c(S)</span></button></li>
+        <li><button data-feedback="לא. הדוקות מוגדרת לפי ערכי y של האיברים מול המחיר, לא לפי כמה איברים מכוסים.">כשכל האיברים שלה כבר מכוסים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">קבוצות: <span dir="ltr">S<sub>1</sub> = {a, b}</span> במחיר 4, <span dir="ltr">S<sub>2</sub> = {a, c}</span> במחיר 1, וכל <span dir="ltr">y = 0</span>. בוחרים את <span dir="ltr">a</span>. עד כמה עולה <span dir="ltr">y<sub>a</sub></span>, ואיזו קבוצה נבחרת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ב-y_a = 1 הקבוצה S2 כבר הדוקה, והאלגוריתם עוצר שם; להמשיך היה הופך את S2 לארוזה יתר.">עד 4, ונבחרת <span dir="ltr">S<sub>1</sub></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. a נמצא בשתי הקבוצות, והסכום בשתיהן הוא y_a. S2 מגיעה למחירה ראשונה, ב-y_a = 1, ורק היא הדוקה.">עד 1, ונבחרת <span dir="ltr">S<sub>2</sub></span></button></li>
+        <li><button data-feedback="לא. ב-y_a = 1 רק S2 הדוקה: הסכום ב-S1 הוא 1 והמחיר שלה 4.">עד 1, ונבחרות שתיהן</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה האלגוריתם מעלה את <span dir="ltr">y<sub>x</sub></span> רק עד שקבוצה <strong>ראשונה</strong> נעשית הדוקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי ההערה בשקף 47, הערך המינימלי שומר על השמורה שאין קבוצה ארוזה יתר, כלומר y נשאר אפשרי לדואלי.">כדי שאף קבוצה לא תהיה ארוזה יתר, כך ש-<span dir="ltr">y</span> נשאר אפשרי לדואלי</button></li>
+        <li><button data-feedback="לא. העלאה איטית לא מבטיחה כיסוי; הכיסוי מובטח מהלולאה שרצה עד U = ∅.">כדי שכל האיברים יכוסו</button></li>
+        <li><button data-feedback="לא. האלגוריתם דווקא לוקח את כל הקבוצות ההדוקות, גם כמה בבת אחת, כמו בדוגמאות.">כדי שתיבחר בכל איטרציה בדיוק קבוצה אחת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה 1 (המשולש, כל קבוצה במחיר 1), מה האלגוריתם מחזיר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. אחרי שבוחרים את e ומעלים את y_e ל-1, גם S1 וגם S3 הדוקות, ושתיהן נלקחות.">
+          <span dir="ltr">C = {S<sub>1</sub>}</span> בעלות 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. S1 ו-S3 נעשות הדוקות יחד, ו-U מתרוקנת. העלות 2 שווה ל-OPT.">
+          <span dir="ltr">C = {S<sub>1</sub>, S<sub>3</sub>}</span> בעלות 2</button></li>
+        <li><button data-feedback="לא. S2 לא מכילה את e, ולכן הסכום בה נשאר 0; היא לא הדוקה ולא נבחרת.">
+          <span dir="ltr">C = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>}</span> בעלות 3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה 2 (נוספה <span dir="ltr">S<sub>4</sub> = {e, h, g}</span> במחיר 1) האלגוריתם משלם 3. מה נכון לגבי התוצאה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. S4 לבדה מכסה את כל האיברים במחיר 1, ולכן OPT = 1.">התוצאה אופטימלית, כי <span dir="ltr">OPT = 3</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. OPT = 1 (S4 לבדה), ו-f = 3, אז 3 = f · OPT: החסם מושג בדיוק. השקף כותב רק 3 ≤ 3·OPT; ההבחנה שלנו.">העלות היא בדיוק <span dir="ltr">f · OPT</span>, כי <span dir="ltr">OPT = 1</span></button></li>
+        <li><button data-feedback="לא. המשפט מבטיח לכל היותר f · OPT = 3, והאלגוריתם משלם 3: החסם מתקיים, בדיוק על הגבול.">התוצאה מפרה את חסם הקירוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בהוכחת המשפט, מאיפה בא שהפתרון הדואלי <span dir="ltr">y</span> אפשרי בסוף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הלולאה עד U = ∅ מבטיחה שהפרימלי אפשרי (כל איבר מכוסה), לא את הדואלי.">מכך שהלולאה רצה עד <span dir="ltr">U = ∅</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. מתחילים מ-y = 0 בלי קבוצות ארוזות יתר, ובכל העלאה עוצרים ברגע שקבוצה הדוקה. לכן בסוף אין קבוצה ארוזה יתר.">מהשמורה: אין אף פעם קבוצה ארוזה יתר</button></li>
+        <li><button data-feedback="לא. האלגוריתם לא פותר את ה-LP; הוא בונה את y בעצמו.">מכך ש-<span dir="ltr">y</span> הוא פתרון אופטימלי של הדואלי</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

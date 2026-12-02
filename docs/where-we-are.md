@@ -112,6 +112,24 @@
 - Not proven: every chapter read by hand in the browser (four were looked at); the facts were checked against
   the slides by the writers (three per page).
 
+## Third course (2026-12-02, late evening)
+- `courses/algorithm-design/`: "שיטות בתכנון אלגוריתמים" (Methods in Algorithm Design, Prof. Avivit Levy).
+  18 chapters in three units from four English decks (approximation algorithms; LP-based approximation;
+  finding similar items, parts 1 and 2), plus 4 soon chapters for meetings 7-14 from the syllabus.
+  70 slide figures, 80 glossary terms, 6-8 quiz questions per chapter. Card on the home page (sage, "א").
+- Homework (two graded sheets, 10% of the grade): each question is shown in its chapter as a "מתרגיל הבית"
+  note with no solution or hint, because the site is public. The sheets themselves are on the resources page.
+- Slide problems kept with a warning box beside them, among them: H(m) written "= ln m + 1" where it is ≤;
+  an upside-down ratio in the subset-sum trimming proof; pseudocode mixing sets and elements in the dual-fitting
+  greedy (a corrected version follows, labelled ours); "with high probability" before only ≥ 1/2 is shown;
+  "number" for "fraction" and "column" for "row" in the minhash deck; a wrong probability (θ/π for the
+  same-side case) in the cosine-distance proof; cosine similarity written 1 − d instead of 1 − d/π.
+- Proven over a local server: the checker 0 errors 0 warnings; all 18 chapters at 375px with no sideways
+  scroll; all 70 figures load; a quiz answered; the course map, the glossary (80 terms), the resources page
+  with the two homework sheets, the home page with three cards, dark mode; no console errors.
+- Not proven: every chapter read by hand (two were looked at); the facts were checked against the slides by
+  the writers (three per page). Formulas inside code blocks use plain-text notation (Σ_{x∈S}), as on a slide.
+
 ## Not checked yet
 - Opening pages by double-click (file://) in a real browser.
 - The Docker image was not built (it would download the nginx image).

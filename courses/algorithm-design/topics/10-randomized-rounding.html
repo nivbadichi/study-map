@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עיגול אקראי לכיסוי קבוצות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="10-randomized-rounding">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שברים כהסתברויות</h2>
+    <p>
+      בפרק הקודם, <a href="09-set-cover-lp-rounding.html">עיגול לכיסוי קבוצות</a>, פתרנו את
+      <span class="term" data-term="lp-relaxation">הרלקסציה</span> (<span dir="ltr">LP-relaxation</span>) של
+      <span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>), ואז לקחנו כל קבוצה שערכה לפחות <span dir="ltr">1/f</span>.
+      זה עיגול "דטרמיניסטי": אותו קלט תמיד נותן אותה תשובה.
+    </p>
+    <p>
+      כאן הרעיון אחר. כל קבוצה קיבלה בפתרון השברי ערך בין 0 ל-1. מה אם נתייחס לערך הזה כאל הסתברות, ונטיל מטבע מוטה כדי להחליט אם לקחת את הקבוצה?
+      זה <span class="term" data-term="randomized-rounding">עיגול אקראי</span> (<span dir="ltr">Randomized Rounding</span>).
+    </p>
+    <p>התוכנית של המרצה, בארבעה משפטים:</p>
+    <ul>
+      <li>בסבב אחד של הטלות, כל איבר <span dir="ltr">x</span> מכוסה בהסתברות קבועה.</li>
+      <li>חוזרים על התהליך <span dir="ltr">O(log n)</span> פעמים ולוקחים קבוצה אם נבחרה באחד הסבבים. כך מקבלים כיסוי בהסתברות גבוהה.</li>
+      <li>תוחלת העלות של הכיסוי היא <span dir="ltr">O(log n) · OPT<sub>f</sub> ≤ O(log n) · OPT</span>.</li>
+      <li>בעזרת <span class="term" data-term="markov-inequality">אי-שוויון מרקוב</span> (<span dir="ltr">Markov's Inequality</span>) עוברים מתוחלת להסתברות.</li>
+    </ul>
+    <p>
+      <span dir="ltr"><span class="term" data-term="opt-f">OPT<sub>f</sub></span></span> הוא הערך האופטימלי של הרלקסציה (הכיסוי השברי הזול ביותר), ו-<span dir="ltr">OPT</span> הוא הכיסוי האמיתי הזול ביותר. תמיד <span dir="ltr">OPT<sub>f</sub> ≤ OPT</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>עיגול אקראי: ערך שברי <span dir="ltr">p<sub>S</sub></span> הוא ההסתברות לבחור את <span dir="ltr">S</span>. סבב אחד זול בתוחלת אבל לא מכסה הכול; חזרה <span dir="ltr">O(log n)</span> פעמים מכסה הכול במחיר <span dir="ltr">O(log n)</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 27</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. סבב אחד: כמה הוא עולה בתוחלת</h2>
+    <p>
+      נסמן ב-<span dir="ltr">p</span> פתרון אופטימלי של הרלקסציה: מערך עם כניסה אחת לכל קבוצה. לכל <span dir="ltr">S ∈ F</span>, מכניסים את
+      <span dir="ltr">S</span> לאוסף <span dir="ltr">C</span> בהסתברות <span dir="ltr">p<sub>S</sub></span>, בלי קשר לשאר הקבוצות.
+    </p>
+    <p>תוחלת העלות של <span dir="ltr">C</span>, כפי שהיא בשקף:</p>
+<pre><code>E[c(C)] = Σ_{S∈F} p_S · c(S) = OPT_f</code></pre>
+    <p>
+      למה זה נכון: כל קבוצה תורמת את העלות שלה <span dir="ltr">c(S)</span> בהסתברות <span dir="ltr">p<sub>S</sub></span>, ולכן בתוחלת היא תורמת <span dir="ltr">p<sub>S</sub> · c(S)</span>.
+      סכום כל התרומות הוא בדיוק פונקציית המטרה של הרלקסציה בפתרון האופטימלי שלה, כלומר <span dir="ltr">OPT<sub>f</sub></span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>סבב אחד עולה בתוחלת בדיוק <span dir="ltr">OPT<sub>f</sub></span>. הבעיה היא לא המחיר אלא הכיסוי: אין הבטחה שכל איבר נבחר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 28</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. ההסתברות שאיבר מכוסה: לפחות <span dir="ltr">1 − 1/e</span></h2>
+    <p>
+      ניקח איבר <span dir="ltr">x ∈ X</span> שמופיע ב-<span dir="ltr">k</span> קבוצות של <span dir="ltr">F</span>, וההסתברויות שלהן
+      <span dir="ltr">p<sub>1</sub>, …, p<sub>k</sub></span>.
+      האילוץ של הרלקסציה עבור <span dir="ltr">x</span> אומר ש-<span dir="ltr">x</span> מכוסה שברית:
+    </p>
+<pre><code>p_1 + ⋯ + p_k ≥ 1</code></pre>
+    <p>
+      השקף קובע שההסתברות ש-<span dir="ltr">x</span> מכוסה על ידי <span dir="ltr">C</span> היא הקטנה ביותר כשכל
+      <span dir="ltr">p<sub>i</sub></span> שווה ל-<span dir="ltr">1/k</span>. במקרה הזה <span dir="ltr">x</span> לא מכוסה רק אם אף אחת מ-<span dir="ltr">k</span> הקבוצות לא נבחרה, וכל אחת "מפספסת" בהסתברות
+      <span dir="ltr">1 − 1/k</span>. לכן ההסתברות ש-<span dir="ltr">x</span> מכוסה היא לפחות:
+    </p>
+<pre><code>1 − (1 − 1/k)^k ≥ 1 − e^(−1)</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/10-randomized-rounding/coverage-probability.png" alt="שקף העיגול האקראי: בחירת כל קבוצה בהסתברות p_S, תוחלת העלות OPT_f, והחסם 1 פחות (1 פחות 1/k) בחזקת k, גדול או שווה ל-1 פחות e בחזקת מינוס 1" loading="lazy">
+      <figcaption>סבב אחד: תוחלת העלות וההסתברות שאיבר מכוסה · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 30</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> איבר נמצא בשתי קבוצות, ולכל אחת ערך <span dir="ltr">1/2</span> בפתרון השברי. מה ההסתברות שהוא מכוסה בסבב אחד?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> כאן <span dir="ltr">k = 2</span> וכל הסתברות היא <span dir="ltr">1/k = 1/2</span>, בדיוק המקרה הגרוע שבשקף.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> האיבר לא מכוסה רק אם שתי הקבוצות לא נבחרו: <span dir="ltr">(1/2) · (1/2) = 1/4</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> ההסתברות שהוא מכוסה: <span dir="ltr">1 − 1/4 = 3/4</span>, וזה אכן לפחות <span dir="ltr">1 − e<sup>−1</sup> ≈ 0.632</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>בסבב אחד כל איבר מכוסה בהסתברות קבועה, לפחות <span dir="ltr">1 − e<sup>−1</sup></span>, ולא משנה בכמה קבוצות הוא נמצא. במילים אחרות, הוא נשאר לא מכוסה בהסתברות לכל היותר <span dir="ltr">e<sup>−1</sup></span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>למה <span dir="ltr">(1 − 1/k)<sup>k</sup> ≤ e<sup>−1</sup></span>? עובדה כללית היא ש-<span dir="ltr">1 − z ≤ e<sup>−z</sup></span> לכל <span dir="ltr">z</span>. עם <span dir="ltr">z = 1/k</span> ובהעלאה בחזקת <span dir="ltr">k</span> מקבלים את החסם. המספר <span dir="ltr">1 − 1/e</span> הוא בערך 0.632.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 29–30</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חוזרים <span dir="ltr">d · log n</span> פעמים: הכיסוי כמעט בטוח (מאורע A)</h2>
+    <p>
+      הסתברות קבועה לכל איבר לא מספיקה, כי יש <span dir="ltr">n</span> איברים ומספיק שאחד מהם יפוספס.
+      לכן בוחרים באופן בלתי תלוי <span dir="ltr">d · log n</span> אוספים כאלה (כל אחד הוא סבב של הטלות), ולוקחים את האיחוד שלהם, <span dir="ltr">C′</span>.
+      <span dir="ltr">d</span> הוא קבוע שנבחר כך ש:
+    </p>
+<pre><code>(e^(−1))^(d·log n) = n^(−d·log₂ e) ≤ n^(−d) ≤ 1/(4n)</code></pre>
+    <p>
+      איבר לא מכוסה על ידי <span dir="ltr">C′</span> רק אם פספס בכל אחד מהסבבים הבלתי תלויים. בכל סבב זה קורה בהסתברות לכל היותר
+      <span dir="ltr">e<sup>−1</sup></span>, ולכן ההסתברות ש-<span dir="ltr">x</span> <strong>לא</strong> מכוסה על ידי <span dir="ltr">C′</span> היא לכל היותר <span dir="ltr">1/(4n)</span>.
+    </p>
+    <p>
+      עכשיו סוכמים על כל האיברים <span dir="ltr">x ∈ X</span>. ההסתברות ש-<span dir="ltr">C′</span> <strong>אינו</strong> כיסוי תקין, שהשקף קורא לה <strong>מאורע A</strong>, היא לכל היותר:
+    </p>
+<pre><code>Pr[A] ≤ n · 1/(4n) = 1/4</code></pre>
+    <aside class="callout callout-note">
+      <p>
+        השקף כותב רק "<span dir="ltr">Summing over all elements</span>", בלי לתת לצעד שם. השם שלו הוא
+        <span class="term" data-term="union-bound">חסם האיחוד</span> (<span dir="ltr">Union Bound</span>): ההסתברות שלפחות אחד מכמה מאורעות יקרה היא לכל היותר סכום ההסתברויות שלהם.
+        כאן המאורעות הם "האיבר <span dir="ltr">x</span> לא מכוסה", אחד לכל איבר. (השם הוא תוספת שלנו, לא מהשקפים.)
+      </p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>מהשוויון <span dir="ltr">(e<sup>−1</sup>)<sup>d·log n</sup> = n<sup>−d·log₂ e</sup></span> עולה שה-<span dir="ltr">log</span> כאן הוא בבסיס 2. מכיוון ש-<span dir="ltr">log₂ e</span> גדול מ-1, הצעד הבא <span dir="ltr">≤ n<sup>−d</sup></span> נכון. (הסבר שלנו, לא מהשקפים.)</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 31</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. המחיר לא מתפוצץ: אי-שוויון מרקוב (מאורע B)</h2>
+    <p>
+      האיחוד של <span dir="ltr">d · log n</span> סבבים עולה לכל היותר כמו סכום העלויות של הסבבים, וכל סבב עולה בתוחלת <span dir="ltr">OPT<sub>f</sub></span>. לכן, כמו בשקף:
+    </p>
+<pre><code>E[c(C′)] ≤ d log n · E[c(C)] ≤ d log n · OPT_f</code></pre>
+    <p>
+      תוחלת נמוכה עדיין לא מבטיחה שבהרצה מסוימת המחיר יהיה נמוך. כאן נכנס אי-שוויון מרקוב, כפי שהוא מופיע בשקף:
+    </p>
+<pre><code>Pr[X ≥ t] ≤ E[X] / t</code></pre>
+    <p>
+      מפעילים אותו עם <span dir="ltr">X = c(C′)</span> ו-<span dir="ltr">t = 4d log n · OPT<sub>f</sub></span>, כלומר סף שגדול פי 4 מהחסם על התוחלת.
+      <strong>מאורע B</strong> הוא "המחיר גבוה מדי":
+    </p>
+<pre><code>Pr[ c(C′) ≥ 4d log n · OPT_f ] ≤ (d log n · OPT_f) / (4d log n · OPT_f) = 1/4</code></pre>
+    <aside class="callout callout-key">
+      <p>מרקוב אומר: משתנה גדול פי 4 מהתוחלת שלו לכל היותר ברבע מהמקרים. כך עוברים מ"זול בתוחלת" ל"זול בהסתברות לפחות <span dir="ltr">3/4</span>".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 32–33</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שני המאורעות יחד, ובדיקה וחזרה</h2>
+    <p>מחברים את שני החלקים:</p>
+    <ul>
+      <li><span dir="ltr">Pr[A] ≤ 1/4</span>: הכיסוי לא תקין.</li>
+      <li><span dir="ltr">Pr[B] ≤ 1/4</span>: המחיר גבוה מדי.</li>
+      <li>לכן ההסתברות ש-A <strong>או</strong> B יקרה היא לכל היותר <span dir="ltr">1/2</span> (שוב חסם האיחוד, עכשיו על שני מאורעות).</li>
+      <li>ולכן ההסתברות ששום מאורע רע לא קורה היא לפחות <span dir="ltr">1/2</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/10-randomized-rounding/full-analysis.png" alt="השקף המלא של הניתוח: d כפול log n סבבים, מאורע A בהסתברות לכל היותר רבע, אי-שוויון מרקוב למאורע B בהסתברות לכל היותר רבע, ולכן ששניהם לא קורים בהסתברות לפחות חצי" loading="lazy">
+      <figcaption>הניתוח המלא: מאורע A, מאורע B ואי-שוויון מרקוב · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 34</figcaption>
+    </figure>
+    <p>
+      חצי זה לא "בהסתברות גבוהה". השקף הבא סוגר את הפער: אפשר לבדוק בזמן פולינומי אם <span dir="ltr">C′</span> עומד בשני התנאים:
+    </p>
+    <ul>
+      <li>A: הוא מכסה את כל האיברים.</li>
+      <li>B: העלות שלו לא גבוהה מ-<span dir="ltr">t</span>.</li>
+    </ul>
+    <p>
+      אם לא, מריצים את כל האלגוריתם מחדש. כל הרצה מצליחה בהסתברות לפחות <span dir="ltr">1/2</span>, ומספר ההרצות עד הצלחה הוא
+      <span class="term" data-term="geometric-random-variable">משתנה גאומטרי</span> (<span dir="ltr">geometric variable</span>). לפי השקף, למשתנה גאומטרי עם הסתברות <span dir="ltr">p</span> יש <span dir="ltr">E[X] = 1/p</span>,
+      ולכן תוחלת מספר החזרות היא לכל היותר <span dir="ltr">1/(1/2) = 2</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-randomized-rounding/verify-repeat.png" alt="שקף הבדיקה והחזרה: בודקים בזמן פולינומי שהכיסוי מלא ושהעלות לא עולה על t, אחרת חוזרים; תוחלת מספר החזרות לכל היותר 2, ולמשתנה גאומטרי תוחלת 1 חלקי p" loading="lazy">
+      <figcaption>בודקים, ואם צריך חוזרים: בתוחלת לכל היותר שתי הרצות · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 35</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף 27 כתוב שבעזרת אי-שוויון מרקוב מקבלים את התוצאה "<span dir="ltr">with high probability</span>", אבל הניתוח בשקף 34 מגיע רק להסתברות הצלחה של לפחות <span dir="ltr">1/2</span> בהרצה אחת.
+        את ההבטחה המלאה נותנת הבדיקה והחזרה של שקף 35: חוזרים עד שמצליחים, ובתוחלת מספיקות לכל היותר 2 הרצות.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>
+        התוצאה: אחרי בדיקה וחזרה מקבלים כיסוי תקין שעלותו לא גבוהה מ-<span dir="ltr">t = 4d log n · OPT<sub>f</sub></span>, ומכיוון ש-<span dir="ltr">OPT<sub>f</sub> ≤ OPT</span> זה כיסוי במחיר <span dir="ltr">O(log n) · OPT</span>.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 27, 34–35</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מתרגיל הבית</h2>
+    <aside class="callout callout-note">
+      <p><strong>מתרגיל הבית</strong> (תרגיל 2, שאלה 2): התבוננו באוסף הקבוצות <span dir="ltr">C</span> שבוחר אלגוריתם העיגול האקראי. הראו שבהסתברות קבועה כלשהי, <span dir="ltr">C</span> מכסה לפחות חצי מהאיברים, בעלות של לכל היותר <span dir="ltr">O(OPT)</span>.</p>
+      <p><span dir="ltr">Consider the collection of sets C picked by the randomized rounding algorithm. Show that with some constant probability, C covers at least half of the elements at a cost of at most O(OPT).</span></p>
+      <p>מה בפרק עוזר: סעיפים 2–3 (סבב אחד ותוחלת העלות שלו) וסעיף 5 (אי-שוויון מרקוב). זה תרגיל מוגש לציון, ולכן אין כאן פתרון. גיליון התרגיל: <a href="../sources/ex2-lp.docx"><span dir="ltr">ex2-lp.docx</span></a>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">ex2-lp.docx</span>, שאלה 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בסבב אחד של עיגול אקראי, באיזו הסתברות נבחרת הקבוצה <span dir="ltr">S</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. 1/f הוא הסף של העיגול הדטרמיניסטי בפרק הקודם, לא הסתברות.">בהסתברות <span dir="ltr">1/f</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, כל S ∈ F נבחרת לתוך C בהסתברות p_S, הערך שלה בפתרון האופטימלי של הרלקסציה.">בהסתברות <span dir="ltr">p<sub>S</sub></span>, הערך שלה בפתרון השברי</button></li>
+        <li><button data-feedback="לא. ההסתברות תלויה בקבוצה: היא הערך p_S שלה בפתרון השברי, לא מטבע הוגן לכולן.">בהסתברות <span dir="ltr">1/2</span> לכל קבוצה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה תוחלת העלות של סבב אחד, <span dir="ltr">E[c(C)]</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. E[c(C)] = Σ p_S · c(S) = OPT_f, כי זו בדיוק פונקציית המטרה של הרלקסציה בפתרון האופטימלי.">בדיוק <span dir="ltr">OPT<sub>f</sub></span></button></li>
+        <li><button data-feedback="לא. O(log n) · OPT_f היא תוחלת העלות אחרי d · log n סבבים, לא של סבב אחד.">בערך <span dir="ltr">O(log n) · OPT<sub>f</sub></span></button></li>
+        <li><button data-feedback="לא. f · OPT הוא החסם של העיגול הדטרמיניסטי מהפרק הקודם.">לכל היותר <span dir="ltr">f · OPT</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איבר נמצא בשלוש קבוצות, ולכל אחת ערך <span dir="ltr">1/3</span> בפתרון השברי. מה ההסתברות שהוא <strong>לא</strong> מכוסה בסבב אחד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="1/3 היא ההסתברות שקבוצה אחת נבחרת. האיבר לא מכוסה רק אם שלוש הקבוצות לא נבחרו.">1/3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל קבוצה לא נבחרת בהסתברות 2/3, ושלוש ההחלטות בלתי תלויות: (2/3)³ = 8/27, בערך 0.3, פחות מ-e⁻¹.">8/27</button></li>
+        <li><button data-feedback="19/27 היא ההסתברות שהאיבר כן מכוסה: 1 − 8/27.">19/27</button></li>
+        <li><button data-feedback="לא. ערכי השבר מבטיחים כיסוי שברי (הסכום 1), אבל בהטלת מטבעות תמיד יש סיכוי לפספס.">0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה <span dir="ltr">Pr[A] ≤ 1/4</span>, כאשר A הוא המאורע ש-<span dir="ltr">C′</span> אינו כיסוי תקין?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מרקוב משמש למאורע B, העלות. מאורע A מטופל בסכימה על האיברים.">מאי-שוויון מרקוב על מספר האיברים המכוסים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל איבר לא מכוסה בהסתברות לכל היותר 1/(4n), וסכימה על n האיברים (חסם האיחוד) נותנת n · 1/(4n) = 1/4.">כל איבר מפוספס בהסתברות לכל היותר <span dir="ltr">1/(4n)</span>, וסוכמים על <span dir="ltr">n</span> איברים</button></li>
+        <li><button data-feedback="לא. 1/4 הוא לא ההסתברות לפספס בסבב אחד; בסבב אחד הפספוס יכול להגיע עד e⁻¹.">כי בכל סבב כל איבר מפוספס בהסתברות <span dir="ltr">1/4</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">משתנה מקרי עם <span dir="ltr">E[X] = 10</span>. לפי אי-שוויון מרקוב כפי שבשקף, מה החסם על <span dir="ltr">Pr[X ≥ 50]</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Pr[X ≥ t] ≤ E[X]/t = 10/50 = 1/5.">לכל היותר <span dir="ltr">1/5</span></button></li>
+        <li><button data-feedback="לא. החסם הוא E[X]/t, כלומר 10/50, לא t/E[X].">לכל היותר 5</button></li>
+        <li><button data-feedback="לא. מרקוב נותן חסם עליון על ההסתברות, וכאן הוא 10/50 = 1/5.">לפחות <span dir="ltr">1/5</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נניח שהרצה אחת הייתה מצליחה (A וגם B לא קורים) רק בהסתברות <span dir="ltr">1/4</span>. כמה הרצות נצטרך בתוחלת בשיטת "בודקים וחוזרים"?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="2 מתאים להסתברות הצלחה 1/2, כמו בשקף. כאן ההסתברות קטנה יותר.">2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מספר ההרצות הוא משתנה גאומטרי, ולפי השקף E[X] = 1/p = 1/(1/4) = 4.">4</button></li>
+        <li><button data-feedback="לא. במשתנה גאומטרי התוחלת היא 1/p, לא p.">1/4</button></li>
+        <li><button data-feedback="לא. כל עוד ההסתברות להצלחה קבועה וחיובית, התוחלת סופית: 1/p.">אינסוף, כי אין הבטחה שנצליח</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נותנת <strong>הרצה אחת</strong> של <span dir="ltr">d · log n</span> סבבים, לפי הניתוח בשקף 34?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מה שכתוב בשקף 27, אבל הניתוח בשקף 34 מגיע רק לחצי. הבדיקה והחזרה של שקף 35 משלימות את התמונה.">כיסוי זול בהסתברות גבוהה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Pr[A או B] ≤ 1/4 + 1/4 = 1/2, ולכן ההצלחה היא בהסתברות לפחות 1/2.">כיסוי תקין וזול בהסתברות לפחות <span dir="ltr">1/2</span></button></li>
+        <li><button data-feedback="לא. האלגוריתם אקראי; גם אחרי d · log n סבבים יש סיכוי לפספס איבר או לשלם יותר מדי.">כיסוי תקין וזול תמיד</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

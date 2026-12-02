@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כיסוי קבוצות בהתאמת הדואלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="08-set-cover-dual-fitting">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אותו אלגוריתם חמדן, ניתוח חדש</h2>
+    <p>
+      את האלגוריתם החמדן ל<span class="term" data-term="set-cover">כיסוי קבוצות</span> (<span dir="ltr">Set Cover</span>) כבר פגשנו ב<a href="05-set-cover.html">פרק על כיסוי קבוצות</a>,
+      ושם הוכחנו את יחס הקירוב שלו בספירה ישירה. בפרק הזה לא משנים את האלגוריתם. משנים את <strong>הדרך להוכיח</strong> שהוא טוב.
+    </p>
+    <p>
+      השיטה נקראת <span class="term" data-term="dual-fitting">התאמת הדואלי</span> (<span dir="ltr">Dual Fitting</span>). לפי הענן בשקף, היא עוזרת לנתח אלגוריתמים קומבינטוריים בעזרת הדואליות של תכנון ליניארי מ<a href="07-lp-duality.html">הפרק הקודם</a>.
+      התוכנית בקצרה:
+    </p>
+    <ul>
+      <li>כותבים את כיסוי הקבוצות כתוכנית ליניארית, ובונים את הדואל שלה.</li>
+      <li>מתוך הריצה של החמדן מגדירים "מחירים" לאיברים. סכום המחירים הוא בדיוק עלות הכיסוי.</li>
+      <li>מראים שאם מקטינים את המחירים פי <span dir="ltr">H(n)</span>, הם הופכים לפתרון חוקי של הדואל, כלומר לחסם תחתון על האופטימום.</li>
+      <li>מכאן: עלות החמדן היא לכל היותר <span dir="ltr">H(n)</span> כפול האופטימום.</li>
+    </ul>
+    <p>
+      למה לטרוח? לפי הענן בשקף 14, הניתוח החדש מקל על הכללות. הדוגמה שם: כיסוי קבוצות מרובה (<span dir="ltr">Set multi-cover</span>), שבו כל איבר <span dir="ltr">x</span> צריך להיות מכוסה <span dir="ltr">r<sub>x</sub></span> פעמים.
+    </p>
+    <aside class="callout callout-key">
+      <p>התאמת הדואלי = לוקחים את מה שהאלגוריתם "שילם", מכווצים אותו עד שהוא נכנס לאילוצי הדואל, ומשתמשים בו כחסם תחתון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 13–14, 19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. הבעיה, בקצרה</h2>
+    <p>
+      מופע <span dir="ltr">(X, F)</span> של בעיית כיסוי הקבוצות: קבוצה סופית <span dir="ltr">X</span> של <span dir="ltr">n</span> איברים, ומשפחה <span dir="ltr">F</span> של תת-קבוצות של <span dir="ltr">X</span>, כך ש-<span dir="ltr">X = ⋃<sub>S∈F</sub> S</span>.
+      אומרים שקבוצה <span dir="ltr">S ∈ F</span> <strong>מכסה</strong> (<span dir="ltr">covers</span>) את האיברים שלה. הבעיה: למצוא תת-משפחה <span dir="ltr">C ⊆ F</span> בגודל מינימלי כך ש-<span dir="ltr">X = ⋃<sub>S∈C</sub> S</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-set-cover-dual-fitting/set-cover-instance.png" alt="שקף ההגדרה של כיסוי קבוצות, עם ציור של 12 נקודות ושש קבוצות S1 עד S6, הכיסוי האופטימלי C*={S3,S4,S5} בגודל 3, וענן שאומר שהתאמת הדואלי עוזרת לנתח אלגוריתמים קומבינטוריים בעזרת דואליות" loading="lazy">
+      <figcaption>ההגדרה והדוגמה עם שש קבוצות · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p>בדוגמה שבציור: <span dir="ltr">F = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>, S<sub>4</sub>, S<sub>5</sub>, S<sub>6</sub>}</span>, והכיסוי האופטימלי הוא <span dir="ltr">C* = {S<sub>3</sub>, S<sub>4</sub>, S<sub>5</sub>}</span>, עם <span dir="ltr">|C*| = 3</span>.</p>
+    <aside class="callout callout-warn">
+      <p>בשקף 13 הבעיה מוגדרת <strong>בלי עלויות</strong>: מחפשים כיסוי בגודל מינימלי. אבל משקף 14 והלאה כל קבוצה מקבלת עלות <span dir="ltr">c(S)</span> ומחפשים כיסוי בעלות מינימלית, והעלות הזאת לא מוגדרת בשום מקום. כך כדאי לקרוא (פתרון שלנו, לא מהשקפים): לכל קבוצה יש עלות אי-שלילית <span dir="ltr">c(S)</span>, ועלות כיסוי היא סכום העלויות של הקבוצות שבו. כשכל העלויות שוות 1, העלות היא בדיוק מספר הקבוצות, וחוזרים להגדרה של שקף 13.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 13 (השכבה הטקסטואלית של העמוד משובשת; הנוסח נלקח מהתמונה)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. החמדן עם עלויות: Greedy-Set-Cover-v2</h2>
+    <p>כך האלגוריתם מופיע בשקף, מילה במילה:</p>
+<pre><code>Greedy-Set-Cover-v2(X,F)
+1) U ⟵ X
+2) C ⟵ ∅
+3) while C ≠ U do
+4)     Select an S ∈ F that minimizes α = c(S) / |S − C|
+5)     for each e ∈ S − C do
+6)         price(e) ⟵ α
+7)     C ⟵ C ∪ {S}
+8) return C</code></pre>
+    <p>
+      הרעיון: <span dir="ltr">α</span> הוא <strong>המחיר לאיבר חדש</strong>. מחלקים את עלות הקבוצה במספר האיברים שהיא מכסה לראשונה. בכל צעד בוחרים את הקבוצה הכי משתלמת
+      (<span class="term" data-term="cost-effectiveness">הכי <span dir="ltr">cost-effective</span></span>, כלשון שקף 22), ו"מחייבים" כל איבר חדש שלה במחיר <span dir="ltr">price(e) = α</span>.
+      כך עלות הקבוצה נפרסת בדיוק על האיברים שהיא כיסתה ראשונה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>בשקף הקוד מערבב קבוצות ואיברים. <span dir="ltr">C</span> היא אוסף של <strong>קבוצות</strong>, אבל בשורה 3 משווים אותה ל-<span dir="ltr">U</span>, שהיא קבוצת <strong>איברים</strong>, ובשורות 4–5 מחסרים אותה מ-<span dir="ltr">S</span> כאילו הייתה קבוצת איברים מכוסים. בנוסף, <span dir="ltr">U</span> מאותחלת בשורה 1 ולא מתעדכנת אף פעם. הכוונה ברורה מההקשר: לעקוב אחרי האיברים שעדיין לא כוסו.</p>
+    </aside>
+    <p>גרסה מתוקנת, כך שכל סימן מתכוון לדבר אחד:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הגרסה המתוקנת">הצגת הגרסה המתוקנת</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> <span dir="ltr">U</span> = האיברים שעוד לא כוסו, <span dir="ltr">C</span> = הקבוצות שנבחרו.</div>
+<pre><code>Greedy-Set-Cover-v2(X,F)      // corrected
+1) U ⟵ X                      // uncovered elements
+2) C ⟵ ∅                      // chosen sets
+3) while U ≠ ∅ do
+4)     Select an S ∈ F with S ∩ U ≠ ∅
+           that minimizes α = c(S) / |S ∩ U|
+5)     for each e ∈ S ∩ U do
+6)         price(e) ⟵ α
+7)     U ⟵ U − S
+8)     C ⟵ C ∪ {S}
+9) return C</code></pre>
+        <div class="reveal-step"><span dir="ltr">S ∩ U</span> הם האיברים של <span dir="ltr">S</span> שעוד לא כוסו, כלומר מה שהשקף מסמן <span dir="ltr">S − C</span>. שורה 7 היא העדכון החסר.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/08-set-cover-dual-fitting/greedy-v2.png" alt="שקף Greedy-Set-Cover-v2: הקוד עם השורות שמחשבות α ו-price(e) בצבע אדום, ציור שש הקבוצות, הכיסוי של החמדן C={S1,S4,S5,S3} בגודל 4, ענן על זמן ריצה ליניארי וענן על הכללה לכיסוי מרובה" loading="lazy">
+      <figcaption>החמדן עם עלויות, והכיסוי שהוא מוצא בדוגמה · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <p>
+      על אותה דוגמה החמדן בוחר <span dir="ltr">C = {S<sub>1</sub>, S<sub>4</sub>, S<sub>5</sub>, S<sub>3</sub>}</span>, עם <span dir="ltr">|C| = 4</span>, לעומת 3 באופטימום.
+      לפי הענן בשקף, אפשר לממש את האלגוריתם בזמן ליניארי, <span dir="ltr">O(Σ<sub>S∈F</sub> |S|)</span>.
+    </p>
+    <aside class="callout callout-note">
+      <p>כשכל העלויות 1, <span dir="ltr">α = 1/(מספר האיברים החדשים)</span>, ולכן "מזער את <span dir="ltr">α</span>" זה בדיוק "בחר את הקבוצה שמכסה הכי הרבה איברים חדשים", כמו בגרסה של <a href="05-set-cover.html">פרק 5</a> (הערה שלנו, לא מהשקפים).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>סכום ה-<span dir="ltr">price(e)</span> על כל האיברים שווה בדיוק לעלות הכיסוי שהחמדן בחר, כי כל קבוצה שנבחרה מחלקת את כל העלות שלה בין האיברים החדשים שלה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מתוכנית שלמים לרלקסציה</h2>
+    <p>
+      כדי להשתמש בדואליות, כותבים את הבעיה כתוכנית. לכל קבוצה <span dir="ltr">S ∈ F</span> משתנה <span dir="ltr">x<sub>S</sub></span> שמקבל 0 או 1, ושווה 1 אם ורק אם <span dir="ltr">S</span> נבחרה לכיסוי.
+      זו <span class="term" data-term="integer-programming">תוכנית בשלמים</span> (<span dir="ltr">Set-Cover integer program</span>):
+    </p>
+<pre><code>minimize:    Σ_{S∈F} c(S) x_S
+subject to:  Σ_{S: x∈S} x_S ≥ 1,    x ∈ X
+             x_S ∈ {0,1},           S ∈ F</code></pre>
+    <p>האילוץ אומר: כל איבר <span dir="ltr">x</span> נמצא לפחות בקבוצה נבחרת אחת.</p>
+    <p>
+      <span class="term" data-term="lp-relaxation">רלקסציה</span> (<span dir="ltr">LP-relaxation</span>): מחליפים את התנאי <span dir="ltr">x<sub>S</sub> ∈ {0,1}</span> בתנאי <span dir="ltr">0 ≤ x<sub>S</sub> ≤ 1</span>.
+      לפי הענן בשקף, החסם העליון מיותר ולכן מוסר. מקבלים את <span class="term" data-term="covering-lp">תוכנית הכיסוי</span> (<span dir="ltr">Covering LP</span>):
+    </p>
+<pre><code>minimize:    Σ_{S∈F} c(S) x_S
+subject to:  Σ_{S: x∈S} x_S ≥ 1,    x ∈ X
+             x_S ≥ 0,               S ∈ F</code></pre>
+    <p><strong>הדוגמה מהשקף: משולש.</strong> <span dir="ltr">X = {e, h, g}</span>, ו-<span dir="ltr">F = {S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>}</span>, כל קבוצה בעלות 1:</p>
+    <p><span dir="ltr">S<sub>1</sub> = {e, h}</span>, <span dir="ltr">S<sub>2</sub> = {h, g}</span>, <span dir="ltr">S<sub>3</sub> = {e, g}</span></p>
+    <ul>
+      <li><strong>כיסוי שלם</strong> חייב לקחת 2 קבוצות, בעלות 2.</li>
+      <li><strong>כיסוי שברי</strong> יכול לקחת את שלוש הקבוצות, כל אחת "בחצי" (<span dir="ltr">x<sub>S</sub> = 1/2</span>), בעלות <span dir="ltr">3/2</span>. כל איבר נמצא בשתי קבוצות, אז הוא מכוסה <span dir="ltr">1/2 + 1/2 = 1</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/08-set-cover-dual-fitting/covering-lp-triangle.png" alt="שקף תוכנית הכיסוי (הרלקסציה), ענן שמסביר שהתנאי x_S ב-{0,1} רוכך ל-0≤x_S≤1 והחסם העליון הוסר, ודוגמת המשולש: כיסוי שלם בעלות 2 מול כיסוי שברי בעלות 3/2" loading="lazy">
+      <figcaption>הרלקסציה ודוגמת המשולש · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הרלקסציה מתירה "חלקי קבוצות", ולכן האופטימום שלה יכול להיות זול מהאופטימום האמיתי (<span dir="ltr">3/2</span> מול 2 במשולש), אבל אף פעם לא יקר ממנו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הדואל: תוכנית אריזה</h2>
+    <p>מכניסים משתנה <span dir="ltr">y<sub>x</sub></span> לכל איבר <span dir="ltr">x ∈ X</span> (אחד לכל אילוץ של תוכנית הכיסוי), ומקבלים את הדואל, <span class="term" data-term="packing-lp">תוכנית האריזה</span> (<span dir="ltr">Packing LP</span>):</p>
+<pre><code>maximize:    Σ_{x∈X} y_x
+subject to:  Σ_{x: x∈S} y_x ≤ c(S),    S ∈ F
+             y_x ≥ 0,                  x ∈ X</code></pre>
+    <p>
+      האינטואיציה מהשקף: הדואל "אורז חומר" לתוך האיברים ומנסה לארוז כמה שיותר בסך הכול, בתנאי שאף קבוצה לא <strong>נארזת יותר מדי</strong> (<span dir="ltr">overpacked</span>),
+      כלומר סכום החומר באיברים שלה לא עובר את העלות שלה. לזוג התוכניות קוראים בשקף <span dir="ltr">Covering-Packing pair</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-set-cover-dual-fitting/packing-lp.png" alt="שקף תוכנית האריזה הדואלית: מקסימום של סכום y_x, בתנאי שלכל קבוצה סכום ה-y של איבריה לכל היותר c(S), עם עננים על משתנה לכל איבר ועל אריזה בלי לארוז יותר מדי" loading="lazy">
+      <figcaption>הדואל של תוכנית הכיסוי · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 17</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> במשולש מהבלוק הקודם, מצאו פתרון חוקי לדואל. איזה חסם תחתון הוא נותן?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> נסו <span dir="ltr">y<sub>e</sub> = y<sub>h</sub> = y<sub>g</sub> = 1/2</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> בכל קבוצה יש שני איברים, אז סכום החומר בה הוא <span dir="ltr">1/2 + 1/2 = 1 ≤ 1 = c(S)</span>. אף קבוצה לא נארזה יותר מדי, והפתרון חוקי.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> ערך המטרה <span dir="ltr">3/2</span>. לפי הדואליות החלשה מהפרק הקודם, אף כיסוי שברי לא זול מ-<span dir="ltr">3/2</span>, ולכן הכיסוי השברי בעלות <span dir="ltr">3/2</span> מהשקף הוא האופטימלי.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 17</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הרעיון של התאמת הדואלי</h2>
+    <p>
+      נסמן ב-<span dir="ltr">OPT<sub>f</sub></span> את עלות הפתרון האופטימלי לכיסוי השברי, כלומר לתוכנית הכיסוי, וב-<span dir="ltr">OPT</span> את עלות הכיסוי האופטימלי האמיתי. לפי השקף:
+    </p>
+    <ul>
+      <li>ברור ש-<span dir="ltr">OPT<sub>f</sub> ≤ OPT</span>.</li>
+      <li>העלות של כל פתרון חוקי לדואל היא חסם תחתון על <span dir="ltr">OPT<sub>f</sub></span>, ולכן גם על <span dir="ltr">OPT</span>.</li>
+    </ul>
+    <p>
+      למה "ברור"? (הסבר שלנו, לא מהשקפים): כל כיסוי אמיתי, עם ערכי 0 ו-1, הוא גם פתרון חוקי של הרלקסציה. לכן המינימום של הרלקסציה לא יכול להיות גבוה ממנו.
+    </p>
+    <p>
+      זה החסם התחתון שהחמדן משתמש בו. האלגוריתם מגדיר משתנה דואלי <span dir="ltr">c<sub>x</sub></span> לכל איבר <span dir="ltr">x ∈ X</span>, כך שעלות הכיסוי שנבחר נספרת במלואה על ידי הפתרון הדואלי הזה.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקפים לא אומרים זאת במפורש, אבל <span dir="ltr">c<sub>x</sub></span> כאן הוא אותו גודל שנקרא <span dir="ltr">price(e)</span> בקוד של שקף 14: המחיר שהאיבר "שילם" ברגע שכוסה לראשונה. לכן <span dir="ltr">Σ<sub>x∈X</sub> c<sub>x</sub></span> הוא עלות הכיסוי של החמדן.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף 18 כתוב "<span dir="ltr">chosen cover size</span>", אבל הכוונה ל<strong>עלות</strong> הכיסוי שנבחר (סכום ה-<span dir="ltr">c(S)</span>), לא למספר הקבוצות בו. רק כשכל העלויות 1 השניים שווים.</p>
+    </aside>
+    <p>
+      <strong>הבעיה:</strong> באופן כללי הפתרון הדואלי <span dir="ltr">c<sub>x</sub></span> <strong>אינו חוקי</strong>. יש קבוצות שנארזות בו יותר מדי.
+      <strong>התיקון:</strong> מראים שאם מכווצים אותו פי <span dir="ltr">H(n)</span>, הוא "נכנס" למופע: אף קבוצה לא נארזת יותר מדי. מגדירים לכל איבר:
+    </p>
+    <p><span dir="ltr">y<sub>x</sub> = c<sub>x</sub> / H(n)</span></p>
+    <p>
+      <span dir="ltr">H(n)</span> הוא הסכום ההרמוני (<span class="term" data-term="harmonic-number"><span dir="ltr">Harmonic sum</span></span>) מ<a href="05-set-cover.html">פרק 5</a>; בשקף 23 הוא מופיע כסכום <span dir="ltr">1/k + 1/(k−1) + … + 1/1 = H(k)</span>.
+      החמדן משתמש בפתרון הדואלי החוקי <span dir="ltr">y</span> כחסם התחתון על <span dir="ltr">OPT</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>השרשרת: <span dir="ltr">Σ y<sub>x</sub> ≤ OPT<sub>f</sub> ≤ OPT</span>. כל מה שנשאר להוכיח הוא ש-<span dir="ltr">y</span> חוקי. זו הלמה בבלוק הבא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 18–19, 23</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. הלמה: אחרי הכיווץ, אף קבוצה לא נארזת יותר מדי</h2>
+    <p><strong>למה:</strong> הווקטור <span dir="ltr">y</span> שהוגדר למעלה הוא פתרון חוקי של הדואל.</p>
+    <p>צריך להראות שלכל קבוצה <span dir="ltr">S</span>: <span dir="ltr">Σ<sub>x∈S</sub> y<sub>x</sub> ≤ c(S)</span>. ההוכחה בשקף, צעד אחרי צעד:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>צעד 1:</strong> נבחר קבוצה <span dir="ltr">S ∈ F</span> עם <span dir="ltr">k</span> איברים, וממספרים אותם <span dir="ltr">x<sub>1</sub>, …, x<sub>k</sub></span> לפי הסדר שבו האלגוריתם מכסה אותם.</div>
+        <div class="reveal-step"><strong>צעד 2:</strong> נסתכל על האיטרציה שבה האלגוריתם מכסה את <span dir="ltr">x<sub>i</sub></span>. ברגע הזה <span dir="ltr">S</span> מכילה לפחות <span dir="ltr">k − i + 1</span> איברים שעוד לא כוסו (<span dir="ltr">x<sub>i</sub>, …, x<sub>k</sub></span>).</div>
+        <div class="reveal-step"><strong>צעד 3:</strong> לכן <span dir="ltr">S</span> הייתה יכולה לכסות את <span dir="ltr">x<sub>i</sub></span> בעלות ממוצעת של לכל היותר <span dir="ltr">c(S) / (k − i + 1)</span>.</div>
+        <div class="reveal-step"><strong>צעד 4:</strong> האלגוריתם בחר באיטרציה הזאת את הקבוצה המשתלמת ביותר, ולכן <span dir="ltr">c<sub>x<sub>i</sub></sub> ≤ c(S) / (k − i + 1)</span>.</div>
+        <div class="reveal-step"><strong>צעד 5:</strong> מחלקים ב-<span dir="ltr">H(n)</span>: <span dir="ltr">y<sub>x<sub>i</sub></sub> = c<sub>x<sub>i</sub></sub> / H(n) ≤ (1 / H(n)) · c(S) / (k − i + 1)</span>.</div>
+        <div class="reveal-step"><strong>צעד 6:</strong> סוכמים על כל האיברים של <span dir="ltr">S</span>:
+          <span dir="ltr">Σ<sub>i=1..k</sub> y<sub>x<sub>i</sub></sub> ≤ (c(S) / H(n)) · (1/k + 1/(k−1) + … + 1/1) = (H(k) / H(n)) · c(S) ≤ c(S)</span>.</div>
+        <div class="reveal-step"><strong>למה האי-שוויון האחרון?</strong> (הסבר שלנו, לא מהשקפים): <span dir="ltr">S</span> היא תת-קבוצה של <span dir="ltr">X</span>, אז <span dir="ltr">k ≤ n</span>, ולכן <span dir="ltr">H(k) ≤ H(n)</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>הלב של ההוכחה הוא צעד 4: החמדן תמיד שילם לכל היותר את מה ש-<span dir="ltr">S</span> הייתה גובה. כשסוכמים, מתקבל <span dir="ltr">H(k)</span>, ולכן הכיווץ פי <span dir="ltr">H(n)</span> מספיק.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> קבוצה <span dir="ltr">S</span> עם 3 איברים ועלות <span dir="ltr">c(S) = 6</span>. מה החסם העליון של צעד 4 על <span dir="ltr">c<sub>x<sub>i</sub></sub></span> לכל אחד משלושת האיברים, ומה סכומם?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">k = 3</span>. האיבר הראשון: <span dir="ltr">6/3 = 2</span>. השני: <span dir="ltr">6/2 = 3</span>. השלישי: <span dir="ltr">6/1 = 6</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> הסכום <span dir="ltr">2 + 3 + 6 = 11 = 6 · (1/3 + 1/2 + 1) = 6 · H(3)</span>. בלי הכיווץ, <span dir="ltr">S</span> עלולה לקבל עד 11 יחידות חומר, יותר מהעלות שלה, 6.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> אחרי חלוקה ב-<span dir="ltr">H(n)</span>, ו-<span dir="ltr">H(3) ≤ H(n)</span> כי <span dir="ltr">n ≥ 3</span>, הסכום לכל היותר 6. הקבוצה לא נארזת יותר מדי.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 20–23 (העמוד המלא: 23)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. המשפט: יחס קירוב H(n), ופער השלמות</h2>
+    <p><strong>משפט:</strong> <span class="term" data-term="approximation-ratio">יחס הקירוב</span> של <span dir="ltr">Greedy-Set-Cover</span> הוא <span dir="ltr">H(n)</span>.</p>
+    <p><strong>הוכחה</strong> (כך בשקף): עלות הכיסוי שהאלגוריתם בוחר היא</p>
+    <p><span dir="ltr">Σ<sub>x∈X</sub> c<sub>x</sub> = H(n) · (Σ<sub>x∈X</sub> y<sub>x</sub>) ≤ H(n) · OPT<sub>f</sub> ≤ H(n) · OPT</span></p>
+    <p>
+      השוויון הוא פשוט ההגדרה <span dir="ltr">y<sub>x</sub> = c<sub>x</sub> / H(n)</span>. האי-שוויון הראשון נובע מכך ש-<span dir="ltr">y</span> חוקי (הלמה), ולכן הוא חסם תחתון על <span dir="ltr">OPT<sub>f</sub></span>.
+      השני הוא <span dir="ltr">OPT<sub>f</sub> ≤ OPT</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-set-cover-dual-fitting/hn-theorem.png" alt="שקף המשפט: יחס הקירוב של Greedy-Set-Cover הוא H(n), עם שרשרת אי-השוויונות, ענן על פער השלמות של הרלקסציה, וענן ששואל אם אפשר לשפר את היחס בעזרת רלקסציה ועונה שלא ושיש דוגמת חסם תחתון" loading="lazy">
+      <figcaption>המשפט ופער השלמות · <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 24</figcaption>
+    </figure>
+    <p>
+      <strong>מסקנה מהמשפט.</strong> <span class="term" data-term="integrality-gap">פער השלמות</span> (<span dir="ltr">integrality gap</span>) של רלקסציה הוא היחס הגרוע ביותר, על פני כל המופעים <span dir="ltr">I</span>, בין האופטימום האמיתי לאופטימום השברי:
+    </p>
+    <p><span dir="ltr">sup<sub>I</sub> OPT(I) / OPT<sub>f</sub>(I)</span></p>
+    <p>המשפט נותן לו חסם עליון <span dir="ltr">H(n)</span>, כי <span dir="ltr">OPT ≤ Σ<sub>x∈X</sub> c<sub>x</sub> ≤ H(n) · OPT<sub>f</sub></span>.</p>
+    <p>
+      בענן השני בשקף נשאלת השאלה אם אפשר לשפר את היחס בעזרת הרלקסציה הזאת. התשובה שם: לא, יש דוגמת חסם תחתון (<span dir="ltr">LB example</span>).
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף מזכיר את דוגמת החסם התחתון, אבל לא מראה אותה, ואין אותה בשום מקום במצגת. לכן היא לא מובאת כאן.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>יחס מאותה משפחה כמו בפרק 5 (שם <span dir="ltr">H(max|S|) ≤ ln n + 1</span>), בדרך אחרת: עלות החמדן = סכום המחירים = <span dir="ltr">H(n)</span> כפול פתרון דואלי חוקי ≤ <span dir="ltr">H(n) · OPT</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 24</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">Greedy-Set-Cover-v2</span>, איזו קבוצה נבחרת בכל צעד?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. קבוצה זולה שמכסה איבר חדש אחד עלולה להיות פחות משתלמת מקבוצה יקרה שמכסה הרבה איברים חדשים.">הקבוצה הזולה ביותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בוחרים את S שממזערת α = c(S) / (מספר האיברים החדשים), כלומר את המחיר הנמוך ביותר לאיבר חדש.">הקבוצה עם העלות הנמוכה ביותר לכל איבר חדש</button></li>
+        <li><button data-feedback="זו הגרסה בלי עלויות. עם עלויות בוחרים לפי העלות לאיבר חדש, α.">הקבוצה הגדולה ביותר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באמצע ריצה, לקבוצה <span dir="ltr">A</span> עלות 6 ו-3 איברים חדשים, ולקבוצה <span dir="ltr">B</span> עלות 4 ו-1 איבר חדש. מה בוחר החמדן, ומה ה-<span dir="ltr">price</span> של האיברים החדשים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="B זולה יותר, אבל α שלה הוא 4/1 = 4, יותר מ-α של A.">את <span dir="ltr">B</span>, במחיר 4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. α(A) = 6/3 = 2 ו-α(B) = 4/1 = 4. בוחרים את A, וכל אחד משלושת האיברים החדשים מקבל price = 2.">את <span dir="ltr">A</span>, במחיר 2 לכל אחד מהשלושה</button></li>
+        <li><button data-feedback="המחיר לאיבר הוא העלות חלקי מספר האיברים החדשים: 6/3 = 2, לא 6.">את <span dir="ltr">A</span>, במחיר 6 לכל אחד מהשלושה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה עושה הרלקסציה לתוכנית השלמים של כיסוי קבוצות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. x_S ∈ {0,1} מוחלף ב-0 ≤ x_S ≤ 1, והחסם העליון מוסר כי הוא מיותר. נשאר x_S ≥ 0.">מתירה ל-<span dir="ltr">x<sub>S</sub></span> כל ערך אי-שלילי במקום רק 0 או 1</button></li>
+        <li><button data-feedback="לא. אילוצי הכיסוי (כל איבר מכוסה לפחות 1) נשארים בדיוק כמו שהם.">מוחקת את האילוצים שכל איבר מכוסה</button></li>
+        <li><button data-feedback="לא. המטרה נשארת מינימום של Σ c(S) x_S. המקסימום הוא בדואל.">הופכת את המטרה למקסימום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמת המשולש (<span dir="ltr">S<sub>1</sub> = {e,h}</span>, <span dir="ltr">S<sub>2</sub> = {h,g}</span>, <span dir="ltr">S<sub>3</sub> = {e,g}</span>, עלות 1 לכל קבוצה), מה העלות של הכיסוי השברי מהשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="2 היא עלות הכיסוי השלם הטוב ביותר.">2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שלוש קבוצות, כל אחת בחצי: 3 · 1/2 = 3/2, וכל איבר מכוסה 1/2 + 1/2 = 1.">3/2</button></li>
+        <li><button data-feedback="3 זו עלות לקיחת שלוש הקבוצות במלואן.">3</button></li>
+        <li><button data-feedback="1 לא מספיק: כל קבוצה מכסה רק שני איברים מתוך שלושה.">1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתוכנית האריזה, מה המשמעות של "קבוצה נארזת יותר מדי" (<span dir="ltr">overpacked</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מצב בפרימל (כיסוי כפול), לא בדואל.">האיברים שלה מכוסים יותר מפעם אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האילוץ הדואלי של S הוא Σ_{x∈S} y_x ≤ c(S). נארזת יותר מדי = האילוץ הזה מופר.">סכום ה-<span dir="ltr">y<sub>x</sub></span> של האיברים שלה עובר את <span dir="ltr">c(S)</span></button></li>
+        <li><button data-feedback="לא. גודל הקבוצה לא משתנה; האילוץ הוא על סכום החומר שבאיברים שלה.">יש בה יותר מ-<span dir="ltr">n</span> איברים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה מחלקים את <span dir="ltr">c<sub>x</sub></span> ב-<span dir="ltr">H(n)</span> כדי לקבל את <span dir="ltr">y<sub>x</sub></span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. סכום ה-c_x הוא בדיוק עלות החמדן; החלוקה לא נועדה לשנות את עלות הכיסוי.">כדי להקטין את עלות הכיסוי שהחמדן בוחר</button></li>
+        <li><button data-correct="true" data-feedback="נכון. c_x כשלעצמו בדרך כלל לא חוקי בדואל. הלמה מראה שאחרי הכיווץ פי H(n) אף קבוצה לא נארזת יותר מדי, ואז Σ y_x הוא חסם תחתון.">כי <span dir="ltr">c<sub>x</sub></span> עלול לארוז קבוצות יותר מדי, ואחרי הכיווץ הוא פתרון דואלי חוקי</button></li>
+        <li><button data-feedback="לא. y הוא פתרון של הדואל, ולא קובע אילו קבוצות נבחרות. הבחירה נעשית לפי α.">כדי לבחור איזו קבוצה להוסיף בצעד הבא</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למופע מסוים <span dir="ltr">OPT = 12</span> ו-<span dir="ltr">OPT<sub>f</sub> = 8</span>. מה אפשר לומר על פער השלמות של הרלקסציה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. פער השלמות הוא sup על כל המופעים של OPT/OPT_f. המופע הזה נותן 12/8 = 1.5, אז הסופרימום לפחות 1.5.">הוא לפחות 1.5</button></li>
+        <li><button data-feedback="לא. הפער הוא הסופרימום על כל המופעים. מופע אחד רק נותן לו חסם תחתון.">הוא בדיוק 1.5</button></li>
+        <li><button data-feedback="הפער נמדד כ-OPT חלקי OPT_f, ותמיד OPT_f ≤ OPT, כך שהיחס לפחות 1.">הוא 2/3</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

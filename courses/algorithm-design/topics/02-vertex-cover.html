@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כיסוי צמתים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="02-vertex-cover">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לשמור על כל הצלעות עם כמה שפחות צמתים</h2>
+    <p>
+      דמיינו רשת רחובות: כל צומת הוא פינת רחוב, וכל צלע היא רחוב בין שתי פינות. רוצים להציב שומרים בפינות כך שכל רחוב יהיה תחת עין של שומר אחד לפחות,
+      כלומר לכל רחוב לפחות אחד משני הקצוות שלו מאויש. וכמובן, רוצים כמה שפחות שומרים.
+    </p>
+    <p>
+      זו בעיית <span class="term" data-term="vertex-cover">כיסוי הצמתים</span> (<span dir="ltr">Vertex Cover</span>, בקיצור <span dir="ltr">VC</span>).
+      למצוא את הכיסוי הקטן ביותר זה קשה. אבל המרצה מראה שלמצוא כיסוי שגדול <strong>לכל היותר פי 2</strong> מהקטן ביותר זה קל ומהיר.
+      זה <span class="term" data-term="approximation-algorithm">אלגוריתם הקירוב</span> הראשון בקורס.
+    </p>
+    <aside class="callout callout-key">
+      <p>הבעיה קשה לפתרון מדויק, אבל קירוב-2 שלה פשוט: בוחרים צלע, לוקחים את שני הקצוות שלה, ומוחקים את כל מה שהם כבר מכסים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 8–9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ההגדרה והדוגמה</h2>
+    <p>ההגדרה בשקף, בשלושה חלקים:</p>
+    <ul>
+      <li>
+        <strong>כיסוי צמתים</strong> של גרף לא מכוון <span dir="ltr">G = (V, E)</span> הוא תת-קבוצה <span dir="ltr">V′ ⊆ V</span>
+        כך שאם <span dir="ltr">(u, v) ∈ E</span>, אז <span dir="ltr">u ∈ V′</span> או <span dir="ltr">v ∈ V′</span>. במילים: כל צלע נוגעת לפחות בצומת אחד מהקבוצה.
+      </li>
+      <li><strong>גודל</strong> הכיסוי הוא מספר הצמתים שבו.</li>
+      <li><strong>בעיית כיסוי הצמתים</strong> (<span dir="ltr">the vertex cover problem</span>): למצוא בגרף נתון כיסוי צמתים בגודל מינימלי.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/02-vertex-cover/vc-graph.png" alt="שקף ההגדרה: גרף עם הצמתים a עד g, שבו הצמתים b, e, d צבועים, וכתוב V′ = {b, e, d}, |V′| = 3, וענן: How to find VC? VC is NP-Complete" loading="lazy">
+      <figcaption>הגרף מהשקף, והכיסוי <span dir="ltr">{b, e, d}</span> בגודל 3 · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <p>
+      בגרף שבשקף יש שבעה צמתים, <span dir="ltr">a</span> עד <span dir="ltr">g</span>, ושמונה צלעות:
+      <span dir="ltr">a–b, b–c, c–d, c–e, d–e, d–f, e–f, d–g</span>.
+      הכיסוי בשקף הוא <span dir="ltr">V′ = {b, e, d}</span>, בגודל <span dir="ltr">|V′| = 3</span>. בדקו שכל צלע אכן נוגעת באחד מהם:
+      <span dir="ltr">a–b</span> ו-<span dir="ltr">b–c</span> נוגעות ב-<span dir="ltr">b</span>; <span dir="ltr">c–e</span> ו-<span dir="ltr">e–f</span> ב-<span dir="ltr">e</span>;
+      <span dir="ltr">c–d, d–e, d–f, d–g</span> ב-<span dir="ltr">d</span>.
+    </p>
+    <p>
+      בענן שבשקף: "<span dir="ltr">How to find VC? VC is NP-Complete</span>". כלומר, אין אלגוריתם פולינומי ידוע שמוצא את הכיסוי המינימלי
+      (על המונח <span class="term" data-term="np-complete">NP-שלמה</span> ועל כך שהכוונה לגרסת ההכרעה, ראו את ההערה ב<a href="01-intro-approximation.html">פרק המבוא</a>).
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        <strong>מתרגיל הבית</strong> (שאלה 3): תנו אלגוריתם חמדן יעיל שמוצא כיסוי צמתים אופטימלי לעץ בזמן ליניארי.
+        <span dir="ltr">(Give an efficient greedy algorithm that finds an optimal vertex cover for a tree in linear time.)</span>
+        מה שעוזר: ההגדרה בבלוק הזה, והאלגוריתם בבלוק הבא כדוגמה לאלגוריתם שבונה כיסוי צעד אחר צעד.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 8; <span dir="ltr">ex1-approximation.docx</span>, שאלה 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. האלגוריתם APPROX-VERTEX-COVER</h2>
+    <p>בענן שבשקף: "<span dir="ltr">Approximating VC is easy</span>", לקרב את הבעיה קל. זה האלגוריתם, בדיוק כמו בשקף:</p>
+<pre><code>Approx-Vertex-Cover(G)
+1) C ⟵ ∅
+2) E′ ⟵ E[G]
+3) while E′ ≠ ∅ do
+4)       arbitrarily choose (u, v) ∈ E′
+5)       C ⟵ C ∪ {u, v}
+6)       Remove from E′ every edge incident on either u or v
+7) return C</code></pre>
+    <table>
+      <thead><tr><th>שורה</th><th>מה קורה</th></tr></thead>
+      <tbody>
+        <tr><td>1–2</td><td>מתחילים עם כיסוי ריק <span dir="ltr">C</span>, ועם <span dir="ltr">E′</span>: עותק של כל הצלעות שעדיין לא מכוסות.</td></tr>
+        <tr><td>3</td><td>כל עוד נשארה צלע לא מכוסה, ממשיכים.</td></tr>
+        <tr><td>4</td><td>בוחרים צלע <span dir="ltr">(u, v)</span> כלשהי מ-<span dir="ltr">E′</span>, באופן שרירותי (<span dir="ltr">arbitrarily</span>).</td></tr>
+        <tr><td>5</td><td>מוסיפים לכיסוי <strong>את שני</strong> הקצוות שלה.</td></tr>
+        <tr><td>6</td><td>מוחקים מ-<span dir="ltr">E′</span> כל צלע שנוגעת ב-<span dir="ltr">u</span> או ב-<span dir="ltr">v</span>, כי עכשיו היא מכוסה.</td></tr>
+        <tr><td>7</td><td>כש-<span dir="ltr">E′</span> ריקה, כל הצלעות מכוסות, ומחזירים את <span dir="ltr">C</span>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב למילה "<span dir="ltr">arbitrarily</span>" בשורה 4: האלגוריתם לא מנסה לבחור צלע חכמה. בגלל זה, על אותו גרף, סדר בחירה שונה יכול לתת כיסוי שונה.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הרצה על הדוגמה</h2>
+    <p>המרצה מריצה את האלגוריתם על אותו גרף מעמ׳ 8. בכל שקף הצלע שנבחרה מודגשת, והצלעות שנמחקו מ-<span dir="ltr">E′</span> מסומנות בקו מנוקד:</p>
+    <table>
+      <thead><tr><th>סיבוב</th><th>הצלע שנבחרה (שורה 4)</th><th>צלעות שנמחקו (שורה 6)</th><th><span dir="ltr">C</span> אחרי הסיבוב</th><th><span dir="ltr">|C|</span></th></tr></thead>
+      <tbody>
+        <tr><td>התחלה</td><td>–</td><td>–</td><td><span dir="ltr">∅</span></td><td>0</td></tr>
+        <tr><td>1</td><td><span dir="ltr">(b, c)</span></td><td><span dir="ltr">b–c, a–b, c–d, c–e</span></td><td><span dir="ltr">{b, c}</span></td><td>2</td></tr>
+        <tr><td>2</td><td><span dir="ltr">(e, f)</span></td><td><span dir="ltr">e–f, d–e, d–f</span></td><td><span dir="ltr">{b, c, e, f}</span></td><td>4</td></tr>
+        <tr><td>3</td><td><span dir="ltr">(d, g)</span></td><td><span dir="ltr">d–g</span></td><td><span dir="ltr">{b, c, e, f, d, g}</span></td><td>6</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/02-vertex-cover/vc-step1.png" alt="הסיבוב הראשון: הצלע b–c מודגשת, והצלעות a–b, c–d ו-c–e מנוקדות; C = {b, c}, |C| = 2" loading="lazy">
+      <figcaption>אחרי הסיבוב הראשון: <span dir="ltr">C = {b, c}</span> · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <figure class="pdf-figure">
+      <img src="../figures/02-vertex-cover/vc-result.png" alt="סוף ההרצה: הצלעות b–c, e–f ו-d–g מודגשות, כל השאר מנוקדות; C = {b, c, e, f, d, g}, |C| = 6, |C*| = 3, וענן: What is the approximation ratio guarantee?" loading="lazy">
+      <figcaption>סוף ההרצה: <span dir="ltr">|C| = 6</span> מול <span dir="ltr">|C<sup>*</sup>| = 3</span> · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p>
+      התוצאה: <span dir="ltr">|C| = 6</span>, ואילו הכיסוי האופטימלי מעמ׳ 8 בגודל <span dir="ltr">|C<sup>*</sup>| = 3</span>. האלגוריתם החזיר כיסוי כפול מהאופטימלי.
+      בענן שבשקף זמן הריצה: <span dir="ltr">Θ(E)</span>, ליניארי במספר הצלעות. ובענן העליון שואלת המרצה: "<span dir="ltr">What is the approximation ratio guarantee?</span>", כמה גרוע זה יכול להיות? על זה עונה המשפט בבלוק הבא.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        <strong>מתרגיל הבית</strong> (שאלה 1): תנו דוגמה לגרף שעליו APPROX-VERTEX-COVER מחזיר תמיד פתרון לא אופטימלי.
+        <span dir="ltr">(Give an example of a graph for which APPROX-VERTEX-COVER always yields a suboptimal solution.)</span>
+        מה שעוזר: האלגוריתם בבלוק 3 (במיוחד הבחירה השרירותית בשורה 4) וההרצה בבלוק הזה.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 10–13; <span dir="ltr">ex1-approximation.docx</span>, שאלה 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. המשפט: APPROX-VERTEX-COVER הוא קירוב-2</h2>
+    <p>
+      <strong>משפט</strong> (מהשקף): <span dir="ltr">Approx-Vertex-Cover</span> הוא אלגוריתם קירוב פולינומי עם <span class="term" data-term="approximation-ratio">יחס קירוב</span> 2 לבעיית <span dir="ltr">VC</span>.
+      כלומר, תמיד <span dir="ltr">|C| ≤ 2|C<sup>*</sup>|</span>, כש-<span dir="ltr">C<sup>*</sup></span> הוא כיסוי מינימלי.
+    </p>
+    <p>ההוכחה בשקף בנויה משלושה חלקים. נסו לשחזר אותם לפני שאתם פותחים:</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת ההוכחה">הצגת ההוכחה שבשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, זמן פולינומי:</strong> "כבר הראינו" (זמן הריצה <span dir="ltr">Θ(E)</span> מההרצה).</div>
+        <div class="reveal-step"><strong>שלב 2, זה באמת כיסוי:</strong> הקבוצה <span dir="ltr">C</span> שמוחזרת היא כיסוי צמתים, כי האלגוריתם עוצר רק כשכל הצלעות מכוסות (כש-<span dir="ltr">E′</span> ריקה).</div>
+        <div class="reveal-step"><strong>שלב 3, ההגדרה:</strong> תהי <span dir="ltr">A</span> קבוצת הצלעות שהאלגוריתם בחר (בשורה 4).</div>
+        <div class="reveal-step"><strong>שלב 4, חסם תחתון לאופטימום:</strong> <span dir="ltr">|C<sup>*</sup>| ≥ |A|</span>. בשקף כתוב לידו בכחול "<span dir="ltr">(why?)</span>", והנימוק לא ניתן.</div>
+        <div class="reveal-step"><strong>שלב 5, גודל הפתרון של האלגוריתם:</strong> מצד שני, <span dir="ltr">|C| = 2|A|</span>.</div>
+        <div class="reveal-step"><strong>שלב 6, מסקנה:</strong> <span dir="ltr">|C| = 2|A| ≤ 2|C<sup>*</sup>|</span>.</div>
+      </div>
+    </div>
+    <p>
+      בדקו את המשפט על הדוגמה: האלגוריתם בחר שלוש צלעות, <span dir="ltr">A = {(b, c), (e, f), (d, g)}</span>, ולכן <span dir="ltr">|C| = 6 = 2·3</span>.
+      והאופטימום הוא 3, כך ש-<span dir="ltr">6 ≤ 2·3</span>. בדוגמה הזו החסם מתקיים בשוויון: זה המקרה הגרוע ביותר שהמשפט מרשה.
+    </p>
+    <aside class="callout callout-warn">
+      <p>
+        השאלה "<span dir="ltr">why?</span>" ליד <span dir="ltr">|C<sup>*</sup>| ≥ |A|</span> נשארת פתוחה בשקף, ולא נענה עליה כאן. חשבו עליה לבד: זה הצעד שעליו כל ההוכחה נשענת.
+      שימו לב גם לכיוון של אי-השוויון: הוא אומר שהאופטימום <strong>גדול או שווה</strong> למספר הצלעות שנבחרו, ולכן <span dir="ltr">|A|</span> הוא חסם <strong>תחתון</strong> לאופטימום.
+    </p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>
+        <strong>מתרגיל הבית</strong> (שאלה 2): תהי <span dir="ltr">A</span> קבוצת הצלעות שנבחרו בשורה 4 של APPROX-VERTEX-COVER. הוכיחו ש-<span dir="ltr">A</span> היא שידוך מקסימלי (<span dir="ltr">maximal matching</span>) בגרף <span dir="ltr">G</span>.
+        <span dir="ltr">(Let A denote the set of edges that were picked in line 4 of APPROX-VERTEX-COVER. Prove that the set A is a maximal matching in the graph G.)</span>
+        המונח "שידוך" לא מוגדר בשקפים של הפרק הזה. מה שעוזר: האלגוריתם בבלוק 3 (שורות 4–6) וההוכחה בבלוק הזה.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>מבנה ההוכחה: חסם תחתון לאופטימום (<span dir="ltr">|C<sup>*</sup>| ≥ |A|</span>), ועוד קשר מדויק בין הפתרון של האלגוריתם לאותו חסם (<span dir="ltr">|C| = 2|A|</span>). יחד: <span dir="ltr">|C| ≤ 2|C<sup>*</sup>|</span>. אותו מבנה חוזר בהוכחה של הסוכן הנוסע בפרק הבא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 13–14; <span dir="ltr">ex1-approximation.docx</span>, שאלה 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי ההגדרה, מתי קבוצה <span dir="ltr">V′ ⊆ V</span> היא כיסוי צמתים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מספיק שכל צלע תיגע בצומת אחד מהקבוצה; לא צריך את כל הצמתים.">כשהיא מכילה את כל הצמתים של הגרף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לכל צלע (u, v) ∈ E מתקיים u ∈ V′ או v ∈ V′.">כשכל צלע נוגעת בלפחות צומת אחד מהקבוצה</button></li>
+        <li><button data-feedback="לא. דורשים צומת אחד לפחות מכל צלע, לא את שני הקצוות.">כששני הקצוות של כל צלע נמצאים בקבוצה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף מהשקף (צלעות <span dir="ltr">a–b, b–c, c–d, c–e, d–e, d–f, e–f, d–g</span>), האם <span dir="ltr">{b, c, d}</span> היא כיסוי צמתים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בדקו את הצלע e–f: אף אחד מהקצוות שלה לא בקבוצה.">כן, כי יש בה שלושה צמתים, כמו בכיסוי האופטימלי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הצלע e–f לא נוגעת באף צומת מהקבוצה, ולכן היא לא מכוסה.">לא, הצלע e–f לא מכוסה</button></li>
+        <li><button data-feedback="a–b נוגעת ב-b, שנמצא בקבוצה. הצלע שלא מכוסה היא e–f.">לא, הצלע a–b לא מכוסה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה עושה שורה 6 של האלגוריתם?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שורה 6 לא מוחקת צמתים מ-C. היא מוחקת צלעות מ-E′.">מוחקת את u ואת v מהגרף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל צלע שנוגעת ב-u או ב-v כבר מכוסה, ולכן היא יוצאת מ-E′.">מוחקת מ-E′ כל צלע שנוגעת ב-u או ב-v</button></li>
+        <li><button data-feedback="לא. היא מוחקת את כל הצלעות שנוגעות ב-u או ב-v, לא רק את (u, v).">מוחקת מ-E′ רק את הצלע (u, v)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מריצים את האלגוריתם על המסלול <span dir="ltr">a–b–c–d</span> (שלוש צלעות), ובסיבוב הראשון הוא בוחר את <span dir="ltr">(a, b)</span>. כמה צמתים יהיו ב-<span dir="ltr">C</span> בסוף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אחרי (a, b) נמחקות a–b ו-b–c, אבל c–d עדיין לא מכוסה, אז יש סיבוב נוסף.">2</button></li>
+        <li><button data-feedback="לפי השקף |C| = 2|A|, ולכן |C| תמיד זוגי. אחרי (a, b) נשארת עוד צלע לא מכוסה.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. סיבוב 1: C = {a, b}, נמחקות a–b ו-b–c. סיבוב 2: נשארה רק c–d, אז C = {a, b, c, d}.">4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">על אותו מסלול <span dir="ltr">a–b–c–d</span>, הפעם בסיבוב הראשון האלגוריתם בוחר את <span dir="ltr">(b, c)</span>. כמה צמתים יהיו ב-<span dir="ltr">C</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. b ו-c נוגעים בכל שלוש הצלעות, אז כולן נמחקות בשורה 6 והאלגוריתם עוצר עם C = {b, c}. סדר הבחירה משנה את התוצאה.">2</button></li>
+        <li><button data-feedback="אחרי (b, c) כל שלוש הצלעות כבר נוגעות ב-b או ב-c, ולא נשאר מה לבחור.">4</button></li>
+        <li><button data-feedback="לפי השקף |C| = 2|A|, ולכן |C| לא יכול להיות אי-זוגי.">3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">האלגוריתם רץ על גרף כלשהו ובחר בשורה 4 חמש צלעות (<span dir="ltr">|A| = 5</span>). מה גודל הכיסוי שהוא מחזיר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לפי השקף |C| = 2|A|, לא |A|.">5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי ההוכחה בשקף, |C| = 2|A| = 10.">10</button></li>
+        <li><button data-feedback="אין בשקפים קשר כזה. לפי ההוכחה |C| = 2|A|.">25</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה זמן הריצה של APPROX-VERTEX-COVER לפי השקפים?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בענן שבשקף: Approximating VC is easy: Θ(E).">ליניארי במספר הצלעות, <span dir="ltr">Θ(E)</span></button></li>
+        <li><button data-feedback="לא. בשקף כתוב Θ(E), ליניארי במספר הצלעות.">ריבועי במספר הצמתים</button></li>
+        <li><button data-feedback="לא. הבעיה המדויקת קשה, אבל האלגוריתם המקרב רץ בזמן Θ(E).">מעריכי, כי VC היא NP-שלמה</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

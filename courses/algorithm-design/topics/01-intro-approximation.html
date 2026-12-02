@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבוא לאלגוריתמי קירוב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="01-intro-approximation">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: כמעט הכי טוב, אבל מהר</h2>
+    <p>
+      יש בעיות שאנחנו רוצים לפתור בצורה הטובה ביותר: הכיסוי הקטן ביותר, הסיור הזול ביותר, הסכום הקרוב ביותר ליעד.
+      לחלק מהן אף אחד לא מכיר אלגוריתם מהיר שמוצא את הפתרון המושלם. מה עושים? מוותרים קצת על השלמות, ומרוויחים זמן ריצה סביר.
+    </p>
+    <p>
+      זה בדיוק מה שהמרצה מגדירה בשקף הראשון: אלגוריתם שמחזיר פתרון <strong>כמעט אופטימלי</strong> (<span dir="ltr">near optimal</span>)
+      בזמן פולינומי, כלומר <span dir="ltr">O(n<sup>k</sup>)</span> כש-<span dir="ltr">n</span> הוא גודל הקלט ו-<span dir="ltr">k</span> קבוע,
+      נקרא <span class="term" data-term="approximation-algorithm">אלגוריתם קירוב</span> (<span dir="ltr">approximation algorithm</span>).
+    </p>
+    <p>
+      ליד ההגדרה מופיעה שאלה בענן: "<span dir="ltr">Why settle for near optimal solutions?</span>", למה להסתפק בפתרון כמעט אופטימלי?
+      השקפים הבאים בונים את התשובה צעד אחרי צעד: מחלקות הבעיות <span dir="ltr">P</span> ו-<span dir="ltr">NP</span>, הבעיה <span dir="ltr">SAT</span> ורדוקציה.
+      בסוף הפרק נגדיר איך מודדים "כמה קרוב" הפתרון לאופטימום.
+    </p>
+    <aside class="callout callout-key">
+      <p>אלגוריתם קירוב = שני תנאים יחד: זמן ריצה פולינומי, ופתרון שקרוב לפתרון הטוב ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 1</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. המחלקה P</h2>
+    <p>
+      ההגדרה בשקף: בעיה שייכת ל<span class="term" data-term="class-p">מחלקה <span dir="ltr">P</span></span> (<span dir="ltr">the class P</span>)
+      אם קיים אלגוריתם <strong>שפותר</strong> אותה בזמן פולינומי, <span dir="ltr">O(n<sup>k</sup>)</span>, כש-<span dir="ltr">n</span> גודל הקלט ו-<span dir="ltr">k</span> קבוע.
+    </p>
+    <ul>
+      <li>הדוגמה בשקף: מסלולים קצרים ביותר (<span dir="ltr">Shortest-Paths</span>) נמצאת ב-<span dir="ltr">P</span>.</li>
+      <li>ובענן השני: "<span dir="ltr">There are problems that are not in P</span>", יש בעיות שאינן ב-<span dir="ltr">P</span>.</li>
+    </ul>
+    <p>
+      כאן מתחילה התשובה לשאלה "למה להסתפק בכמעט": אם בעיה לא ב-<span dir="ltr">P</span>, אין אלגוריתם פולינומי שפותר אותה בדיוק,
+      ואז אלגוריתם מהיר שמחזיר פתרון קרוב הוא האפשרות המעשית.
+    </p>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. קלט, והמחלקה NP</h2>
+    <p>שתי הגדרות בשקף אחד:</p>
+    <ul>
+      <li><strong>מופע</strong>: קלט לבעיה מסוימת נקרא <span class="term" data-term="instance">מופע</span> (<span dir="ltr">instance</span>).</li>
+      <li>
+        <strong>המחלקה <span dir="ltr">NP</span></strong>: בעיה שייכת ל<span class="term" data-term="class-np">מחלקה <span dir="ltr">NP</span></span> (<span dir="ltr">the class NP</span>)
+        אם קיים אלגוריתם <strong>שמוודא</strong> (<span dir="ltr">verifies</span>) כל פתרון למופע בזמן פולינומי.
+      </li>
+    </ul>
+    <p>
+      שימו לב להבדל במילים, שהמרצה צבעה באדום: ב-<span dir="ltr">P</span> האלגוריתם <em>פותר</em>, ב-<span dir="ltr">NP</span> הוא רק <em>בודק</em> פתרון שנותנים לו.
+      לבדוק פתרון קל יותר מלמצוא אותו. לכן גם מסלולים קצרים ביותר, שנמצאת ב-<span dir="ltr">P</span>, נמצאת ב-<span dir="ltr">NP</span> (הדוגמה בשקף).
+    </p>
+    <p>
+      והענן האדום: "<span dir="ltr">There are problems in NP that are not provably in P</span>", יש בעיות ב-<span dir="ltr">NP</span>
+      שלא הוכח שהן ב-<span dir="ltr">P</span>. כלומר, אנחנו יודעים לבדוק פתרון שלהן מהר, אבל אף אחד לא הוכיח שאפשר גם למצוא אותו מהר.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">P</span>: אפשר <strong>לפתור</strong> בזמן פולינומי. <span dir="ltr">NP</span>: אפשר <strong>לוודא</strong> פתרון בזמן פולינומי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הבעיה SAT: האם לנוסחה יש השמה מספקת?</h2>
+    <p>
+      הדוגמה של המרצה לבעיה ב-<span dir="ltr">NP</span> היא <span class="term" data-term="sat">בעיית הספיקות</span> (<span dir="ltr">the satisfiability (SAT) problem</span>).
+      מופע של <span dir="ltr">SAT</span> הוא נוסחה בוליאנית <span dir="ltr">φ</span> שבנויה משלושה חלקים:
+    </p>
+    <ol>
+      <li><span dir="ltr">n</span> משתנים בוליאניים <span dir="ltr">x<sub>1</sub>, …, x<sub>n</sub></span>.</li>
+      <li><span dir="ltr">m</span> קשרים בוליאניים: כל פונקציה בוליאנית עם כניסה אחת או שתיים ויציאה אחת, כמו <span dir="ltr">∧ (AND), ∨ (OR), ¬ (NOT), ⟹ (implication), ⟺ (if and only if)</span>.</li>
+      <li>סוגריים (בלי הגבלת הכלליות, אין סוגריים מיותרים).</li>
+    </ol>
+    <table>
+      <thead><tr><th>המונח בשקף</th><th>מה זה אומר</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">truth assignment</span> (השמת אמת)</td><td>קביעת ערך לכל אחד מהמשתנים של <span dir="ltr">φ</span></td></tr>
+        <tr><td><span dir="ltr">satisfying assignment</span> (השמה מספקת)</td><td>השמה שבה <span dir="ltr">φ</span> יוצאת <span dir="ltr">TRUE</span></td></tr>
+        <tr><td><span dir="ltr">satisfiable</span> (ספיקה)</td><td>נוסחה שיש לה השמה מספקת</td></tr>
+      </tbody>
+    </table>
+    <p>בעיית <span dir="ltr">SAT</span> שואלת: האם נוסחה נתונה ספיקה? התשובה היא "כן" או "לא".</p>
+    <p>הדוגמה בשקף:</p>
+<pre><code>φ = ((x1 ⟹ x2) ∨ ¬((¬x1 ⟺ x3) ∨ x4)) ∧ ¬x2</code></pre>
+    <p>
+      לפי השקף, ל-<span dir="ltr">φ</span> יש השמה מספקת <span dir="ltr">⟨x<sub>1</sub> = 0, x<sub>2</sub> = 0, x<sub>3</sub> = 1, x<sub>4</sub> = 1⟩</span>.
+      <strong>נסו בעצמכם:</strong> הציבו את הערכים וחשבו את <span dir="ltr">φ</span> לפני שאתם פותחים.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת החישוב">הצגת החישוב שבשקף</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1, הצבה:</strong> <span dir="ltr">φ = ((0 ⟹ 0) ∨ ¬((¬0 ⟺ 1) ∨ 1)) ∧ ¬0</span></div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">0 ⟹ 0</span> שווה 1, <span dir="ltr">¬0 ⟺ 1</span> שווה 1, ו-<span dir="ltr">¬0</span> שווה 1: <span dir="ltr">= (1 ∨ ¬(1 ∨ 1)) ∧ 1</span></div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">= (1 ∨ ¬1) ∧ 1</span></div>
+        <div class="reveal-step"><strong>שלב 4:</strong> <span dir="ltr">= (1 ∨ 0) ∧ 1</span></div>
+        <div class="reveal-step"><strong>שלב 5:</strong> <span dir="ltr">= 1 ∧ 1 = 1</span>. הנוסחה יוצאת <span dir="ltr">TRUE</span>, ולכן היא ספיקה.</div>
+      </div>
+    </div>
+    <p>
+      שימו לב מה החישוב הזה מדגים: בהינתן השמה, בדיקה שהיא מספקת היא חישוב קצר. זו בדיוק התכונה שמכניסה את <span dir="ltr">SAT</span> ל-<span dir="ltr">NP</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-intro-approximation/sat-example.png" alt="שקף הדוגמה של SAT: הנוסחה φ, ההשמה x1=0, x2=0, x3=1, x4=1, שלבי החישוב עד 1, ושני עננים: SAT is NP-hard, SAT is NP-Complete, ו-SAT is in NP, SAT in P?" loading="lazy">
+      <figcaption>הנוסחה, ההשמה, החישוב, ומה שהשקף אומר על <span dir="ltr">SAT</span> · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <p>בשני העננים של השקף כתובות ארבע טענות על <span dir="ltr">SAT</span>:</p>
+    <ul>
+      <li><span dir="ltr">SAT is in NP</span>: היא ב-<span dir="ltr">NP</span>.</li>
+      <li><span dir="ltr">SAT in P?</span>: האם היא ב-<span dir="ltr">P</span>? השקף משאיר את זה כשאלה.</li>
+      <li><span dir="ltr">SAT is NP-hard</span>: היא <span class="term" data-term="np-hard">NP-קשה</span> (<span dir="ltr">NP-hard</span>). המונח מוסבר בשקף הבא, על רדוקציה.</li>
+      <li><span dir="ltr">SAT is NP-Complete</span>: היא <span class="term" data-term="np-complete">NP-שלמה</span> (<span dir="ltr">NP-Complete</span>).</li>
+    </ul>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 4–5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. רדוקציה: להשוות בין קושי של בעיות</h2>
+    <p>
+      איך אומרים שבעיה אחת "קלה יותר" מאחרת? בעזרת <span class="term" data-term="polynomial-time-reduction">רדוקציה פולינומית</span>.
+      ההגדרה בשקף: יהיו <span dir="ltr">A</span> ו-<span dir="ltr">B</span> שתי בעיות הכרעה (<span dir="ltr">decision problems</span>), כלומר בעיות שהתשובה עליהן "כן" או "לא", כמו <span dir="ltr">SAT</span>.
+      אלגוריתם רדוקציה פולינומי מ-<span dir="ltr">A</span> ל-<span dir="ltr">B</span> הוא פונקציה <span dir="ltr">f</span> שהופכת <u>כל</u> מופע <span dir="ltr">α</span> של <span dir="ltr">A</span>
+      ל<u>מופע כלשהו</u> <span dir="ltr">β</span> של <span dir="ltr">B</span>, כך ש:
+    </p>
+    <ol>
+      <li>ההמרה <span dir="ltr">f</span> לוקחת זמן פולינומי.</li>
+      <li>התשובה ל-<span dir="ltr">α</span> היא "כן" אם ורק אם התשובה ל-<span dir="ltr">β</span> היא "כן".</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/01-intro-approximation/reduction.png" alt="שקף הרדוקציה: ההגדרה, ותרשים שבו α נכנס לאלגוריתם הרדוקציה, יוצא β, ונכנס לאלגוריתם פולינומי שמכריע את B, והכול יחד הוא אלגוריתם פולינומי שמכריע את A" loading="lazy">
+      <figcaption>רדוקציה ותרשים הבלוקים · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p>
+      קראו את התרשים משמאל לימין: מופע <span dir="ltr">α</span> של <span dir="ltr">A</span> נכנס לאלגוריתם הרדוקציה ויוצא ממנו <span dir="ltr">β</span>.
+      את <span dir="ltr">β</span> מכניסים לאלגוריתם פולינומי שמכריע את <span dir="ltr">B</span>, ומה שהוא עונה ("כן" או "לא") הוא גם התשובה ל-<span dir="ltr">α</span>.
+      המסגרת סביב שני הבלוקים יחד היא <strong>אלגוריתם פולינומי שמכריע את <span dir="ltr">A</span></strong>.
+    </p>
+    <p>
+      מכאן המסקנה בענן הימני: "אם <span dir="ltr">A</span> ניתנת לרדוקציה פולינומית ל-<span dir="ltr">B</span>, אז <span dir="ltr">A</span> 'קלה' יותר מ-<span dir="ltr">B</span>".
+      מי שיודע לפתור את <span dir="ltr">B</span> מהר, יודע לפתור גם את <span dir="ltr">A</span> מהר.
+    </p>
+    <p>
+      והענן השמאלי מסביר מה זה <span dir="ltr">NP</span>-קשה: "<span dir="ltr">SAT is NP-hard: Every A in NP is reducible to SAT</span>".
+      כל בעיה ב-<span dir="ltr">NP</span> ניתנת לרדוקציה ל-<span dir="ltr">SAT</span>, ולכן <span dir="ltr">SAT</span> קשה לפחות כמו כל אחת מהן.
+    </p>
+    <aside class="callout callout-key">
+      <p>רדוקציה מ-<span dir="ltr">A</span> ל-<span dir="ltr">B</span> = המרה פולינומית ששומרת על התשובה. אלגוריתם מהיר ל-<span dir="ltr">B</span> נותן אלגוריתם מהיר ל-<span dir="ltr">A</span>.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>
+        שתי הערות על המונחים. ראשית, המונח <span dir="ltr">NP-Complete</span> מופיע בשקפים פעמים רבות, אבל <strong>לא מוגדר בהם</strong>, וגם <span dir="ltr">NP-hard</span> מופיע בעמ׳ 5 לפני שעמ׳ 6 מסביר אותו.
+        שנית, בהמשך השקפים כותבים על בעיות אופטימיזציה, כמו כיסוי צמתים או הסוכן הנוסע, שהן <span dir="ltr">NP-Complete</span>. בדיוק רב יותר, ההגדרות כאן (רדוקציה, <span dir="ltr">NP</span>) מדברות על בעיות הכרעה, ולכן הכוונה היא לגרסת ההכרעה של הבעיה.
+        גם תרגיל הבית (שאלה 5) מנסח כך: "<span dir="ltr">the decision version of Set-Cover</span>".
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 5–6; <span dir="ltr">ex1-approximation.docx</span>, שאלה 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. יחס הקירוב: כמה קרוב זה "קרוב"?</h2>
+    <p>
+      עכשיו אפשר למדוד אלגוריתם קירוב. ההגדרה בשקף: לאלגוריתם יש <span class="term" data-term="approximation-ratio">יחס קירוב</span> (<span dir="ltr">approximation ratio</span>) <span dir="ltr">ρ(n)</span>
+      אם לכל קלט בגודל <span dir="ltr">n</span>, העלות <span dir="ltr">C</span> של הפתרון שהאלגוריתם מחזיר נמצאת בתוך פקטור <span dir="ltr">ρ(n)</span> מהעלות <span dir="ltr">C<sup>*</sup></span>
+      של <span class="term" data-term="optimal-solution">פתרון אופטימלי</span>:
+    </p>
+<pre><code>max( C / C* ,  C* / C )  ≤  ρ(n)</code></pre>
+    <p>אלגוריתם שמשיג יחס קירוב <span dir="ltr">ρ(n)</span> נקרא <span dir="ltr">ρ(n)</span>-אלגוריתם קירוב (<span dir="ltr">a ρ(n)-approximation algorithm</span>).</p>
+    <p>למה יש <span dir="ltr">max</span> של שני שברים? כי ההגדרה צריכה לעבוד לשני סוגי בעיות, כמו שכתוב בענן שבשקף:</p>
+    <table>
+      <thead><tr><th>סוג הבעיה</th><th>מה ידוע (מהשקף)</th><th>איזה שבר הוא הגדול</th></tr></thead>
+      <tbody>
+        <tr><td>מקסימיזציה (<span dir="ltr">Maximization</span>)</td><td><span dir="ltr">0 &lt; C ≤ C<sup>*</sup></span></td><td><span dir="ltr">C<sup>*</sup>/C</span>, האופטימום חלקי מה שקיבלנו</td></tr>
+        <tr><td>מינימיזציה (<span dir="ltr">Minimization</span>)</td><td><span dir="ltr">0 &lt; C<sup>*</sup> ≤ C</span></td><td><span dir="ltr">C/C<sup>*</sup></span>, מה שקיבלנו חלקי האופטימום</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בשני המקרים לוקחים את השבר שהוא לפחות 1. לכן, כמו שכתוב בענן האדום, תמיד <span dir="ltr">ρ(n) ≥ 1</span>.
+      יחס 1 פירושו שהאלגוריתם מחזיר תמיד את האופטימום; ככל שהיחס גדול יותר, הפתרון עלול להיות רחוק יותר.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-intro-approximation/approx-ratio.png" alt="שקף ההגדרה של יחס קירוב: max של C חלקי C* ו-C* חלקי C קטן או שווה ל-ρ(n), עם ענן על בעיות מקסימיזציה ומינימיזציה וענן We have: ρ(n) ≥ 1" loading="lazy">
+      <figcaption>ההגדרה של יחס קירוב · <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> בבעיית מינימיזציה הפתרון האופטימלי עולה <span dir="ltr">C<sup>*</sup> = 3</span>, והאלגוריתם החזיר פתרון בעלות <span dir="ltr">C = 6</span>. מה היחס במופע הזה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (המספרים 6 ו-3 הם מהדוגמה של כיסוי צמתים בפרק הבא).</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> <span dir="ltr">C/C<sup>*</sup> = 6/3 = 2</span> ו-<span dir="ltr">C<sup>*</sup>/C = 3/6 = 0.5</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> המקסימום הוא 2. כלומר, במופע הזה הפתרון כפול מהאופטימום. אלגוריתם עם <span dir="ltr">ρ(n) = 2</span> מבטיח שזה המצב הגרוע ביותר, בכל מופע.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>יחס קירוב <span dir="ltr">ρ(n)</span> הוא הבטחה לכל קלט: הפתרון לעולם לא גרוע מפי <span dir="ltr">ρ(n)</span> מהאופטימום. ותמיד <span dir="ltr">ρ(n) ≥ 1</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי ההגדרה בשקפים, מתי בעיה שייכת למחלקה <span dir="ltr">P</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. קיים אלגוריתם שפותר אותה בזמן O(n^k), כש-k קבוע.">כשקיים אלגוריתם שפותר אותה בזמן פולינומי</button></li>
+        <li><button data-feedback="זו ההגדרה של NP: שם מספיק לוודא פתרון. ב-P צריך לפתור.">כשקיים אלגוריתם שמוודא כל פתרון בזמן פולינומי</button></li>
+        <li><button data-feedback="לא. כל בעיה ב-NP ניתנת לרדוקציה ל-SAT; זו התכונה של SAT כבעיה NP-קשה, לא הגדרה של P.">כשהיא ניתנת לרדוקציה ל-SAT</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ההבדל המרכזי בין ההגדרה של <span dir="ltr">NP</span> להגדרה של <span dir="ltr">P</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. בשתי ההגדרות הזמן הוא פולינומי. ההבדל הוא במה שהאלגוריתם עושה.">ב-NP זמן הריצה מעריכי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ב-P האלגוריתם פותר; ב-NP הוא מוודא (verifies) כל פתרון למופע בזמן פולינומי.">ב-NP צריך רק לוודא פתרון נתון, לא למצוא אותו</button></li>
+        <li><button data-feedback="לא. השקף אומר ש-Shortest-Paths נמצאת גם ב-P וגם ב-NP.">בעיה ב-P לעולם לא נמצאת ב-NP</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו מהטענות הבאות על <span dir="ltr">SAT</span> השקפים משאירים כשאלה פתוחה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקף קובע זאת: SAT is in NP.">ש-SAT ב-NP</button></li>
+        <li><button data-feedback="השקף קובע זאת: SAT is NP-hard.">ש-SAT היא NP-קשה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בענן כתוב SAT in P? עם סימן שאלה.">ש-SAT ב-P</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בנוסחה מהשקף, <span dir="ltr">φ = ((x1 ⟹ x2) ∨ ¬((¬x1 ⟺ x3) ∨ x4)) ∧ ¬x2</span>, מציבים <span dir="ltr">x2 = 1</span> (ושאר המשתנים כרצונכם). מה יוצא?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הנוסחה היא AND עם ¬x2, ו-¬1 = 0, אז כל הנוסחה 0 בלי קשר לשאר המשתנים.">0, תמיד</button></li>
+        <li><button data-feedback="לא. החלק האחרון הוא ∧ ¬x2, ו-¬1 = 0. AND עם 0 נותן 0.">1, תמיד</button></li>
+        <li><button data-feedback="לא. החלק האחרון, ∧ ¬x2, כבר קובע את התוצאה, אז שאר המשתנים לא משנים.">תלוי בערכים של x1, x3, x4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ידוע שיש רדוקציה פולינומית מבעיה <span dir="ltr">A</span> לבעיה <span dir="ltr">B</span>, ומישהו מצא אלגוריתם פולינומי שמכריע את <span dir="ltr">B</span>. מה נובע מהתרשים בשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מריצים את הרדוקציה ואז את האלגוריתם של B. שני שלבים פולינומיים נותנים אלגוריתם פולינומי ל-A.">יש גם אלגוריתם פולינומי שמכריע את A</button></li>
+        <li><button data-feedback="הכיוון הפוך. הרדוקציה מ-A ל-B מראה ש-A קלה לפחות כמו B, לא להפך.">A קשה יותר מ-B</button></li>
+        <li><button data-feedback="לא. התרשים מראה בדיוק איך להשתמש באלגוריתם של B כדי להכריע את A.">לא נובע שום דבר על A</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בבעיית מינימיזציה <span dir="ltr">C<sup>*</sup> = 4</span>, והאלגוריתם החזיר <span dir="ltr">C = 6</span>. מה היחס <span dir="ltr">max(C/C<sup>*</sup>, C<sup>*</sup>/C)</span> במופע הזה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה C*/C, השבר הקטן מ-1. לוקחים את המקסימום.">2/3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 6/4 = 1.5 ו-4/6 ≈ 0.67, והמקסימום הוא 1.5.">1.5</button></li>
+        <li><button data-feedback="2 הוא ההפרש 6 פחות 4, לא היחס.">2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בבעיית מקסימיזציה הפתרון האופטימלי שווה 100, והאלגוריתם החזיר פתרון ששווה 50. מה היחס במופע הזה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה C/C*. בבעיית מקסימיזציה C ≤ C*, ולכן השבר הגדול הוא C*/C.">0.5</button></li>
+        <li><button data-correct="true" data-feedback="נכון. C*/C = 100/50 = 2, וזה השבר הגדול מבין השניים.">2</button></li>
+        <li><button data-feedback="50 הוא ההפרש, לא היחס.">50</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חבר טוען שמצא אלגוריתם קירוב עם יחס קירוב <span dir="ltr">ρ(n) = 0.8</span>. מה הבעיה בטענה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. ההגדרה עם max מתאימה לשני סוגי הבעיות.">יחס קירוב מוגדר רק לבעיות מקסימיזציה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. היחס הוא max של שבר ושל ההופכי שלו, ולכן לפחות 1. בשקף: We have: ρ(n) ≥ 1.">יחס קירוב תמיד לפחות 1</button></li>
+        <li><button data-feedback="לא. יחס קירוב יכול להיות מספר לא שלם, למשל 1.5. הבעיה היא שהוא קטן מ-1.">יחס קירוב חייב להיות מספר שלם</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

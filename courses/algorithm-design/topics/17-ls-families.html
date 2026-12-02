@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מדדי מרחק ותורת הפונקציות הרגישות-מקום</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="17-ls-families">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: להכליל את Minhash</h2>
+    <p>
+      הצינור של חלק א׳ (שינגלים, <span class="term" data-term="minhash">Minhash</span>, ואז <span class="term" data-term="lsh">LSH</span>) נבנה במיוחד עבור דמיון ז׳קאר של מסמכים.
+      אבל לפעמים הנתונים הם לא מסמכים אלא נקודות, והמדד הוא לא ז׳קאר אלא מרחק אחר. המטרה של חלק ב׳: להכליל את Minhash.
+    </p>
+    <p>
+      הצינור החדש בשקף קצר יותר: נקודות נכנסות ל"פונקציית גיבוב" שנותנת חתימות (מספרים קצרים שמשקפים את הדמיון בין הנקודות), ומשם ל-LSH שמוציא זוגות מועמדים.
+      שתי המשימות, כמו שכתוב בבועות שבשקף:
+    </p>
+    <ul>
+      <li>לתכנן פונקציית גיבוב רגישת-מקום (<span dir="ltr">locality sensitive</span>) עבור מדד דמיון או מרחק נתון.</li>
+      <li>להפעיל את טכניקת ה"רצועות" (<span dir="ltr">Bands</span>) שלמדנו ב<a href="16-lsh-bands.html">פרק הקודם</a>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/17-ls-families/generalizing-pipeline.png" alt="תרשים הצינור המוכלל: נקודות נכנסות לפונקציית גיבוב, יוצאות חתימות, ואז Locality-Sensitive Hashing מוציא זוגות מועמדים; בועה אחת אומרת לתכנן פונקציית גיבוב רגישת-מקום ובועה שנייה אומרת להפעיל את טכניקת הרצועות" loading="lazy">
+      <figcaption>הכללת Minhash: פונקציית גיבוב לכל מדד, ואחריה רצועות · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>הפרק עונה על שאלה אחת: מה צריכה לקיים פונקציית גיבוב כדי שאפשר יהיה לעשות איתה LSH, ואיך מחזקים אותה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 1–2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מדד מרחק (מטריקה)</h2>
+    <p>
+      ההגדרה בשקף: פונקציה <span dir="ltr">d(·)</span> היא <span class="term" data-term="distance-measure">מדד מרחק</span> (<span dir="ltr">Distance Measure, Metric</span>) אם מתקיימים ארבעה תנאים:
+    </p>
+    <table>
+      <thead><tr><th>התנאי</th><th>במילים</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">∀x, y: d(x, y) ≥ 0</span></td><td>מרחק אף פעם לא שלילי</td></tr>
+        <tr><td><span dir="ltr">∀x, y: d(x, y) = 0</span> אם ורק אם <span dir="ltr">x = y</span></td><td>מרחק 0 רק בין נקודה לעצמה</td></tr>
+        <tr><td><span dir="ltr">∀x, y: d(x, y) = d(y, x)</span></td><td>סימטריה: לא משנה מאיזה צד מודדים</td></tr>
+        <tr><td><span dir="ltr">∀x, y, z: d(x, z) ≤ d(x, y) + d(y, z)</span></td><td><span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span> (<span dir="ltr">Triangle Inequality, TI</span>): עקיפה דרך נקודה שלישית לא מקצרת</td></tr>
+      </tbody>
+    </table>
+    <p>הדוגמאות שבשקף:</p>
+    <ul>
+      <li><span class="term" data-term="jaccard-distance">מרחק ז׳קאר</span> (<span dir="ltr">Jaccard distance</span>) לקבוצות: 1 פחות דמיון ז׳קאר.</li>
+      <li><span class="term" data-term="cosine-distance">מרחק קוסינוס</span> (<span dir="ltr">Cosine distance</span>) לווקטורים: הזווית בין הווקטורים. הבועה בשקף מוסיפה שבדיוק, ההגדרה הזאת היא של מרחק זוויתי (<span dir="ltr">Angular distance</span>).</li>
+      <li><span class="term" data-term="euclidean-distance">מרחק אוקלידי</span> (<span dir="ltr">L<sub>2</sub>-norm</span>): <span dir="ltr">√( Σ<sub>i=1..n</sub> (x<sub>i</sub> − y<sub>i</sub>)<sup>2</sup> )</span>.</li>
+      <li><span class="term" data-term="manhattan-distance">מרחק מנהטן</span> (<span dir="ltr">L<sub>1</sub>-norm</span>): <span dir="ltr">Σ<sub>i=1..n</sub> |x<sub>i</sub> − y<sub>i</sub>|</span>.</li>
+      <li><span class="term" data-term="edit-distance">מרחק עריכה</span> (<span dir="ltr">Edit distance</span>): המספר המינימלי של מחיקות, הכנסות ואי-התאמות של תווים (<span dir="ltr">deletions, insertions and mismatches</span>) שנדרש כדי להפוך את המחרוזת <span dir="ltr">x</span> למחרוזת <span dir="ltr">y</span>.</li>
+      <li><span class="term" data-term="hamming-distance">מרחק המינג</span> (<span dir="ltr">Hamming distance</span>): מספר אי-ההתאמות.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>אי-שוויון המשולש הופיע כבר בפרקי ה-TSP. כאן הוא אחד מארבעת התנאים שהופכים פונקציה למדד מרחק.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. משפחה של פונקציות גיבוב, ומשפחה (d1, d2, p1, p2)-רגישה</h2>
+    <p>שתי הגדרות פשוטות מהשקף:</p>
+    <ul>
+      <li><strong>פונקציית גיבוב</strong> היא כל פונקציה שמאפשרת לנו לומר אם שני איברים "שווים". <span dir="ltr">h(x) = h(y)</span> פירושו "<span dir="ltr">h</span> אומרת ש-<span dir="ltr">x</span> ו-<span dir="ltr">y</span> שווים".</li>
+      <li><span class="term" data-term="hash-family">משפחה של פונקציות גיבוב</span> (<span dir="ltr">family of hash functions</span>) היא כל קבוצה של פונקציות גיבוב שאפשר לבחור ממנה אחת באקראי ביעילות. דוגמה: קבוצת פונקציות ה-Min-Hash שנוצרות מתמורות של השורות.</li>
+    </ul>
+    <p>
+      עכשיו ההגדרה המרכזית. יש מרחב <span dir="ltr">S</span> של נקודות עם מדד מרחק <span dir="ltr">d(x, y)</span>.
+      משפחה <span dir="ltr">H</span> של פונקציות גיבוב היא <span class="term" data-term="locality-sensitive-family">משפחה רגישת-מקום</span>
+      מסוג (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>), או בקיצור (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה
+      (<span dir="ltr">(d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub>)-sensitive</span>), אם לכל <span dir="ltr">x</span> ו-<span dir="ltr">y</span> ב-<span dir="ltr">S</span>:
+    </p>
+    <ul>
+      <li>אם <span dir="ltr">d(x, y) ≤ d<sub>1</sub></span>, ההסתברות (על פני כל <span dir="ltr">h ∈ H</span>) ש-<span dir="ltr">h(x) = h(y)</span> היא <strong>לפחות</strong> <span dir="ltr">p<sub>1</sub></span>.</li>
+      <li>אם <span dir="ltr">d(x, y) ≥ d<sub>2</sub></span>, ההסתברות ש-<span dir="ltr">h(x) = h(y)</span> היא <strong>לכל היותר</strong> <span dir="ltr">p<sub>2</sub></span>.</li>
+    </ul>
+    <p>ובשורה האדומה שבשקף: עם משפחה רגישת-מקום (<span dir="ltr">LS-family</span>) אפשר לעשות LSH.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/17-ls-families/flipped-s-curve.png" alt="גרף יורד: ציר אופקי מרחק d(x,y), ציר אנכי ההסתברות ש-h(x) = h(y); קווים מקווקווים ב-d1 ו-d2 ובגבהים p1 ו-p2, וסף מרחק t ביניהם; למרחק קטן הסתברות גבוהה ולמרחק גדול הסתברות נמוכה" loading="lazy">
+      <figcaption>זה מרחק ולא דמיון, ולכן עקומת ה-S הפוכה · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p>
+      איך לקרוא את הגרף: למרחק קטן (משמאל) הסתברות גבוהה ליפול יחד, ולמרחק גדול (מימין) הסתברות נמוכה. כי זה מרחק ולא דמיון,
+      <span class="term" data-term="s-curve">עקומת ה-S</span> הפוכה לעומת הפרק הקודם. בין <span dir="ltr">d<sub>1</sub></span> ל-<span dir="ltr">d<sub>2</sub></span> ההגדרה לא מבטיחה כלום.
+    </p>
+    <aside class="callout callout-note">
+      <p>
+        שימו לב לאות <span dir="ltr">t</span>, שמשנה תפקיד בין השקפים. ב<a href="16-lsh-bands.html">פרק הקודם</a> <span dir="ltr">t</span> היה הדמיון של זוג.
+        בגרף הזה (עמ׳ 6) <span dir="ltr">t</span> הוא סף מרחק (<span dir="ltr">distance threshold</span>). ובבלוק 7 כאן (עמ׳ 13) <span dir="ltr">t</span> יהיה נקודת השבת של עקומת ה-S.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>(<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה: קרובים (עד <span dir="ltr">d<sub>1</sub></span>) נופלים יחד בהסתברות לפחות <span dir="ltr">p<sub>1</sub></span>; רחוקים (מ-<span dir="ltr">d<sub>2</sub></span>) נופלים יחד בהסתברות לכל היותר <span dir="ltr">p<sub>2</sub></span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 4–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. דוגמה: משפחת Min-Hash</h2>
+    <p>
+      בשקף: <span dir="ltr">S</span> הוא מרחב כל הקבוצות, <span dir="ltr">d</span> הוא מרחק ז׳קאר, ו-<span dir="ltr">H</span> היא משפחת פונקציות ה-Min-Hash לכל התמורות של השורות.
+      אז לכל <span dir="ltr">h ∈ H</span>:
+    </p>
+<pre><code>Pr[h(x) = h(y)] = 1 − d(x, y)</code></pre>
+    <p>
+      זה פשוט המשפט על Minhash (<a href="14-minhash.html">מהפרק על Minhash</a>), שנוסח מחדש במונחי מרחק במקום דמיון:
+      ההסתברות להתנגשות היא הדמיון, והדמיון הוא <span dir="ltr">1 − d</span>.
+    </p>
+    <ul>
+      <li><strong>הטענה בשקף:</strong> Min-Hash היא משפחה (<span dir="ltr">1/3, 2/3, 2/3, 1/3</span>)-רגישה עבור <span dir="ltr">S</span> ו-<span dir="ltr">d</span>. אם המרחק לכל היותר <span dir="ltr">1/3</span> (הדמיון לפחות <span dir="ltr">2/3</span>), ההסתברות שערכי ה-Min-Hash יסכימו היא לפחות <span dir="ltr">2/3</span>.</li>
+      <li><strong>ובאופן כללי:</strong> לדמיון ז׳קאר, Min-Hash נותן משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, (1 − d<sub>1</sub>), (1 − d<sub>2</sub>)</span>)-רגישה לכל <span dir="ltr">d<sub>1</sub> &lt; d<sub>2</sub></span>.</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>ל-Min-Hash: <span dir="ltr">p = 1 − d</span>. לכן כל זוג מרחקים <span dir="ltr">d<sub>1</sub> &lt; d<sub>2</sub></span> נותן משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 1 − d<sub>1</sub>, 1 − d<sub>2</sub></span>)-רגישה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הגברה: בניית AND ובניית OR</h2>
+    <p>
+      משפחה בסיסית בדרך כלל לא מספיק חדה: <span dir="ltr">p<sub>1</sub></span> לא מספיק קרוב ל-1 ו-<span dir="ltr">p<sub>2</sub></span> לא מספיק קרוב ל-0.
+      טכניקת הרצועות שלמדנו למטריצות חתימה עוברת גם להקשר הכללי הזה, ואפשר לעשות LSH עם כל משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה.
+      לזה קוראים <span class="term" data-term="amplification">הגברה</span> (<span dir="ltr">Amplifying a LS Family</span>), ויש שתי בניות:
+    </p>
+    <ul>
+      <li>בניית <span class="term" data-term="and-construction">AND</span>: כמו "שורות ברצועה".</li>
+      <li>בניית <span class="term" data-term="or-construction">OR</span>: כמו "הרבה רצועות".</li>
+    </ul>
+
+    <p><strong>בניית AND.</strong> מהמשפחה <span dir="ltr">H</span> בונים משפחה <span dir="ltr">H′</span> שכל איבר בה מורכב מ-<span dir="ltr">r</span> פונקציות של <span dir="ltr">H</span>.
+      עבור <span dir="ltr">h = [h<sub>1</sub>, …, h<sub>r</sub>]</span> אומרים ש-<span dir="ltr">h(x) = h(y)</span> אם ורק אם <span dir="ltr">h<sub>i</sub>(x) = h<sub>i</sub>(y)</span> <strong>לכל</strong> <span dir="ltr">i = 1, …, r</span>.
+      זה בדיוק יצירה של רצועה בגודל <span dir="ltr">r</span>.</p>
+<pre><code>Theorem: If H is (d1, d2, p1, p2)-sensitive,
+         then H' is (d1, d2, (p1)^r, (p2)^r)-sensitive.</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/17-ls-families/and-construction.png" alt="שקף בניית AND: המשפט ש-H′ היא (d1, d2, p1^r, p2^r)-רגישה, וחיצים: p1^r מוריד הסתברות למרחקים קטנים (רע), p2^r מוריד הסתברות למרחקים גדולים (טוב)" loading="lazy">
+      <figcaption>בניית AND: שתי ההסתברויות יורדות · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+
+    <p><strong>בניית OR.</strong> בונים <span dir="ltr">H′</span> שכל איבר בה מורכב מ-<span dir="ltr">b</span> פונקציות של <span dir="ltr">H</span>.
+      עבור <span dir="ltr">h = [h<sub>1</sub>, …, h<sub>b</sub>]</span> אומרים ש-<span dir="ltr">h(x) = h(y)</span> אם ורק אם <span dir="ltr">h<sub>i</sub>(x) = h<sub>i</sub>(y)</span> <strong>לפחות לאחד</strong> מ-<span dir="ltr">i = 1, …, b</span>.</p>
+<pre><code>Theorem: If H is (d1, d2, p1, p2)-sensitive,
+         then H' is (d1, d2, 1 - (1 - p1)^b, 1 - (1 - p2)^b)-sensitive.</code></pre>
+    <figure class="pdf-figure">
+      <img src="../figures/17-ls-families/or-construction.png" alt="שקף בניית OR: המשפט ש-H′ היא (d1, d2, 1−(1−p1)^b, 1−(1−p2)^b)-רגישה, וחיצים: הראשון מעלה הסתברות למרחקים קטנים (טוב), השני מעלה הסתברות למרחקים גדולים (רע)" loading="lazy">
+      <figcaption>בניית OR: שתי ההסתברויות עולות · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <p>ההוכחה בשני המשפטים, כפי שהיא בשקף, היא משפט אחד: משתמשים בכך שה-<span dir="ltr">h<sub>i</sub></span> בלתי תלויות.</p>
+    <table>
+      <thead><tr><th>בנייה</th><th>מה קורה ל-<span dir="ltr">p<sub>1</sub></span> (מרחקים קטנים)</th><th>מה קורה ל-<span dir="ltr">p<sub>2</sub></span> (מרחקים גדולים)</th></tr></thead>
+      <tbody>
+        <tr><td>AND</td><td>יורד ל-<span dir="ltr">(p<sub>1</sub>)<sup>r</sup></span> (רע)</td><td>יורד ל-<span dir="ltr">(p<sub>2</sub>)<sup>r</sup></span> (טוב)</td></tr>
+        <tr><td>OR</td><td>עולה ל-<span dir="ltr">1 − (1 − p<sub>1</sub>)<sup>b</sup></span> (טוב)</td><td>עולה ל-<span dir="ltr">1 − (1 − p<sub>2</sub>)<sup>b</sup></span> (רע)</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>בשכבת הטקסט של עמ׳ 9–10 התוויות "טוב" ו"רע" מתערבבות. הטבלה כאן הולכת לפי התמונה של השקף, כמו בשתי התמונות למעלה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>AND מוריד את שתי ההסתברויות, OR מעלה את שתיהן. כל אחת לבד עוזרת בצד אחד ומזיקה בשני, ולכן משלבים אותן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 8–10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. הרכבה: AND ואחריו OR</h2>
+    <p>
+      לפי השקף, בבחירה נכונה של <span dir="ltr">b</span> ו-<span dir="ltr">r</span> אפשר לגרום להסתברות הנמוכה להתקרב ל-0 ולגבוהה להתקרב ל-1.
+      כמו במטריצת החתימות, משתמשים בבניית AND ואחריה בניית OR. הבועות בשקף מוסיפות: או להפך, או כל רצף מתחלף של AND-ים ו-OR-ים.
+    </p>
+    <p><strong>AND של <span dir="ltr">r</span> ואחריו OR של <span dir="ltr">b</span>:</strong></p>
+    <ul>
+      <li>AND: אם הרצועות מתאימות בכל <span dir="ltr">r</span> הערכים, הן מגובבות לאותו דלי.</li>
+      <li>OR: עמודות שיש להן לפחות דלי משותף אחד הן מועמדות.</li>
+    </ul>
+    <p>
+      ניקח נקודות <span dir="ltr">x</span> ו-<span dir="ltr">y</span> כך ש-<span dir="ltr">Pr[h(x) = h(y)] = s</span> (כלומר <span dir="ltr">H</span> לבדה הייתה הופכת אותן לזוג מועמד בהסתברות <span dir="ltr">s</span>).
+      הבנייה הופכת את <span dir="ltr">(x, y)</span> לזוג מועמד בהסתברות:
+    </p>
+<pre><code>1 − (1 − s^r)^b</code></pre>
+    <p>זו עקומת ה-S, ובשקף כתוב שזה בדיוק מה שעשינו עם Min-Hashing.</p>
+    <p>
+      <strong>הדוגמה שבשקף:</strong> מ-<span dir="ltr">H</span> בונים <span dir="ltr">H′</span> בבניית AND עם <span dir="ltr">r = 4</span>, ואז מ-<span dir="ltr">H′</span> בונים <span dir="ltr">H″</span> בבניית OR עם <span dir="ltr">b = 4</span>.
+      זה הופך משפחה (<span dir="ltr">.2, .8, .8, .2</span>)-רגישה למשפחה (<span dir="ltr">.2, .8, .8785, .0064</span>)-רגישה.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הבדיקה">בדיקת המספרים</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>בדיקה שלנו, לא מהשקפים</strong> (השקף נותן רק את התוצאה; מציבים בנוסחה שלו):</div>
+        <div class="reveal-step"><strong><span dir="ltr">p<sub>1</sub> = 0.8</span>:</strong> <span dir="ltr">0.8<sup>4</sup> = 0.4096</span>, אז <span dir="ltr">1 − 0.4096 = 0.5904</span>, ו-<span dir="ltr">0.5904<sup>4</sup> ≈ 0.1215</span>. לכן <span dir="ltr">1 − 0.1215 = 0.8785</span>.</div>
+        <div class="reveal-step"><strong><span dir="ltr">p<sub>2</sub> = 0.2</span>:</strong> <span dir="ltr">0.2<sup>4</sup> = 0.0016</span>, אז <span dir="ltr">1 − 0.0016 = 0.9984</span>, ו-<span dir="ltr">0.9984<sup>4</sup> ≈ 0.9936</span>. לכן <span dir="ltr">1 − 0.9936 = 0.0064</span>.</div>
+        <div class="reveal-step"><strong>המסקנה:</strong> <span dir="ltr">d<sub>1</sub></span> ו-<span dir="ltr">d<sub>2</sub></span> לא השתנו, <span dir="ltr">p<sub>1</sub></span> עלה מ-0.8 ל-0.8785, ו-<span dir="ltr">p<sub>2</sub></span> ירד מ-0.2 ל-0.0064.</div>
+      </div>
+    </div>
+    <figure class="pdf-figure">
+      <img src="../figures/17-ls-families/composing-and-or.png" alt="שקף הרכבת הבניות: AND של r ואחריו OR של b, ההסתברות 1 − (1 − s^r)^b, והדוגמה r = 4, b = 4 שהופכת משפחה (.2,.8,.8,.2)-רגישה למשפחה (.2,.8,.8785,.0064)-רגישה" loading="lazy">
+      <figcaption>AND ואחריו OR, והדוגמה עם <span dir="ltr">r = b = 4</span> · <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>AND של <span dir="ltr">r</span> ואחריו OR של <span dir="ltr">b</span> נותן <span dir="ltr">1 − (1 − s<sup>r</sup>)<sup>b</sup></span>, אותה נוסחה בדיוק כמו בשיטת הרצועות.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 11–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. נקודת השבת, וסדר OR-AND</h2>
+    <p>
+      לכל עקומת S מסוג AND-OR, <span dir="ltr">1 − (1 − s<sup>r</sup>)<sup>b</sup></span>, יש סף (<span dir="ltr">threshold</span>) <span dir="ltr">t</span> שבו העקומה פוגשת את הקו הישר:
+    </p>
+<pre><code>1 − (1 − t^r)^b = t</code></pre>
+    <ul>
+      <li>מעל <span dir="ltr">t</span>, הסתברויות גבוהות עולות; מתחת ל-<span dir="ltr">t</span>, הסתברויות נמוכות יורדות.</li>
+      <li>משפרים את הרגישות כל עוד ההסתברות הנמוכה קטנה מ-<span dir="ltr">t</span> והגבוהה גדולה מ-<span dir="ltr">t</span>.</li>
+      <li>אפשר לחזור על זה כמה שרוצים (החישוב הוא לא הבעיה).</li>
+      <li>הבחנה דומה נכונה לעקומת S מסוג OR-AND: <span dir="ltr">(1 − (1 − s)<sup>b</sup>)<sup>r</sup></span>.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>
+        כאן <span dir="ltr">t</span> הוא נקודת שבת: הערך שהבנייה משאירה במקום. זה לא הדמיון <span dir="ltr">t</span> של זוג מפרק 16 ולא סף המרחק <span dir="ltr">t</span> מהגרף של עמ׳ 6.
+      וגם <span dir="ltr">s</span> כאן הוא ההסתברות של הפונקציה הבסיסית, לא סף דמיון.
+      בדוגמה של בלוק 6 רואים את העיקרון: 0.8 עלה ל-0.8785 ו-0.2 ירד ל-0.0064. את ערך <span dir="ltr">t</span> עצמו לדוגמה הזאת השקף לא מחשב.
+      </p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. סיכום: איך בונים LSH לכל מדד</h2>
+    <p>הסיכום שבשקף, בארבעה צעדים:</p>
+    <ol>
+      <li>בוחרים שני מרחקים <span dir="ltr">d<sub>1</sub> &lt; d<sub>2</sub></span>.</li>
+      <li>מתחילים ממשפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, (1 − d<sub>1</sub>), (1 − d<sub>2</sub>)</span>)-רגישה.</li>
+      <li>מפעילים את הבניות כדי <strong>להגביר</strong> אותה למשפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה, שבה <span dir="ltr">p<sub>1</sub></span> כמעט 1 ו-<span dir="ltr">p<sub>2</sub></span> כמעט 0.</li>
+      <li>ככל שמתקרבים יותר ל-0 ול-1, צריך יותר פונקציות גיבוב.</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>
+        בשקף כתוב "<span dir="ltr">Start with a (d1, d2, (1 − d1), (1 − d2))-sensitive family</span>" כאילו זה צעד כללי.
+        אבל הצורה הזאת נכונה ל-Min-Hash עם מרחק ז׳קאר (עמ׳ 7). בפרק הבא נראה שלמרחק קוסינוס המשפחה היא (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, 1 − d<sub>1</sub>/π, 1 − d<sub>2</sub>/π</span>)-רגישה,
+        ולמרחק אוקלידי (<span dir="ltr">a/2, 2a, 1/2, 1/3</span>)-רגישה. הצעד הכללי הוא: מתחילים ממשפחה רגישה כלשהי שמתאימה למדד.
+      </p>
+    </aside>
+    <p>בפרק הבא נבנה משפחות כאלה לשני מדדים אחרים: <a href="18-lsh-cosine-euclidean.html">LSH למרחק קוסינוס ולמרחק אוקלידי</a>.</p>
+    <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מהבאים <strong>אינו</strong> אחד מארבעת התנאים של מדד מרחק בשקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה תנאי הסימטריה, והוא ברשימה."><span dir="ltr">d(x, y) = d(y, x)</span></button></li>
+        <li><button data-feedback="זה אי-שוויון המשולש, התנאי הרביעי."><span dir="ltr">d(x, z) ≤ d(x, y) + d(y, z)</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. אין תנאי כזה. מרחק יכול להיות גדול מ-1, למשל מרחק אוקלידי או מרחק עריכה."><span dir="ltr">d(x, y) ≤ 1</span></button></li>
+        <li><button data-feedback="זה התנאי הראשון: מרחק אינו שלילי."><span dir="ltr">d(x, y) ≥ 0</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה אומרת ההגדרה של משפחה (<span dir="ltr">d<sub>1</sub>, d<sub>2</sub>, p<sub>1</sub>, p<sub>2</sub></span>)-רגישה על זוג שהמרחק שלו בין <span dir="ltr">d<sub>1</sub></span> ל-<span dir="ltr">d<sub>2</sub></span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההבטחה 'לפחות p1' חלה רק כש-d(x,y) ≤ d1.">שההסתברות שלו לפחות <span dir="ltr">p<sub>1</sub></span></button></li>
+        <li><button data-feedback="ההבטחה 'לכל היותר p2' חלה רק כש-d(x,y) ≥ d2.">שההסתברות שלו לכל היותר <span dir="ltr">p<sub>2</sub></span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. ההגדרה מדברת רק על d ≤ d1 ועל d ≥ d2. באמצע אין שום הבטחה.">שום דבר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נסו בעצמכם: לפי עמ׳ 7, איזו משפחה נותן Min-Hash עבור <span dir="ltr">d<sub>1</sub> = 0.25</span> ו-<span dir="ltr">d<sub>2</sub> = 0.6</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי הצורה (d1, d2, 1 − d1, 1 − d2): 1 − 0.25 = 0.75 ו-1 − 0.6 = 0.4.">(<span dir="ltr">0.25, 0.6, 0.75, 0.4</span>)-רגישה</button></li>
+        <li><button data-feedback="כאן ההסתברויות שוות למרחקים. אבל ב-Min-Hash ההסתברות היא 1 − d.">(<span dir="ltr">0.25, 0.6, 0.25, 0.6</span>)-רגישה</button></li>
+        <li><button data-feedback="ההסתברויות התחלפו. למרחק הקטן d1 צריכה להיות ההסתברות הגבוהה.">(<span dir="ltr">0.25, 0.6, 0.4, 0.75</span>)-רגישה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">נסו בעצמכם: מפעילים בניית AND עם <span dir="ltr">r = 2</span> על משפחה (<span dir="ltr">.2, .8, .8, .2</span>)-רגישה. מה מתקבל?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי המשפט על AND: (p1)² = 0.64 ו-(p2)² = 0.04. שתיהן ירדו.">(<span dir="ltr">.2, .8, .64, .04</span>)-רגישה</button></li>
+        <li><button data-feedback="זו תוצאה של OR עם b = 2: 1 − 0.2² = 0.96 ו-1 − 0.8² = 0.36.">(<span dir="ltr">.2, .8, .96, .36</span>)-רגישה</button></li>
+        <li><button data-feedback="AND לא משנה את המרחקים d1, d2. הוא משנה רק את ההסתברויות.">(<span dir="ltr">.04, .64, .8, .2</span>)-רגישה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי השקפים, למה בניית OR לבדה היא "טובה" בצד אחד ו"רעה" בצד השני?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מתאר את בניית AND, שמורידה את שתי ההסתברויות.">היא מורידה את ההסתברות למרחקים גדולים (טוב) אבל גם למרחקים קטנים (רע)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 1 − (1 − p)^b גדול מ-p, ולכן שתי ההסתברויות עולות: טוב לזוגות קרובים, רע לזוגות רחוקים.">היא מעלה את ההסתברות למרחקים קטנים (טוב) אבל גם למרחקים גדולים (רע)</button></li>
+        <li><button data-feedback="לא. היא לא משנה את d1 ו-d2 בכלל, רק את p1 ו-p2.">היא מקטינה את d1 ומגדילה את d2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בדוגמה של השקף, AND עם <span dir="ltr">r = 4</span> ואחריו OR עם <span dir="ltr">b = 4</span> הופכים את <span dir="ltr">p<sub>2</sub> = 0.2</span> ל-...</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0.8785 הוא הערך החדש של p1, לא של p2.">0.8785</button></li>
+        <li><button data-feedback="0.0016 היא רק 0.2⁴, אחרי שלב ה-AND. שלב ה-OR מעלה אותה קצת.">0.0016</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 1 − (1 − 0.2⁴)⁴ = 1 − 0.9984⁴ ≈ 0.0064, כמו בשקף.">0.0064</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהי נקודת השבת <span dir="ltr">t</span> של עקומת S מסוג AND-OR?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי עמ׳ 13, t מקיים 1 − (1 − t^r)^b = t. מעליו הסתברויות עולות ומתחתיו יורדות.">הערך שמקיים <span dir="ltr">1 − (1 − t<sup>r</sup>)<sup>b</sup> = t</span></button></li>
+        <li><button data-feedback="זה t של פרק 16, הדמיון של זוג. כאן t הוא נקודת השבת של העקומה.">הדמיון של זוג מסוים</button></li>
+        <li><button data-feedback="d1 ו-d2 הם מרחקים בהגדרת המשפחה. נקודת השבת היא הסתברות שהבנייה לא משנה.">הממוצע של <span dir="ltr">d<sub>1</sub></span> ו-<span dir="ltr">d<sub>2</sub></span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי הגדרת השקף, מה נספר במרחק עריכה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו ההגדרה של מרחק המינג בשקף: מספר אי-ההתאמות בלבד.">רק אי-התאמות של תווים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. השקף מגדיר: המספר המינימלי של מחיקות, הכנסות ואי-התאמות של תווים שנדרש כדי להפוך את x ל-y.">מחיקות, הכנסות ואי-התאמות של תווים, במספר המינימלי</button></li>
+        <li><button data-feedback="זו ההגדרה של מרחק מנהטן (L1) לווקטורים, לא למחרוזות.">סכום ההפרשים בערך מוחלט</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>
