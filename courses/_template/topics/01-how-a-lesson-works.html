@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פרק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<!-- A lesson page holds only its content. The header, sidebar, "mark as done"
+     and previous/next are added by the engine from course.js. -->
+<body data-page="lesson" data-module="01-how-a-lesson-works">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון — פרק אחד, נושא אחד</h2>
+    <p>
+      כל <span class="term" data-term="module">פרק</span> באתר מכסה נושא אחד מתוך הקורס, ובנוי מבלוקים כמו זה.
+      פרקים קרובים מתקבצים ל<span class="term" data-term="unit">יחידה</span>, ולכל יחידה צבע משלה.
+      מעבר עם העכבר על מילה מסומנת כמו אלה מציג את ההגדרה שלה מתוך מילון המונחים.
+    </p>
+    <aside class="callout callout-key">
+      <p><strong>רעיון מרכזי:</strong> כאן נכתב הדבר שהכי חשוב לזכור מהבלוק.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>הערה קטנה בצד: הקשר, דוגמה נוספת, או הבהרה של מונח.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>טעות נפוצה שכדאי להיזהר ממנה, למשל בלבול בין שני מושגים דומים.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>מה שהמרצה הדגיש שיופיע במבחן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">שם הקובץ (עמ' 1–3)</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. טבלה, קוד ופתרון נסתר</h2>
+    <p>טבלאות נגללות לרוחב בטלפון, וקוד תמיד מוצג משמאל לימין:</p>
+    <table>
+      <thead><tr><th>רכיב</th><th>למה הוא משמש</th></tr></thead>
+      <tbody>
+        <tr><td>הדגשה</td><td>רעיון מרכזי, הערה, אזהרה או "חשוב למבחן"</td></tr>
+        <tr><td>פתרון נסתר</td><td>לנסות לבד קודם, ורק אז לפתוח</td></tr>
+        <tr><td>שאלה</td><td>בדיקה מיידית עם הסבר לכל תשובה</td></tr>
+      </tbody>
+    </table>
+<pre><code>for (int i = 0; i &lt; n; i++) {
+    sum += a[i];
+}</code></pre>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> קוראים את השאלה ומזהים מה נדרש.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> פותרים צעד אחרי צעד, עם הסבר לכל צעד.</div>
+      </div>
+    </div>
+    <details class="ext-box">
+      <summary>🎓 הרחבה — לא נדרש למבחן</summary>
+      <p>חומר מעניין שמעבר לקורס נכנס לתיבה מתקפלת כזו, כדי שלא יבלבל.</p>
+    </details>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. בדקו את עצמכם</h2>
+    <div class="quiz">
+      <p class="quiz-q">מה קורה כשמסמנים פרק כ״הושלם״?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסימון נשמר רק בדפדפן שלכם, ואף אחד אחר לא רואה אותו.">הסימון נשלח למרצה</button></li>
+        <li><button data-correct="true" data-feedback="הסימון נשמר בדפדפן ומעדכן את התפריט, את מפת הקורס ואת דף הבית.">פס ההתקדמות והמפה מתעדכנים</button></li>
+        <li><button data-feedback="הפרק נשאר פתוח, ואפשר לבטל את הסימון בכל רגע.">הפרק ננעל ואי אפשר לחזור אליו</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

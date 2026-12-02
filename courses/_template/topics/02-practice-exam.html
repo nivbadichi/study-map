@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<!-- A practice exam: answer everything, submit at the end, get a score and an
+     explanation per question. The engine adds the counter and the buttons. -->
+<body data-page="lesson" data-module="02-practice-exam">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>הוראות</h2>
+    <p>
+      זה <span class="term" data-term="practice-exam">מבחן תרגול</span> קצר. בוחרים תשובה בכל שאלה,
+      ורק בסוף לוחצים "הגשת המבחן". הציון הכי גבוה שלכם נשמר.
+    </p>
+  </section>
+
+  <div class="exam">
+    <ol class="exam-q-list">
+      <li class="exam-q">
+        <h3 class="exam-q-title">1. איפה נשמרת ההתקדמות שלכם באתר?</h3>
+        <ul class="quiz-opts exam-opts">
+          <li><button data-feedback="אין לאתר שרת או חשבונות, כך שאין לאן לשלוח אותה.">בשרת של האתר</button></li>
+          <li><button data-correct="true" data-feedback="היא נשמרת בדפדפן, ולכן היא שונה בין מחשב לטלפון.">בדפדפן שבו אתם לומדים</button></li>
+          <li><button data-feedback="האתר לא מתחבר לחשבון גוגל.">בחשבון הגוגל שלכם</button></li>
+        </ul>
+      </li>
+      <li class="exam-q">
+        <h3 class="exam-q-title">2. מה מקבלים אחרי הגשת המבחן?</h3>
+        <ul class="quiz-opts exam-opts">
+          <li><button data-correct="true" data-feedback="ציון, סימון של כל תשובה, והסבר מתחת לכל שאלה.">ציון והסבר לכל שאלה</button></li>
+          <li><button data-feedback="ההסברים מופיעים מיד אחרי ההגשה, בעמוד עצמו.">רק את הציון, וההסברים נשלחים במייל</button></li>
+        </ul>
+      </li>
+      <li class="exam-q">
+        <h3 class="exam-q-title">3. אפשר לעשות את המבחן שוב?</h3>
+        <ul class="quiz-opts exam-opts">
+          <li><button data-feedback="אפשר: הכפתור ״מבחן מחדש״ מאפס את הכול.">לא, רק פעם אחת</button></li>
+          <li><button data-correct="true" data-feedback="כן, כמה פעמים שרוצים. הציון הגבוה ביותר נשמר.">כן, כמה פעמים שרוצים</button></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

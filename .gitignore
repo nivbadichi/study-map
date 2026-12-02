@@ -1,0 +1,12 @@
+# system and editor leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+
+# working notes made while building a course (kept out of the published site)
+courses/*/_notes/
+courses/*/_build/
+
+# local Claude settings
+.claude/
