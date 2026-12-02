@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שרשרת האתחול: מ-UEFI עד המתקין</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="04-boot-chain">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: כל שלב מעיר את השלב הבא</h2>
+    <p>
+      יצחק הכניס את הדיסק-און-קי שהכין בפרק הקודם, ולוחץ על כפתור ההדלקה. מה קורה עכשיו?
+      ברגע ההדלקה ה-<span dir="ltr">RAM</span> ריק (הוא נדיף), וה-<span dir="ltr">SSD</span> ריק. הקוד היחיד שקיים הוא קושחת <span class="term" data-term="uefi"><span dir="ltr">UEFI</span></span> על לוח האם.
+    </p>
+    <p>
+      לכן האתחול הוא <em>שרשרת</em>: כל תוכנה קטנה טוענת את התוכנה הבאה, הגדולה ממנה, לתוך ה-<span dir="ltr">RAM</span>, וקופצת אליה.
+      <span dir="ltr">UEFI</span> מעירה את מנהל האתחול, מנהל האתחול מעיר את ה-<span class="term" data-term="kernel"><span dir="ltr">kernel</span></span>, וה-<span dir="ltr">kernel</span> מעיר את תוכנת ההתקנה.
+      בכל שלב השליטה עוברת הלאה, וכל זה קורה בזיכרון, בלי לגעת ב-<span dir="ltr">SSD</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>ארבעה שלבים, כל אחד טוען את הבא לתוך ה-<span dir="ltr">RAM</span> ומעביר אליו את השליטה: <span dir="ltr">UEFI</span> ← <span dir="ltr">GRUB2</span> ← <span dir="ltr">kernel + initramfs</span> ← המתקין.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. ארבעת השלבים במבט אחד</h2>
+    <p>הרצאה 3 מציגה את השרשרת בקצרה, והרצאה 4 מפרטת כל שלב:</p>
+    <table>
+      <thead><tr><th>שלב</th><th>בקצרה (הרצאה 3)</th><th>בפירוט (הרצאה 4)</th></tr></thead>
+      <tbody>
+        <tr><td>1. <span dir="ltr">UEFI &amp; POST</span></td><td>אתחול החומרה וטעינת קובץ <span dir="ltr">.efi</span> מהדיסק-און-קי</td><td>ההדלקה מפעילה את וקטור האיפוס של המעבד (<span dir="ltr">reset vector</span>). <span dir="ltr">UEFI</span> מריצה <span dir="ltr">POST</span>, מאתחלת את ה-<span dir="ltr">RAM</span> ואת בקרי ה-<span dir="ltr">PCIe/USB</span>, וקוראת את סדר האתחול מ-<span dir="ltr">NVRAM</span></td></tr>
+        <tr><td>2. מנהל האתחול <span dir="ltr">GRUB2</span></td><td>טוען את ה-<span dir="ltr">kernel</span> הדחוס (<span dir="ltr">vmlinuz</span>) ל-<span dir="ltr">RAM</span></td><td><span dir="ltr">UEFI</span> קוראת את טבלת ה-<span dir="ltr">GPT</span> של הדיסק-און-קי, מחברת את מחיצת ה-<span dir="ltr">ESP</span> (<span dir="ltr">FAT32</span>), טוענת את <span dir="ltr">grubx64.efi</span> ל-<span dir="ltr">RAM</span> וקופצת לנקודת הכניסה שלו. <span dir="ltr">GRUB</span> מציג תפריט אתחול</td></tr>
+        <tr><td>3. <span dir="ltr">kernel + initramfs</span></td><td>מערכת קבצים זמנית ב-<span dir="ltr">RAM</span> בודקת את בקרי ה-<span dir="ltr">NVMe</span> ב-<span dir="ltr">PCIe</span></td><td><span dir="ltr">GRUB</span> טוען את <span dir="ltr">vmlinuz</span> ואת <span dir="ltr">initramfs.img</span> ל-<span dir="ltr">RAM</span>, מעביר פרמטרים בשורת הפקודה (<span dir="ltr">cmdline</span>) וקופץ לנקודת הכניסה של ה-<span dir="ltr">kernel</span> (המעבד עובר ל-<span dir="ltr">64-bit Long Mode</span>)</td></tr>
+        <tr><td>4. המתקין החי</td><td>סביבת ההתקנה רצה בתוך ה-<span dir="ltr">64GB RAM</span></td><td>ה-<span dir="ltr">kernel</span> פורס את <span dir="ltr">initramfs</span> כמערכת הקבצים הראשית, מריץ את <span dir="ltr">/init</span> (<span dir="ltr">PID 1</span>), טוען את <span dir="ltr">nvme.ko</span>, עובר (<span dir="ltr">pivot</span>) למערכת החיה <span dir="ltr">SquashFS/OverlayFS</span> ומפעיל את המתקין</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/04-boot-chain/boot-stages-overview.png" alt="שקף ארבעת שלבי האתחול: STAGE 1 UEFI &amp; POST, STAGE 2 GRUB2 Bootloader, STAGE 3 Kernel + initramfs, STAGE 4 Live Installer, ומתחתם הערה שה-SSD של 2TB לא נוגעים בו בשלב הזה והמערכת החיה רצה כולה ב-RAM דרך SquashFS + OverlayFS" loading="lazy">
+      <figcaption>מה קורה כשיצחק מדליק את המחשב · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>יש הבדל קטן בחלוקה בין ההרצאות: בהרצאה 3 טעינת קובץ ה-<span dir="ltr">.efi</span> מהדיסק-און-קי שייכת לשלב 1, ובהרצאה 4 טעינת <span dir="ltr">grubx64.efi</span> מתוארת בתחילת שלב 2. זה אותו רגע בדיוק: המעבר מ-<span dir="ltr">UEFI</span> ל-<span dir="ltr">GRUB2</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שלב 1: קושחת UEFI ובדיקת החומרה</h2>
+    <p>
+      הקושחה יושבת בשבב <span dir="ltr">SPI Flash</span> על לוח האם. כשמדליקים, המעבד מתחיל לרוץ מ<em>וקטור האיפוס</em> (<span dir="ltr">reset vector</span>), ומשם <span dir="ltr">UEFI</span> לוקחת פיקוד:
+    </p>
+    <ol>
+      <li>מריצה <span class="term" data-term="post"><span dir="ltr">POST</span></span>: בדיקת החומרה ואתחול שלה.</li>
+      <li>מאתחלת את <span dir="ltr">64 GB</span> ה-<span dir="ltr">DDR5 RAM</span> ואת בקרי ה-<span dir="ltr">PCIe</span> וה-<span dir="ltr">USB</span>.</li>
+      <li>קוראת את סדר האתחול (<span dir="ltr">boot order</span>) ממשתני ה-<span dir="ltr">NVRAM</span>. כאן נכנסת ההגדרה מהפרק הקודם: יצחק שם את הדיסק-און-קי ראשון בסדר האתחול.</li>
+    </ol>
+    <p>
+      מה ש-<span dir="ltr">UEFI</span> יודעת לקרוא בעצמה מוגבל: לפי השקף של החומרה, בשבב יש קורא של <span dir="ltr">GPT</span> ושל <span dir="ltr">FAT32</span>. זה מספיק כדי למצוא מחיצת אתחול ולטעון ממנה קובץ <span dir="ltr">.efi</span>, וזה בדיוק מה שהיא עושה בשלב הבא.
+    </p>
+    <aside class="callout callout-key">
+      <p>מה ש-<span dir="ltr">UEFI</span> יודעת לקרוא בעצמה הוא <span dir="ltr">GPT</span> ו-<span dir="ltr">FAT32</span>. לכן מנהל האתחול חייב לשבת במחיצת <span dir="ltr">FAT32</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. שלב 2: מנהל האתחול GRUB2</h2>
+    <p>
+      <span dir="ltr">UEFI</span> קוראת את טבלת ה-<span dir="ltr">GPT</span> שבתחילת הדיסק-און-קי (זו שנכתבה שם בצריבה עם <span dir="ltr">dd</span>), מחברת את
+      <span class="term" data-term="efi-system-partition">מחיצת המערכת של EFI</span> (<span dir="ltr">EFI System Partition, ESP</span>) שבפורמט <span dir="ltr">FAT32</span>,
+      טוענת ממנה את הקובץ <span dir="ltr">grubx64.efi</span> לתוך ה-<span dir="ltr">RAM</span>, וקופצת לנקודת הכניסה שלו.
+    </p>
+    <p>
+      מעכשיו רץ <span class="term" data-term="grub"><span dir="ltr">GRUB2</span></span>, מנהל האתחול (<span dir="ltr">Bootloader</span>). הוא מציג תפריט אתחול, ותפקידו להביא את ה-<span dir="ltr">kernel</span> לזיכרון.
+    </p>
+    <aside class="callout callout-key">
+      <p>השליטה עוברת מקושחה שעל לוח האם (<span dir="ltr">UEFI</span>) לקוד שהגיע עם ההפצה (<span dir="ltr">grubx64.efi</span>). מכאן והלאה, הכול מגיע מהדיסק-און-קי.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. שלב 3: ה-kernel ו-initramfs, ולמה צריך את שניהם</h2>
+    <p>
+      <span dir="ltr">GRUB</span> טוען לתוך ה-<span dir="ltr">RAM</span> שני קבצים: ה-<span dir="ltr">kernel</span> הדחוס <span class="term" data-term="vmlinuz"><span dir="ltr">vmlinuz</span></span> ואת <span class="term" data-term="initramfs"><span dir="ltr">initramfs.img</span></span>.
+      הוא מעביר ל-<span dir="ltr">kernel</span> פרמטרים בשורת הפקודה (<span dir="ltr">cmdline args</span>), וקופץ לנקודת הכניסה שלו. ברגע הזה המעבד עובר ל<span class="term" data-term="long-mode">מצב 64 ביט</span> (<span dir="ltr">64-bit Long Mode</span>).
+    </p>
+    <p>
+      <strong>בעיית הביצה והתרנגולת.</strong> המרצה קורא לזה <span dir="ltr">"Root-Mount Chicken-and-Egg Problem"</span>. ה-<span dir="ltr">kernel</span> צריך לחבר (<span dir="ltr">mount</span>) את מערכת הקבצים הראשית, וכדי לקרוא מהתקן אחסון הוא צריך את מנהל ההתקן שלו.
+      אבל ה-<span dir="ltr">vmlinuz</span> נשמר קטן, ולא כולל בתוכו כל מנהל התקן של אחסון ושל אפיק. מנהלי ההתקנים החסרים הם
+      <span class="term" data-term="kernel-module">מודולים</span> (<span dir="ltr">.ko</span>), כלומר קבצים, ואת הקבצים אפשר לקרוא רק אחרי שיש מערכת קבצים.
+    </p>
+    <p>
+      הפתרון: <span dir="ltr">GRUB</span> טוען ל-<span dir="ltr">RAM</span> גם את <span dir="ltr">initramfs</span>, ארכיון <span dir="ltr">cpio</span> דחוס. כך יש ל-<span dir="ltr">kernel</span> <strong>מיד</strong> מערכת קבצים זמנית בזיכרון, ובה סקריפטים לזיהוי החומרה ומודולי <span dir="ltr">.ko</span>.
+      הוא לא צריך שום מנהל התקן כדי לקרוא אותה, כי היא כבר בזיכרון.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/04-boot-chain/boot-chain-initramfs.png" alt="שקף שרשרת האתחול המפורטת: ארבע תיבות מ-Stage 1 UEFI Firmware עד Stage 4 Early User Space &amp; Installer עם חצים ביניהן, ומתחתן תיבת Deep-Dive על פתרון בעיית הביצה והתרנגולת בחיבור מערכת הקבצים הראשית" loading="lazy">
+      <figcaption>ארבעת השלבים בפירוט, והעמקה על <span dir="ltr">initramfs</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בלי <span dir="ltr">initramfs</span>: כדי לקרוא את מנהל ההתקן מהדיסק צריך את מנהל ההתקן. עם <span dir="ltr">initramfs</span>: מנהלי ההתקנים כבר מחכים ב-<span dir="ltr">RAM</span>, ש-<span dir="ltr">GRUB</span> טען לפני שה-<span dir="ltr">kernel</span> התחיל.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>זה מתחבר למה שמתחזקי ההפצה עושים (הפרק הקודם): הם בונים את <span dir="ltr">initramfs</span> בדיוק כדי לארוז בו את מנהלי ההתקנים של תחילת האתחול, "כדי שה-<span dir="ltr">kernel</span> יוכל לחבר את מערכת הקבצים הראשית".</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3, 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שלב 4: התהליך הראשון ומעבר למתקין</h2>
+    <p>עכשיו ה-<span dir="ltr">kernel</span> רץ, ויש לו מערכת קבצים זמנית. לפי השקף, זה הסדר:</p>
+    <ol>
+      <li>ה-<span dir="ltr">kernel</span> פורס את <span dir="ltr">initramfs</span> כמערכת הקבצים הראשית הזמנית (<span dir="ltr">rootfs</span>).</li>
+      <li>הוא מריץ את <span dir="ltr">/init</span>, שהוא <span class="term" data-term="pid-1">התהליך הראשון</span> (<span dir="ltr">PID 1</span>). זה כבר "מרחב משתמש מוקדם" (<span dir="ltr">Early User Space</span>).</li>
+      <li><span dir="ltr">/init</span> קורא ל-<span dir="ltr">finit_module()</span> כדי לטעון את מנהלי ההתקנים של <span dir="ltr">USB</span> ו-<span dir="ltr">NVMe</span> (<span dir="ltr">nvme.ko</span>).</li>
+      <li>עכשיו ה-<span dir="ltr">SSD</span> של יצחק נראה: מתגלה ההתקן <span dir="ltr">/dev/nvme0n1</span>.</li>
+      <li>בעזרת <span class="term" data-term="pivot-root"><span dir="ltr">pivot_root()</span></span> המערכת עוברת למערכת הקבצים הראשית של ה-<span dir="ltr">ISO</span> החי: <span class="term" data-term="squashfs"><span dir="ltr">SquashFS</span></span> לקריאה בלבד, ומעליה <span class="term" data-term="overlayfs"><span dir="ltr">OverlayFS</span></span> שאפשר לכתוב אליה, ב-<span dir="ltr">RAM</span>.</li>
+      <li>מופעל <span class="term" data-term="live-installer">המתקין</span> (<span dir="ltr">Installer</span>), כתהליך שרץ ב-<span dir="ltr">Ring 3</span>, כלומר ב<span class="term" data-term="user-mode">מצב משתמש</span>.</li>
+    </ol>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא אומר זאת במפורש, אבל <span dir="ltr">finit_module()</span> ו-<span dir="ltr">pivot_root()</span> הן קריאות מערכת של <span dir="ltr">Linux</span>. כלומר גם <span dir="ltr">/init</span>, התהליך הראשון, מבקש מה-<span dir="ltr">kernel</span> לטעון מודול ולהחליף את מערכת הקבצים הראשית, כמו כל תוכנית במצב משתמש.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>רק אחרי ש-<span dir="ltr">nvme.ko</span> נטען, ה-<span dir="ltr">kernel</span> רואה את ה-<span dir="ltr">SSD</span> בכלל (<span dir="ltr">/dev/nvme0n1</span>). לכן מנהל ההתקן הזה חייב להגיע מ-<span dir="ltr">initramfs</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. ה-SSD עדיין לא נגעו בו</h2>
+    <p>
+      הרצאה 3 מדגישה הערה ארכיטקטונית (<span dir="ltr">Architectural Note</span>): בשלב הזה ה-<span dir="ltr">SSD</span> של <span dir="ltr">2TB</span> לא נגעו בו בכלל. המערכת החיה רצה כולה ב-<span dir="ltr">RAM</span> הנדיף, דרך <span dir="ltr">SquashFS + OverlayFS</span>.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>איפה הוא</th><th>מה אפשר לעשות בו</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">SquashFS</span></td><td>מערכת הקבצים של ה-<span dir="ltr">ISO</span> החי</td><td>קריאה בלבד (<span dir="ltr">read-only</span>)</td></tr>
+        <tr><td><span dir="ltr">OverlayFS</span></td><td>ב-<span dir="ltr">RAM</span></td><td>כתיבה (<span dir="ltr">writable</span>): שכבה שמונחת מעל ה-<span dir="ltr">SquashFS</span></td></tr>
+        <tr><td>ה-<span dir="ltr">SSD</span> (<span dir="ltr">/dev/nvme0n1</span>)</td><td>מזוהה, אבל לא בשימוש</td><td>עדיין ריק: בלי מחיצות ובלי מערכת קבצים. המתקין יכתוב אליו בפרק הבא</td></tr>
+      </tbody>
+    </table>
+    <p>
+      במילים אחרות: המחשב כבר מריץ <span dir="ltr">Linux</span> שלם, אבל כל מה שמשתנה נשמר רק בזיכרון. רק כשהמתקין יתחיל לעבוד, ה-<span dir="ltr">SSD</span> יקבל טבלת מחיצות ומערכת קבצים.
+    </p>
+    <p><strong>נסו בעצמכם:</strong> יצחק יוצר קובץ בתוך המערכת החיה, לפני שהריץ את ההתקנה, ואז מכבה את המחשב. האם הקובץ יהיה שם בהדלקה הבאה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> במערכת החיה, שכבת הכתיבה היא <span dir="ltr">OverlayFS</span> שנמצאת ב-<span dir="ltr">RAM</span>. ה-<span dir="ltr">SquashFS</span> לקריאה בלבד, וה-<span dir="ltr">SSD</span> לא בשימוש.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> ה-<span dir="ltr">RAM</span> נדיף: לפי השקף של החומרה, התוכן שלו נמחק לגמרי בכיבוי.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> לכן לא: הקובץ ייעלם בכיבוי.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p>עד שהמתקין מתחיל לכתוב, ה-<span dir="ltr">SSD</span> לא השתנה בכלל. כל המערכת החיה רצה ב-<span dir="ltr">RAM</span>: <span dir="ltr">SquashFS</span> לקריאה ו-<span dir="ltr">OverlayFS</span> לכתיבה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 5</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הסדר הנכון של שלבי האתחול?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="GRUB2 הוא קוד מהדיסק-און-קי. מישהו צריך לטעון אותו, ורק UEFI קיימת ברגע ההדלקה."><span dir="ltr">GRUB2</span> ← <span dir="ltr">UEFI</span> ← <span dir="ltr">kernel + initramfs</span> ← מתקין</button></li>
+        <li><button data-correct="true" data-feedback="נכון. UEFI ו-POST, אחר כך GRUB2 שטוען את ה-kernel ואת initramfs, ובסוף המתקין החי."><span dir="ltr">UEFI</span> ו-<span dir="ltr">POST</span> ← <span dir="ltr">GRUB2</span> ← <span dir="ltr">kernel + initramfs</span> ← מתקין</button></li>
+        <li><button data-feedback="את ה-kernel ואת initramfs טוען GRUB2, ולא UEFI ישירות. בלי GRUB2 אין מי שיביא אותם ל-RAM."><span dir="ltr">UEFI</span> ← <span dir="ltr">kernel + initramfs</span> ← <span dir="ltr">GRUB2</span> ← מתקין</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה מנהל האתחול (grubx64.efi) נמצא במחיצה בפורמט FAT32?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בשבב של UEFI יש קורא של GPT ושל FAT32, ולכן UEFI יכולה לחבר את מחיצת ה-ESP ולטעון ממנה את grubx64.efi.">כי קושחת UEFI יודעת לקרוא GPT ו-FAT32, וממנה היא טוענת אותו</button></li>
+        <li><button data-feedback="אין בשקפים טענה כזו. הסיבה היא מה ש-UEFI מסוגלת לקרוא.">כי FAT32 היא מערכת הקבצים המהירה ביותר</button></li>
+        <li><button data-feedback="ה-kernel לא קורא את grubx64.efi; GRUB רץ לפני ה-kernel ובכלל טוען אותו.">כי ה-kernel יודע לקרוא רק FAT32</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה GRUB טוען לתוך ה-RAM בשלב 3?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="vmlinuz לבד לא מספיק: חסרים בו מנהלי התקנים של אחסון ושל אפיק.">רק את ה-kernel הדחוס, vmlinuz</button></li>
+        <li><button data-feedback="המתקין מופעל רק בשלב 4, אחרי שה-kernel רץ ועבר למערכת החיה.">את המתקין ואת glibc</button></li>
+        <li><button data-correct="true" data-feedback="נכון. GRUB טוען את vmlinuz ואת initramfs.img, מעביר פרמטרים בשורת הפקודה וקופץ לנקודת הכניסה של ה-kernel.">את vmlinuz ואת initramfs.img, ומעביר ל-kernel פרמטרים בשורת הפקודה</button></li>
+        <li><button data-feedback="את nvme.ko טוען /init בשלב 4 בעזרת finit_module(), מתוך initramfs.">את nvme.ko ישירות מה-SSD</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: נניח שמתחזקי ההפצה שכחו לארוז את nvme.ko בתוך initramfs, והוא לא מקומפל לתוך vmlinuz. מה הבעיה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="UEFI ו-GRUB עובדים בלי nvme.ko: הם קוראים את הדיסק-און-קי דרך מה שהקושחה מכירה.">UEFI לא תוכל לטעון את GRUB</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בלי מנהל ההתקן ה-kernel לא מגלה את /dev/nvme0n1, ואת המודול אי אפשר לקרוא מהדיסק בלי מנהל ההתקן. זו בדיוק בעיית הביצה והתרנגולת ש-initramfs פותר.">ה-kernel לא יראה את ה-SSD, כי את מנהל ההתקן אי אפשר לקרוא מדיסק שאין לו עדיין מנהל התקן</button></li>
+        <li><button data-feedback="סדר העלייה של ה-kernel לא תלוי ב-nvme.ko; הוא ירוץ, אבל לא יראה את ה-SSD.">ה-kernel לא יוכל לעבור ל-64-bit Long Mode</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהו PID 1 בתהליך האתחול מהדיסק-און-קי?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="GRUB רץ לפני ה-kernel, ולכן הוא בכלל לא תהליך במובן של ה-kernel.">GRUB2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-kernel פורס את initramfs כמערכת הקבצים הראשית ומריץ את /init בתור PID 1.">התוכנית ‎/init מתוך initramfs</button></li>
+        <li><button data-feedback="המתקין מופעל בסוף שלב 4, אחרי ש-/init טען מנהלי התקנים ועבר למערכת החיה.">המתקין</button></li>
+        <li><button data-feedback="UEFI היא קושחה שרצה לפני הכול; היא לא תהליך של Linux.">קושחת UEFI</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: המתקין כבר רץ על המסך, ויצחק עוד לא לחץ על "התקן". מה המצב של ה-SSD?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="SquashFS שייכת ל-ISO החי, ולא נכתבת ל-SSD. המערכת החיה רצה ב-RAM.">על ה-SSD כבר יש עותק של SquashFS</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, בשלב הזה לא נוגעים ב-SSD; המערכת החיה רצה כולה ב-RAM דרך SquashFS ו-OverlayFS. ה-kernel כבר מזהה אותו כ-/dev/nvme0n1, אבל הוא עדיין ריק.">ה-kernel מזהה אותו (‎/dev/nvme0n1), אבל לא כתבו עליו כלום; המערכת החיה כולה ב-RAM</button></li>
+        <li><button data-feedback="טבלת המחיצות נכתבת על ידי המתקין, בפרק הבא. עד אז ה-SSD לא השתנה.">כבר יש עליו טבלת GPT ושלוש מחיצות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה מצב מעבד רץ המתקין?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-Ring 0 רץ ה-kernel. המתקין הוא תוכנית רגילה.">Ring 0, מצב גרעין, כי הוא כותב לדיסק</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף המתקין מופעל ב-Ring 3. כשהוא צריך לכתוב לדיסק, הוא מבקש זאת מה-kernel.">Ring 3, מצב משתמש</button></li>
+        <li><button data-feedback="UEFI סיימה את תפקידה כשהעבירה את השליטה ל-GRUB.">בתוך קושחת UEFI</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

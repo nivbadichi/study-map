@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תיקיות, inode מספר 2 וסוגי הקבצים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="07-directories-and-file-types">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: אם ל-inode אין שם, איפה השמות?</h2>
+    <p>
+      בפרק הקודם ראינו ש<span class="term" data-term="inode">inode</span> שומר הכול על קובץ, חוץ מהשם שלו.
+      השמות נשמרים ב<strong>תיקיות</strong>. ב-Linux תיקייה היא בעצמה קובץ: יש לה inode ויש לה בלוקי נתונים, כמו לכל קובץ.
+      ההבדל הוא מה כתוב בבלוקים: טבלה שממפה שמות למספרי inode.
+    </p>
+    <p>
+      נשארת שאלה אחת: אם כדי למצוא קובץ צריך לקרוא את התיקייה שלו, איך מוצאים את התיקייה הראשונה?
+      התשובה: <span class="term" data-term="root-directory">תיקיית השורש</span> יושבת תמיד ב-inode מספר 2. משם מתחיל כל חיפוש.
+      בפרק נלך בדרך הזאת צעד אחרי צעד: <span dir="ltr">inode 2</span>, הבלוק שלו, הרשומות שבו, ועד <span dir="ltr">/home/itzhak</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p>תיקייה היא קובץ מיוחד שהתוכן שלו הוא טבלה של "שם ← מספר inode". השורש <span dir="ltr">/</span> נמצא תמיד ב-inode 2.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. inode מספר 2: העוגן של השורש</h2>
+    <p>כך נראה ה-inode של תיקיית השורש (בקרנל הוא נקרא <span dir="ltr">EXT4_ROOT_INO = 2</span>):</p>
+    <table>
+      <thead><tr><th>מאפיין</th><th>ערך</th></tr></thead>
+      <tbody>
+        <tr><td>סוג הקובץ</td><td>תיקייה (<span dir="ltr">S_IFDIR = 0040000</span>)</td></tr>
+        <tr><td>הרשאות</td><td dir="ltr">0755 (drwxr-xr-x)</td></tr>
+        <tr><td>בעלים</td><td dir="ltr">uid = 0 (root), gid = 0 (root)</td></tr>
+        <tr><td>גודל</td><td>4,096 בתים (בלוק לוגי אחד)</td></tr>
+        <tr><td>מצביע ה-extent</td><td>בלוק נתונים פיזי 9216</td></tr>
+      </tbody>
+    </table>
+    <p>
+      לידו בטבלה יושבים inodes שמורים נוספים: <span dir="ltr">inode 1</span> הוא רשימת הבלוקים הפגומים,
+      ו-<span dir="ltr">inode 8</span> הוא היומן של <span dir="ltr">jbd2</span> (<span dir="ltr">EXT4_JOURNAL_INO</span>).
+    </p>
+    <p><strong>למה דווקא מספר קבוע?</strong> כשהקרנל מחבר את <span dir="ltr">/dev/nvme0n1p3</span> בתור <span dir="ltr">/</span>, חיפוש כל נתיב מתחיל תמיד ב-inode 2.
+      המספר ידוע מראש, ולכן לא צריך לחפש את השורש באף תיקייה.</p>
+    <p><strong>תיקיות הן קבצים, אבל מוגנים:</strong> הדגל <span dir="ltr">S_IFDIR</span> אוסר על תוכנה במצב משתמש לכתוב לתיקייה עם <span dir="ltr">write()</span>.
+      רק קריאות המערכת של הקרנל (<span dir="ltr">mkdir, creat, rename, unlink</span>) משנות את התוכן שלה.</p>
+    <aside class="callout callout-key">
+      <p>השורש תמיד ב-inode 2, ולכן חיפוש נתיב לא צריך "למצוא" אותו. inode 1 = בלוקים פגומים, inode 8 = היומן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מ-inode 2 אל בלוק 9216</h2>
+    <p>
+      איך ה-inode של השורש מוביל לבלוק הנתונים שלו? דרך ה-extent ששמור בתוכו. זה התוכן של <span dir="ltr">inode 2</span> כפי שהוא בשקף:
+    </p>
+<pre><code>struct ext4_inode  [Inode #2]
+-----------------------------------------
+i_mode   : 0040755 (S_IFDIR | rwxr-xr-x)
+i_uid    : 0 (root)  |  i_gid : 0 (root)
+i_size   : 4096 bytes
+i_links_count : 18 (self + '.' + subdirs)
+-----------------------------------------
+i_block[0..14] (Extent Header + Leaf):
+  eh_magic   = 0xF30A
+  eh_entries = 1
+  ee_block   = 0 (Logical Block 0)
+  ee_len     = 1 (1 Block = 4KB)
+  ee_start   = 9216</code></pre>
+    <p>
+      שימו לב ש-<span dir="ltr">i_mode = 0040755</span> הוא בדיוק הצירוף של סוג הקובץ <span dir="ltr">S_IFDIR = 0040000</span> וההרשאות <span dir="ltr">0755</span>.
+      ה-extent אומר: בלוק לוגי 0 של התיקייה, באורך בלוק אחד, נמצא בבלוק פיזי 9216.
+    </p>
+    <p><strong>בלי שלבי ביניים:</strong> השורש נכנס בבלוק אחד, ולכן ה-extent יושב ישירות בתוך <span dir="ltr">i_block[0..14]</span> של ה-inode, בלי שום בלוק עקיף נוסף.</p>
+    <p>ובצד של אזור בלוקי הנתונים (קבוצה 0), לפי השקף:</p>
+    <table>
+      <thead><tr><th>בלוק</th><th>מה יש בו</th></tr></thead>
+      <tbody>
+        <tr><td>9215</td><td>מוקצה: מטא-דאטה או נתונים אחרים</td></tr>
+        <tr><td>9216</td><td>שייך רק ל-<span dir="ltr">inode 2</span>: רשומות תיקייה רצופות באורך משתנה (<span dir="ltr">struct ext4_dir_entry_2</span>) שממפות שמות (<span dir="ltr">"boot", "etc", "usr", "home", ...</span>) למספרי inode של 32 ביט. הבתים שנשארים בסוף מכוסים על ידי ה-<span dir="ltr">rec_len</span> של הרשומה האחרונה.</td></tr>
+        <tr><td>9217</td><td>פנוי (ביט 0 במפת הבלוקים)</td></tr>
+        <tr><td>9218</td><td>מוקצה: בלוק הנתונים של התיקייה <span dir="ltr">/etc</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-directories-and-file-types/inode2-to-block9216.png" alt="שקף: struct ext4_inode של inode 2 בטבלת ה-inodes, וחץ extent שמצביע לבלוק 9216 באזור בלוקי הנתונים" loading="lazy">
+      <figcaption>ה-extent של inode 2 מצביע לבלוק 9216 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף הזה בלוק 9217 פנוי ובלוק 9218 הוא הבלוק של <span dir="ltr">/etc</span>. בעמ׳ 10 של אותה הרצאה זה הפוך: 9217 מוקצה לרשומות של <span dir="ltr">/etc</span> ו-9218 פנוי. השקפים לא מסכימים על המספר, אבל זה לא משנה את הרעיון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. בתוך בלוק 9216: טבלת הרשומות של השורש</h2>
+    <p>
+      כל שורה בבלוק היא <span class="term" data-term="directory-entry">רשומת תיקייה</span> (<span dir="ltr">struct ext4_dir_entry_2</span>).
+      כך נראה התוכן של בלוק 9216, בדיוק כמו בשקף:
+    </p>
+    <table>
+      <thead><tr><th dir="ltr">inode (4B)</th><th dir="ltr">rec_len (2B)</th><th dir="ltr">name_len (1B)</th><th dir="ltr">file_type (1B)</th><th dir="ltr">name (4B-aligned)</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>12</td><td>1</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"."</td></tr>
+        <tr><td>2</td><td>12</td><td>2</td><td dir="ltr">2 (DIR)</td><td dir="ltr">".."</td></tr>
+        <tr><td>11</td><td>20</td><td>10</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"lost+found"</td></tr>
+        <tr><td>131073</td><td>12</td><td>4</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"boot"</td></tr>
+        <tr><td>262145</td><td>12</td><td>3</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"etc"</td></tr>
+        <tr><td>393217</td><td>12</td><td>3</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"usr"</td></tr>
+        <tr><td>524289</td><td>12</td><td>3</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"var"</td></tr>
+        <tr><td>655361</td><td>12</td><td>4</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"home"</td></tr>
+        <tr><td>786433</td><td>3992</td><td>3</td><td dir="ltr">2 (DIR)</td><td dir="ltr">"tmp" [padded to end of 4096B block]</td></tr>
+      </tbody>
+    </table>
+    <p><strong>איך הקרנל קורא את הטבלה:</strong></p>
+    <ul>
+      <li><strong>רשומות באורך משתנה:</strong> כל רשומה מתחילה בכותרת של 8 בתים (<span dir="ltr">inode, rec_len, name_len, file_type</span>), ואחריה השם, מרופד עד גבול של 4 בתים. השדה <span class="term" data-term="rec-len">rec_len</span> אומר כמה בתים תופסת הרשומה, וכך יודעים איפה מתחילה הבאה.</li>
+      <li><strong>הנקודה והשתי נקודות:</strong> גם <span dir="ltr">'.'</span> (התיקייה עצמה) וגם <span dir="ltr">'..'</span> (תיקיית האב) מצביעים על inode 2, כי <span dir="ltr">/</span> הוא הקצה העליון של העץ. בשורש, <span dir="ltr">cd ..</span> נשאר ב-<span dir="ltr">/</span>.</li>
+      <li><strong>מחיקה ב-<span dir="ltr">O(1)</span>:</strong> כדי למחוק רשומה, הקרנל פשוט מוסיף את ה-<span dir="ltr">rec_len</span> שלה ל-<span dir="ltr">rec_len</span> של הרשומה שלפניה. הקריאה מדלגת מעל הרשומה שנמחקה, ואף בית לא זז.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/07-directories-and-file-types/root-dir-entries.png" alt="שקף: טבלת הרשומות של בלוק 9216 עם העמודות inode, rec_len, name_len, file_type ו-name, והסבר איך הקרנל עובר עליהן" loading="lazy">
+      <figcaption>טבלת הרשומות של תיקיית השורש · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <p><strong>נסו בעצמכם:</strong> בדקו שסכום כל ערכי <span dir="ltr">rec_len</span> בטבלה הוא בדיוק גודל הבלוק.</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>שלב 1:</strong> רשומה עם שם של 1 עד 4 תווים: כותרת של 8 בתים ועוד 4 בתים לשם = 12. כך ל-<span dir="ltr">".", "..", "boot", "etc", "usr", "var", "home"</span>: <span dir="ltr">7 × 12 = 84</span>.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> <span dir="ltr">"lost+found"</span> הוא 10 תווים, מרופד ל-12: <span dir="ltr">8 + 12 = 20</span>. עד כאן <span dir="ltr">84 + 20 = 104</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> הרשומה האחרונה, <span dir="ltr">"tmp"</span>, תופסת את כל השאר: <span dir="ltr">104 + 3992 = 4096</span>. בדיוק בלוק אחד.</div>
+      </div>
+    </div>
+    <aside class="callout callout-exam">
+      <p>המרצה הדגיש את המחיקה ב-<span dir="ltr">O(1)</span> בעזרת <span dir="ltr">rec_len</span> (עם סימן קריאה בשקף): מוחקים בלי להזיז בתים, רק מגדילים את ה-<span dir="ltr">rec_len</span> של הרשומה הקודמת.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12–13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חיפוש נתיב: מהשורש עד <span dir="ltr">/home/itzhak</span></h2>
+    <p>עכשיו אפשר לחבר הכול. כך הקרנל מתרגם את הנתיב <span dir="ltr">/home/itzhak</span> לקובץ, ב<span class="term" data-term="path-lookup">חיפוש נתיב</span>:</p>
+    <ol>
+      <li>מתחילים ב-<span dir="ltr">inode 2</span> (השורש).</li>
+      <li>קוראים את בלוק 9216.</li>
+      <li>מוצאים את השם <span dir="ltr">"home"</span>.</li>
+      <li>קופצים ל-<span dir="ltr">inode 655361</span>.</li>
+      <li>קוראים את בלוק הנתונים שלו.</li>
+      <li>מוצאים את השם <span dir="ltr">"itzhak"</span>.</li>
+    </ol>
+    <p>
+      הרצאה 3 מראה את אותו רעיון בקריאה <span dir="ltr">open("main.c", O_RDONLY)</span>: בבלוק הנתונים של התיקייה כתוב <span dir="ltr">"main.c" → Inode #4098</span>,
+      ב-inode 4098 יש extent מבלוק לוגי 0 לבלוק פיזי 8192 באורך 4, והתוכן של הקובץ נמצא בבלוקים 8192 עד 8195.
+    </p>
+    <aside class="callout callout-key">
+      <p>חיפוש נתיב הוא לולאה: inode של תיקייה ← בלוק הנתונים שלה ← מציאת השם ← מספר ה-inode הבא. ההתחלה תמיד ב-inode 2.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> לפי הטבלה של בלוק 9216 (בחלק 4), אילו צעדים עושה הקרנל כדי להגיע ל-<span dir="ltr">/etc/passwd</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> אותם צעדים כמו בדוגמה של <span dir="ltr">/home/itzhak</span>.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> מתחילים ב-inode 2 וקוראים את בלוק 9216.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> מוצאים את <span dir="ltr">"etc"</span>, וקופצים ל-<span dir="ltr">inode 262145</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> קוראים את בלוק הנתונים של <span dir="ltr">/etc</span> ומוצאים בו את השם <span dir="ltr">"passwd"</span>, שמוביל ל-inode של הקובץ. מספר ה-inode של <span dir="ltr">passwd</span> לא מופיע בשקפים.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. שבעת סוגי הקבצים</h2>
+    <p>
+      תיקייה היא רק אחד מסוגי הקבצים. ב-POSIX יש שבעה, והסוג מקודד בשדה <span dir="ltr">i_mode</span> של ה-inode.
+      לכל סוג יש אות. למשל, ה-<span dir="ltr">d</span> בתחילת <span dir="ltr">drwxr-xr-x</span> של השורש אומר "תיקייה".
+    </p>
+    <table>
+      <thead><tr><th>אות</th><th>סוג</th><th>קבוע</th><th>מה הוא</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">-</td><td>קובץ רגיל</td><td dir="ltr">S_IFREG</td><td>קבצי טקסט, קוד C, קבצי הרצה ELF, תמונות; רצף בתים שקוראים וכותבים עם <span dir="ltr">read()/write()</span></td></tr>
+        <tr><td dir="ltr">d</td><td>תיקייה</td><td dir="ltr">S_IFDIR</td><td>קובץ מיוחד שממפה שמות קריאים למספרי inode (למשל <span dir="ltr">/</span> ב-inode 2)</td></tr>
+        <tr><td dir="ltr">l</td><td><span class="term" data-term="symbolic-link">קישור סמלי</span></td><td dir="ltr">S_IFLNK</td><td>קובץ מצביע ששומר מחרוזת נתיב לקובץ או תיקייה אחרים, גם במערכת קבצים אחרת</td></tr>
+        <tr><td dir="ltr">b</td><td><span class="term" data-term="block-device">התקן בלוקים</span></td><td dir="ltr">S_IFBLK</td><td>ממשק לחומרת אחסון, עם חוצץ וגישה אקראית, ב-<span dir="ltr">/dev</span> (למשל <span dir="ltr">/dev/nvme0n1, /dev/sdb</span>)</td></tr>
+        <tr><td dir="ltr">c</td><td><span class="term" data-term="character-device">התקן תווים</span></td><td dir="ltr">S_IFCHR</td><td>ממשק להתקן כרצף בתים, בלי חוצץ, ב-<span dir="ltr">/dev</span> (למשל <span dir="ltr">/dev/tty, /dev/null, /dev/urandom</span>)</td></tr>
+        <tr><td dir="ltr">p</td><td><span class="term" data-term="named-pipe">צינור עם שם</span> (<span dir="ltr">FIFO</span>)</td><td dir="ltr">S_IFIFO</td><td>ערוץ בתים חד-כיווני לתקשורת בין תהליכים (<span dir="ltr">IPC</span>), שנשמר בעץ התיקיות</td></tr>
+        <tr><td dir="ltr">s</td><td><span class="term" data-term="domain-socket">שקע מקומי</span> (<span dir="ltr">Local Domain Socket</span>)</td><td dir="ltr">S_IFSOCK</td><td>נקודת קצה דו-כיוונית לתקשורת בין תהליכים (<span dir="ltr">AF_UNIX</span>) שמופיעה כנתיב (למשל <span dir="ltr">/run/dbus/system_bus_socket</span>)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-directories-and-file-types/root-inode-file-types.png" alt="שקף: inode 2 כעוגן השורש מימין, ושבעת סוגי הקבצים של POSIX עם האותיות שלהם משמאל" loading="lazy">
+      <figcaption>inode 2 ושבעת סוגי הקבצים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>שבע אותיות, שבעה סוגים: <span dir="ltr">- d l b c p s</span>. הסוג נשמר ב-<span dir="ltr">i_mode</span>, לא בשם הקובץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. עץ התיקיות אחרי ההתקנה (FHS)</h2>
+    <p>
+      מכל ה-inodes והבלוקים האלה נבנה עץ התיקיות הרגיל של Linux, לפי <span class="term" data-term="fhs">תקן היררכיית מערכת הקבצים</span> (<span dir="ltr">Filesystem Hierarchy Standard, FHS</span>).
+      כך הוא נראה מיד אחרי ההתקנה אצל יצחק:
+    </p>
+<pre><code>/  (Inode #2 — Root Directory)
+├── /boot      (vmlinuz, initramfs, /boot/efi)
+├── /bin → /usr/bin   (ls, cp, rm, bash)
+├── /sbin → /usr/sbin (mkfs.ext4, fdisk, reboot)
+├── /lib64 → /usr/lib64 (libc.so.6, ld-linux)
+├── /etc       (passwd, shadow, group, fstab)
+├── /usr       (include/, lib/, bin/, share/)
+├── /var       (logs: /var/log, spools, caches)
+├── /tmp       (world-writable 1777 + sticky bit)
+├── /root      (UID 0 administrator home dir)
+├── /home      (Parent of unprivileged users)
+│   └── /home/itzhak  (Owned by UID 1000:1000)
+│       ├── .bashrc, .profile (Shell dotfiles)
+│       └── Desktop/, Documents/, Projects/
+└── /dev, /proc, /sys  [Virtual Kernel Mounts]</code></pre>
+    <aside class="callout callout-note">
+      <p>בשקפים העץ מחולק לשני עמודים (14 ו-15). כאן חיברנו אותם לעץ אחד, באותן שורות.</p>
+    </aside>
+    <table>
+      <thead><tr><th>תיקייה</th><th>מה יש בה</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">/boot</td><td>תמונת הקרנל (<span dir="ltr">vmlinuz</span>), דיסק ה-RAM ההתחלתי (<span dir="ltr">initramfs.img</span>), ונקודת החיבור <span dir="ltr">/boot/efi</span> של מחיצת ה-EFI</td></tr>
+        <tr><td dir="ltr">/bin, /sbin</td><td>תוכנות בסיסיות למשתמש (<span dir="ltr">bash, cp, mv, rm</span>) ולניהול המערכת (<span dir="ltr">mkfs.ext4, mount, ip</span>). הן קישורים סמליים ל-<span dir="ltr">/usr/bin</span> ול-<span dir="ltr">/usr/sbin</span> (<span dir="ltr">UsrMerge</span>)</td></tr>
+        <tr><td dir="ltr">/lib, /lib64</td><td>ספריות משותפות לזמן ריצה, כולל glibc (<span dir="ltr">/lib64/libc.so.6</span>) והמקשר הדינמי (<span dir="ltr">/lib64/ld-linux-x86-64.so.2</span>)</td></tr>
+        <tr><td dir="ltr">/etc</td><td>קובצי הגדרות בטקסט פשוט של המחשב הזה: <span dir="ltr">/etc/passwd</span> (חשבונות), <span dir="ltr">/etc/shadow</span> (גיבובי סיסמאות), <span dir="ltr">/etc/group</span>, <span dir="ltr">/etc/fstab</span> (טבלת החיבורים)</td></tr>
+        <tr><td dir="ltr">/usr</td><td>היררכיה לקריאה בלבד שאפשר לשתף: כותרות C של המערכת ב-<span dir="ltr">/usr/include</span> (כמו <span dir="ltr">&lt;unistd.h&gt;, &lt;fcntl.h&gt;</span>), מהדרים (<span dir="ltr">gcc</span>) ותיעוד</td></tr>
+        <tr><td dir="ltr">/var</td><td>קבצים שהתוכן שלהם משתנה כל הזמן: יומני מערכת (<span dir="ltr">/var/log/syslog</span>), מסדי נתונים של חבילות, מצב של שירותי רקע</td></tr>
+        <tr><td dir="ltr">/tmp</td><td>אזור טיוטה משותף במצב <span dir="ltr">01777 (rwxrwxrwt)</span>: כל משתמש יכול ליצור בו קבצים, אבל ה-<span class="term" data-term="sticky-bit">sticky bit</span> (<span dir="ltr">t</span>) מבטיח שרק הבעלים של קובץ (או root) יכול למחוק אותו</td></tr>
+        <tr><td dir="ltr">/root</td><td>תיקיית הבית של <span dir="ltr">UID 0</span> (root). היא נפרדת מ-<span dir="ltr">/home</span> כדי ש-root יוכל להתחבר גם אם <span dir="ltr">/home</span> נמצאת במחיצה נפרדת שלא הצליחה להתחבר</td></tr>
+        <tr><td dir="ltr">/home/itzhak</td><td>נוצרה על ידי המתקין עבור itzhak (מצב <span dir="ltr">0750</span> או <span dir="ltr">0700</span>), שייכת ל-<span dir="ltr">UID 1000:1000</span>. יש בה קובצי ההגדרות של המעטפת (<span dir="ltr">.bashrc, .profile</span>) ותיקיות עבודה שבהן יצחק כותב, מהדר ומריץ תוכניות C</td></tr>
+        <tr><td dir="ltr">/dev, /proc, /sys</td><td>מערכות קבצים וירטואליות שהקרנל מחבר: התקנים ומצב הקרנל</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/07-directories-and-file-types/fhs-user-tree.png" alt="שקף: עץ התיקיות עם /var, /tmp, /root ו-/home/itzhak מודגשים, והסבר על כל אחת" loading="lazy">
+      <figcaption>החלק של המשתמש ושל זמן הריצה בעץ · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 15</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">/tmp</span> פתוחה לכתיבה לכולם (<span dir="ltr">1777</span>), אבל בזכות ה-sticky bit כל אחד יכול למחוק רק את הקבצים שלו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 14–15</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. היומן: כתיבה מראש עם jbd2</h2>
+    <p>
+      מה קורה אם החשמל נופל באמצע עדכון, למשל אחרי שהקרנל כתב את ה-inode אבל לפני שעדכן את רשומת התיקייה?
+      EXT4 מגן על המטא-דאטה בעזרת <span class="term" data-term="journaling">רישום מראש ביומן</span> (<span dir="ltr">Write-Ahead Journaling</span>), שמנוהל על ידי <span dir="ltr">jbd2</span>.
+      המטרה לפי השקף: שעדכוני המטא-דאטה יהיו אטומיים, כלומר יקרו כולם או לא יקרו בכלל, גם בהפסקת חשמל פתאומית.
+      היומן עצמו הוא קובץ, והוא יושב ב-inode מספר 8.
+    </p>
+    <p>השלבים, בסדר שבו הם מופיעים בשקף:</p>
+    <ol>
+      <li><strong>כתיבה ליומן (<span dir="ltr">Journal Write</span>):</strong> רושמים ב"טבעת" היומן את עדכוני המטא-דאטה שמתכוונים לעשות.</li>
+      <li><strong>נקודת ביקורת (<span dir="ltr">Checkpoint</span>):</strong> כותבים את השינויים בפועל לטבלאות ה-inodes ולבלוקי הנתונים.</li>
+      <li><strong>רשומת סיום (<span dir="ltr">Commit Record</span>):</strong> מסמנים שהעסקה הושלמה, כדי שההתאוששות תוכל לשחזר בבטחה.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/07-directories-and-file-types/journaling-fhs.png" alt="שקף: שלושת שלבי הרישום מראש ביומן (jbd2) מימין, ורשימת תיקיות השורש העיקריות משמאל" loading="lazy">
+      <figcaption>היומן ועץ התיקיות בגרסה הקצרה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף רשומת הסיום מופיעה שלישית, אחרי נקודת הביקורת. בתיאור המקובל של רישום מראש ביומן, רשומת הסיום נכתבת ליומן <strong>לפני</strong> נקודת הביקורת, וזה מה שמאפשר לשחזר בבטחה אחרי קריסה. כדאי לשאול את המרצה איזה סדר הוא מצפה לראות במבחן.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>קודם יומן, אחר כך המקום האמיתי. המטרה: מטא-דאטה שלם גם אחרי נפילת חשמל. היומן נשמר ב-inode 8.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">למה הקרנל לא צריך לחפש איפה נמצאת תיקיית השורש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הסופר-בלוק מתאר את מערכת הקבצים, אבל השקף מסביר שהשורש ידוע בגלל מספר inode קבוע.">כי הנתיב שלה כתוב בסופר-בלוק</button></li>
+        <li><button data-correct="true" data-feedback="נכון: השורש תמיד ב-inode 2 (EXT4_ROOT_INO), ולכן כל חיפוש נתיב מתחיל שם ישירות.">כי היא תמיד ב-inode מספר 2</button></li>
+        <li><button data-feedback="בלוק 9216 הוא הבלוק של השורש בדוגמה של יצחק, אבל מגיעים אליו דרך ה-extent של inode 2, לא כי המספר קבוע.">כי היא תמיד בבלוק 9216</button></li>
+        <li><button data-feedback="inode 1 הוא רשימת הבלוקים הפגומים.">כי היא תמיד ב-inode מספר 1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בטבלה של בלוק 9216 מוחקים את הרשומה <span dir="ltr">"var"</span>. מה יהיה ה-<span dir="ltr">rec_len</span> של <span dir="ltr">"usr"</span> שלפניה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אם היה נשאר 12, הקריאה הייתה נוחתת על הרשומה שנמחקה.">12</button></li>
+        <li><button data-correct="true" data-feedback="נכון: מוסיפים את ה-rec_len של var (12) ל-rec_len של usr (12), וכך מדלגים מעל הרשומה שנמחקה.">24</button></li>
+        <li><button data-feedback="ב-O(1) לא מזיזים בתים ולא משנים את הרשומות שאחרי. רק הרשומה שלפני גדלה.">12, ושאר הרשומות זזות 12 בתים אחורה</button></li>
+        <li><button data-feedback="3992 הוא ה-rec_len של tmp, הרשומה האחרונה. הוא לא משתנה כאן.">3992</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">על איזה inode מצביעה הרשומה <span dir="ltr">'..'</span> בבלוק של תיקיית השורש?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון: לשורש אין אב, ולכן גם '.' וגם '..' מצביעים על inode 2. בשורש cd .. נשאר ב-/.">2</button></li>
+        <li><button data-feedback="inode 1 הוא רשימת הבלוקים הפגומים, לא תיקייה.">1</button></li>
+        <li><button data-feedback="11 הוא lost+found, תיקייה שנמצאת בתוך השורש.">11</button></li>
+        <li><button data-feedback="ל-'..' בשורש יש ערך: בטבלה בשקף הוא 2.">אין לה ערך, כי לשורש אין אב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בחיפוש <span dir="ltr">/home/itzhak</span>, לאיזה inode קופצים אחרי שמוצאים את <span dir="ltr">"home"</span> בבלוק 9216?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="262145 הוא ה-inode של etc.">262145</button></li>
+        <li><button data-correct="true" data-feedback="נכון: לפי הטבלה, home הוא inode 655361. קוראים את בלוק הנתונים שלו ומחפשים בו itzhak.">655361</button></li>
+        <li><button data-feedback="786433 הוא ה-inode של tmp.">786433</button></li>
+        <li><button data-feedback="1000 הוא ה-UID של יצחק, לא מספר inode.">1000</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו אות מסמנת את <span dir="ltr">/dev/null</span>, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="b הוא התקן בלוקים עם חוצץ וגישה אקראית, כמו /dev/nvme0n1.">b, כי הוא התקן ב-/dev</button></li>
+        <li><button data-correct="true" data-feedback="נכון: /dev/null מופיע בשקף כדוגמה להתקן תווים, רצף בתים בלי חוצץ (S_IFCHR).">c, כי הוא התקן תווים</button></li>
+        <li><button data-feedback="p הוא צינור עם שם (FIFO) לתקשורת בין תהליכים.">p, כי הוא צינור</button></li>
+        <li><button data-feedback="- הוא קובץ רגיל. /dev/null הוא התקן.">-, כי הוא קובץ רגיל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יצחק (UID 1000) מנסה למחוק ב-<span dir="ltr">/tmp</span> קובץ שמשתמש אחר יצר. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="1777 מאפשר לכולם ליצור קבצים, אבל ה-sticky bit מגביל את המחיקה.">המחיקה תצליח, כי <span dir="ltr">/tmp</span> פתוחה לכתיבה לכולם</button></li>
+        <li><button data-correct="true" data-feedback="נכון: ה-sticky bit (t) ב-/tmp מאפשר רק לבעלים של הקובץ, או ל-root, למחוק אותו.">המחיקה תיכשל, כי רק הבעלים של הקובץ או root יכולים למחוק אותו</button></li>
+        <li><button data-feedback="דווקא ליצור קבצים ב-/tmp כל משתמש יכול. ההגבלה היא על מחיקת קבצים של אחרים.">יצחק לא יכול אפילו ליצור קבצים ב-<span dir="ltr">/tmp</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה המטרה של רישום מראש ביומן (<span dir="ltr">jbd2</span>) לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקף לא מדבר על מהירות, אלא על שלמות המטא-דאטה.">להאיץ קריאה של קבצים גדולים</button></li>
+        <li><button data-feedback="היומן לא שומר עותקים של קבצים למשתמש, אלא את עדכוני המטא-דאטה המתוכננים.">לשמור גרסאות קודמות של קבצים</button></li>
+        <li><button data-correct="true" data-feedback="נכון: היומן מבטיח שעדכוני מטא-דאטה יהיו אטומיים גם בהפסקת חשמל פתאומית.">שעדכוני מטא-דאטה יישארו שלמים גם בהפסקת חשמל</button></li>
+        <li><button data-feedback="מפות הביטים עושות את זה. היומן מגן על עדכונים מפני קריסה.">לעקוב אחרי בלוקים פנויים</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -433,6 +433,9 @@ html[data-theme="dark"] .callout-key { background: color-mix(in srgb, var(--hl) 
 }
 .quiz-q { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; line-height: 1.5; margin: 0 0 1rem; display: flex; gap: .6rem; align-items: baseline; }
 .quiz-q .q-badge { flex: none; font-family: var(--font-display); font-size: .75rem; font-weight: 700; color: #fff; background: var(--shell); border-radius: 7px; padding: .1rem .5rem; position: relative; top: -.1em; }
+.quiz-q .flex-text, .quiz-opts button .flex-text, .source-tag .flex-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+/* long code-like strings with no spaces (a /etc/passwd line, a long path) break instead of pushing the page sideways */
+.content p, .content li, .content td, .content figcaption { overflow-wrap: break-word; }
 .quiz-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; counter-reset: opt; }
 .quiz-opts > li { margin: 0; counter-increment: opt; }
 .quiz-opts button {

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבנה EXT4: קבוצות בלוקים, inodes ובלוקי נתונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="06-ext4-layout">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לסדר 2TB של בלוקים ריקים</h2>
+    <p>
+      בפרק הקודם המתקין חילק את ה-SSD של יצחק לשלוש <span class="term" data-term="partition">מחיצות</span>.
+      הגדולה שבהן, <span dir="ltr">/dev/nvme0n1p3</span> (כ-1.98TB), תהיה תיקיית השורש <span dir="ltr">/</span>.
+      אבל כרגע היא רק רצף ארוך של סקטורים ריקים. הפקודה <span dir="ltr">mkfs.ext4</span> מכניסה בה סדר:
+      היא בונה עליה את מערכת הקבצים <span class="term" data-term="ext4">EXT4</span>.
+    </p>
+    <p>
+      הרעיון המרכזי של EXT4 הוא הפרדה בין שני דברים: <strong>המידע על הקובץ</strong> (מי הבעלים, מה הגודל, איפה התוכן)
+      ו<strong>התוכן עצמו</strong> (הבתים של הקובץ). המידע על הקובץ נשמר ברשומה קבועה בטבלה אחת,
+      והתוכן נשמר בבלוקים של 4KB באזור אחר. כל הפרק הזה הוא בעצם הסבר איך שני החלקים האלה בנויים ואיך הם מחוברים.
+    </p>
+    <aside class="callout callout-key">
+      <p>המטא-דאטה של כל קובץ יושב ברשומה בטבלת ה-inodes, והתוכן שלו יושב בבלוק אחד או יותר של 4KB באזור בלוקי הנתונים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9–10; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6, 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. בלוקים לוגיים וקבוצות בלוקים</h2>
+    <p>
+      EXT4 לא עובד ישירות עם הסקטורים של הדיסק. הוא עובד עם <span class="term" data-term="logical-block">בלוק לוגי</span> (<span dir="ltr">Logical Block</span>)
+      בגודל קבוע של 4,096 בתים, שהם 8 סקטורים פיזיים של 512 בתים.
+    </p>
+    <p>
+      את הבלוקים האלה <span dir="ltr">mkfs.ext4</span> מחלק ל<span class="term" data-term="block-group">קבוצות בלוקים</span> (<span dir="ltr">Block Groups</span>)
+      בגודל קבוע: בכל קבוצה 32,768 בלוקים, כלומר <span dir="ltr">32,768 × 4KB = 128MB</span>.
+      לפני הקבוצה הראשונה יש אזור ריפוד של 1024 בתים (<span dir="ltr">Boot Sector</span>), ובמחיצה של יצחק יש בערך 15,400 קבוצות כאלה.
+    </p>
+    <table>
+      <thead><tr><th>חלק במחיצה</th><th>בלוקים</th></tr></thead>
+      <tbody>
+        <tr><td>ריפוד לפני קבוצה 0 (<span dir="ltr">Boot Sector</span>)</td><td>1024 בתים</td></tr>
+        <tr><td>קבוצה 0</td><td dir="ltr">0 – 32,767</td></tr>
+        <tr><td>קבוצה 1</td><td dir="ltr">32,768 – 65,535</td></tr>
+        <tr><td>קבוצה 2</td><td dir="ltr">65,536 – 98,303</td></tr>
+        <tr><td>... בערך 15,400 קבוצות ...</td><td></td></tr>
+        <tr><td>קבוצה <span dir="ltr">N</span> (האחרונה)</td><td>מה שנשאר מהמחיצה</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/06-ext4-layout/block-group-layout.png" alt="שקף: מחיצת EXT4 מחולקת לקבוצות בלוקים של 128MB, ומתחת המבנה הפנימי של קבוצה אחת בשישה חלקים" loading="lazy">
+      <figcaption>המחיצה מחולקת לקבוצות, וכל קבוצה בנויה מאותם שישה חלקים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>בלוק לוגי = 4,096 בתים = 8 סקטורים של 512 בתים. קבוצת בלוקים = 32,768 בלוקים = 128MB.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8, 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מה יש בתוך קבוצת בלוקים אחת</h2>
+    <p>כל קבוצה בנויה מאותם שישה חלקים, באותו סדר:</p>
+    <table>
+      <thead><tr><th>חלק</th><th>גודל</th><th>מה הוא שומר</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="superblock">סופר-בלוק</span> (<span dir="ltr">Superblock</span>)</td><td>בלוק אחד</td><td>הגאומטריה של מערכת הקבצים, גודל הבלוק, מספר ה-inodes, והמספר המזהה <span dir="ltr">0xEF53</span></td></tr>
+        <tr><td><span class="term" data-term="group-descriptors">מתארי קבוצות</span> (<span dir="ltr">Group Descriptors, GDT</span>)</td><td>בלוקי <span dir="ltr">GDT</span></td><td>מצביעים למפות הביטים ולטבלאות ה-inodes של כל הקבוצות</td></tr>
+        <tr><td><span class="term" data-term="bitmap">מפת ביטים</span> של בלוקים (<span dir="ltr">Data Block Bitmap</span>)</td><td>בלוק אחד = 32,768 ביטים</td><td>ביט אחד לכל בלוק בקבוצה: 0 = פנוי, 1 = מוקצה</td></tr>
+        <tr><td>מפת ביטים של inodes (<span dir="ltr">Inode Bitmap</span>)</td><td>בלוק אחד = 8,192 ביטים</td><td>ביט אחד לכל inode בקבוצה: 0 = פנוי, 1 = מוקצה</td></tr>
+        <tr><td><span class="term" data-term="inode-table">טבלת ה-inodes</span> (<span dir="ltr">Inode Table</span>)</td><td>512 בלוקים = 8,192 inodes</td><td>מערך של רשומות <span dir="ltr">struct ext4_inode</span> בגודל 256 בתים</td></tr>
+        <tr><td>אזור <span class="term" data-term="data-block">בלוקי הנתונים</span> (<span dir="ltr">Data Block Region</span>)</td><td>כ-32,250 בלוקים = כ-126MB</td><td>התוכן של הקבצים וטבלאות הרשומות של התיקיות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב שהמספרים מתיישבים זה עם זה: בלוק של 4,096 בתים מחזיק <span dir="ltr">4,096 × 8 = 32,768</span> ביטים, בדיוק ביט לכל בלוק בקבוצה.
+      וטבלת ה-inodes: <span dir="ltr">512 × 4,096 / 256 = 8,192</span> רשומות, בדיוק כמספר הביטים במפת ה-inodes.
+    </p>
+    <p><strong>למה בכלל לחלק לקבוצות?</strong> כי כשמפות הביטים, טבלת ה-inodes ובלוקי הנתונים של קבוצה יושבים קרוב זה לזה,
+      המרחק בין המידע על קובץ לבין התוכן שלו קטן. בנוסף, כמה ליבות יכולות להקצות מקום בקבוצות שונות במקביל, בלי לחכות למנעול אחד גלובלי.
+      הרצאה 3 מסכמת את זה במילים "שומר על קרבה במרחב" (<span dir="ltr">Preserves Spatial Locality</span>).</p>
+    <aside class="callout callout-note">
+      <p>החישובים בפסקה שמעל הם שלנו, מתוך המספרים שבשקף.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב שמפת ה-inodes היא "<span dir="ltr">1 Block = 8,192 bits</span>". אבל בלוק של 4,096 בתים מחזיק 32,768 ביטים. הכוונה היא שמפת ה-inodes תופסת בלוק שלם, ורק 8,192 מהביטים בו משמשים, ביט אחד לכל inode בקבוצה.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שתי מפות ביטים עונות על השאלה "מה פנוי?": אחת לבלוקים ואחת ל-inodes. 0 = פנוי, 1 = מוקצה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. טבלת ה-inodes ו-struct ext4_inode</h2>
+    <p>
+      <span class="term" data-term="inode">inode</span> הוא רשומה של 256 בתים שמתארת קובץ אחד.
+      טבלת ה-inodes נוצרת כבר בזמן <span dir="ltr">mkfs.ext4</span>, כמערך רציף של "משבצות" ריקות בגודל 256 בתים.
+      כל משבצת מזוהה במספר inode (<span dir="ltr">ino_t</span>), והמספור מתחיל ב-1, לא ב-0.
+    </p>
+    <ul>
+      <li><strong>פנוי או מוקצה:</strong> משבצת פנויה מסומנת בביט 0 במפת ה-inodes ומחכה לקובץ חדש. משבצת מוקצית מסומנת בביט 1.</li>
+      <li><strong>inode אחד, קובץ אחד:</strong> כל inode מוקצה מתאר קובץ אחד בלבד שקיים כרגע. <span class="term" data-term="hard-link">קישורים קשיחים</span> (<span dir="ltr">hard links</span>) הם כמה שמות שמצביעים על אותו מספר inode.</li>
+      <li><strong>אין שם בתוך ה-inode:</strong> השמות נשמרים רק בבלוקי הנתונים של התיקיות (בפרק הבא).</li>
+    </ul>
+    <p>כמה inodes שמורים ומוקצים כבר מההתחלה. כך נראית תחילת הטבלה בשקף:</p>
+    <table>
+      <thead><tr><th>מספר inode</th><th>מצב</th><th>מה הוא</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>מוקצה</td><td>מעקב אחרי בלוקים פגומים (<span dir="ltr">Bad Blocks</span>)</td></tr>
+        <tr><td>2</td><td>מוקצה</td><td>תיקיית השורש <span dir="ltr">/</span></td></tr>
+        <tr><td>8</td><td>מוקצה</td><td>קובץ היומן של <span dir="ltr">jbd2</span></td></tr>
+        <tr><td>11</td><td>מוקצה</td><td>התיקייה <span dir="ltr">/lost+found</span></td></tr>
+        <tr><td>12</td><td>פנוי (ביט 0)</td><td>משבצת זמינה לקובץ חדש</td></tr>
+      </tbody>
+    </table>
+    <p>השדות החשובים בתוך inode מוקצה:</p>
+    <table>
+      <thead><tr><th>שדה</th><th>מה הוא שומר</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">i_mode (16-bit)</td><td>סוג הקובץ (<span dir="ltr">S_IFREG, S_IFDIR...</span>) וביטי ההרשאות <span dir="ltr">rwxrwxrwx</span></td></tr>
+        <tr><td dir="ltr">i_uid / i_gid</td><td>מזהה המשתמש ומזהה הקבוצה של הבעלים (32 ביט)</td></tr>
+        <tr><td dir="ltr">i_size_lo / i_size_high</td><td>הגודל המדויק של הקובץ בבתים (64 ביט)</td></tr>
+        <tr><td dir="ltr">i_atime / i_mtime / i_ctime / i_crtime</td><td>חותמות הזמן של POSIX</td></tr>
+        <tr><td dir="ltr">i_links_count</td><td>מונה הקישורים הקשיחים: כמה רשומות תיקייה מצביעות על ה-inode הזה</td></tr>
+        <tr><td dir="ltr">i_block[15]</td><td>עץ ה-extents, שממפה את הבלוקים של הקובץ (בהרצאה 3: 60 בתים)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/06-ext4-layout/inode-table.png" alt="שקף: טבלת ה-inodes מודגשת, רשימת inodes 1, 2, 8, 11 מוקצים ו-12 פנוי, והשדות העיקריים של struct ext4_inode" loading="lazy">
+      <figcaption>טבלת ה-inodes והשדות שבתוך כל רשומה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>ה-inode <strong>לא</strong> שומר את שם הקובץ. שתי ההרצאות מדגישות את זה. השם נמצא רק בבלוק של התיקייה שמכילה את הקובץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. אזור בלוקי הנתונים</h2>
+    <p>
+      כאן נשמר התוכן: הבתים של הקבצים, וגם טבלאות הרשומות של התיקיות. כדאי להקפיד על המונחים:
+      ה-SSD עצמו עובד ב<strong>סקטורים</strong> פיזיים (512 בתים או 4KB), ו-EXT4 עובד ב<strong>בלוקים לוגיים</strong> של 4,096 בתים.
+      מפת הביטים של הבלוקים אומרת אילו בלוקים פנויים (ביט 0) ואילו מוקצים (ביט 1).
+    </p>
+    <p><strong>כלל ההקצאה:</strong> כל קובץ לא ריק (גודל גדול מ-0 בתים) מקבל לפחות בלוק לוגי אחד שלם של 4KB. יחידת ההקצאה הקטנה ביותר על הדיסק היא 4KB, גם לקובץ של בית אחד.</p>
+    <p><strong>יוצאי הדופן, שלא תופסים אף בלוק נתונים:</strong></p>
+    <ul>
+      <li>קובץ רגיל ריק (0 בתים), למשל קובץ שנוצר עם <span dir="ltr">touch</span>.</li>
+      <li>קישור סמלי מהיר (<span dir="ltr">Fast Symbolic Link</span>): אם נתיב היעד באורך 60 בתים או פחות, הוא נשמר ישירות בתוך <span dir="ltr">i_block[]</span> של ה-inode.</li>
+    </ul>
+    <p>השקף מראה קטע של שמונה בלוקים מהאזור:</p>
+    <table>
+      <thead><tr><th>בלוק</th><th>מצב</th><th>תוכן</th></tr></thead>
+      <tbody>
+        <tr><td>9216</td><td>מוקצה</td><td>תיקיית השורש <span dir="ltr">'/'</span></td></tr>
+        <tr><td>9217</td><td>מוקצה</td><td>הרשומות של <span dir="ltr">/etc</span></td></tr>
+        <tr><td>9218</td><td>פנוי</td><td>ביט 0</td></tr>
+        <tr><td>9219</td><td>פנוי</td><td>ביט 0</td></tr>
+        <tr><td>9220</td><td>מוקצה</td><td><span dir="ltr">Extent 1/3</span></td></tr>
+        <tr><td>9221</td><td>מוקצה</td><td><span dir="ltr">Extent 2/3</span></td></tr>
+        <tr><td>9222</td><td>מוקצה</td><td><span dir="ltr">Extent 3/3</span></td></tr>
+        <tr><td>9223</td><td>פנוי</td><td>ביט 0</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/06-ext4-layout/data-block-region.png" alt="שקף: אזור בלוקי הנתונים מודגש, כללי ההקצאה, ורשת של בלוקים 9216 עד 9223 עם extent של שלושה בלוקים" loading="lazy">
+      <figcaption>בלוקים לוגיים, כלל ההקצאה ורשת הבלוקים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף הזה בלוק 9217 מוקצה לרשומות של <span dir="ltr">/etc</span> ובלוק 9218 פנוי. בעמ׳ 12 של אותה הרצאה זה הפוך: 9217 פנוי ו-9218 הוא בלוק התיקייה של <span dir="ltr">/etc</span>. שני השקפים לא מסכימים על המספר, אבל הרעיון זהה: לתיקייה <span dir="ltr">/etc</span> יש בלוק נתונים משלה ליד הבלוק של השורש.</p>
+    </aside>
+    <aside class="callout callout-exam">
+      <p>המרצה סימן את כלל ההקצאה כ"דיוק מתוקן" (<span dir="ltr">Corrected Nuance</span>): קובץ לא ריק תופס לפחות בלוק שלם של 4KB. 0 בלוקים רק לקובץ ריק או לקישור סמלי מהיר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10, 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. Extents: רצף של בלוקים ברשומה אחת</h2>
+    <p>
+      איך ה-inode יודע אילו בלוקים שייכים לקובץ? ב-EXT2 וב-EXT3 שמרו מצביע נפרד לכל בלוק, ובקובץ גדול זה מיליוני מצביעים.
+      EXT4 שומר במקום זה <span class="term" data-term="extent">extent</span> (<span dir="ltr">struct ext4_extent</span>): רשומה אחת של 12 בתים שמתארת רצף של בלוקים צמודים.
+      היא אומרת שלושה דברים: מאיזה בלוק לוגי של הקובץ מתחילים, כמה בלוקים ברצף, ומאיזה בלוק פיזי בדיסק.
+    </p>
+    <p>שתי הדוגמאות מהשקפים:</p>
+    <table>
+      <thead><tr><th>דוגמה</th><th>בלוק לוגי התחלתי</th><th>אורך</th><th>בלוק פיזי התחלתי</th><th>הבלוקים בדיסק</th></tr></thead>
+      <tbody>
+        <tr><td>הקובץ ברשת הבלוקים (הרצאה 4)</td><td>0</td><td>3</td><td>9220</td><td dir="ltr">9220, 9221, 9222</td></tr>
+        <tr><td><span dir="ltr">main.c</span>, <span dir="ltr">inode 4098</span> (הרצאה 3)</td><td>0</td><td>4</td><td>8192</td><td dir="ltr">8192, 8193, 8194, 8195</td></tr>
+      </tbody>
+    </table>
+    <p>
+      בהרצאה 3 הדוגמה מגיעה מקריאה ל-<span dir="ltr">open("main.c", O_RDONLY)</span>: בבלוק של התיקייה כתוב ש-<span dir="ltr">"main.c"</span> הוא inode מספר 4098,
+      וב-inode הזה יש extent אחד שמפנה מבלוק לוגי 0 לבלוק פיזי 8192, באורך 4.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/06-ext4-layout/extent-main-c.png" alt="שקף: מבנה inode של 256 בתים, ומסלול הפתיחה של main.c: רשומת תיקייה, inode 4098 עם extent, ובלוקים 8192 עד 8195" loading="lazy">
+      <figcaption>מהשם, ל-inode, ל-extent, לבלוקים · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>extent אחד = 12 בתים שממפים רצף שלם. extent יחיד יכול למפות עד 128MB של נתונים רצופים (<span dir="ltr">32,768 × 4KB</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. תרגיל: כמה בלוקים תופס קובץ?</h2>
+    <p>
+      יצחק יוצר שלושה קבצים בתיקיית הבית שלו: קובץ ריק, קובץ של בית אחד, וקובץ של 10,000 בתים.
+      כמה בלוקי נתונים תופס כל אחד, וכמה מקום בפועל נלקח מהדיסק? פתרו לפי הכללים מחלק 5 של הפרק לפני שאתם פותחים.
+    </p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> הוא נשען רק על הכללים שבשקף של הרצאה 4, עמ׳ 10.</div>
+        <div class="reveal-step"><strong>קובץ ריק (0 בתים):</strong> 0 בלוקים. זה אחד משני יוצאי הדופן בשקף.</div>
+        <div class="reveal-step"><strong>קובץ של בית אחד:</strong> הקובץ לא ריק, ולכן הוא מקבל לפחות בלוק שלם אחד: 1 בלוק, כלומר 4,096 בתים על הדיסק עבור בית אחד של תוכן.</div>
+        <div class="reveal-step"><strong>קובץ של 10,000 בתים:</strong> בלוק מחזיק 4,096 בתים. שני בלוקים מחזיקים 8,192 בתים, וזה לא מספיק. שלושה בלוקים מחזיקים 12,288 בתים, וזה מספיק. לכן 3 בלוקים.</div>
+        <div class="reveal-step"><strong>המקום שלא מנוצל:</strong> <span dir="ltr">12,288 − 10,000 = 2,288</span> בתים בבלוק השלישי נשארים ריקים, כי יחידת ההקצאה היא בלוק שלם.</div>
+        <div class="reveal-step"><strong>ובשביל ה-extent:</strong> אם שלושת הבלוקים צמודים, extent אחד באורך 3 מתאר את כולם, בדיוק כמו בדוגמה של בלוקים 9220 עד 9222.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: הכללים מ-<span dir="ltr">lecture-04.pdf</span>, עמ׳ 10; הפתרון שלנו</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה בלוקים לוגיים יש בקבוצת בלוקים אחת ב-EXT4 של יצחק, ומה גודלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="8,192 הוא מספר ה-inodes בקבוצה, לא מספר הבלוקים.">8,192 בלוקים, 32MB</button></li>
+        <li><button data-correct="true" data-feedback="נכון: 32,768 בלוקים של 4KB הם 128MB.">32,768 בלוקים, 128MB</button></li>
+        <li><button data-feedback="512 הוא מספר הבלוקים של טבלת ה-inodes בתוך הקבוצה, לא של הקבוצה כולה.">512 בלוקים, 2MB</button></li>
+        <li><button data-feedback="כ-15,400 הוא מספר הקבוצות במחיצה, לא מספר הבלוקים בקבוצה.">15,400 בלוקים, 60MB</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איפה נשמר שם הקובץ <span dir="ltr">main.c</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו הטעות שהשקפים מזהירים ממנה: ב-inode אין שם קובץ.">בשדה של ה-inode שלו, ליד <span dir="ltr">i_mode</span></button></li>
+        <li><button data-feedback="הסופר-בלוק שומר נתונים על מערכת הקבצים כולה, לא שמות של קבצים.">בסופר-בלוק</button></li>
+        <li><button data-correct="true" data-feedback="נכון: השמות נמצאים רק בבלוקי הנתונים של התיקיות. שם כתוב ש-main.c הוא inode 4098.">ברשומה בבלוק הנתונים של התיקייה שמכילה אותו</button></li>
+        <li><button data-feedback="מפת הביטים שומרת רק 0 או 1 לכל inode: פנוי או מוקצה.">במפת הביטים של ה-inodes</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יצחק כותב קובץ של 5,000 בתים. כמה בלוקי נתונים הוא יתפוס?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="בלוק אחד מחזיק רק 4,096 בתים, ו-5,000 גדול מזה.">1</button></li>
+        <li><button data-correct="true" data-feedback="נכון: שני בלוקים מחזיקים 8,192 בתים, ובלוק אחד לא מספיק. יחידת ההקצאה היא בלוק שלם.">2</button></li>
+        <li><button data-feedback="שני בלוקים כבר מחזיקים 8,192 בתים, יותר מ-5,000.">3</button></li>
+        <li><button data-feedback="רק קובץ ריק או קישור סמלי מהיר תופסים 0 בלוקים.">0, כי הוא קטן מ-128MB</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מהבאים לא תופס אף בלוק באזור בלוקי הנתונים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="קובץ לא ריק, אפילו של בית אחד, מקבל לפחות בלוק שלם.">קובץ טקסט של בית אחד</button></li>
+        <li><button data-correct="true" data-feedback="נכון: נתיב של עד 60 בתים נשמר בתוך i_block[] של ה-inode עצמו (Fast Symbolic Link).">קישור סמלי שהיעד שלו הוא נתיב של 20 בתים</button></li>
+        <li><button data-feedback="לתיקיית השורש יש בלוק נתונים משלה (9216) שבו נשמרות הרשומות שלה.">תיקיית השורש <span dir="ltr">/</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ל-inode מסוים יש extent: בלוק לוגי 0, אורך 4, בלוק פיזי 8192. איפה בדיסק נמצא הבלוק הלוגי 2 של הקובץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="8192 הוא המקום של הבלוק הלוגי 0, ההתחלה של הרצף.">בבלוק 8192</button></li>
+        <li><button data-correct="true" data-feedback="נכון: הרצף צמוד, אז בלוק לוגי 2 הוא שני בלוקים אחרי ההתחלה: 8192 + 2 = 8194.">בבלוק 8194</button></li>
+        <li><button data-feedback="8196 כבר מחוץ לרצף: אורך 4 מכסה רק את 8192 עד 8195.">בבלוק 8196</button></li>
+        <li><button data-feedback="extent ממפה רצף, ולכן אין צורך בחיפוש: המיקום מחושב ישירות.">אי אפשר לדעת בלי לסרוק את מפת הביטים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-inode מספר 12 מסומן ביט 0 במפת ה-inodes. מה זה אומר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון: 0 = פנוי. המשבצת קיימת בטבלה מאז mkfs.ext4 ומחכה לקובץ חדש.">המשבצת פנויה וזמינה לקובץ חדש</button></li>
+        <li><button data-feedback="ביט 1 הוא מוקצה. ביט 0 הוא פנוי.">המשבצת מוקצית לקובץ קיים</button></li>
+        <li><button data-feedback="המשבצות נוצרות כולן בזמן mkfs.ext4 כמערך רציף. ביט 0 רק אומר שהיא פנויה.">המשבצת עוד לא נוצרה</button></li>
+        <li><button data-feedback="inode 1 הוא זה שעוקב אחרי בלוקים פגומים; כאן מדובר במשבצת פנויה.">ה-inode מסמן בלוק פגום</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה EXT4 מחלק את המחיצה לקבוצות בלוקים?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גודל הבלוק (4KB) לא תלוי בחלוקה לקבוצות.">כדי שאפשר יהיה להשתמש בבלוקים גדולים יותר</button></li>
+        <li><button data-correct="true" data-feedback="נכון: המטא-דאטה והנתונים של קבוצה יושבים קרוב, וכמה ליבות מקצות במקביל בלי מנעול גלובלי אחד.">כדי שמטא-דאטה ונתונים יישבו קרוב, ושליבות שונות יוכלו להקצות במקביל</button></li>
+        <li><button data-feedback="הקבוצות הן חלוקה פנימית של מחיצה אחת, לא מחיצות נפרדות.">כדי שכל קבוצה תהיה מחיצה נפרדת בטבלת ה-GPT</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

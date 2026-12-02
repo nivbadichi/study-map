@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחיצות בדיסק וזיכרון וירטואלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="05-partitions-and-memory">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לחלק את הדיסק, ולהבין איך הזיכרון משתמש בו</h2>
+    <p>
+      בפרק הקודם המתקין עלה ורץ כולו ב-<span dir="ltr">RAM</span>, וה-<span dir="ltr">SSD</span> של יצחק עדיין היה ריק.
+      עכשיו המתקין כותב ל-<span dir="ltr">SSD</span> בפעם הראשונה. הדבר הראשון שהוא כותב הוא טבלה שמחלקת את הדיסק לשלושה חלקים, וכל חלק מקבל תפקיד משלו:
+      חלק אחד שקושחת <span class="term" data-term="uefi"><span dir="ltr">UEFI</span></span> יודעת לקרוא, חלק אחד שמשמש את הזיכרון, וחלק גדול שמחזיק את כל מערכת הקבצים.
+    </p>
+    <p>
+      בחצי השני של הפרק עוברים מהדיסק אל מה שקורה בזמן ריצה: איך כל תוכנית רואה זיכרון משלה, איך כתובת בתוכנית מתורגמת למקום אמיתי ב-<span dir="ltr">RAM</span>,
+      ולמה מחיצה בדיסק משמשת כהמשך של הזיכרון. המרצה מתאר את זה כ"גשר" בין המחיצות הקבועות בדיסק לבין הריצה (<span dir="ltr">Bridging static disk partitions to runtime execution</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>המחיצות הן החלוקה הקבועה של הדיסק. הזיכרון הווירטואלי הוא מה שקורה בזמן ריצה. מחיצת ה-<span dir="ltr">Swap</span> היא הנקודה שבה השניים נפגשים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7–8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6–7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. טבלת GPT: איך ה-SSD מחולק</h2>
+    <p>
+      המתקין כותב <span class="term" data-term="gpt">טבלת מחיצות GPT</span> (<span dir="ltr">GUID Partition Table</span>) להתקן <span dir="ltr">/dev/nvme0n1</span>, כלומר ל-<span dir="ltr">SSD</span> כולו,
+      ומחלק אותו לשלוש <span class="term" data-term="partition">מחיצות</span> (<span dir="ltr">partitions</span>) שימושיות.
+      לפי השקף, ההתקן הפיזי הוא בגודל <span dir="ltr">2 TB = 2,000,398,934,016 Bytes</span>, עם סקטורים פיזיים של <span dir="ltr">4KB</span> וסקטורים לוגיים של <span dir="ltr">512B</span>.
+    </p>
+    <p>כך נראה הדיסק מההתחלה ועד הסוף:</p>
+    <table>
+      <thead><tr><th>מה</th><th>שם ההתקן או מיקום</th><th>גודל ופורמט</th></tr></thead>
+      <tbody>
+        <tr><td>הכותרת והטבלה הראשית של <span dir="ltr">GPT</span> (<span dir="ltr">Primary GPT Header &amp; Table</span>)</td><td><span dir="ltr">LBA 0–33</span></td><td>&nbsp;</td></tr>
+        <tr><td>מחיצת המערכת של <span dir="ltr">EFI</span></td><td><span dir="ltr">/dev/nvme0n1p1</span></td><td><span dir="ltr">512 MB | FAT32</span></td></tr>
+        <tr><td>מחיצת ה-<span dir="ltr">Swap</span></td><td><span dir="ltr">/dev/nvme0n1p2</span></td><td><span dir="ltr">16 GB | Raw Swap</span></td></tr>
+        <tr><td>מערכת הקבצים הראשית (<span dir="ltr">/</span>)</td><td><span dir="ltr">/dev/nvme0n1p3</span></td><td><span dir="ltr">~1.98 TB | EXT4</span></td></tr>
+        <tr><td>עותק הגיבוי של <span dir="ltr">GPT</span> (<span dir="ltr">Backup GPT</span>)</td><td>בסוף הדיסק (<span dir="ltr">End</span>)</td><td>&nbsp;</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/05-partitions-and-memory/gpt-layout.png" alt="שקף פריסת ה-GPT על ה-SSD של יצחק: פס אופקי שמתחיל ב-Primary GPT בכתובות LBA 0–33, אחריו nvme0n1p1 מחיצת EFI של 512MB בפורמט FAT32, nvme0n1p2 מחיצת Swap של 16GB, nvme0n1p3 מחיצת השורש של כ-1.98TB בפורמט EXT4, ובסוף Backup GPT; מתחת שלוש עמודות שמסבירות למה צריך כל מחיצה ומה יש בה" loading="lazy">
+      <figcaption>פריסת ה-<span dir="ltr">GPT</span> ושלוש המחיצות על ה-<span dir="ltr">SSD</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <p>
+      זוכרים את הפרק על הכנת הדיסק-און-קי? שם, אחרי הצריבה, ב-<span dir="ltr">LBA 0</span> של הדיסק-און-קי ישבה טבלת מחיצות שהגיעה מתוך קובץ ה-<span dir="ltr">ISO</span>.
+      כאן המתקין כותב טבלה חדשה משלו, בתחילת ה-<span dir="ltr">SSD</span>, והיא זו שקושחת <span dir="ltr">UEFI</span> תקרא בכל הדלקה מעכשיו.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא מסביר למה יש עותק גיבוי של <span dir="ltr">GPT</span> בסוף הדיסק. הסיבה המקובלת: אם הטבלה הראשית בתחילת הדיסק נפגמת, אפשר לשחזר את חלוקת המחיצות מהעותק שבסוף.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>טבלת ה-<span dir="ltr">GPT</span> יושבת בתחילת הדיסק (<span dir="ltr">LBA 0–33</span>) ועותק שלה בסופו. ביניהן שלוש המחיצות: <span dir="ltr">512 MB</span> של <span dir="ltr">FAT32</span>, <span dir="ltr">16 GB</span> של <span dir="ltr">Swap</span>, ובערך <span dir="ltr">1.98 TB</span> של <span dir="ltr">EXT4</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. שלוש המחיצות: שם התקן, נקודת חיבור ופורמט</h2>
+    <p>
+      <span dir="ltr">/dev/nvme0n1</span> הוא ה-<span dir="ltr">SSD</span> כולו: זה ההתקן שהתגלה בשלב 4 של האתחול, אחרי ש-<span dir="ltr">nvme.ko</span> נטען.
+      כל מחיצה עליו מקבלת קובץ התקן משלה, עם מספר המחיצה בסוף השם: <span dir="ltr">p1</span>, <span dir="ltr">p2</span>, <span dir="ltr">p3</span>.
+      הרצאה 3 מסכמת את שלושתן בטבלה אחת:
+    </p>
+    <table>
+      <thead><tr><th>שם ההתקן (<span dir="ltr">Device Node</span>)</th><th>נקודת חיבור (<span dir="ltr">Mount Point</span>)</th><th>פורמט</th><th>התפקיד במערכת</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">/dev/nvme0n1p1</span></td><td><span dir="ltr">/boot/efi</span></td><td><span dir="ltr">FAT32</span></td><td>שומרת את קובצי האתחול של <span dir="ltr">UEFI</span> ואת ההגדרות של <span dir="ltr">GRUB</span></td></tr>
+        <tr><td><span dir="ltr">/dev/nvme0n1p2</span></td><td>אין (שטח <span dir="ltr">Swap</span>)</td><td><span dir="ltr">Linux Swap</span></td><td>גיבוי לדפים שמפונים מהזיכרון הווירטואלי (<span dir="ltr">page-out backing</span>), ושינה עמוקה (<span dir="ltr">hibernation</span>)</td></tr>
+        <tr><td><span dir="ltr">/dev/nvme0n1p3</span></td><td><span dir="ltr">/</span> (השורש, <span dir="ltr">Root</span>)</td><td><span dir="ltr">EXT4</span></td><td>היררכיית התיקיות של מערכת ההפעלה, הספריות וקובצי המשתמשים</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/05-partitions-and-memory/partition-table.png" alt="שקף פריסת המחיצות על ה-SSD של 2TB: פס צבעוני עם 512MB של EFI בפורמט FAT32, 16GB של Linux Swap, וכ-1.98TB של מחיצת השורש בפורמט EXT4; מתחתיו טבלה עם העמודות Device Node, Mount Point, Format ו-System Role לשלוש המחיצות" loading="lazy">
+      <figcaption>שלוש המחיצות: שם התקן, נקודת חיבור, פורמט ותפקיד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <p>
+      <span class="term" data-term="mount-point">נקודת חיבור</span> (<span dir="ltr">mount point</span>) היא התיקייה בעץ התיקיות שבה מופיע התוכן של המחיצה.
+      שתי מחיצות מחוברות לעץ: מחיצת ה-<span dir="ltr">EFI</span> ב-<span dir="ltr">/boot/efi</span>, ומחיצת ה-<span class="term" data-term="ext4"><span dir="ltr">EXT4</span></span> בשורש, <span dir="ltr">/</span>.
+      למחיצת ה-<span dir="ltr">Swap</span> אין נקודת חיבור, כי לפי השקף אין בה מערכת קבצים בכלל: ה-<span class="term" data-term="kernel"><span dir="ltr">kernel</span></span> ניגש אליה ישירות, ברמת הבלוק (<span dir="ltr">kernel block I/O</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>שתי מחיצות מחוברות לעץ התיקיות (<span dir="ltr">/boot/efi</span> ו-<span dir="ltr">/</span>), ואחת לא: ה-<span dir="ltr">Swap</span>, שאין בה מערכת קבצים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. למה כל מחיצה, ומה יש בתוכה</h2>
+    <p>הרצאה 4 עונה לכל מחיצה על שלוש שאלות: למה צריך אותה, מה יש בה בדיוק, ואיך משתמשים בה.</p>
+    <table>
+      <thead><tr><th>מחיצה</th><th>למה צריך אותה</th><th>מה יש בה בדיוק</th><th>איך משתמשים בה</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1. <span class="term" data-term="efi-system-partition">מחיצת המערכת של EFI</span> (<span dir="ltr">ESP, FAT32</span>)</td>
+          <td>קושחת <span dir="ltr">UEFI</span> שעל לוח האם מבינה מעצמה <span dir="ltr">GPT</span> ו-<span dir="ltr">FAT32</span>, אבל לא יודעת כלום על ה-<span dir="ltr">inodes</span> וה-<span dir="ltr">extents</span> של <span dir="ltr">EXT4</span></td>
+          <td>קובצי הרצה של <span dir="ltr">UEFI</span> בפורמט <span dir="ltr">PE/COFF</span> (<span dir="ltr">/EFI/ubuntu/shimx64.efi</span>, <span dir="ltr">grubx64.efi</span>), וקובץ <span dir="ltr">grub.cfg</span> ראשוני שמפנה אל ה-<span dir="ltr">UUID</span> של מחיצת ה-<span dir="ltr">EXT4</span></td>
+          <td>אחרי האתחול היא מחוברת ב-<span dir="ltr">/boot/efi</span>; בעבודה רגילה של המשתמש לא נוגעים בה</td>
+        </tr>
+        <tr>
+          <td>2. מחיצת ה-<span class="term" data-term="swap"><span dir="ltr">Swap</span></span> (<span dir="ltr">Raw</span>)</td>
+          <td>גם עם <span dir="ltr">64GB</span> של <span dir="ltr">RAM</span>: היא נותנת מקום גיבוי לדפי זיכרון אנונימיים (הערימה והמחסנית של התהליכים) בעומס שיא, וכך מונעת סיום של תהליכים על ידי ה-<span class="term" data-term="oom-killer"><span dir="ltr">OOM Killer</span></span></td>
+          <td>כותרת <span dir="ltr">Swap</span> של <span dir="ltr">4KB</span> (<span dir="ltr">UUID</span> ומפת ביטים של דפים), ואחריה מסגרות זיכרון אנונימיות של <span dir="ltr">4KB</span> שפונו מה-<span dir="ltr">RAM</span>; בנוסף, תמונה דחוסה של ה-<span dir="ltr">RAM</span> לשינה עמוקה (<span dir="ltr">Hibernation</span>)</td>
+          <td>בלי מערכת קבצים: ה-<span dir="ltr">kernel</span> ניגש אליה ישירות ברמת הבלוק</td>
+        </tr>
+        <tr>
+          <td>3. מחיצת השורש (<span dir="ltr">EXT4</span>)</td>
+          <td>האחסון הראשי של מערכת ההפעלה: תופסת בערך <span dir="ltr">1.98 TB</span></td>
+          <td>כל עץ התיקיות של <span dir="ltr">Linux</span> (<span dir="ltr">/</span>): קובצי ה-<span dir="ltr">kernel</span> (<span dir="ltr">/boot</span>), <span dir="ltr">glibc</span> (<span dir="ltr">/lib64</span>), כלי המערכת ו-<span dir="ltr">/home/itzhak</span></td>
+          <td>מפורמטת עם <span dir="ltr">mkfs.ext4</span>: בלוקים לוגיים של <span dir="ltr">4KB</span>, קבוצות בלוקים, טבלאות <span dir="ltr">inode</span> ויומן <span dir="ltr">jbd2</span> (ביחידה הבאה). כל קריאות המערכת של <span dir="ltr">POSIX</span> לעבודה עם קבצים פועלות כאן</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      הסיבה של המחיצה הראשונה מתחברת ישר לפרק על שרשרת האתחול: <span dir="ltr">UEFI</span> יודעת לקרוא רק את מה שצרוב בה, <span dir="ltr">GPT</span> ו-<span dir="ltr">FAT32</span>.
+      לכן את מנהל האתחול שמים במחיצת <span dir="ltr">FAT32</span> קטנה, והוא, דרך <span dir="ltr">grub.cfg</span>, מוצא את מחיצת ה-<span dir="ltr">EXT4</span> לפי ה-<span dir="ltr">UUID</span> שלה. שם, בתיקייה <span dir="ltr">/boot</span>, נמצאים קובצי ה-<span dir="ltr">kernel</span>.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">FAT32</span> בשביל <span dir="ltr">UEFI</span>, <span dir="ltr">Swap</span> בשביל הזיכרון, <span dir="ltr">EXT4</span> בשביל כל השאר: מערכת ההפעלה, הספריות והקבצים של יצחק.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. זיכרון וירטואלי: לכל תהליך מפה משלו</h2>
+    <p>
+      עכשיו לחצי השני: מה קורה כשתוכנית רצה. לפי השקף, לכל תהליך יש <span class="term" data-term="address-space">מרחב כתובות</span> וירטואלי מבודד (<span dir="ltr">Isolated Virtual Address Spaces</span>):
+      כל תהליך רואה מפת זיכרון וירטואלית <strong>רציפה</strong>, והיא מתורגמת לכתובות אמיתיות על ידי <span class="term" data-term="page-table">טבלאות הדפים</span> (<span dir="ltr">page tables</span>) של ה-<span class="term" data-term="mmu"><span dir="ltr">MMU</span></span> שבחומרה.
+      זה הרעיון של <span class="term" data-term="virtual-memory">זיכרון וירטואלי</span> (<span dir="ltr">virtual memory</span>).
+    </p>
+    <p>
+      התרגום נעשה ביחידות של <span class="term" data-term="page">דפים</span> (<span dir="ltr">pages</span>) בגודל <span dir="ltr">4KB</span>, "דרך ה-<span dir="ltr">kernel</span> וה-<span dir="ltr">MMU</span>":
+      ה-<span dir="ltr">kernel</span> מכין את טבלאות הדפים, וה-<span dir="ltr">MMU</span> משתמש בהן כדי לתרגם כל כתובת. גם טבלאות הדפים עצמן נמצאות ב-<span dir="ltr">RAM</span>, לפי שקף החומרה.
+    </p>
+    <p>
+      זה מתחבר לפרק על מצבי המעבד: שם ראינו שבמצב משתמש תהליך ניגש רק לכתובות שהוקצו לו, ושרק קוד הגרעין יכול לשנות את הערכים ב-<span dir="ltr">MMU</span> ולמפות דפי זיכרון למרחב הכתובות של תהליך.
+      הזיכרון הווירטואלי הוא בדיוק המנגנון הזה.
+    </p>
+    <aside class="callout callout-key">
+      <p>כל תהליך רואה מפה רציפה ומבודדת משלו. ה-<span dir="ltr">MMU</span> מתרגם כל כתובת וירטואלית למקום ב-<span dir="ltr">RAM</span>, בדפים של <span dir="ltr">4KB</span>, לפי טבלאות דפים שה-<span dir="ltr">kernel</span> מכין.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 7; <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 19</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. איך נראה מרחב הכתובות של תהליך</h2>
+    <p>הרצאה 4 מציירת את מרחב הכתובות של תוכנית משתמש שרצה ב-<span dir="ltr">Ring 3</span>. כך זה מופיע בשקף:</p>
+<pre><code>Process Virtual Address Space
+(e.g., User Program in Ring 3)
+
+[0x7fff... ] User Stack (Anon)
+     ↓ grows downward
+  [ Memory-Mapped Region ]
+  (libc.so, mmap files)
+     ↑ grows upward
+[0x5555... ] Heap (malloc — Anon)
+[0x5555... ] .bss / .data Segments
+[0x5555... ] .text (Code — File-backed)
+----------------------------------------
+[0xffff8... ] Kernel Space (Ring 0)
+(Protected by MMU U/S Bit)</code></pre>
+    <table>
+      <thead><tr><th>אזור</th><th>מה יש בו (לפי השקף)</th><th>סימון בשקף</th></tr></thead>
+      <tbody>
+        <tr><td>המחסנית (<span dir="ltr">User Stack</span>)</td><td>מתחילה בכתובות <span dir="ltr">0x7fff...</span> וגדלה כלפי מטה</td><td><span dir="ltr">Anon</span></td></tr>
+        <tr><td>האזור הממופה (<span dir="ltr">Memory-Mapped Region</span>)</td><td>ספריות כמו <span dir="ltr">libc.so</span> וקבצים שמופו לזיכרון (<span dir="ltr">mmap files</span>)</td><td>לא מסומן</td></tr>
+        <tr><td>הערימה (<span dir="ltr">Heap</span>)</td><td>הזיכרון ש-<span dir="ltr">malloc</span> מקצה; גדלה כלפי מעלה</td><td><span dir="ltr">Anon</span></td></tr>
+        <tr><td><span dir="ltr">.bss / .data</span></td><td>מקטעי הנתונים של התוכנית</td><td>לא מסומן</td></tr>
+        <tr><td><span dir="ltr">.text</span></td><td>הקוד של התוכנית</td><td><span dir="ltr">File-backed</span></td></tr>
+        <tr><td>מרחב הגרעין (<span dir="ltr">Kernel Space</span>)</td><td>שייך ל-<span dir="ltr">Ring 0</span>, ומוגן על ידי ביט <span dir="ltr">U/S</span> ב-<span dir="ltr">MMU</span></td><td><span dir="ltr">Ring 0</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      שני הסימונים החשובים הם <span dir="ltr">Anon</span> ו-<span dir="ltr">File-backed</span>, והם יקבעו את כל ההמשך:
+    </p>
+    <ul>
+      <li><span class="term" data-term="anonymous-page">דף אנונימי</span> (<span dir="ltr">anonymous page</span>): זיכרון שהתהליך יוצר בזמן ריצה, כמו המחסנית והערימה. אין מאחוריו קובץ בדיסק.</li>
+      <li><span class="term" data-term="file-backed-page">דף מגובה בקובץ</span> (<span dir="ltr">file-backed page</span>): התוכן שלו מגיע מקובץ. הקוד (<span dir="ltr">.text</span>) מגיע מקובץ ההרצה, שלפי השקף שמור במחיצת ה-<span dir="ltr">EXT4</span> יחד עם הספריות המשותפות.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/05-partitions-and-memory/virtual-memory.png" alt="שקף ארכיטקטורת הזיכרון בזמן ריצה: משמאל מרחב הכתובות הווירטואלי של תהליך, מהמחסנית ב-0x7fff ועד הקוד ב-0x5555 ומרחב הגרעין ב-0xffff8; באמצע ה-MMU וטבלאות הדפים עם ארבע רמות PML4, PDPT, PD, PT וביט ה-Present; מימין ה-RAM של 64GB למעלה, ולמטה ה-SSD עם מחיצת ה-Swap ומחיצת ה-EXT4" loading="lazy">
+      <figcaption>מרחב הכתובות, ה-<span dir="ltr">MMU</span>, ה-<span dir="ltr">RAM</span> וה-<span dir="ltr">SSD</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בשקף, מרחב הגרעין מצויר בתחתית, מתחת לקו המקווקו. אבל לפי הכתובת שלו (<span dir="ltr">0xffff8...</span>) הוא דווקא גבוה יותר מהמחסנית (<span dir="ltr">0x7fff...</span>). הקו רק מפריד בין החלק של התהליך לחלק של הגרעין; הוא לא מראה את סדר הכתובות.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקף לא מפרט את המקטעים: <span dir="ltr">.data</span> מחזיק בדרך כלל משתנים גלובליים שקיבלו ערך התחלתי, ו-<span dir="ltr">.bss</span> משתנים גלובליים בלי ערך התחלתי. <span dir="ltr">U/S</span> הוא קיצור של <span dir="ltr">User/Supervisor</span>: ביט שאומר אם קוד במצב משתמש רשאי לגשת לדף.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>המחסנית והערימה אנונימיות: אין מאחוריהן קובץ. הקוד מגובה בקובץ ב-<span dir="ltr">EXT4</span>. ההבדל הזה קובע מאיפה ה-<span dir="ltr">kernel</span> יביא דף שחסר ב-<span dir="ltr">RAM</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. תרגום כתובת: ארבע רמות, וביט ה-Present</h2>
+    <p>
+      במעבד של <span dir="ltr">Intel</span>, ה-<span dir="ltr">MMU</span> וטבלאות הדפים של ה-<span dir="ltr">kernel</span> עובדים ב<strong>ארבע רמות</strong> (<span dir="ltr">4-Level Paging</span>):
+    </p>
+<pre><code>PML4 → PDPT → PD → PT</code></pre>
+    <p>
+      הם מתרגמים <strong>כתובת וירטואלית של 48 ביט</strong> למספר מסגרת פיזית (<span dir="ltr">Physical Frame Number, PFN</span>), בדפים של <span dir="ltr">4KB</span>.
+      הרצאה 3 מתארת את אותו דבר בקיצור: טבלת דפים מרובת רמות (<span dir="ltr">Multi-Level Page Table</span>) יחד עם <span class="term" data-term="tlb"><span dir="ltr">TLB</span></span> בחומרה. ה-<span dir="ltr">TLB</span> הוא חלק מהמעבד, לצד ה-<span dir="ltr">MMU</span>.
+    </p>
+    <p>בכל רשומה בטבלת הדפים יש <span class="term" data-term="present-bit">ביט Present</span>, והוא קובע מה קורה כשהתהליך ניגש לדף:</p>
+    <table>
+      <thead><tr><th>ביט ה-<span dir="ltr">Present</span></th><th>מה זה אומר</th><th>מה קורה</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>הדף נמצא ב-<span dir="ltr">RAM</span> (<span dir="ltr">64 GB DDR5</span>)</td><td>התרגום מצליח, והגישה מתבצעת</td></tr>
+        <tr><td>0</td><td><span class="term" data-term="page-fault">פסיקת דף</span> (<span dir="ltr">Page Fault</span>)</td><td>ה-<span dir="ltr">kernel</span> תופס את התקלה ומביא את הדף: ממחיצת ה-<span dir="ltr">Swap</span> אם הדף אנונימי, או ממערכת הקבצים <span dir="ltr">EXT4</span> אם הוא מגובה בקובץ</td></tr>
+      </tbody>
+    </table>
+    <p>והנה מה שיש בכל אחד משני המקומות, לפי השקף:</p>
+    <table>
+      <thead><tr><th>זיכרון פיזי: <span dir="ltr">64 GB DDR5 RAM</span></th><th>אחסון גיבוי: <span dir="ltr">2 TB NVMe SSD</span></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <ul>
+              <li>מסגרות אנונימיות פעילות (מחסנית וערימה)</li>
+              <li>מסגרות פעילות של קוד ושל ספריות</li>
+              <li><span class="term" data-term="page-cache">מטמון הדפים</span> של <span dir="ltr">Linux</span> (<span dir="ltr">Page Cache</span>): בלוקים של <span dir="ltr">EXT4</span> ששמורים בזיכרון</li>
+              <li>המקצה של ה-<span dir="ltr">kernel</span> (<span dir="ltr">Kernel Slab Allocator</span>): מטמונים של <span dir="ltr">dentry</span> ושל <span dir="ltr">inode</span></li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>מחיצת ה-<span dir="ltr">Swap</span> (<span dir="ltr">/dev/nvme0n1p2</span>): דפים אנונימיים "קרים" שפונו מה-<span dir="ltr">RAM</span></li>
+              <li>מחיצת ה-<span dir="ltr">EXT4</span> (<span dir="ltr">/dev/nvme0n1p3</span>): קובצי הרצה, ספריות משותפות וקבצים קבועים של המשתמש</li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>חשבון קטן שהשקף לא עושה: דף של <span dir="ltr">4KB</span> הוא <span dir="ltr">2<sup>12</sup></span> בתים, ולכן 12 הביטים התחתונים של הכתובת הם המיקום בתוך הדף. 36 הביטים שנשארים מתוך 48 מתחלקים ל-4 רמות של 9 ביטים כל אחת. ה-<span dir="ltr">TLB</span> שומר תרגומים שנעשו לאחרונה, כדי לא לעבור על ארבע הרמות בכל גישה.</p>
+    </details>
+    <p><strong>נסו בעצמכם:</strong> יצחק מריץ תוכנית <span dir="ltr">C</span> שלו. ה-<span dir="ltr">kernel</span> פינה מה-<span dir="ltr">RAM</span> דף מהערימה של התוכנית, ודף מהקוד שלה (<span dir="ltr">.text</span>) עוד לא נמצא ב-<span dir="ltr">RAM</span>. התוכנית ניגשת לשניהם. מה קורה בכל גישה, ומאיפה מגיע כל דף?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים</strong> (מבוסס רק על עמ׳ 7 בהרצאה 4).</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> שני הדפים לא ב-<span dir="ltr">RAM</span>, ולכן ביט ה-<span dir="ltr">Present</span> של כל אחד מהם הוא 0. כל גישה גורמת ל-<span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> תופס אותה.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> הערימה מסומנת <span dir="ltr">Anon</span>, כלומר דף אנונימי. ה-<span dir="ltr">kernel</span> מביא אותו ממחיצת ה-<span dir="ltr">Swap</span>, <span dir="ltr">/dev/nvme0n1p2</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> הקוד מסומן <span dir="ltr">File-backed</span>. ה-<span dir="ltr">kernel</span> מביא אותו ממערכת הקבצים <span dir="ltr">EXT4</span>, <span dir="ltr">/dev/nvme0n1p3</span>, שבה שמור קובץ ההרצה.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">Present = 1</span>: הדף ב-<span dir="ltr">RAM</span>. <span dir="ltr">Present = 0</span>: <span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> מביא את הדף: דף אנונימי מה-<span dir="ltr">Swap</span>, דף מגובה בקובץ מ-<span dir="ltr">EXT4</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. Swap: למה צריך אותו גם עם 64GB RAM</h2>
+    <p>
+      הרצאה 3 קוראת לתהליך <span class="term" data-term="demand-paging">החלפת דפים לפי דרישה</span> (<span dir="ltr">Demand Paging &amp; Swapping</span>):
+      דפי זיכרון אנונימיים של <span dir="ltr">4KB</span> שלא בשימוש מפונים מה-<span dir="ltr">RAM</span> למחיצת ה-<span dir="ltr">Swap</span>.
+      ב-<span dir="ltr">RAM</span> נשאר מה שבשימוש עכשיו (<span dir="ltr">Active Working Set</span>), וב-<span dir="ltr">Swap</span> יושבים הדפים "הקרים" שפונו (<span dir="ltr">Paged-Out Cold Pages</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/05-partitions-and-memory/swap-overview.png" alt="שקף הזיכרון הווירטואלי ומחיצת ה-Swap: משמאל שלוש תיבות, מרחבי כתובות מבודדים, החלפת דפים לפי דרישה, ולמה Swap עם 64GB RAM; מימין תרשים: מרחב הכתובות של תהליך, מתחתיו טבלת דפים מרובת רמות עם TLB, ומתחתם 64GB RAM פיזי מול 16GB Swap ב-NVMe" loading="lazy">
+      <figcaption>זיכרון וירטואלי ומחיצת ה-<span dir="ltr">Swap</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <p>אבל ליצחק יש <span dir="ltr">64GB</span> של <span dir="ltr">RAM</span>. למה בכל זאת <span dir="ltr">16GB</span> של <span dir="ltr">Swap</span>? שתי ההרצאות נותנות את התשובה:</p>
+    <ul>
+      <li><strong>שינה עמוקה</strong> (<span class="term" data-term="hibernation"><span dir="ltr">hibernation</span></span>, <span dir="ltr">suspend-to-disk</span>): מחיצת ה-<span dir="ltr">Swap</span> שומרת תמונה דחוסה של ה-<span dir="ltr">RAM</span>.</li>
+      <li><strong>קפיצות זמניות בצריכת הזיכרון</strong>: ה-<span dir="ltr">Swap</span> "סופג" אותן בבטחה (<span dir="ltr">absorbs transient memory spikes safely</span>).</li>
+      <li><strong>עומס שיא</strong>: ה-<span dir="ltr">Swap</span> נותן מקום גיבוי לדפים האנונימיים, הערימה והמחסנית של התהליכים, וכך מונע סיום של תהליכים על ידי ה-<span dir="ltr">OOM Killer</span>.</li>
+    </ul>
+    <p>
+      שימו לב שלפי השקפים רק דפים <strong>אנונימיים</strong> הולכים ל-<span dir="ltr">Swap</span>. זה מתאים לסעיף הקודם: לדף מגובה בקובץ כבר יש מקור במחיצת ה-<span dir="ltr">EXT4</span>, ומשם ה-<span dir="ltr">kernel</span> מביא אותו ב-<span dir="ltr">page fault</span>.
+      לדף אנונימי אין קובץ כזה, ולכן אם מפנים אותו מה-<span dir="ltr">RAM</span>, הוא צריך מקום משלו בדיסק.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p><span dir="ltr">OOM</span> הוא קיצור של <span dir="ltr">Out Of Memory</span>, "נגמר הזיכרון". ה-<span dir="ltr">OOM Killer</span> הוא החלק ב-<span dir="ltr">kernel</span> שבוחר תהליך ומסיים אותו כשאין יותר זיכרון פנוי.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>גם עם <span dir="ltr">64GB RAM</span> צריך <span dir="ltr">Swap</span>: לשינה עמוקה, לקפיצות זמניות בצריכת הזיכרון, ולעומס שיא, בלי שה-<span dir="ltr">OOM Killer</span> יסיים תהליכים. ורק דפים אנונימיים מפונים אליו.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7–8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6–7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">למה מחיצת ה-EFI של יצחק בפורמט FAT32 ולא EXT4?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לפי השקף, הגודל לא הסיבה. הסיבה היא מה שקושחת UEFI מסוגלת לקרוא.">כי FAT32 חוסכת מקום, והמחיצה קטנה (512MB)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. קושחת UEFI מבינה מעצמה GPT ו-FAT32, אבל לא יודעת כלום על ה-inodes וה-extents של EXT4. לכן קובצי האתחול חייבים לשבת ב-FAT32.">כי קושחת UEFI מבינה GPT ו-FAT32, ולא יודעת לקרוא EXT4</button></li>
+        <li><button data-feedback="ה-kernel דווקא עובד עם EXT4: כל קריאות המערכת של קבצים פועלות על מחיצת ה-EXT4.">כי ה-kernel לא יודע לעבוד עם EXT4</button></li>
+        <li><button data-feedback="מחיצת ה-Swap היא בכלל בלי מערכת קבצים. אין לה קשר לפורמט של מחיצת ה-EFI.">כי מחיצת ה-Swap דורשת שהמחיצה הראשונה תהיה FAT32</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נקודת החיבור (mount point) של <span dir="ltr">/dev/nvme0n1p2</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="‎/boot/efi היא נקודת החיבור של nvme0n1p1, מחיצת ה-EFI.">‎/boot/efi</button></li>
+        <li><button data-feedback="השורש / הוא נקודת החיבור של nvme0n1p3, מחיצת ה-EXT4.">‎/ (השורש)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. nvme0n1p2 היא מחיצת ה-Swap. אין בה מערכת קבצים, וה-kernel ניגש אליה ישירות ברמת הבלוק, ולכן היא לא מחוברת לעץ התיקיות.">אין לה נקודת חיבור: זו מחיצת ה-Swap, בלי מערכת קבצים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה יושב ב-<span dir="ltr">LBA 0–33</span> של ה-SSD אחרי שהמתקין סיים לחלק אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בתחילת הדיסק יושבים הכותרת והטבלה הראשית של GPT, ועותק גיבוי שלהן נמצא בסוף הדיסק.">הכותרת והטבלה הראשית של GPT</button></li>
+        <li><button data-feedback="מחיצת ה-EFI באה אחרי טבלת ה-GPT, והיא nvme0n1p1.">מחיצת ה-EFI</button></li>
+        <li><button data-feedback="עותק הגיבוי של GPT נמצא דווקא בסוף הדיסק.">עותק הגיבוי של GPT</button></li>
+        <li><button data-feedback="כותרת ה-Swap נמצאת בתחילת מחיצת ה-Swap, nvme0n1p2, ולא בתחילת הדיסק.">כותרת ה-Swap</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: יצחק מריץ בתוכנית שלו <span dir="ltr">open("/home/itzhak/main.c", O_RDONLY)</span>. על איזו מחיצה פועלת קריאת המערכת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מחיצת ה-EFI מחוברת ב-/boot/efi ומחזיקה רק את קובצי האתחול. בעבודה רגילה לא נוגעים בה.">‎/dev/nvme0n1p1</button></li>
+        <li><button data-feedback="ב-Swap אין מערכת קבצים ואין בה קבצים של המשתמש; יש בה רק דפי זיכרון שפונו.">‎/dev/nvme0n1p2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ‎/home/itzhak נמצאת במחיצת ה-EXT4, ולפי השקף כל קריאות המערכת של POSIX לעבודה עם קבצים פועלות שם.">‎/dev/nvme0n1p3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: התוכנית של יצחק ניגשת למשתנה שהוקצה עם <span dir="ltr">malloc</span>, וביט ה-Present של הדף שלו הוא 0. מה קורה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ביט Present = 0 לא הורג את התהליך: ה-kernel תופס את ה-page fault ומביא את הדף.">ה-kernel הורג את התהליך, כי הדף לא ב-RAM</button></li>
+        <li><button data-feedback="מ-EXT4 מביאים דפים מגובי קובץ, כמו הקוד. הערימה היא זיכרון אנונימי, בלי קובץ מאחוריו.">ה-kernel מביא את הדף מקובץ ההרצה במחיצת ה-EXT4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זיכרון של malloc נמצא בערימה, שמסומנת Anon. ב-page fault ה-kernel מביא דף אנונימי ממחיצת ה-Swap.">נוצר page fault, וה-kernel מביא את הדף ממחיצת ה-Swap</button></li>
+        <li><button data-feedback="ה-MMU לא מנחש ולא ממציא דף. ביט Present = 0 אומר שהדף לא ב-RAM, והטיפול עובר ל-kernel.">ה-MMU מתרגם את הכתובת לדף אחר שכבר נמצא ב-RAM</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הסדר של ארבע רמות טבלאות הדפים במעבד של Intel, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה הסדר ההפוך. התרגום מתחיל ב-PML4 ומסתיים ב-PT."><span dir="ltr">PT</span> ← <span dir="ltr">PD</span> ← <span dir="ltr">PDPT</span> ← <span dir="ltr">PML4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון: PML4 → PDPT → PD → PT, ובסוף מתקבל מספר המסגרת הפיזית (PFN) של דף בגודל 4KB."><span dir="ltr">PML4</span> ← <span dir="ltr">PDPT</span> ← <span dir="ltr">PD</span> ← <span dir="ltr">PT</span></button></li>
+        <li><button data-feedback="ה-TLB הוא רכיב חומרה שעובד לצד טבלאות הדפים, ולא אחת מארבע הרמות."><span dir="ltr">TLB</span> ← <span dir="ltr">PML4</span> ← <span dir="ltr">PD</span> ← <span dir="ltr">PT</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ליצחק יש 64GB של RAM. מה מהבאים <strong>לא</strong> סיבה שהשקפים נותנים למחיצת Swap?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו כן סיבה מהשקפים: מחיצת ה-Swap שומרת תמונה דחוסה של ה-RAM לשינה עמוקה.">לאפשר שינה עמוקה (hibernation)</button></li>
+        <li><button data-feedback="זו כן סיבה מהשקפים: ה-Swap סופג קפיצות זמניות בצריכת הזיכרון בבטחה.">לספוג קפיצות זמניות בצריכת הזיכרון</button></li>
+        <li><button data-feedback="זו כן סיבה מהשקפים: בעומס שיא ה-Swap נותן מקום לדפים אנונימיים ומונע סיום תהליכים על ידי ה-OOM Killer.">למנוע סיום תהליכים על ידי ה-OOM Killer בעומס שיא</button></li>
+        <li><button data-correct="true" data-feedback="נכון, זו לא סיבה. קובצי ההרצה והספריות שמורים במחיצת ה-EXT4, ומשם ה-kernel מביא דפים מגובי קובץ. ל-Swap מפונים רק דפים אנונימיים.">לשמור את קובצי ההרצה והספריות המשותפות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נכון לגבי מרחב הכתובות הווירטואלי של תהליך?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הפוך: כל תהליך מקבל מרחב כתובות מבודד משלו.">כל התהליכים חולקים מפת זיכרון וירטואלית אחת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כל תהליך רואה מפה רציפה משלו, וה-MMU מתרגם אותה לפי טבלאות הדפים. מרחב הגרעין במפה מוגן על ידי ביט U/S של ה-MMU.">כל תהליך רואה מפה רציפה ומבודדת משלו, ומרחב הגרעין בה מוגן על ידי ביט U/S</button></li>
+        <li><button data-feedback="המפה הווירטואלית רציפה, אבל התרגום נעשה בדפים של 4KB למסגרות פיזיות, ולא כגוש אחד.">המפה הווירטואלית תמיד יושבת ברצף אחד גם ב-RAM הפיזי</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הפצת Linux והכנת מדיה להתקנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="03-distro-and-boot-media">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: מחשב חדש, ריק לגמרי</h2>
+    <p>
+      המרצה מלמד את כל היחידה דרך סיפור אחד: יצחק מקבל מחשב נייד חדש ישר מהמפעל, בלי מערכת הפעלה.
+      זה מחשב <span class="term" data-term="bare-metal">"ברזל חשוף"</span> (<span dir="ltr">Bare-Metal</span>): יש מעבד, זיכרון ודיסק, אבל על הדיסק אין אפילו בייט אחד של מערכת הפעלה.
+      בפרקים האלה עוקבים, צעד אחרי צעד, איך המחשב הזה הופך למערכת <span dir="ltr">Linux</span> מותקנת, שעליה יצחק יכתוב תוכניות ב-<span dir="ltr">C</span>.
+    </p>
+    <p>
+      בפרק הזה שני הצעדים הראשונים: להבין מה בעצם מתקינים (מהי <em>הפצה</em> של <span dir="ltr">Linux</span>), ולהכין דיסק-און-קי שהמחשב הריק יוכל לעלות ממנו.
+      בגלל שלמחשב של יצחק אין מערכת הפעלה, את הדיסק-און-קי הוא מכין על מחשב אחר.
+    </p>
+    <aside class="callout callout-key">
+      <p>מחשב ריק לא יכול להכין לעצמו מדיית התקנה. מכינים אותה על מחשב שני, ואז מאתחלים ממנה את המחשב הריק.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2–5; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2–4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. המחשב של יצחק: מה יש בו כשהוא יוצא מהמפעל</h2>
+    <p>שלושה רכיבים מרכזיים, ועוד שבב קטן אחד על לוח האם שחשוב מאוד בהמשך:</p>
+    <table>
+      <thead><tr><th>רכיב</th><th>מה כתוב עליו בשקפים</th><th>למה זה חשוב לסיפור</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>מעבד <span dir="ltr">Intel x86-64</span> מרובה ליבות</td>
+          <td>ארכיטקטורת 64 ביט עם טבעות הרשאה בחומרה (<span dir="ltr">Rings 0–3</span>): <span dir="ltr">Ring 0</span> הוא <span class="term" data-term="kernel-mode">מצב גרעין</span> (<span dir="ltr">Kernel Mode</span>) ו-<span dir="ltr">Ring 3</span> הוא <span class="term" data-term="user-mode">מצב משתמש</span> (<span dir="ltr">User Mode</span>). בתוכו <span class="term" data-term="mmu">יחידת ניהול זיכרון</span> (<span dir="ltr">MMU</span>) ו-<span dir="ltr">TLB</span>, מטמונים <span dir="ltr">L1/L2/L3</span>, ובקר זיכרון.</td>
+          <td>ההפרדה בין <span dir="ltr">Ring 0</span> ל-<span dir="ltr">Ring 3</span> והתרגום של כתובות דרך ה-<span dir="ltr">MMU</span> יחזרו בכל הקורס.</td>
+        </tr>
+        <tr>
+          <td>זיכרון ראשי (<span dir="ltr">RAM</span>) של <span dir="ltr">64 GB DDR5</span></td>
+          <td>מהיר, ניתן לגישה ברמת הבייט דרך ה-<span dir="ltr">MMU</span>, ו<strong>נדיף</strong>: התוכן נמחק לגמרי כשמכבים את המחשב. מחזיק את ה-<span dir="ltr">kernel</span>, טבלאות הדפים, מטמון הדפים ואת התהליכים.</td>
+          <td>כל מה שרץ, רץ מכאן. ומה שנשאר רק כאן, נעלם בכיבוי.</td>
+        </tr>
+        <tr>
+          <td>כונן <span dir="ltr">SSD</span> מסוג <span dir="ltr">NVMe</span> בנפח <span dir="ltr">2 TB</span></td>
+          <td>זיכרון לא נדיף (נשמר בין הדלקות), ניתן לגישה ברמת הבלוק (<span dir="ltr">512B/4KB LBA</span>), מחובר ב-<span dir="ltr">PCIe</span>. המצב שלו: <span dir="ltr">RAW / UNPARTITIONED</span>, כלומר בלי טבלת מחיצות, בלי מערכת קבצים ובלי <span dir="ltr">kernel</span>.</td>
+          <td>לכאן נתקין בסוף את המערכת. כרגע הוא ריק לגמרי.</td>
+        </tr>
+        <tr>
+          <td>שבב <span dir="ltr">SPI Flash</span> על לוח האם</td>
+          <td>מכיל את קושחת <span class="term" data-term="uefi"><span dir="ltr">UEFI</span></span>: בדיקת החומרה בהדלקה (<span dir="ltr">POST</span>), קורא של <span dir="ltr">GPT</span> ו-<span dir="ltr">FAT32</span>, ומשתני אתחול ב-<span dir="ltr">NVRAM</span>.</td>
+          <td>זה הקוד הרץ <strong>היחיד</strong> שקיים במחשב ברגע ההדלקה.</td>
+        </tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/03-distro-and-boot-media/laptop-topology.png" alt="שקף המחשב של יצחק: מימין תרשים של המעבד עם ה-MMU וה-TLB, שבב ה-SPI Flash עם קושחת UEFI, ה-RAM של 64GB DDR5 וה-SSD של 2TB במצב RAW / UNPARTITIONED; משמאל תיאור כל רכיב" loading="lazy">
+      <figcaption>מבנה החומרה של המחשב של יצחק · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>ב-<span dir="ltr">RAM</span> הכול נמחק בכיבוי; ב-<span dir="ltr">SSD</span> הכול נשמר. ובהדלקה הראשונה, הקוד היחיד שיכול לרוץ הוא קושחת <span dir="ltr">UEFI</span> שעל לוח האם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מהי הפצת Linux</h2>
+    <p>
+      <span class="term" data-term="linux-distribution">הפצה</span> (<span dir="ltr">Distribution</span>), למשל <span dir="ltr">Ubuntu</span>, <span dir="ltr">Debian</span> או <span dir="ltr">Fedora</span>, היא לא רק ה-<span class="term" data-term="kernel"><span dir="ltr">kernel</span></span>.
+      זו חבילה שלמה: <span dir="ltr">kernel</span> מוכן ומוגדר, ספריות של מצב משתמש, כלי מערכת ותוכנת התקנה.
+      הרצאה 3 מונה ארבעה רכיבים, והרצאה 4 מפרקת אותם לחמש שכבות. מלמעלה (הכי קרוב למשתמש) למטה:
+    </p>
+    <table>
+      <thead><tr><th>שכבה</th><th>איפה רצה</th><th>מה יש בה (מהשקף)</th></tr></thead>
+      <tbody>
+        <tr><td>תוכנת התקנה וסביבת עבודה</td><td>מצב משתמש (<span dir="ltr">Ring 3</span>)</td><td>מתקין <span dir="ltr">Calamares / Ubiquity</span>, מעטפת <span dir="ltr">bash</span>, שולחן עבודה גרפי, מנהל חבילות (<span dir="ltr">apt / dnf</span>)</td></tr>
+        <tr><td>כלי מערכת ושירותי רקע</td><td>מצב משתמש (<span dir="ltr">Ring 3</span>)</td><td><span dir="ltr">GNU coreutils</span> (<span dir="ltr">cp, ls, rm, mkdir, chmod</span>), <span dir="ltr">util-linux</span> (<span dir="ltr">fdisk, mkfs.ext4, mount</span>), <span dir="ltr">systemd</span> (<span dir="ltr">PID 1</span>)</td></tr>
+        <tr><td>הספרייה הסטנדרטית של <span dir="ltr">C</span>: <span class="term" data-term="glibc"><span dir="ltr">glibc</span></span></td><td>מצב משתמש (<span dir="ltr">Ring 3</span>)</td><td><span dir="ltr">libc.so.6</span>: חושפת את ממשק <span dir="ltr">POSIX</span> בשפת <span dir="ltr">C</span> (<span dir="ltr">open, read, write, fork</span>) ומבצעת את הוראת <span dir="ltr">SYSCALL</span> של <span dir="ltr">x86-64</span></td></tr>
+        <tr><td>ה-<span dir="ltr">kernel</span> ודיסק ה-<span dir="ltr">RAM</span> ההתחלתי</td><td>מצב גרעין (<span dir="ltr">Ring 0</span>)</td><td><span class="term" data-term="vmlinuz"><span dir="ltr">vmlinuz</span></span> (קובץ בינארי מקומפל של <span dir="ltr">x86-64</span>) + <span class="term" data-term="initramfs"><span dir="ltr">initramfs.img</span></span> + <span class="term" data-term="kernel-module">מודולים נטענים</span> (<span dir="ltr">.ko</span>, מנהלי התקנים)</td></tr>
+        <tr><td>מנהל האתחול וקובצי <span dir="ltr">EFI</span></td><td>לפני שה-<span dir="ltr">kernel</span> רץ</td><td><span dir="ltr">shimx64.efi</span> (<span dir="ltr">Secure Boot</span>) + <span dir="ltr">grubx64.efi</span> (מנהל האתחול <span class="term" data-term="grub"><span dir="ltr">GRUB2</span></span>) + <span dir="ltr">grub.cfg</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/03-distro-and-boot-media/distro-layers.png" alt="שקף מבנה ההפצה: חמש שכבות צבעוניות מהמתקין ושולחן העבודה למעלה ועד מנהל האתחול GRUB2 וקובצי ה-EFI למטה, ומימין הרשימה 'What Distribution Maintainers Do'" loading="lazy">
+      <figcaption>השכבות של הפצת <span dir="ltr">Linux</span> ומה עושים מתחזקי ההפצה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>בהרצאה 3 אותו רעיון מופיע כארבעה רכיבים של קובץ ההתקנה: <span dir="ltr">Linux Kernel</span> (ליבת מערכת ההפעלה ומנהלי ההתקנים), <span dir="ltr">GNU Toolchain &amp; glibc</span> (ספריית <span dir="ltr">C</span> הסטנדרטית וכלי <span dir="ltr">POSIX</span>), <span dir="ltr">Bootloader &amp; Init</span> (<span dir="ltr">GRUB2</span> ו-<span dir="ltr">systemd</span>), ו-<span dir="ltr">Package Manager</span> (מאגרי <span dir="ltr">APT/DNF</span> ומתקין חי).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>רק שכבה אחת רצה במצב גרעין: ה-<span dir="ltr">kernel</span> עם המודולים שלו. כל השאר, כולל <span dir="ltr">glibc</span> והמתקין, רצים במצב משתמש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 3–4; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מה עושים מתחזקי ההפצה</h2>
+    <p>מישהו צריך להרכיב את כל השכבות האלה לקובץ אחד שאפשר להוריד. לפי השקף, זה מה שמתחזקי ההפצה (<span dir="ltr">Distribution Maintainers</span>) עושים:</p>
+    <ol>
+      <li><strong>מרכיבים את ה-<span dir="ltr">kernel</span>:</strong> מגדירים אלפי אפשרויות <span dir="ltr">Kconfig</span>, מקמפלים את קוד ה-<span dir="ltr">C</span> של <span dir="ltr">Linux</span> לקובץ בינארי דחוס של <span dir="ltr">x86-64</span> (<span dir="ltr">vmlinuz</span>), ובונים את מנהלי ההתקנים (<span dir="ltr">NVMe, PCIe, USB, EXT4</span>), חלקם בתוך ה-<span dir="ltr">kernel</span> עצמו וחלקם כמודולים נפרדים (<span dir="ltr">.ko</span>).</li>
+      <li><strong>בונים את <span dir="ltr">initramfs</span>:</strong> אורזים את מנהלי ההתקנים והכלים שצריך בתחילת האתחול לארכיון <span dir="ltr">cpio</span> דחוס, כדי שה-<span dir="ltr">kernel</span> יוכל לחבר (<span dir="ltr">mount</span>) את מערכת הקבצים הראשית. (למה זה נחוץ: בפרק הבא.)</li>
+      <li><strong>מקמפלים את <span dir="ltr">glibc</span> ואת כלי המשתמש:</strong> את <span dir="ltr">glibc</span> מקמפלים מול קובצי הכותרת המדויקים של ה-<span dir="ltr">kernel</span> (<span dir="ltr">/usr/include/linux</span>), כדי שמספרי קריאות המערכת בצד המשתמש יתאימו לטבלת קריאות המערכת של ה-<span dir="ltr">kernel</span>.</li>
+      <li><strong>אורזים הכול לקובץ <span dir="ltr">ISO</span>:</strong> <span class="term" data-term="iso-image">קובץ תמונה</span> (<span dir="ltr">Image</span>) מסוג <span class="term" data-term="hybrid-iso"><span dir="ltr">Hybrid ISO-9660 / UDF</span></span> שאפשר לאתחל ממנו ומוכן להתקנה.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>הנקודה העדינה היא סעיף 3: <span dir="ltr">glibc</span> וה-<span dir="ltr">kernel</span> חייבים להסכים על מספרי קריאות המערכת. לכן מקמפלים את <span dir="ltr">glibc</span> מול הכותרות של אותו <span dir="ltr">kernel</span> בדיוק.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. ארבעה צעדים: מהורדה ועד דיסק-און-קי שאפשר לאתחל ממנו</h2>
+    <p>יצחק עובד על מחשב שני, ומכין עליו דיסק-און-קי. שתי ההרצאות מתארות את אותם צעדים:</p>
+    <table>
+      <thead><tr><th>צעד</th><th>מה עושים</th><th>פרטים מהשקפים</th></tr></thead>
+      <tbody>
+        <tr><td>1. מורידים את קובץ ה-<span dir="ltr">ISO</span></td><td>מורידים את הגרסה שמתאימה לארכיטקטורה של המחשב, ממקור רשמי</td><td>גרסת <span dir="ltr">amd64 / x86_64</span> בפורמט <span dir="ltr">ISO 9660</span>; לדוגמה <span dir="ltr">ubuntu-24.04-desktop-amd64.iso</span>, בערך <span dir="ltr">5 GB</span>, ב-<span dir="ltr">HTTPS</span> מאתר מראה (<span dir="ltr">mirror</span>) מהימן</td></tr>
+        <tr><td>2. מאמתים את הקובץ</td><td>בודקים שהקובץ לא נפגם ולא זויף</td><td>מחשבים <span class="term" data-term="sha-256">תקציר <span dir="ltr">SHA-256</span></span> של הקובץ שהורד, ובודקים את <span class="term" data-term="gpg-signature">חתימת ה-GPG</span> של המתחזק (<span dir="ltr">SHA256SUMS.gpg</span>), כדי להבטיח שלמות (<span dir="ltr">integrity</span>) ואמינות המקור (<span dir="ltr">authenticity</span>)</td></tr>
+        <tr><td>3. צורבים ברמת הבלוק</td><td>כותבים את הקובץ בייט אחרי בייט ישירות על ההתקן, בלי לעבור דרך מערכת קבצים</td><td>כותבים את ה-<span dir="ltr">Hybrid ISO</span> להתקן הבלוק הגולמי של הדיסק-און-קי, החל מ<span class="term" data-term="lba">כתובת בלוק לוגית</span> 0 (<span dir="ltr">LBA 0</span>)</td></tr>
+        <tr><td>4. הדיסק-און-קי מוכן</td><td>עכשיו אפשר לאתחל ממנו</td><td>כי ה-<span dir="ltr">ISO</span> הוא <span dir="ltr">Hybrid</span>, ב-<span dir="ltr">LBA 0</span> יש עכשיו טבלת מחיצות <span dir="ltr">GPT/MBR</span> תקינה, ובתוכו מחיצת אתחול <span dir="ltr">EFI</span> בפורמט <span dir="ltr">FAT32</span> שקושחת <span dir="ltr">UEFI</span> יודעת לקרוא</td></tr>
+      </tbody>
+    </table>
+    <p>פקודת הצריבה, כפי שהיא מופיעה בכל אחת מההרצאות:</p>
+<pre><code>dd if=linux.iso of=/dev/sdX bs=4M      # lecture-03
+dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
+    <p>
+      <span dir="ltr">if</span> הוא קובץ הקלט (קובץ ה-<span dir="ltr">ISO</span>), ו-<span dir="ltr">of</span> הוא הפלט: לא קובץ בתוך תיקייה, אלא
+      <span class="term" data-term="block-device">התקן הבלוק</span> של הדיסק-און-קי כולו (<span dir="ltr">/dev/sdb</span>). בהרצאה 3 כתוב <span dir="ltr">sdX</span>: <span dir="ltr">X</span> עומד במקום האות של ההתקן.
+    </p>
+    <aside class="callout callout-note">
+      <p>בהרצאה 3 הצעד הרביעי הוא דווקא הגדרה במחשב של יצחק: בהגדרות קושחת <span dir="ltr">UEFI</span> בוחרים את הדיסק-און-קי כהתקן האתחול הראשון (<span dir="ltr">Configure UEFI Boot Priority</span>). שתי הגרסאות נכונות: אחרי שהדיסק-און-קי מוכן, צריך גם לומר למחשב לאתחל ממנו.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>ב-<span dir="ltr">of=</span> כותבים את ההתקן כולו, ו-<span dir="ltr">dd</span> דורס אותו מ-<span dir="ltr">LBA 0</span>. כל מה שהיה על ההתקן נמחק, אז חשוב לוודא שזה באמת הדיסק-און-קי.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>השקפים לא מסבירים את <span dir="ltr">bs=4M</span>. זה גודל הקטע ש-<span dir="ltr">dd</span> קורא וכותב בכל פעם (<span dir="ltr">block size</span>): 4 מגה-בייט בכל פעולה, במקום קטעים קטנים, כדי שהצריבה תהיה מהירה יותר.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>הסדר: מורידים, מאמתים (<span dir="ltr">SHA-256</span> וחתימת <span dir="ltr">GPG</span>), צורבים ברמת הבלוק מ-<span dir="ltr">LBA 0</span>, ואז מאתחלים מהדיסק-און-קי. הצעד העדין הוא הצריבה, והבלוק הבא מסביר למה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 5; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. העמקה: למה העתקה רגילה (cp) לא עובדת ו-dd כן</h2>
+    <p>
+      זו השאלה החשובה של הפרק. נראה שאפשר פשוט לחבר את הדיסק-און-קי ולהעתיק אליו את הקובץ, כמו כל קובץ אחר. השקף מסמן את הדרך הזו בגדול כשגויה:
+    </p>
+    <table>
+      <thead><tr><th></th><th>שגוי: העתקה ברמת הקובץ</th><th>נכון: צריבה ברמת הבלוק</th></tr></thead>
+      <tbody>
+        <tr><td>הפקודה</td><td><span dir="ltr">cp image.iso /mnt/usb/</span></td><td><span dir="ltr">dd if=image.iso of=/dev/sdb bs=4M</span></td></tr>
+        <tr><td>דרך מה כותבים</td><td>דרך מנהל מערכת הקבצים שכבר יש על הדיסק-און-קי (למשל <span dir="ltr">exFAT/NTFS</span>)</td><td>פותחים את קובץ ההתקן המיוחד של ההתקן הגולמי: <span dir="ltr">open("/dev/sdb", O_WRONLY)</span></td></tr>
+        <tr><td>מה נוצר על ההתקן</td><td>ה-<span dir="ltr">ISO</span> יושב כקובץ רגיל אחד בתוך עץ תיקיות</td><td>כותבים סקטורים ברצף החל מ-<span dir="ltr">LBA 0</span> בעזרת <span dir="ltr">write()</span>, ודורסים את המידע הישן</td></tr>
+        <tr><td>מה <span dir="ltr">UEFI</span> רואה</td><td>ב-<span dir="ltr">LBA 0</span> עדיין טבלת המחיצות הישנה של הדיסק-און-קי; <span dir="ltr">UEFI</span> לא מוצאת מנהל אתחול <span dir="ltr">EFI</span></td><td>מחיצת המערכת של <span dir="ltr">EFI</span> שבתוך ה-<span dir="ltr">ISO</span> חשופה ישירות לקושחת <span dir="ltr">UEFI</span></td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/03-distro-and-boot-media/flash-cp-vs-dd.png" alt="שקף ארבעת הצעדים להכנת הדיסק-און-קי, ומתחתיו השוואה: בתיבה אדומה WRONG עם cp image.iso /mnt/usb/ ובתיבה ירוקה CORRECT עם dd if=image.iso of=/dev/sdb bs=4M" loading="lazy">
+      <figcaption>ארבעת הצעדים, ו-<span dir="ltr">cp</span> מול <span dir="ltr">dd</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</figcaption>
+    </figure>
+    <p>
+      הרעיון במילים פשוטות: קושחת <span dir="ltr">UEFI</span> לא מחפשת קבצים בתוך תיקיות. היא קוראת את תחילת ההתקן (<span dir="ltr">LBA 0</span>) ומחפשת שם טבלת מחיצות ומחיצת <span dir="ltr">FAT32</span> עם מנהל אתחול.
+      קובץ <span dir="ltr">Hybrid ISO</span> כבר מכיל בדיוק את המבנה הזה בתחילתו, אבל רק אם הוא מונח על ההתקן מהבייט הראשון. <span dir="ltr">cp</span> שם אותו "בפנים", כקובץ, ולכן המבנה לא נמצא איפה ש-<span dir="ltr">UEFI</span> מחפשת.
+    </p>
+    <aside class="callout callout-exam">
+      <p>המרצה הקדיש לזה תיבת "Technical Deep-Dive" נפרדת וסימן בה בבירור <span dir="ltr">WRONG</span> מול <span dir="ltr">CORRECT</span>. כדאי לדעת להסביר את שלושת ההבדלים: דרך מה כותבים, מה יש ב-<span dir="ltr">LBA 0</span> בסוף, ומה <span dir="ltr">UEFI</span> מוצאת.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> חבר של יצחק אומר "העתקתי את קובץ ה-<span dir="ltr">ISO</span> לדיסק-און-קי, אני רואה אותו שם, אבל המחשב לא עולה ממנו". מה קרה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>שלב 1:</strong> הוא "רואה את הקובץ", כלומר הוא השתמש בהעתקה רגילה (<span dir="ltr">cp</span> או גרירה). הכתיבה עברה דרך מערכת הקבצים הקיימת של הדיסק-און-קי, וה-<span dir="ltr">ISO</span> הוא קובץ רגיל בתוך תיקייה.</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> ב-<span dir="ltr">LBA 0</span> נשארה טבלת המחיצות הישנה, ולכן <span dir="ltr">UEFI</span> לא מוצאת שם מנהל אתחול <span dir="ltr">EFI</span>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> הפתרון: לצרוב מחדש עם <span dir="ltr">dd if=image.iso of=/dev/sdb bs=4M</span>, שכותב את ה-<span dir="ltr">ISO</span> על ההתקן הגולמי החל מ-<span dir="ltr">LBA 0</span>.</div>
+      </div>
+    </div>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">cp</span> כותב <em>קובץ</em> בתוך מערכת קבצים; <span dir="ltr">dd</span> כותב <em>בלוקים</em> על ההתקן עצמו, מ-<span dir="ltr">LBA 0</span>. מדיית אתחול צריכה את הבלוקים במקום הנכון, לא קובץ.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הקוד היחיד שיכול לרוץ במחשב של יצחק ברגע שמדליקים אותו לראשונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-SSD במצב RAW: אין עליו טבלת מחיצות, מערכת קבצים או kernel, אז אין ממנו מה להריץ.">ה-kernel שעל ה-SSD</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף, קושחת UEFI ששמורה בשבב SPI Flash על לוח האם היא הקוד הרץ היחיד שקיים בהדלקה.">קושחת UEFI בשבב ה-SPI Flash שעל לוח האם</button></li>
+        <li><button data-feedback="ה-RAM נדיף: התוכן שלו נמחק כשמכבים את המחשב, אז בהדלקה אין בו קוד.">תוכנית שנשארה ב-RAM מההדלקה הקודמת</button></li>
+        <li><button data-feedback="GRUB2 מגיע עם ההפצה, על מדיית ההתקנה. הוא לא קיים במחשב לפני שמכניסים את הדיסק-און-קי.">מנהל האתחול GRUB2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזו שכבה של ההפצה, ובאיזה מצב מעבד, רצה glibc?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="במצב גרעין (Ring 0) רץ רק ה-kernel עם המודולים שלו. glibc היא ספרייה של תוכניות משתמש.">בשכבת ה-kernel, במצב גרעין (Ring 0)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. glibc (libc.so.6) רצה במצב משתמש, חושפת את ממשק POSIX ב-C ומבצעת את הוראת SYSCALL כדי לעבור ל-kernel.">בשכבה משלה, במצב משתמש (Ring 3), והיא מבצעת את הוראת SYSCALL</button></li>
+        <li><button data-feedback="לפני ה-kernel רצים רק מנהל האתחול וקובצי ה-EFI (shimx64.efi, grubx64.efi).">לפני שה-kernel עולה, יחד עם GRUB2</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה מתחזקי ההפצה מקמפלים את glibc מול קובצי הכותרת המדויקים של ה-kernel (‎/usr/include/linux)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גודל הקובץ לא קשור לזה. הסיבה בשקף היא התאמה בין שני הצדדים של קריאת המערכת.">כדי ש-glibc תהיה קטנה יותר</button></li>
+        <li><button data-feedback="glibc רצה במצב משתמש, לא בתוך ה-kernel, גם אחרי הקומפילציה.">כדי ש-glibc תרוץ בתוך ה-kernel</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מספרי קריאות המערכת שבצד המשתמש חייבים להתאים לטבלת קריאות המערכת של ה-kernel.">כדי שמספרי קריאות המערכת ב-glibc יתאימו לטבלת קריאות המערכת של ה-kernel</button></li>
+        <li><button data-feedback="אימות ההורדה נעשה עם SHA-256 וחתימת GPG, לא בזמן הקומפילציה.">כדי לאמת שקובץ ה-ISO לא זויף</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יצחק הוריד את קובץ ה-ISO ובדק את תקציר ה-SHA-256 ואת חתימת ה-GPG. מה הבדיקה הזו נותנת לו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי השקפים הבדיקה מבטיחה שלמות ואמינות, כלומר מונעת קובץ פגום או קובץ שמישהו שינה בדרך.">ביטחון שהקובץ שלם ושהוא באמת מהמתחזק, ולא פגום או מזויף</button></li>
+        <li><button data-feedback="הבדיקה לא משנה את הקובץ ולא כותבת כלום על הדיסק-און-קי. הצריבה היא צעד נפרד.">הקובץ נצרב אוטומטית על הדיסק-און-קי</button></li>
+        <li><button data-feedback="התאמה לארכיטקטורה נקבעת כשבוחרים מה להוריד (amd64 / x86_64), בצעד 1.">התאמה של הקובץ למעבד x86-64</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: סטודנטית מריצה <span dir="ltr">cp image.iso /mnt/usb/</span>, רואה את הקובץ על הדיסק-און-קי, ומנסה לאתחל ממנו. מה יקרה, ולמה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="אין קשר למהירות. גם אחרי העתקה מלאה, הקובץ יושב בתוך מערכת הקבצים ולא בתחילת ההתקן.">המחשב יעלה, רק לאט יותר מאשר עם dd</button></li>
+        <li><button data-correct="true" data-feedback="נכון. cp כתב קובץ רגיל דרך מערכת הקבצים הקיימת, ב-LBA 0 נשארה טבלת המחיצות הישנה, ו-UEFI לא מוצאת מנהל אתחול EFI.">המחשב לא יעלה ממנו: ב-LBA 0 נשארה טבלת המחיצות הישנה, ו-UEFI לא מוצאת מנהל אתחול</button></li>
+        <li><button data-feedback="UEFI לא פותחת קבצי ISO מתוך תיקיות. היא מחפשת טבלת מחיצות ומחיצת EFI בתחילת ההתקן.">UEFI תמצא את קובץ ה-ISO בתיקייה ותפתח אותו</button></li>
+        <li><button data-feedback="cp לא נוגע ב-LBA 0. הוא כותב דרך מנהל מערכת הקבצים, כקובץ אחד בתוך עץ התיקיות.">הדיסק-און-קי יימחק כולו, כי cp דורס את LBA 0</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בפקודה <span dir="ltr">dd if=image.iso of=/dev/sdb bs=4M</span>, מה זה <span dir="ltr">/dev/sdb</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה בדיוק מה ש-cp עושה, ולכן הוא נכשל. dd לא כותב לתוך תיקייה.">תיקייה על הדיסק-און-קי שאליה מעתיקים את הקובץ</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה קובץ ההתקן המיוחד של הדיסק-און-קי כולו; dd פותח אותו ב-open(&quot;/dev/sdb&quot;, O_WRONLY) וכותב סקטורים מ-LBA 0 עם write().">קובץ ההתקן המיוחד של התקן הבלוק הגולמי, כלומר הדיסק-און-קי כולו</button></li>
+        <li><button data-feedback="ה-SSD של יצחק נקרא בהמשך /dev/nvme0n1, והצריבה נעשית בכלל על מחשב אחר.">ה-SSD של המחשב של יצחק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חשבו: למה דווקא קובץ <span dir="ltr">Hybrid ISO</span> הופך לדיסק-און-קי שאפשר לאתחל ממנו אחרי צריבה עם dd?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="dd לא מוסיף כלום משלו; הוא מעתיק את הבלוקים כמו שהם. המבנה כבר נמצא בתוך הקובץ.">כי dd מוסיף לו מנהל אתחול בזמן הצריבה</button></li>
+        <li><button data-feedback="הדיסק-און-קי כן מכיל מחיצת FAT32, אבל היא מגיעה מתוך ה-ISO עצמו, לא מפרמוט נפרד.">כי צריך לפרמט קודם את הדיסק-און-קי ל-FAT32</button></li>
+        <li><button data-correct="true" data-feedback="נכון. אחרי הצריבה, LBA 0 מכיל טבלת מחיצות GPT/MBR תקינה ומחיצת EFI בפורמט FAT32 שקושחת UEFI יודעת לקרוא.">כי בתחילתו כבר יש טבלת מחיצות ומחיצת EFI בפורמט FAT32, וצריבה מ-LBA 0 שמה אותן בדיוק איפה ש-UEFI מחפשת</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

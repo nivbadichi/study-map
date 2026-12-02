@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מתוכנית C אל הדיסק: SYSCALL ו-VFS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="09-syscall-path-and-vfs">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שורה אחת ב-C, מסע שלם עד הדיסק</h2>
+    <p>
+      בהרצאות הקודמות התקנו את המחשב של איציק מאפס, ועל ה-SSD שלו יש עכשיו מחיצת
+      <span class="term" data-term="ext4">EXT4</span> מלאה ב-<span dir="ltr">inodes</span>, ב-<span dir="ltr">Extents</span> ובבלוקי נתונים של <span dir="ltr">4KB</span>.
+      ההרצאה הזו עונה על השאלה הבאה: מה קורה כשתוכנית C שאיציק כתב רוצה לפתוח קובץ, לקרוא ממנו ולכתוב אליו?
+    </p>
+    <p>
+      התשובה הקצרה: התוכנית לא נוגעת בדיסק בעצמה. היא מבקשת מה-<span dir="ltr">kernel</span> לעשות את זה בשבילה, דרך
+      <span class="term" data-term="system-call">קריאת מערכת</span> (<span dir="ltr">system call</span>).
+      בפרק הזה נעקוב אחרי המסלול של קריאה אחת, ונכיר את השכבה שמאפשרת לאותה קריאה לעבוד עם כל סוגי מערכות הקבצים.
+    </p>
+    <p>שלושת הכרטיסים שפותחים את ההרצאה מזכירים איפה אנחנו בסיפור:</p>
+    <table>
+      <thead><tr><th>כרטיס בשקף</th><th>מה כתוב בו</th></tr></thead>
+      <tbody>
+        <tr><td>הזהות המחוברת (<span dir="ltr">Logged-In Identity</span>)</td><td>המשתמש <span dir="ltr">itzhak</span>, <span class="term" data-term="uid">UID</span> 1000, בתיקייה <span dir="ltr">/home/itzhak</span></td></tr>
+        <tr><td>תהליך במרחב המשתמש (<span dir="ltr">User-Space Process</span>)</td><td>תוכנית C מהודרת שרצה ב-<span dir="ltr">Ring 3</span></td></tr>
+        <tr><td>מחיצת <span dir="ltr">EXT4</span></td><td><span dir="ltr">Inodes</span>, <span dir="ltr">Extents</span> ובלוקי נתונים של <span dir="ltr">4KB</span> על ה-SSD</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בכרטיס <span dir="ltr">Logged-In Identity</span> בשקף הטקסט משובש (חלק מהתווים הפוכים). מה שאפשר לקרוא בבירור: המשתמש <span dir="ltr">itzhak</span>, <span dir="ltr">UID 1000</span>, והתיקייה <span dir="ltr">/home/itzhak</span>. רק את זה כתבנו בטבלה.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>בשקף הפתיחה כתוב שההרצאה עוקבת אחרי <span dir="ltr">open()</span>, <span dir="ltr">read()</span>, <span dir="ltr">write()</span>, <span dir="ltr">lseek()</span>, <span dir="ltr">close()</span>, <span dir="ltr">dup()</span> ו-<span dir="ltr">fork()</span>. אבל אף שקף בקובץ לא מסביר את <span dir="ltr">dup()</span>. לפי הסילבוס, <span dir="ltr">dup()</span> ו-<span dir="ltr">dup2()</span> נלמדות במפגש 10.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>תוכנית C אף פעם לא ניגשת לדיסק ישירות. כל פעולה על קובץ היא בקשה ל-<span dir="ltr">kernel</span>, ורק הוא מדבר עם החומרה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 1–2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שני עולמות: Ring 3 ו-Ring 0</h2>
+    <p>
+      השקף של המסלול נקרא "בידוד הרשאות ומנגנון המלכודת" (<span dir="ltr">Privilege Isolation &amp; Trap Mechanism</span>). הוא מחולק לשני פסים,
+      ולכל פס יש <span class="term" data-term="protection-ring">טבעת הרשאה</span> (<span dir="ltr">Ring</span>) משלו:
+    </p>
+    <table>
+      <thead><tr><th>הפס בשקף</th><th>מי רץ שם</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="user-mode">מצב משתמש</span> (<span dir="ltr">USER MODE, RING 3 — UNPRIVILEGED</span>), לא מיוחס</td><td>התוכנית של איציק, ומתחתיה העטיפה (<span dir="ltr">wrapper</span>) של <span class="term" data-term="glibc">glibc</span></td></tr>
+        <tr><td><span class="term" data-term="kernel-mode">מצב גרעין</span> (<span dir="ltr">KERNEL MODE, RING 0 — PRIVILEGED</span>), מיוחס</td><td><span dir="ltr">VFS → EXT4 Driver → Block Layer → NVMe</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה שני עולמות? כי התוכנית רצה בלי הרשאות. היא לא יכולה לדבר עם ה-SSD בעצמה. כדי לקבל שירות היא צריכה "ליפול" באופן מבוקר
+      לתוך ה-<span dir="ltr">kernel</span>, שרץ עם כל ההרשאות. בין שני הפסים בשקף נמצאת ההוראה שעושה בדיוק את המעבר הזה.
+    </p>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">Ring 3</span> = מצב משתמש, בלי הרשאות: שם רצות התוכנית ו-<span dir="ltr">glibc</span>. <span dir="ltr">Ring 0</span> = מצב גרעין, עם הרשאות: שם רצים ה-<span dir="ltr">VFS</span>, מנהל ההתקן של <span dir="ltr">EXT4</span> ושכבת הבלוקים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. המסלול של open() צעד אחר צעד</h2>
+    <p>בשקף, התוכנית של איציק מריצה שורה אחת:</p>
+<pre><code>fd = open("data.txt", O_RDWR);</code></pre>
+    <p>והנה מה שקורה מהרגע הזה, מלמעלה למטה:</p>
+    <ol>
+      <li><strong>התוכנית (<span dir="ltr">Ring 3</span>)</strong> קוראת ל-<span dir="ltr">open()</span>. זו לא קריאה ישירה ל-<span dir="ltr">kernel</span>, אלא לפונקציה של <span dir="ltr">glibc</span>.</li>
+      <li><strong>הוראת <span class="term" data-term="syscall-instruction">SYSCALL</span></strong> של <span dir="ltr">x86_64</span> מעבירה את המעבד מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span>. ליד ההוראה בשקף כתוב מה נמצא באוגר <span dir="ltr">%rax</span>: המספר של קריאת המערכת, כאן <span dir="ltr">__NR_openat</span>. כך ה-<span dir="ltr">kernel</span> יודע איזה שירות התבקש.</li>
+      <li><strong>ה-<span dir="ltr">kernel</span> (<span dir="ltr">Ring 0</span>)</strong> מעביר את הבקשה בשרשרת: <span class="term" data-term="vfs">VFS</span> ← מנהל ההתקן של <span dir="ltr">EXT4</span> (<span dir="ltr">EXT4 Driver</span>) ← <span class="term" data-term="block-layer">שכבת הבלוקים</span> (<span dir="ltr">Block Layer</span>) ← כונן ה-<span dir="ltr">NVMe</span>.</li>
+      <li><strong>התשובה חוזרת</strong> לתוכנית: מספר שלם, <span class="term" data-term="file-descriptor">מתאר קובץ</span> (<span dir="ltr">int fd</span>), או <span dir="ltr">-1</span> יחד עם <span class="term" data-term="errno">errno</span> אם משהו נכשל.</li>
+    </ol>
+    <figure class="pdf-figure">
+      <img src="../figures/09-syscall-path-and-vfs/syscall-path.png" alt="שקף המסלול: למעלה פס USER MODE (RING 3) עם התוכנית של איציק והעטיפה של glibc והשורה fd = open(&quot;data.txt&quot;, O_RDWR); באמצע הוראת SYSCALL של x86_64 עם %rax = __NR_openat; למטה פס KERNEL MODE (RING 0) עם VFS, EXT4 Driver, Block Layer ו-NVMe, והערך המוחזר int fd או -1 ו-errno" loading="lazy">
+      <figcaption>איך תוכנית C מגיעה ל-SSD מסוג <span dir="ltr">NVMe</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>שימו לב: התוכנית קוראת ל-<span dir="ltr">open()</span>, אבל המספר שנכנס ל-<span dir="ltr">%rax</span> בשקף הוא <span dir="ltr">__NR_openat</span>. כלומר השם של הפונקציה שהתוכנית קוראת לה והשם של קריאת המערכת שמגיעה ל-<span dir="ltr">kernel</span> לא חייבים להיות זהים. בין השניים עומדת העטיפה של <span dir="ltr">glibc</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>התוכנית ← העטיפה של <span dir="ltr">glibc</span> ← <span dir="ltr">SYSCALL</span> (עם מספר הקריאה ב-<span dir="ltr">%rax</span>) ← <span dir="ltr">VFS</span> ← <span dir="ltr">EXT4</span> ← שכבת הבלוקים ← <span dir="ltr">NVMe</span>, ובחזרה: <span dir="ltr">fd</span> או <span dir="ltr">-1</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>ב-<span dir="ltr">Linux</span> על <span dir="ltr">x86_64</span>, העטיפה של <span dir="ltr">open()</span> ב-<span dir="ltr">glibc</span> משתמשת בדרך כלל בקריאת המערכת <span dir="ltr">openat</span>, שהיא כללית יותר (היא יודעת לפתוח נתיב יחסית לתיקייה נתונה). לכן בשקף מופיע <span dir="ltr">__NR_openat</span>.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מה חוזר לתוכנית: fd או <span dir="ltr">-1</span></h2>
+    <p>
+      בצד ימין של פס ה-<span dir="ltr">kernel</span> בשקף כתוב מה הקריאה מחזירה: <span dir="ltr">Returns int fd (or -1 + errno)</span>.
+    </p>
+    <ul>
+      <li><strong>הצלחה:</strong> מספר שלם אי-שלילי, ה-<span dir="ltr">fd</span>. מעכשיו התוכנית משתמשת רק במספר הזה כדי לקרוא, לכתוב ולסגור. בטבלת הסיכום של ההרצאה כתוב שזה המספר הפנוי הנמוך ביותר (<span dir="ltr">Lowest free int fd (≥ 0)</span>).</li>
+      <li><strong>כישלון:</strong> <span dir="ltr">-1</span>, ו-<span dir="ltr">errno</span> מתאר מה השתבש.</li>
+    </ul>
+    <p>
+      למה דווקא מספר? כי כל המידע האמיתי על הקובץ הפתוח נשאר בתוך ה-<span dir="ltr">kernel</span>, בזיכרון שהתוכנית לא יכולה לגעת בו.
+      ה-<span dir="ltr">fd</span> הוא רק "מספר תור" שהתוכנית מציגה בכל בקשה. איך ה-<span dir="ltr">kernel</span> מתרגם את המספר הזה לקובץ אמיתי, זה הנושא של
+      <a href="10-open-file-tables.html">הפרק על שלוש הטבלאות</a>.
+    </p>
+    <aside class="callout callout-key">
+      <p>אחרי <span dir="ltr">open</span> תמיד בודקים את הערך שחזר: <span dir="ltr">fd ≥ 0</span> זו הצלחה, <span dir="ltr">-1</span> זה כישלון והסיבה ב-<span dir="ltr">errno</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3, 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. VFS: ממשק אחד, הרבה מערכות קבצים</h2>
+    <p>
+      הצעד הראשון ב-<span dir="ltr">Ring 0</span> הוא תמיד ה-<span dir="ltr">VFS</span> (<span dir="ltr">Virtual File System</span>, מערכת קבצים וירטואלית).
+      השקף קורא לו "שכבת הפולימורפיזם של ה-<span dir="ltr">kernel</span>" (<span dir="ltr">Kernel Polymorphism Layer</span>): בדיוק כמו בתכנות מונחה עצמים,
+      יש ממשק אחד, ומאחוריו כמה מימושים שונים.
+    </p>
+    <p>השקף בנוי משלוש קומות:</p>
+    <ol>
+      <li><strong>ממשק קריאות המערכת האחיד</strong> (<span dir="ltr">Unified System Call Interface</span>): <span dir="ltr">open() | read() | write() | lseek() | close()</span>. אלה אותן חמש קריאות, לא משנה איפה הקובץ יושב.</li>
+      <li><strong>המתג של ה-<span dir="ltr">VFS</span></strong> (<span dir="ltr">Virtual File System (VFS) Switch</span>): מחזיק בזיכרון (<span dir="ltr">RAM</span>) אובייקטים אחידים: <span dir="ltr">struct file</span>, <span class="term" data-term="dentry"><span dir="ltr">struct dentry</span></span> ו-<span dir="ltr">struct inode</span>.</li>
+      <li><strong>מנהלי ההתקן</strong> של מערכות הקבצים, כל אחד יודע לדבר עם סוג אחר:</li>
+    </ol>
+    <table>
+      <thead><tr><th>מנהל ההתקן בשקף</th><th>מה הוא משרת אצל איציק</th></tr></thead>
+      <tbody>
+        <tr><td><span dir="ltr">EXT4 Driver</span></td><td>תיקיית השורש <span dir="ltr">/</span> על ה-<span dir="ltr">NVMe SSD</span> של <span dir="ltr">2TB</span></td></tr>
+        <tr><td><span dir="ltr">FAT32 Driver</span></td><td>המחיצה <span dir="ltr">/boot/efi</span></td></tr>
+        <tr><td><span class="term" data-term="procfs"><span dir="ltr">procfs / sysfs</span></span></td><td><span dir="ltr">/proc</span> ו-<span dir="ltr">/sys</span>, שנמצאות בזיכרון (<span dir="ltr">RAM</span>), לא על דיסק</td></tr>
+        <tr><td><span dir="ltr">devtmpfs / pipefs</span></td><td>התקנים, צינורות (<span dir="ltr">Pipes</span>) ושקעים (<span dir="ltr">Sockets</span>)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/09-syscall-path-and-vfs/vfs-layers.png" alt="שקף ה-VFS: למעלה פס Unified System Call Interface עם open, read, write, lseek, close; באמצע Virtual File System (VFS) Switch עם struct file, struct dentry ו-struct inode בזיכרון; למטה ארבעה מנהלי התקן: EXT4 עבור / על NVMe SSD של 2TB, FAT32 עבור /boot/efi, procfs/sysfs עבור /proc ו-/sys בזיכרון, devtmpfs/pipefs עבור התקנים, צינורות ושקעים" loading="lazy">
+      <figcaption>ה-<span dir="ltr">VFS</span>: ממשק אחד, הרבה מערכות קבצים · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 4</figcaption>
+    </figure>
+    <p>
+      מה זה נותן לאיציק? התוכנית שלו קוראת ל-<span dir="ltr">read()</span> באותה צורה בדיוק, בין אם הקובץ נמצא ב-<span dir="ltr">EXT4</span> על ה-SSD,
+      במחיצת ה-<span dir="ltr">FAT32</span>, תחת <span dir="ltr">/proc</span> שבכלל לא קיים על דיסק, או שזה צינור. ה-<span dir="ltr">VFS</span> הוא שמחליט לאיזה מנהל התקן להעביר את הבקשה.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקפים בהרצאה הזו לא מפרטים מה יש בתוך <span dir="ltr">struct dentry</span>. את <span dir="ltr">struct file</span> ואת <span dir="ltr">struct inode</span> נפגוש מקרוב <a href="10-open-file-tables.html">בפרק הבא</a>: הראשון הוא רשומה בטבלת הקבצים הפתוחים, והשני הוא ה-<span class="term" data-term="inode">inode</span> כפי שהוא נשמר בזיכרון.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>ה-<span dir="ltr">VFS</span> נותן לתוכנית ממשק אחד (<span dir="ltr">open, read, write, lseek, close</span>) ומעביר כל בקשה למנהל ההתקן של מערכת הקבצים המתאימה: <span dir="ltr">EXT4</span>, <span dir="ltr">FAT32</span>, <span dir="ltr">procfs/sysfs</span> או <span dir="ltr">devtmpfs/pipefs</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p><span dir="ltr">dentry</span> הוא קיצור של <span dir="ltr">directory entry</span>. ה-<span dir="ltr">kernel</span> שומר אותם בזיכרון כדי לזכור את הקשר בין שם בנתיב לבין ה-<span dir="ltr">inode</span> שלו, וכך לא צריך לחפש מחדש בדיסק כל פעם שפותחים את אותו נתיב.</p>
+    </details>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה מצב רצה העטיפה (<span dir="ltr">wrapper</span>) של <span dir="ltr">glibc</span> לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בשקף היא בפס העליון, USER MODE (RING 3 — UNPRIVILEGED), יחד עם התוכנית של איציק.">מצב משתמש, <span dir="ltr">Ring 3</span></button></li>
+        <li><button data-feedback="לא. ב-Ring 0 נמצאים ה-VFS, מנהל ההתקן של EXT4, שכבת הבלוקים וה-NVMe. glibc היא ספרייה שרצה בתוך התוכנית, עוד לפני המעבר.">מצב גרעין, <span dir="ltr">Ring 0</span></button></li>
+        <li><button data-feedback="לא. העטיפה רצה לפני ההוראה SYSCALL ומפעילה אותה; היא כולה בצד של מצב המשתמש.">חצי ב-<span dir="ltr">Ring 3</span> וחצי ב-<span dir="ltr">Ring 0</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה עושה ההוראה <span dir="ltr">SYSCALL</span> במסלול של <span dir="ltr">open()</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הקריאה מה-SSD נעשית בסוף השרשרת, אחרי ה-VFS, מנהל ההתקן ושכבת הבלוקים.">קוראת את הקובץ ישירות מה-SSD</button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו הוראת x86_64 שעוברת מ-Ring 3 ל-Ring 0, כשב-%rax כבר נמצא מספר הקריאה (__NR_openat).">מעבירה את המעבד מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span>, עם מספר הקריאה ב-<span dir="ltr">%rax</span></button></li>
+        <li><button data-feedback="לא. ה-fd נקבע בתוך ה-kernel וחוזר בסוף; SYSCALL רק פותחת את הדלת ל-kernel.">מחזירה לתוכנית את ה-<span dir="ltr">fd</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה הסדר הנכון של השכבות בתוך ה-<span dir="ltr">kernel</span> לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הפוך. הבקשה נכנסת קודם ל-VFS, ורק בסוף מגיעה לכונן."><span dir="ltr">NVMe → Block Layer → EXT4 Driver → VFS</span></button></li>
+        <li><button data-feedback="לא. ה-VFS הוא הראשון: הוא מחליט לאיזה מנהל התקן להעביר את הבקשה."><span dir="ltr">EXT4 Driver → VFS → Block Layer → NVMe</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. VFS → EXT4 Driver → Block Layer → NVMe, כמו בפס KERNEL MODE בשקף."><span dir="ltr">VFS → EXT4 Driver → Block Layer → NVMe</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איציק מריץ <span dir="ltr">fd = open("data.txt", O_RDWR);</span> והקריאה נכשלת. מה יש ב-<span dir="ltr">fd</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="0 הוא fd חוקי (בדרך כלל stdin), ולכן הוא לא יכול לסמן כישלון.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקף: Returns int fd (or -1 + errno). הסיבה לכישלון נמצאת ב-errno."><span dir="ltr">-1</span>, והסיבה ב-<span dir="ltr">errno</span></button></li>
+        <li><button data-feedback="לא. open מחזירה מספר שלם, לא מצביע. בהצלחה זה fd אי-שלילי, ובכישלון -1."><span dir="ltr">NULL</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">התוכנית של איציק קוראת ל-<span dir="ltr">read()</span> על קובץ תחת <span dir="ltr">/proc</span>. למה היא לא צריכה קוד מיוחד בשביל זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לפי השקף /proc נמצא בזיכרון (RAM), לא על ה-SSD.">כי <span dir="ltr">/proc</span> הוא חלק ממחיצת ה-<span dir="ltr">EXT4</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. זה בדיוק רעיון ה-VFS: אותן קריאות (open, read, write, lseek, close), וה-VFS מעביר את הבקשה למנהל ההתקן של procfs.">כי ה-<span dir="ltr">VFS</span> נותן ממשק אחד, ומעביר את הבקשה למנהל ההתקן של <span dir="ltr">procfs</span></button></li>
+        <li><button data-feedback="לא. glibc רק עוטפת את הקריאה ועוברת ל-kernel; את ההבדל בין מערכות הקבצים מסתיר ה-VFS בתוך ה-kernel.">כי <span dir="ltr">glibc</span> קוראת את <span dir="ltr">/proc</span> בעצמה בלי <span dir="ltr">kernel</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מנהל התקן משרת את המחיצה <span dir="ltr">/boot/efi</span> אצל איציק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="EXT4 משרת את תיקיית השורש / על ה-NVMe SSD.">EXT4</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף: FAT32 Driver, /boot/efi Partition.">FAT32</button></li>
+        <li><button data-feedback="devtmpfs / pipefs משרתים התקנים, צינורות ושקעים.">devtmpfs / pipefs</button></li>
+        <li><button data-feedback="procfs / sysfs משרתים את /proc ו-/sys בזיכרון.">procfs / sysfs</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אילו שלושה אובייקטים אחידים מחזיק ה-<span dir="ltr">VFS</span> בזיכרון לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Uniform struct file, struct dentry, and struct inode objects in RAM."><span dir="ltr">struct file</span>, <span dir="ltr">struct dentry</span>, <span dir="ltr">struct inode</span></button></li>
+        <li><button data-feedback="לא. FILE הוא מבנה של ספריית ה-C במרחב המשתמש, לא אובייקט של ה-VFS."><span dir="ltr">FILE</span>, <span dir="ltr">struct inode</span>, <span dir="ltr">task_struct</span></button></li>
+        <li><button data-feedback="לא. superblock ו-bitmap לא מופיעים בשקף ה-VFS. השקף מונה file, dentry ו-inode."><span dir="ltr">superblock</span>, <span dir="ltr">bitmap</span>, <span dir="ltr">struct inode</span></button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

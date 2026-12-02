@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שלוש הטבלאות שמאחורי כל קובץ פתוח</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="10-open-file-tables">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: fd הוא רק מספר, הקובץ האמיתי נמצא ב-kernel</h2>
+    <p>
+      <a href="09-syscall-path-and-vfs.html">בפרק הקודם</a> ראינו ש-<span dir="ltr">open()</span> מחזירה לתוכנית מספר שלם, <span class="term" data-term="file-descriptor">מתאר קובץ</span> (<span dir="ltr">fd</span>).
+      אבל מספר כמו 3 לא אומר כלום לבד. איפה ה-<span dir="ltr">kernel</span> זוכר איזה קובץ זה, באיזה מצב הוא נפתח, ועד איפה כבר קראנו ממנו?
+    </p>
+    <p>
+      התשובה: בשלוש טבלאות בזיכרון (<span dir="ltr">RAM</span>), אחת מצביעה על השנייה. ההרצאה קוראת לזה
+      "מודל הפניה בשלוש קומות" (<span dir="ltr">Three-Tier Indirection Model</span>):
+    </p>
+    <ol>
+      <li><strong>טבלת מתארי הקבצים</strong> של התהליך: מתרגמת את המספר <span dir="ltr">fd</span> לרשומה של קובץ פתוח.</li>
+      <li><strong>טבלת הקבצים הפתוחים</strong> של כל המערכת: שומרת את מצב הפתיחה, למשל המיקום הנוכחי בקובץ.</li>
+      <li><strong>מטמון ה-<span dir="ltr">inodes</span></strong> של ה-<span dir="ltr">VFS</span>: שומר בזיכרון את פרטי הקובץ עצמו, ואת הדרך לבלוקים שלו על ה-SSD.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>כל קובץ פתוח עובר שלוש קפיצות: <span dir="ltr">fd</span> ← רשומה בטבלת הקבצים הפתוחים ← <span dir="ltr">inode</span> בזיכרון ← הבלוקים על ה-SSD.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 5–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. שלוש הטבלאות ומה יש בכל אחת</h2>
+    <table>
+      <thead><tr><th>קומה</th><th>הטבלה</th><th>איפה היא יושבת</th><th>מה יש בה (כמו בשקף)</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1, פרטית לכל תהליך (<span dir="ltr">PER-PROCESS</span>)</td>
+          <td><span class="term" data-term="fd-table">טבלת מתארי הקבצים</span> (<span dir="ltr">File Descriptor Table</span>)</td>
+          <td>בתוך <span class="term" data-term="task-struct"><span dir="ltr">task_struct</span></span>, בשדה <span dir="ltr">files</span> (<span dir="ltr">task_struct → files</span>)</td>
+          <td><span dir="ltr">fd 0 → stdin</span><br><span dir="ltr">fd 1 → stdout</span><br><span dir="ltr">fd 2 → stderr</span><br><span dir="ltr">fd 3 → struct file *</span></td>
+        </tr>
+        <tr>
+          <td>2, אחת לכל המערכת (<span dir="ltr">SYSTEM-WIDE</span>)</td>
+          <td><span class="term" data-term="open-file-table">טבלת הקבצים הפתוחים</span> (<span dir="ltr">Open File Table</span>)</td>
+          <td>מערך של <span dir="ltr">struct file</span></td>
+          <td><span dir="ltr">f_flags (O_RDWR, O_APPEND)</span><br><span dir="ltr"><strong>f_pos (File Offset = 0)</strong></span><br><span dir="ltr">f_count (Ref Count = 1)</span><br><span dir="ltr">f_inode → struct inode *</span></td>
+        </tr>
+        <tr>
+          <td>3, אחת לכל המערכת (<span dir="ltr">SYSTEM-WIDE</span>)</td>
+          <td><span class="term" data-term="inode-cache">מטמון ה-inodes של ה-VFS</span> (<span dir="ltr">VFS Inode Cache</span>)</td>
+          <td><span dir="ltr">struct inode</span> בזיכרון (<span dir="ltr">In-RAM</span>)</td>
+          <td><span dir="ltr">i_ino (Inode #4098)</span><br><span dir="ltr">i_mode, i_uid, i_gid</span><br><span dir="ltr">i_size (File Byte Size)</span><br><span dir="ltr">EXT4 Extent Map → SSD</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>במילים פשוטות, השדות של הקומה השנייה:</p>
+    <ul>
+      <li><span dir="ltr">f_flags</span>: איך הקובץ נפתח, למשל <span dir="ltr">O_RDWR</span> או <span dir="ltr">O_APPEND</span>.</li>
+      <li><span class="term" data-term="f-pos"><span dir="ltr">f_pos</span></span>: המיקום הנוכחי בקובץ (<span dir="ltr">File Offset</span>). מכאן תתחיל הקריאה או הכתיבה הבאה.</li>
+      <li><span class="term" data-term="f-count"><span dir="ltr">f_count</span></span>: מונה הפניות (<span dir="ltr">Ref Count</span>), כמה מתארים מצביעים על הרשומה הזו.</li>
+      <li><span dir="ltr">f_inode</span>: מצביע ל-<span class="term" data-term="inode">inode</span> בקומה השלישית.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/10-open-file-tables/three-tables.png" alt="שקף שלוש הקומות: Tier 1 Per-Process File Descriptor Table בתוך task_struct → files עם fd 0 עד 3; Tier 2 System-Wide Open File Table, מערך של struct file עם f_flags, f_pos, f_count ו-f_inode; Tier 3 System-Wide VFS Inode Cache עם i_ino, i_mode, i_uid, i_gid, i_size ו-EXT4 Extent Map אל ה-SSD" loading="lazy">
+      <figcaption>איך ה-<span dir="ltr">kernel</span> עוקב אחרי קבצים פתוחים בזיכרון · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 6</figcaption>
+    </figure>
+    <aside class="callout callout-note">
+      <p>המספר <span dir="ltr">#4098</span> בקומה השלישית הוא רק דוגמה בשקף הזה. ברצף הצעדים שבהמשך הקובץ <span dir="ltr">log.txt</span> נמצא ב-<span dir="ltr">inode #5120</span>.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>רק הקומה הראשונה פרטית לתהליך. טבלת הקבצים הפתוחים ומטמון ה-<span dir="ltr">inodes</span> משותפים לכל המערכת. המיקום בקובץ (<span dir="ltr">f_pos</span>) שמור בקומה השנייה, לא ב-<span dir="ltr">fd</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 5–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. צעד 1: התהליך מתחיל עם 0, 1 ו-2</h2>
+    <p>
+      מכאן ההרצאה מריצה "אנימציה" בארבעה צעדים, על תהליך אחד של איציק: <span dir="ltr">PID 2410</span>.
+      ברגע שהתהליך עולה, עוד לפני שהוא פתח משהו, יש לו כבר שלושה מתארים, <span class="term" data-term="standard-streams">הקלט, הפלט והשגיאות הסטנדרטיים</span>:
+    </p>
+    <table>
+      <thead><tr><th>טבלת ה-FD של <span dir="ltr">PID 2410</span></th><th>מצביע אל</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">fd = 0</td><td dir="ltr">stdin (/dev/pts/0)</td></tr>
+        <tr><td dir="ltr">fd = 1</td><td dir="ltr">stdout (/dev/pts/0)</td></tr>
+        <tr><td dir="ltr">fd = 2</td><td dir="ltr">stderr (/dev/pts/0)</td></tr>
+        <tr><td dir="ltr">fd = 3</td><td dir="ltr">NULL (Lowest Free)</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>טבלת הקבצים הפתוחים</strong> מחזיקה רשומות של המסוף עבור 0, 1 ו-2. עדיין אין בה רשומה של <span dir="ltr">log.txt</span>.</li>
+      <li><strong>על ה-SSD, במחיצת <span dir="ltr">EXT4</span></strong>: הקובץ <span dir="ltr">/home/itzhak/log.txt</span> קיים בדיסק ב-<span dir="ltr">Inode #5120</span>, בגודל <span dir="ltr">100B</span>.</li>
+    </ul>
+    <figure class="pdf-figure">
+      <img src="../figures/10-open-file-tables/step1-launch.png" alt="צעד 1 מתוך 4: טבלת ה-FD של PID 2410 עם fd 0, 1, 2 על /dev/pts/0 ו-fd 3 ריק (NULL, Lowest Free); טבלת הקבצים הפתוחים מחזיקה רק את המסוף; על ה-SSD הקובץ /home/itzhak/log.txt ב-Inode #5120 בגודל 100B" loading="lazy">
+      <figcaption>צעד 1: התהליך מתחיל עם המתארים 0, 1, 2 · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>כל תהליך מתחיל עם <span dir="ltr">fd 0, 1, 2</span> תפוסים, ולכן המתאר הפנוי הנמוך ביותר הוא 3.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. צעד 2: open("log.txt", O_RDWR)</h2>
+    <p>התוכנית פותחת את הקובץ לקריאה ולכתיבה:</p>
+<pre><code>open("log.txt", O_RDWR)</code></pre>
+    <p>ה-<span dir="ltr">kernel</span> ממלא עכשיו רשומה בכל אחת משלוש הקומות:</p>
+    <table>
+      <thead><tr><th>קומה</th><th>מה נוצר</th></tr></thead>
+      <tbody>
+        <tr><td>טבלת ה-FD</td><td><span dir="ltr">fd 0, 1, 2 → Terminal</span><br><strong><span dir="ltr">fd = 3 → Entry #71</span></strong><br><span dir="ltr">fd = 4 → NULL</span></td></tr>
+        <tr><td>טבלת הקבצים הפתוחים, רשומה <span dir="ltr">#71</span></td><td><span dir="ltr">flags: O_RDWR</span><br><span dir="ltr">f_pos: 0</span><br><span dir="ltr">f_count: 1 → Inode #5120</span></td></tr>
+        <tr><td>מטמון ה-<span dir="ltr">inodes</span>, <span dir="ltr">#5120</span></td><td>נטען מהטבלה שעל ה-SSD (<span dir="ltr">Loaded from SSD Table</span>)<br><span dir="ltr">i_size = 100 Bytes</span><br><span dir="ltr">Extent → Data Block #9400</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      למה דווקא 3? כי לפי טבלת הסיכום של ההרצאה, <span dir="ltr">open</span> מחזירה את ה-<span dir="ltr">fd</span> הפנוי הנמוך ביותר (<span dir="ltr">Lowest free int fd (≥ 0)</span>),
+      ו-0, 1 ו-2 כבר תפוסים. שימו לב גם ש-<span dir="ltr">f_pos</span> מתחיל ב-0: הקריאה הראשונה תתחיל מתחילת הקובץ.
+      ה-<span class="term" data-term="extent">Extent</span> במטמון אומר איפה התוכן נמצא: <span class="term" data-term="data-block">בלוק הנתונים</span> <span dir="ltr">#9400</span>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-open-file-tables/step2-open.png" alt="צעד 2 מתוך 4: בטבלת ה-FD fd 3 מצביע על Entry #71 ו-fd 4 ריק; רשומה #71 עם flags O_RDWR, f_pos 0 ו-f_count 1 שמצביעה על Inode #5120; במטמון ה-inodes #5120 נטען מה-SSD עם i_size = 100 Bytes ו-Extent אל Data Block #9400" loading="lazy">
+      <figcaption>צעד 2: <span dir="ltr">open()</span> מקצה את <span dir="ltr">fd 3</span>, רשומת קובץ פתוח ו-<span dir="ltr">inode</span> במטמון · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>אחרי <span dir="ltr">open</span>: <span dir="ltr">fd 3 → Entry #71 → Inode #5120 → Data Block #9400</span>, עם <span dir="ltr">f_pos = 0</span> ו-<span dir="ltr">f_count = 1</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8, 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. צעד 3: read(3, buf, 40)</h2>
+    <p>עכשיו התוכנית מבקשת 40 בתים:</p>
+<pre><code>read(3, buf, 40)</code></pre>
+    <table>
+      <thead><tr><th>איפה</th><th>מה קרה</th></tr></thead>
+      <tbody>
+        <tr><td>במרחב המשתמש, <span dir="ltr">buf[40]</span></td><td>קיבל את הבתים <span dir="ltr">[0..39]</span> דרך <span class="term" data-term="copy-to-user"><span dir="ltr">copy_to_user()</span></span>. הערך המוחזר: <span dir="ltr">40</span>.</td></tr>
+        <tr><td>רשומה <span dir="ltr">#71</span></td><td><span dir="ltr">f_pos</span> הישן: 0. <strong><span dir="ltr">f_pos</span> החדש: 40</strong>. העדכון נעשה באופן אטומי בזיכרון (<span dir="ltr">Updated atomically in RAM</span>).</td></tr>
+        <tr><td><span class="term" data-term="page-cache">מטמון הדפים</span> של ה-<span dir="ltr">kernel</span> (<span dir="ltr">Kernel Page Cache</span>)</td><td>הבלוק <span dir="ltr">#9400</span> בגודל <span dir="ltr">4KB</span> הובא <strong>פעם אחת</strong> מה-<span dir="ltr">NVMe SSD</span> לזיכרון. <span dir="ltr">i_size</span> נשאר <span dir="ltr">100B</span>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שלושה דברים ללמוד מהצעד הזה. ראשית, ה-<span dir="ltr">kernel</span> מצא את המקום לקרוא ממנו לפי <span dir="ltr">f_pos</span> שברשומה <span dir="ltr">#71</span>, לא לפי משהו שהתוכנית שלחה.
+      שנית, אחרי הקריאה <span dir="ltr">f_pos</span> התקדם בדיוק במספר הבתים שנקראו, כך שהקריאה הבאה תמשיך מבית 40.
+      ושלישית, קריאה לא משנה את גודל הקובץ (<span dir="ltr">i_size</span>).
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-open-file-tables/step3-read.png" alt="צעד 3 מתוך 4: buf[40] במרחב המשתמש מקבל את הבתים 0 עד 39 דרך copy_to_user() וערך ההחזרה 40; ברשומה #71 f_pos עובר מ-0 ל-40 באופן אטומי; במטמון הדפים הבלוק #9400 של 4KB הובא פעם אחת מה-SSD ו-i_size נשאר 100B" loading="lazy">
+      <figcaption>צעד 3: <span dir="ltr">read()</span> מעתיק 40 בתים ומקדם את <span dir="ltr">f_pos</span> ל-40 · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>בכל השקפים של הרצף <span dir="ltr">f_pos</span> מודגש: באות מודגשת בשקף שלוש הטבלאות, ובאות גדולה ב-<span dir="ltr">f_pos: 0</span> אחרי <span dir="ltr">open</span> וב-<span dir="ltr">New f_pos: 40</span> אחרי <span dir="ltr">read</span>. כדאי לדעת לעקוב אחרי הערך שלו בכל צעד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. צעד 4: close(3)</h2>
+<pre><code>close(3)</code></pre>
+    <table>
+      <thead><tr><th>קומה</th><th>מה קרה</th></tr></thead>
+      <tbody>
+        <tr><td>טבלת ה-FD</td><td><span dir="ltr">fd 0, 1, 2 → Active</span><br><span dir="ltr">fd = 3 → NULL (Recycled)</span>: המקום פנוי לשימוש חוזר.</td></tr>
+        <tr><td>רשומה <span dir="ltr">#71</span></td><td><span dir="ltr">f_count: 1 → 0</span>. המבנה משוחרר בחזרה ל-<span class="term" data-term="slab-allocator">מקצה ה-slab</span> של ה-<span dir="ltr">kernel</span> (<span dir="ltr">kernel slab allocator</span>).</td></tr>
+        <tr><td>ה-<span dir="ltr">inode</span> ומטמון הדפים</td><td>נשארים בזיכרון לגישה מהירה בעתיד; <span class="term" data-term="dirty-page">דפים מלוכלכים</span> (<span dir="ltr">dirty pages</span>) נכתבים ל-<span dir="ltr">EXT4</span>.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      שימו לב לסדר: <span dir="ltr">close</span> מנקה את המקום בטבלת ה-FD ומוריד את <span dir="ltr">f_count</span>. רק כי המונה הגיע ל-0, כלומר אף מתאר כבר לא מצביע על הרשומה, היא משתחררת.
+      המטמונים לא נמחקים: אם מישהו יפתח את <span dir="ltr">log.txt</span> שוב, ה-<span dir="ltr">inode</span> והבלוק כבר בזיכרון.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/10-open-file-tables/step4-close.png" alt="צעד 4 מתוך 4: בטבלת ה-FD fd 0, 1, 2 פעילים ו-fd 3 חוזר ל-NULL (Recycled); ברשומה #71 f_count יורד מ-1 ל-0 והמבנה משוחרר ל-slab allocator של ה-kernel; ה-inode ומטמון הדפים נשארים בזיכרון והדפים המלוכלכים נכתבים ל-EXT4" loading="lazy">
+      <figcaption>צעד 4: <span dir="ltr">close(3)</span> משחרר את המתאר ואת רשומת הקובץ הפתוח · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 10</figcaption>
+    </figure>
+    <p>כל הרצף בטבלה אחת:</p>
+    <table>
+      <thead><tr><th>צעד</th><th>טבלת ה-FD</th><th>רשומה <span dir="ltr">#71</span></th><th>מטמונים (<span dir="ltr">inode</span> ודפים)</th></tr></thead>
+      <tbody>
+        <tr><td>1. התחלה</td><td>0, 1, 2 על המסוף; 3 פנוי</td><td>לא קיימת</td><td><span dir="ltr">log.txt</span> רק על הדיסק, <span dir="ltr">Inode #5120</span>, <span dir="ltr">100B</span></td></tr>
+        <tr><td>2. <span dir="ltr">open</span></td><td><span dir="ltr">fd 3 → #71</span></td><td><span dir="ltr">O_RDWR</span>, <span dir="ltr">f_pos = 0</span>, <span dir="ltr">f_count = 1</span></td><td><span dir="ltr">#5120</span> נטען: <span dir="ltr">i_size = 100</span>, <span dir="ltr">Extent → #9400</span></td></tr>
+        <tr><td>3. <span dir="ltr">read</span></td><td>ללא שינוי</td><td><span dir="ltr">f_pos: 0 → 40</span></td><td>בלוק <span dir="ltr">#9400</span> במטמון הדפים; <span dir="ltr">i_size</span> נשאר 100</td></tr>
+        <tr><td>4. <span dir="ltr">close</span></td><td><span dir="ltr">fd 3 → NULL</span></td><td><span dir="ltr">f_count: 1 → 0</span>, משוחררת</td><td>נשארים בזיכרון</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">close</span> משחרר את המתאר ואת רשומת הקובץ הפתוח (כש-<span dir="ltr">f_count</span> מגיע ל-0), אבל ה-<span dir="ltr">inode</span> ומטמון הדפים נשארים בזיכרון.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7–10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. טבלת הסיכום: חמש קריאות המערכת</h2>
+    <p>שקף הסיכום של ההרצאה (<span dir="ltr">Core File System Calls &amp; Kernel State Mutations</span>), כפי שהוא:</p>
+    <table>
+      <thead><tr><th>חתימת הקריאה (<span dir="ltr">System Call Signature</span>)</th><th>הפעולה העיקרית של ה-kernel (<span dir="ltr">Primary Kernel Action</span>)</th><th>ערך מוחזר (<span dir="ltr">Return Value</span>)</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">open(path, flags, mode)</td><td dir="ltr">Resolves path, checks DAC permissions, creates Open File &amp; FD</td><td dir="ltr">Lowest free int fd (≥ 0)</td></tr>
+        <tr><td dir="ltr">read(fd, buf, count)</td><td dir="ltr">Copies up to count bytes from f_pos; advances f_pos</td><td dir="ltr">Bytes read (0 = EOF)</td></tr>
+        <tr><td dir="ltr">write(fd, buf, count)</td><td dir="ltr">Writes bytes to Page Cache, updates f_pos &amp; i_size</td><td dir="ltr">Bytes written</td></tr>
+        <tr><td dir="ltr">lseek(fd, offset, whence)</td><td dir="ltr">Repositions f_pos (SEEK_SET, SEEK_CUR, SEEK_END) — no disk I/O</td><td dir="ltr">New offset (off_t)</td></tr>
+        <tr><td dir="ltr">close(fd)</td><td dir="ltr">Clears FD slot; decrements Open File f_count</td><td dir="ltr">0 on success (-1 error)</td></tr>
+      </tbody>
+    </table>
+    <p>ובעברית:</p>
+    <ul>
+      <li><strong><span dir="ltr">open</span></strong>: מפענחת את הנתיב, בודקת הרשאות (<span dir="ltr">DAC</span>), ויוצרת רשומת קובץ פתוח ו-<span dir="ltr">fd</span>. מחזירה את ה-<span dir="ltr">fd</span> הפנוי הנמוך ביותר.</li>
+      <li><strong><span dir="ltr">read</span></strong>: מעתיקה <em>עד</em> <span dir="ltr">count</span> בתים, החל מ-<span dir="ltr">f_pos</span>, ומקדמת את <span dir="ltr">f_pos</span>. מחזירה כמה בתים נקראו, ו-0 פירושו <span class="term" data-term="eof">סוף הקובץ</span> (<span dir="ltr">EOF</span>).</li>
+      <li><strong><span dir="ltr">write</span></strong>: כותבת את הבתים למטמון הדפים, ומעדכנת את <span dir="ltr">f_pos</span> ואת <span dir="ltr">i_size</span>. מחזירה כמה בתים נכתבו.</li>
+      <li><strong><span class="term" data-term="lseek"><span dir="ltr">lseek</span></span></strong>: מזיזה את <span dir="ltr">f_pos</span> (לפי <span dir="ltr">SEEK_SET</span>, <span dir="ltr">SEEK_CUR</span> או <span dir="ltr">SEEK_END</span>) בלי שום גישה לדיסק. מחזירה את המיקום החדש (<span dir="ltr">off_t</span>).</li>
+      <li><strong><span dir="ltr">close</span></strong>: מנקה את המקום בטבלת ה-FD ומורידה את <span dir="ltr">f_count</span>. מחזירה 0 בהצלחה, <span dir="ltr">-1</span> בשגיאה.</li>
+    </ul>
+    <aside class="callout callout-note">
+      <p>השקפים לא מסבירים מה כל אחד משלושת הערכים של <span dir="ltr">whence</span> עושה, ולא מראים <span dir="ltr">write</span> או <span dir="ltr">lseek</span> בתוך רצף הצעדים. לפי הסילבוס, <span dir="ltr">lseek()</span> ועבודה מעשית עם הקריאות האלה נלמדות במפגש 6.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>שלוש קריאות משנות את <span dir="ltr">f_pos</span>: <span dir="ltr">read</span> ו-<span dir="ltr">write</span> מקדמות אותו, ו-<span dir="ltr">lseek</span> מזיזה אותו בלי לגעת בדיסק. רק <span dir="ltr">write</span> משנה את <span dir="ltr">i_size</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. תרגיל: מה יקרה בקריאה הבאה?</h2>
+    <p>
+      חוזרים לרגע שאחרי צעד 3: הקובץ <span dir="ltr">log.txt</span> בגודל 100 בתים, וב-<span dir="ltr">fd 3</span> כבר נקראו 40 בתים, כך ש-<span dir="ltr">f_pos = 40</span>.
+      עכשיו, לפני <span dir="ltr">close</span>, התוכנית מריצה:
+    </p>
+<pre><code>read(3, buf, 100)</code></pre>
+    <p><strong>נסו בעצמכם:</strong> מה יחזיר ה-<span dir="ltr">read</span> הזה, ומה יהיה <span dir="ltr">f_pos</span> אחריו? ומה יחזיר <span dir="ltr">read(3, buf, 100)</span> נוסף מיד אחריו?</p>
+    <aside class="callout callout-note">
+      <p>בשקף <span dir="ltr">buf</span> הוא בגודל 40 בתים (<span dir="ltr">buf[40]</span>). כדי לבקש 100 בתים צריך מאגר של 100 בתים לפחות, אחרת ה-<span dir="ltr">kernel</span> יכתוב מעבר לסוף המאגר. בתרגיל מניחים ש-<span dir="ltr">buf</span> גדול מספיק.</p>
+    </aside>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> משתמשים רק בשני כללים מטבלת הסיכום: <span dir="ltr">read</span> מעתיקה <em>עד</em> <span dir="ltr">count</span> בתים החל מ-<span dir="ltr">f_pos</span> ומקדמת אותו, ומחזירה את מספר הבתים שנקראו, כש-0 פירושו <span dir="ltr">EOF</span>.</div>
+        <div class="reveal-step"><strong>שלב 1:</strong> כמה בתים נשארו? הקובץ בגודל <span dir="ltr">i_size = 100</span> ואנחנו ב-<span dir="ltr">f_pos = 40</span>, אז נשארו <span dir="ltr">100 − 40 = 60</span> בתים (הבתים <span dir="ltr">[40..99]</span>).</div>
+        <div class="reveal-step"><strong>שלב 2:</strong> ביקשנו 100, אבל יש רק 60. "עד <span dir="ltr">count</span>" אומר שמקבלים פחות כשאין יותר: <span dir="ltr">read</span> מחזירה <strong>60</strong>.</div>
+        <div class="reveal-step"><strong>שלב 3:</strong> <span dir="ltr">f_pos</span> מתקדם ב-60: <span dir="ltr">40 + 60 = 100</span>. עכשיו <span dir="ltr">f_pos = 100</span>, בדיוק בסוף הקובץ.</div>
+        <div class="reveal-step"><strong>שלב 4:</strong> ה-<span dir="ltr">read</span> הנוסף מתחיל ב-<span dir="ltr">f_pos = 100</span>, ואין אחריו אף בית. הוא מחזיר <strong>0</strong>, כלומר <span dir="ltr">EOF</span>, ו-<span dir="ltr">f_pos</span> נשאר 100.</div>
+        <div class="reveal-step"><strong>מה לקחת מכאן:</strong> הערך המוחזר של <span dir="ltr">read</span> הוא מה שבאמת נקרא, לא מה שביקשתם. תוכנית שקוראת קובץ עד הסוף ממשיכה לקרוא עד שהיא מקבלת 0.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8–9, 11</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איזו מהטבלאות פרטית לכל תהליך?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Tier 1 — PER-PROCESS: טבלת מתארי הקבצים, בתוך task_struct → files.">טבלת מתארי הקבצים (<span dir="ltr">File Descriptor Table</span>)</button></li>
+        <li><button data-feedback="לא. בשקף היא מסומנת Tier 2 — SYSTEM-WIDE: אחת לכל המערכת.">טבלת הקבצים הפתוחים (<span dir="ltr">Open File Table</span>)</button></li>
+        <li><button data-feedback="לא. בשקף היא מסומנת Tier 3 — SYSTEM-WIDE.">מטמון ה-inodes של ה-VFS</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזו קומה שמור המיקום הנוכחי בקובץ (<span dir="ltr">f_pos</span>)?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. בטבלת ה-FD יש רק מצביע מכל fd לרשומה (struct file *).">בטבלת ה-FD של התהליך</button></li>
+        <li><button data-correct="true" data-feedback="נכון. f_pos הוא שדה של struct file, ברשומה של טבלת הקבצים הפתוחים, לצד f_flags, f_count ו-f_inode.">ברשומה של טבלת הקבצים הפתוחים</button></li>
+        <li><button data-feedback="לא. ב-inode יש פרטי הקובץ עצמו (i_size, i_mode ועוד), לא מיקום של פתיחה מסוימת.">ב-<span dir="ltr">inode</span> שבמטמון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך חדש, בלי שום קובץ פתוח מלבד 0, 1 ו-2, קורא ל-<span dir="ltr">open</span> פעמיים ברצף על שני קבצים שונים. איזה <span dir="ltr">fd</span> יקבל הקובץ השני?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="3 יקבל הקובץ הראשון. אחרי זה 3 כבר תפוס.">3</button></li>
+        <li><button data-correct="true" data-feedback="נכון. open מחזירה את ה-fd הפנוי הנמוך ביותר: 0 עד 2 תפוסים, הראשון קיבל 3, אז השני מקבל 4.">4</button></li>
+        <li><button data-feedback="לא. fd לא נבחר באקראי ולא לפי מספר ה-inode: תמיד הפנוי הנמוך ביותר.">מספר כלשהו שה-<span dir="ltr">kernel</span> בוחר</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה החזיר <span dir="ltr">read(3, buf, 40)</span> ברצף הצעדים, ומה קרה ל-<span dir="ltr">i_size</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Return value = 40, ובמטמון הדפים: i_size remains 100B. קריאה לא משנה את גודל הקובץ.">החזיר 40, ו-<span dir="ltr">i_size</span> נשאר 100</button></li>
+        <li><button data-feedback="לא. i_size משתנה רק בכתיבה (write updates f_pos & i_size). זה f_pos שהתקדם ל-40.">החזיר 40, ו-<span dir="ltr">i_size</span> ירד ל-60</button></li>
+        <li><button data-feedback="לא. read מחזירה את מספר הבתים שנקראו, לא 0. אפס פירושו EOF.">החזיר 0, ו-<span dir="ltr">i_size</span> נשאר 100</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כמה פעמים הובא הבלוק <span dir="ltr">#9400</span> מה-SSD בצעד של <span dir="ltr">read</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. 4KB Block #9400 fetched once from NVMe SSD into RAM: מעכשיו הוא במטמון הדפים.">פעם אחת, לתוך מטמון הדפים</button></li>
+        <li><button data-feedback="לא. הבלוק הוא 4KB ומובא בשלמותו פעם אחת, לא בית אחרי בית.">40 פעמים, פעם לכל בית</button></li>
+        <li><button data-feedback="לא. read עוברת דרך ה-kernel, והוא מביא את הבלוק לזיכרון ומעתיק ממנו עם copy_to_user().">אף פעם, התוכנית קוראת ישירות מה-SSD</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה <span dir="ltr">close(3)</span> <em>לא</em> עושה לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="את זה הוא כן עושה: fd = 3 → NULL (Recycled).">מפנה את המקום של <span dir="ltr">fd 3</span></button></li>
+        <li><button data-feedback="את זה הוא כן עושה: f_count: 1 → 0, והמבנה משוחרר ל-slab allocator.">מוריד את <span dir="ltr">f_count</span> של רשומה <span dir="ltr">#71</span> ומשחרר אותה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-inode ומטמון הדפים נשארים בזיכרון לגישה מהירה בעתיד (Cached in RAM for fast future access).">מוחק את ה-<span dir="ltr">inode</span> ואת הבלוק מהזיכרון</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אחרי <span dir="ltr">open</span> על הקובץ בן 100 הבתים, התוכנית קוראת <span dir="ltr">read(3, buf, 30)</span> פעמיים ברצף (המאגר גדול מספיק). מה יחזיר ה-<span dir="ltr">read</span> השני, ומה יהיה <span dir="ltr">f_pos</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. הקריאה הראשונה כבר קידמה את f_pos ל-30, אז השנייה ממשיכה משם ולא מתחילת הקובץ.">יחזיר 30, ו-<span dir="ltr">f_pos = 30</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הראשונה: 0 → 30. השנייה מתחילה ב-30, יש עוד 70 בתים, אז היא מעתיקה 30 ו-f_pos מגיע ל-60.">יחזיר 30, ו-<span dir="ltr">f_pos = 60</span></button></li>
+        <li><button data-feedback="לא. read מחזירה כמה בתים נקראו בקריאה הזו בלבד, לא סכום מצטבר.">יחזיר 60, ו-<span dir="ltr">f_pos = 60</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נכון לגבי <span dir="ltr">lseek</span> לפי טבלת הסיכום?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. lseek רק משנה את f_pos; הטבלה מדגישה שאין גישה לדיסק (no disk I/O).">היא קוראת מהדיסק את הבלוק במיקום החדש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Repositions f_pos (SEEK_SET, SEEK_CUR, SEEK_END) — no disk I/O, ומחזירה New offset (off_t).">היא מזיזה את <span dir="ltr">f_pos</span> בלי גישה לדיסק ומחזירה את המיקום החדש</button></li>
+        <li><button data-feedback="לא. את i_size מעדכנת write. lseek נוגעת רק ב-f_pos.">היא משנה את <span dir="ltr">i_size</span> של הקובץ</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

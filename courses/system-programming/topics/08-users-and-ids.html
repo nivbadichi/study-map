@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>משתמשים, UID ו-GID והמשתמש root</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="08-users-and-ids">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: לכל קובץ ולכל תהליך יש בעלים</h2>
+    <p>
+      בשני הפרקים הקודמים פגשנו כמה פעמים מספרים של בעלות: בכל inode יש שדות <span dir="ltr">i_uid</span> ו-<span dir="ltr">i_gid</span>,
+      ה-inode של תיקיית השורש שייך ל-<span dir="ltr">uid = 0 (root)</span>, והתיקייה <span dir="ltr">/home/itzhak</span> שייכת ל-<span dir="ltr">UID 1000:1000</span>.
+      בפרק הזה נבין מה המספרים האלה ומאיפה הם באים.
+    </p>
+    <p>
+      Linux היא מערכת מרובת משתמשים מעצם הבנייה שלה. לכן <strong>כל תהליך שרץ וכל inode ב-EXT4</strong> חייבים להיות שייכים
+      ל<span class="term" data-term="uid">מזהה משתמש</span> מספרי (<span dir="ltr">User ID, UID</span>) ול<span class="term" data-term="gid">מזהה קבוצה</span> (<span dir="ltr">Group ID, GID</span>) תקפים.
+      זו הסיבה שהמתקין יוצר חשבונות כבר בזמן ההתקנה: בלי חשבון אין ליצחק זהות שאפשר לשייך אליה את הקבצים והתהליכים שלו.
+    </p>
+    <aside class="callout callout-key">
+      <p>הקרנל לא עובד עם שמות משתמשים, אלא עם מספרים: UID ו-GID. כל תהליך וכל inode שייכים לזוג כזה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11, 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה זה חשבון, ושם מול מספר</h2>
+    <p>
+      לפי הרצאה 3, <span class="term" data-term="user-account">חשבון</span> Linux (<span dir="ltr">Linux Account</span>) הוא גבול אבטחה (<span dir="ltr">security boundary</span>)
+      שמגדיר שלושה דברים: למי שייכים משאבים, מה תיקיית הבית, ומה המעטפת (<span dir="ltr">shell</span>) שנפתחת כברירת מחדל.
+    </p>
+    <p>לחשבון יש שני צדדים, ושני הצדדים רואים אותו אחרת:</p>
+    <table>
+      <thead><tr><th>מי מסתכל</th><th>מה הוא רואה</th><th>אצל יצחק</th></tr></thead>
+      <tbody>
+        <tr><td>מרחב המשתמש (<span dir="ltr">User Space</span>)</td><td>שם משתמש קריא לבני אדם, כינוי (<span dir="ltr">alias</span>)</td><td dir="ltr">"itzhak"</td></tr>
+        <tr><td>הקרנל</td><td>מספרים שלמים של 32 ביט בלבד</td><td><span dir="ltr">UID 1000</span>, ו-<span dir="ltr">GID</span> ראשי (<span dir="ltr">primary GID</span>) 1000</td></tr>
+      </tbody>
+    </table>
+    <p>
+      השם קיים בשביל בני אדם. כשהקרנל בודק הרשאות, הוא בודק רק את המספרים. זה מתחבר למה שראינו ב-inode:
+      השדות <span dir="ltr">i_uid / i_gid</span> הם בגודל 32 ביט, בדיוק כמו המזהים האלה, וב-inode אין שום שם, לא של הקובץ ולא של הבעלים.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-users-and-ids/account-summary.png" alt="שקף: ארבע תיבות, מה זה חשבון Linux, שם משתמש וגיבוב סיסמה, UID ו-GID כמזהי הקרנל, ומשתמש-העל root, ומתחת שורת החשבון של itzhak ב-/etc/passwd" loading="lazy">
+      <figcaption>חשבון, שם, מספר ו-root בשקף אחד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>שם המשתמש הוא בשבילנו; ה-UID וה-GID הם בשביל הקרנל. מה שנשמר ב-inode הוא המספר, לא השם.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. הקובץ <span dir="ltr">/etc/passwd</span>: מהשם אל המספר</h2>
+    <p>
+      המתקין רושם את החשבונות בקובץ טקסט, <span class="term" data-term="etc-passwd"><span dir="ltr">/etc/passwd</span></span>.
+      השקף מתאר אותו כמפה בין שם משתמש ל-UID ול-GID (<span dir="ltr">Username ↔ UID/GID map</span>). מצב ההרשאות שלו הוא <span dir="ltr">0644</span>, כלומר כל אחד יכול לקרוא אותו (<span dir="ltr">World-readable</span>).
+      אלה שתי השורות שנוצרו בהתקנה אצל יצחק, כמו בשקף:
+    </p>
+<pre><code>root:x:0:0:root:/root:/bin/bash
+itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
+    <p>השדות מופרדים בנקודתיים. נפרק את השורה של יצחק, רק עד כמה שהשקפים מסבירים:</p>
+    <table>
+      <thead><tr><th>שדה</th><th>ערך</th><th>מה הוא לפי השקפים</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td dir="ltr">itzhak</td><td>שם המשתמש, הכינוי הקריא</td></tr>
+        <tr><td>2</td><td dir="ltr">x</td><td>השקפים לא מסבירים את השדה הזה</td></tr>
+        <tr><td>3</td><td dir="ltr">1000</td><td>ה-UID של יצחק</td></tr>
+        <tr><td>4</td><td dir="ltr">1000</td><td>ה-GID הראשי שלו</td></tr>
+        <tr><td>5</td><td dir="ltr">Itzhak,,,</td><td>השקפים לא מסבירים את השדה הזה</td></tr>
+        <tr><td>6</td><td dir="ltr">/home/itzhak</td><td>תיקיית הבית</td></tr>
+        <tr><td>7</td><td dir="ltr">/bin/bash</td><td>המעטפת שנפתחת כברירת מחדל</td></tr>
+      </tbody>
+    </table>
+    <p>
+      ובשורה של root: ה-UID וה-GID הם 0, ותיקיית הבית היא <span dir="ltr">/root</span>, אותה תיקייה שראינו בעץ ה-FHS בפרק הקודם.
+    </p>
+    <aside class="callout callout-note">
+      <p>בהרצאה 3 השורה של יצחק מופיעה בלי הפסיקים: <span dir="ltr">itzhak:x:1000:1000:Itzhak:/home/itzhak:/bin/bash</span>. שתי הגרסאות מהשקפים, וההבדל הוא רק בשדה החמישי, שהשקפים לא מסבירים.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>מעבר למבחן: מה זה ה-x והשדה החמישי</summary>
+      <p>זה לא בשקפים. ב-Linux מקובל שה-<span dir="ltr">x</span> בשדה השני אומר שהסיסמה לא כתובה כאן, אלא ב-<span dir="ltr">/etc/shadow</span>. השדה החמישי הוא שדה הערה, ובדרך כלל כתוב בו השם המלא; הפסיקים מפרידים בין תת-שדות ריקים שלו.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">/etc/passwd</span> ממפה שם ל-UID ול-GID, עם תיקיית הבית והמעטפת, וכולם יכולים לקרוא אותו (<span dir="ltr">0644</span>). הסיסמאות נשמרות בקובץ אחר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. הקובץ <span dir="ltr">/etc/shadow</span>: גיבובים, לא סיסמאות</h2>
+    <p>
+      סיסמאות <strong>אף פעם</strong> לא נשמרות כטקסט גלוי (<span dir="ltr">plaintext</span>).
+      הקובץ <span class="term" data-term="etc-shadow"><span dir="ltr">/etc/shadow</span></span> שומר במקומן גיבוב קריפטוגרפי עם מלח (<span dir="ltr">salted cryptographic hash</span>),
+      באלגוריתם <span dir="ltr">yescrypt</span> או <span dir="ltr">SHA-512</span>. בזמן ההתחברות (<span dir="ltr">login</span>), <span dir="ltr">PAM</span> מאמת את הסיסמה מול הגיבוב.
+      הקובץ מוגבל: מצב <span dir="ltr">0640</span>, ולפי השקף רק root יכול לגשת אליו. זו השורה של יצחק, כמו בשקף:
+    </p>
+<pre><code>itzhak:$y$j9T$SaltString$HashedPassword...:20045:0:99999:7:::</code></pre>
+    <p>השדה הראשון הוא שוב שם המשתמש, ואחריו הגיבוב עם המלח. שימו לב איך שני הקבצים נבדלים במצב ההרשאות:</p>
+    <table>
+      <thead><tr><th>קובץ</th><th>מצב</th><th>מה השקף אומר</th><th>באותיות <span dir="ltr">rwx</span></th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">/etc/passwd</td><td dir="ltr">0644</td><td>כל אחד יכול לקרוא (<span dir="ltr">World-readable</span>)</td><td dir="ltr">rw-r--r--</td></tr>
+        <tr><td dir="ltr">/etc/shadow</td><td dir="ltr">0640</td><td>מוגבל, root בלבד (<span dir="ltr">Restricted, root-only</span>)</td><td dir="ltr">rw-r-----</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>העמודה האחרונה היא תרגום שלנו, באותה שיטה שבה השקף כותב <span dir="ltr">0755</span> כ-<span dir="ltr">rwxr-xr-x</span> (בפרק הקודם). הספרה האחרונה היא "כל השאר": 4 (קריאה) ב-<span dir="ltr">passwd</span>, ו-0 (כלום) ב-<span dir="ltr">shadow</span>.</p>
+    </aside>
+    <details class="ext-box">
+      <summary>מעבר למבחן: מה המספרים בסוף השורה</summary>
+      <p>זה לא בשקפים. ב-Linux מקובל שהקידומת <span dir="ltr">$y$</span> מסמנת גיבוב <span dir="ltr">yescrypt</span>. המספר 20045 הוא היום שבו הסיסמה שונתה לאחרונה, בספירת ימים מ-1 בינואר 1970; אחריו מינימום ימים בין החלפות (0), מקסימום ימים עד שחייבים להחליף (99999), וכמה ימים מראש מזהירים (7).</p>
+    </details>
+    <aside class="callout callout-exam">
+      <p>השקף כותב באותיות גדולות: סיסמאות <span dir="ltr">NEVER</span> נשמרות כטקסט גלוי. ב-<span dir="ltr">/etc/shadow</span> יש רק גיבוב עם מלח, והקובץ סגור (<span dir="ltr">0640</span>), בעוד <span dir="ltr">/etc/passwd</span> פתוח לקריאה לכולם (<span dir="ltr">0644</span>).</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11, 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. טווחי ה-UID: מי מקבל איזה מספר</h2>
+    <p>המספרים לא מחולקים באקראי. השקף מחלק אותם לשלושה טווחים:</p>
+    <table>
+      <thead><tr><th dir="ltr">UID</th><th>מי</th><th>מה השקף אומר</th></tr></thead>
+      <tbody>
+        <tr><td dir="ltr">0</td><td><span class="term" data-term="root-user">root</span>, משתמש-העל (<span dir="ltr">Superuser</span>)</td><td>זהות ניהול בלי הגבלות. עוקף את בדיקות ההרשאות הרגילות (<span dir="ltr">rwx</span>) ומחזיק בכל <span class="term" data-term="linux-capabilities">יכולות Linux</span> (<span dir="ltr">Linux Capabilities: CAP_SYS_ADMIN, CAP_DAC_OVERRIDE</span>)</td></tr>
+        <tr><td dir="ltr">1 – 999</td><td><span class="term" data-term="system-account">חשבונות מערכת</span> (<span dir="ltr">System Accounts</span>)</td><td>זהויות של שירותים שלא מתחברים אליהם באופן אינטראקטיבי (<span dir="ltr">daemon, www-data, systemd-network</span>). הן מבודדות את שירותי הרקע, כך ששירות שנפרץ לא יכול לשנות את <span dir="ltr">/home/itzhak</span></td></tr>
+        <tr><td dir="ltr">≥ 1000</td><td>משתמשים אנושיים רגילים (<span dir="ltr">Regular Human Users</span>)</td><td>חשבונות כניסה אינטראקטיביים, שמתחילים ב-<span dir="ltr">UID 1000</span> (itzhak). מוגבלים על ידי בדיקות ה-DAC של הקרנל: ליצחק יש שליטה מלאה בתוך <span dir="ltr">/home/itzhak</span>, אבל רק קריאה או בכלל לא גישה ל-<span dir="ltr">/etc/shadow</span> או ל-<span dir="ltr">/root</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      מה זה DAC? הרצאה 3 קוראת לכל החלק הזה <span class="term" data-term="dac">בקרת גישה לפי שיקול דעת</span> (<span dir="ltr">Discretionary Access Control, DAC</span>),
+      והרצאה 4 קוראת לבדיקות ה-<span dir="ltr">rwx</span> "בדיקות ההרשאות הרגילות לפי שיקול דעת". אלה הבדיקות שהקרנל עושה לפי ה-UID וה-GID, ו-root עוקף אותן.
+    </p>
+    <p>
+      <strong>למה לשירותים יש חשבונות משלהם?</strong> כי ההרשאות נבדקות לפי מספר. שירות שרץ בתור <span dir="ltr">www-data</span> הוא לא יצחק,
+      ולכן גם אם מישהו השתלט עליו, הקרנל לא ייתן לו לשנות את הקבצים של יצחק.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/08-users-and-ids/accounts-uid-ranges.png" alt="שקף: מימין שלושת טווחי ה-UID (0 root, 1 עד 999 חשבונות מערכת, 1000 ומעלה משתמשים אנושיים) ו-sudo; משמאל מה זה חשבון ושורות /etc/passwd ו-/etc/shadow" loading="lazy">
+      <figcaption>חשבונות, קובצי החשבונות וטווחי ה-UID · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>0 = root. 1 עד 999 = חשבונות מערכת של שירותים. 1000 ומעלה = בני אדם, ויצחק הוא הראשון שבהם, <span dir="ltr">UID 1000</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. root ו-sudo</h2>
+    <p>
+      root (<span dir="ltr">UID 0</span>) עוקף את בדיקות ההרשאות של הקרנל. כבר ראינו את המקומות שלו בעץ:
+    </p>
+    <ul>
+      <li>ה-inode של תיקיית השורש (<span dir="ltr">inode 2</span>) שייך ל-<span dir="ltr">uid = 0 (root), gid = 0 (root)</span>.</li>
+      <li>לתיקיית הבית שלו, <span dir="ltr">/root</span>, יש מקום נפרד מ-<span dir="ltr">/home</span>, כדי ש-root יוכל להתחבר גם אם <span dir="ltr">/home</span> נמצאת במחיצה נפרדת שלא הצליחה להתחבר.</li>
+      <li>ב-<span dir="ltr">/tmp</span>, רק הבעלים של קובץ, או root, יכולים למחוק אותו.</li>
+    </ul>
+    <p>
+      אבל יצחק לא עובד כ-root. הוא מתחבר כ-<span dir="ltr">UID 1000</span>, וכשהוא צריך פקודת ניהול הוא מפעיל את
+      <span class="term" data-term="sudo"><span dir="ltr">sudo</span></span>, תוכנה מסוג <span dir="ltr">setuid-root</span>, שמריצה את הפקודה <strong>זמנית</strong> בתור <span dir="ltr">UID 0</span>.
+      השקף קורא לזה הסלמת הרשאות (<span dir="ltr">Privilege Escalation</span>).
+    </p>
+    <details class="ext-box">
+      <summary>מעבר למבחן: מה זה setuid</summary>
+      <p>זה לא בשקפים. תוכנה עם ביט <span dir="ltr">setuid</span> רצה עם הזהות של הבעלים של הקובץ שלה, ולא עם הזהות של מי שהפעיל אותה. כש-root הוא הבעלים, התוכנה רצה כ-<span dir="ltr">UID 0</span>.</p>
+    </details>
+    <aside class="callout callout-exam">
+      <p>השקף מדגיש את הסדר: יצחק מתחבר כ-<span dir="ltr">UID 1000</span>, ורק לפקודת ניהול הוא משתמש ב-<span dir="ltr">sudo</span>, שמריץ אותה זמנית כ-<span dir="ltr">UID 0</span>.</p>
+    </aside>
+    <p><strong>נסו בעצמכם:</strong> יצחק מנסה לפתוח לקריאה את <span dir="ltr">/etc/shadow</span>, פעם אחת רגיל ופעם אחת דרך <span dir="ltr">sudo</span>. מה יקרה בכל פעם, ולמה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> הוא נשען רק על העובדות של <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16.</div>
+        <div class="reveal-step"><strong>בלי sudo:</strong> התהליך רץ בתור <span dir="ltr">UID 1000</span>, משתמש אנושי רגיל שמוגבל בבדיקות DAC. הקובץ במצב <span dir="ltr">0640</span>, root בלבד, ולכן הקרנל מסרב.</div>
+        <div class="reveal-step"><strong>עם sudo:</strong> הפקודה רצה זמנית בתור <span dir="ltr">UID 0</span>. root עוקף את בדיקות ה-<span dir="ltr">rwx</span>, ולכן הקריאה מצליחה.</div>
+        <div class="reveal-step"><strong>הנקודה:</strong> הקרנל לא בודק את השם <span dir="ltr">"itzhak"</span>. הוא בודק את המספר שהתהליך רץ בו, 1000 או 0, מול ההרשאות של הקובץ.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11, 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי מה הקרנל אוכף הרשאות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שם המשתמש הוא רק כינוי קריא במרחב המשתמש. הקרנל לא עובד איתו.">לפי שם המשתמש, למשל <span dir="ltr">"itzhak"</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון: הקרנל עובד רק עם מספרים שלמים של 32 ביט, UID ו-GID.">לפי מספרים שלמים של 32 ביט: UID ו-GID</button></li>
+        <li><button data-feedback="הגיבוב משמש לאימות הסיסמה בזמן ההתחברות, לא לבדיקת הרשאות של כל פעולה.">לפי גיבוב הסיסמה ב-<span dir="ltr">/etc/shadow</span></button></li>
+        <li><button data-feedback="תיקיית הבית היא חלק מהגדרת החשבון, אבל ההרשאות נבדקות לפי המספרים.">לפי תיקיית הבית של המשתמש</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יצחק יוצר קובץ חדש בתיקיית הבית שלו. מה ייכתב בשדה <span dir="ltr">i_uid</span> של ה-inode של הקובץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ב-inode אין שמות בכלל: לא של הקובץ ולא של הבעלים.">המחרוזת <span dir="ltr">"itzhak"</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון: i_uid הוא מספר של 32 ביט, וה-UID של יצחק הוא 1000.">המספר 1000</button></li>
+        <li><button data-feedback="0 הוא ה-UID של root. הקובץ שייך ליצחק.">המספר 0</button></li>
+        <li><button data-feedback="כל inode חייב להיות שייך ל-UID ול-GID תקפים.">כלום, כי בעלות נשמרת רק ב-<span dir="ltr">/etc/passwd</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזה טווח נמצא ה-UID של שירות הרקע <span dir="ltr">www-data</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="UID 0 שמור ל-root בלבד.">0</button></li>
+        <li><button data-correct="true" data-feedback="נכון: www-data הוא אחת הדוגמאות בשקף לחשבונות מערכת, UID 1 עד 999.">1 עד 999</button></li>
+        <li><button data-feedback="מ-1000 ומעלה אלה משתמשים אנושיים שמתחברים, כמו itzhak.">1000 ומעלה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שירות רקע שרץ בתור <span dir="ltr">www-data</span> נפרץ. למה התוקף עדיין לא יכול לשנות את <span dir="ltr">/home/itzhak</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון: לשירות יש UID משלו בטווח המערכת, והקרנל בודק הרשאות לפי המספר. www-data הוא לא יצחק.">כי השירות רץ עם UID משלו, והקרנל בודק הרשאות לפי המספר</button></li>
+        <li><button data-feedback="בהתקנה של יצחק /home נמצאת באותה מחיצת EXT4. ההגנה באה מה-UID הנפרד.">כי <span dir="ltr">/home</span> נמצאת במחיצה אחרת</button></li>
+        <li><button data-feedback="אם זה היה נכון, השירות היה עוקף את כל הבדיקות. חשבונות מערכת הם בטווח 1 עד 999.">כי ל-<span dir="ltr">www-data</span> יש <span dir="ltr">UID 0</span></button></li>
+        <li><button data-feedback="הגיבובים מגנים על הסיסמאות, לא על הקבצים בתיקיית הבית.">כי הסיסמה של יצחק שמורה כגיבוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה המצב של <span dir="ltr">/etc/passwd</span>, ומי יכול לקרוא אותו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון: 0644, World-readable. הסיסמאות עצמן שמורות בקובץ אחר, /etc/shadow.">0644, כל אחד</button></li>
+        <li><button data-feedback="0640 הוא המצב של /etc/shadow, שמוגבל ל-root.">0640, root בלבד</button></li>
+        <li><button data-feedback="0755 הוא המצב של תיקיית השורש בפרק הקודם.">0755, כל אחד, וגם להריץ</button></li>
+        <li><button data-feedback="1777 הוא המצב של /tmp, עם ה-sticky bit.">1777, כל אחד יכול גם לכתוב</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה נשמר ב-<span dir="ltr">/etc/shadow</span> עבור יצחק?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקף מדגיש: סיסמאות אף פעם לא נשמרות כטקסט גלוי.">הסיסמה שלו כטקסט גלוי</button></li>
+        <li><button data-feedback="את המיפוי משם ל-UID ו-GID שומר /etc/passwd.">ה-UID וה-GID שלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון: גיבוב קריפטוגרפי עם מלח (yescrypt / SHA-512), ש-PAM מאמת בזמן ההתחברות.">גיבוב קריפטוגרפי של הסיסמה, עם מלח</button></li>
+        <li><button data-feedback="תיקיית הבית והמעטפת כתובות ב-/etc/passwd.">תיקיית הבית והמעטפת שלו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">יצחק צריך להריץ פקודת ניהול. מה הדרך שהשקף מתאר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="השקף לא מציע לשנות את החשבון. יצחק נשאר UID 1000 ומקבל UID 0 רק זמנית.">לשנות את ה-UID שלו ב-<span dir="ltr">/etc/passwd</span> ל-0</button></li>
+        <li><button data-correct="true" data-feedback="נכון: sudo היא תוכנת setuid-root שמריצה את הפקודה זמנית בתור UID 0.">להפעיל <span dir="ltr">sudo</span>, שמריץ את הפקודה זמנית בתור <span dir="ltr">UID 0</span></button></li>
+        <li><button data-feedback="השקף מתאר עבודה רגילה כ-UID 1000, ומעבר ל-UID 0 רק זמנית, לפקודה אחת.">לעבוד מעכשיו כל הזמן בתור root</button></li>
+        <li><button data-feedback="יש דרך: sudo. בדיוק לזה הוא נועד.">אין דרך, משתמש רגיל לא יכול להריץ פקודות ניהול</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">למה תיקיית הבית של root היא <span dir="ltr">/root</span> ולא תיקייה בתוך <span dir="ltr">/home</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ל-root מותר הכול, אז אין צורך להסתיר ממנו דבר. הסיבה בשקף אחרת.">כדי להסתיר את <span dir="ltr">/home</span> מ-root</button></li>
+        <li><button data-correct="true" data-feedback="נכון: אם /home במחיצה נפרדת שלא הצליחה להתחבר, root עדיין יכול להתחבר ולתקן.">כדי ש-root יוכל להתחבר גם אם <span dir="ltr">/home</span> במחיצה נפרדת שלא התחברה</button></li>
+        <li><button data-feedback="ל-UID 0 אין הגבלה על אורך שם. הסיבה בשקף היא התחברות כש-/home לא זמינה.">כי ל-UID 0 אסור שם תיקייה ארוך</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

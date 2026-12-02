@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FILE* מול fd, ומה קורה לקבצים ב-fork</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="11-stdio-and-fork">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שתי דרכים לדבר עם קובץ, ושני תהליכים על אותו קובץ</h2>
+    <p>
+      בשני הפרקים הקודמים עקבנו אחרי התוכנית של איציק כשהיא עובדת ישירות עם
+      <span class="term" data-term="file-descriptor">מתאר קובץ</span> (<span dir="ltr">int fd</span>):
+      כל <span dir="ltr">open</span>, <span dir="ltr">read</span> או <span dir="ltr">close</span> היא <span class="term" data-term="system-call">קריאת מערכת</span> שעוברת ל-<span dir="ltr">kernel</span>.
+      אבל מי שכתב פעם C מכיר גם דרך אחרת לעבוד עם קבצים: מצביע מסוג <span dir="ltr">FILE*</span> של ספריית הקלט/פלט הסטנדרטית של C.
+    </p>
+    <p>הפרק עונה על שתי שאלות:</p>
+    <ol>
+      <li><strong>מה ההבדל בין <span dir="ltr">FILE*</span> לבין <span dir="ltr">int fd</span>?</strong> התשובה הקצרה: <span dir="ltr">FILE*</span> עוטף <span dir="ltr">fd</span>, ומוסיף לפניו חוצץ (<span dir="ltr">buffer</span>) בזיכרון של התוכנית, כדי לחסוך מעברים ל-<span dir="ltr">kernel</span>.</li>
+      <li><strong>מה קורה לקובץ פתוח כשתהליך יוצר תהליך בן עם <span dir="ltr">fork()</span>?</strong> התשובה הקצרה: הבן מקבל עותק של טבלת המתארים, אבל שניהם מצביעים על <em>אותה</em> רשומה בטבלת הקבצים הפתוחים.</li>
+    </ol>
+    <aside class="callout callout-note">
+      <p>בשקף הפתיחה של ההרצאה כתוב שהיא עוקבת גם אחרי <span dir="ltr">dup()</span>, אבל אף שקף בקובץ לא מסביר אותה. לפי הסילבוס, <span dir="ltr">dup()</span> ו-<span dir="ltr">dup2()</span> נלמדות במפגש 10.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">FILE*</span> הוא שכבה של ספרייה מעל <span dir="ltr">fd</span>, במרחב המשתמש. ו-<span dir="ltr">fork()</span> משכפל את טבלת המתארים, לא את הקובץ הפתוח.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 1, 12, 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. השקף: FILE* מול int fd</h2>
+    <p>
+      השקף נקרא "ספרייה במרחב המשתמש מול ממשק ה-<span dir="ltr">kernel</span>" (<span dir="ltr">User-Space Library vs. Kernel Interface</span>),
+      והכותרת שלו: <span dir="ltr">C Standard I/O (FILE*) vs. POSIX Syscalls (int fd)</span>. הוא מעמיד שני טורים זה מול זה:
+    </p>
+    <table>
+      <thead><tr><th>מה משווים</th><th>קריאות מערכת בלי חוצץ (<span dir="ltr">Unbuffered System Calls</span>)</th><th>זרמים עם חוצץ של <span dir="ltr">glibc</span> (<span dir="ltr">Buffered glibc Streams</span>)</th></tr></thead>
+      <tbody>
+        <tr><td>מזהה (<span dir="ltr">Identifier</span>)</td><td>מספר שלם, מתאר קובץ (<span dir="ltr">int fd</span>)</td><td>מצביע למבנה <span dir="ltr">FILE</span>, שעוטף <span dir="ltr">int fd</span></td></tr>
+        <tr><td>ביצוע (<span dir="ltr">Execution</span>)</td><td>כל קריאה גורמת ל<span class="term" data-term="context-switch">החלפת הקשר</span> (<span dir="ltr">context switch</span>) מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span></td><td>אוסף קריאות וכתיבות קטנות לתוך חוצץ בזיכרון (<span dir="ltr">RAM</span>) של <span dir="ltr">4KB/8KB</span></td></tr>
+        <tr><td>חוצץ (<span dir="ltr">Buffering</span>)</td><td>אין חוצץ במרחב המשתמש; משתמשים רק ב-<span class="term" data-term="page-cache">מטמון הדפים</span> של ה-<span dir="ltr">kernel</span></td><td>לא מופיע בטור הזה (החוצץ מופיע בשורת הביצוע)</td></tr>
+        <tr><td>שימוש (<span dir="ltr">Use Case</span>)</td><td>קלט/פלט של התקנים, צינורות (<span dir="ltr">pipes</span>), שקעים (<span dir="ltr">sockets</span>), ו-<span class="term" data-term="o-append"><span dir="ltr">O_APPEND</span></span> אטומי</td><td>לא מופיע בטור הזה</td></tr>
+        <tr><td><span class="term" data-term="syscall-amortization">פיזור עלות קריאות המערכת</span> (<span dir="ltr">Syscall Amortization</span>)</td><td>לא מופיע בטור הזה</td><td>פחות מעברים יקרים ל-<span dir="ltr">Ring 0</span></td></tr>
+        <tr><td>מתי החוצץ מתרוקן (<span dir="ltr">Flush Trigger</span>)</td><td>לא מופיע בטור הזה</td><td>החוצץ מלא, <span dir="ltr">fflush()</span>, <span dir="ltr">fclose()</span>, או <span dir="ltr">\n</span> כשהפלט הוא <span class="term" data-term="tty">מסוף</span> (<span dir="ltr">TTY</span>)</td></tr>
+      </tbody>
+    </table>
+    <figure class="pdf-figure">
+      <img src="../figures/11-stdio-and-fork/stdio-vs-syscalls.png" alt="שקף ההשוואה: בטור השמאלי Unbuffered System Calls עם Identifier int fd, Execution מעבר Ring 3 ל-Ring 0 בכל קריאה, Buffering רק במטמון הדפים של ה-kernel, ו-Use Case של התקנים, צינורות, שקעים ו-O_APPEND אטומי; בטור הימני Buffered glibc Streams עם Identifier מצביע ל-FILE שעוטף fd, חוצץ של 4KB/8KB בזיכרון, Syscall Amortization ו-Flush Trigger: חוצץ מלא, fflush(), fclose() או \n על TTY" loading="lazy">
+      <figcaption><span dir="ltr">FILE*</span> מול <span dir="ltr">int fd</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</figcaption>
+    </figure>
+    <aside class="callout callout-warn">
+      <p>בשקף שתי הכותרות של הטורים נגמרות בסוגריים ריקים: <span dir="ltr">Unbuffered System Calls ()</span> ו-<span dir="ltr">Buffered glibc Streams ()</span>. כנראה חסר שם משהו. זה לא משנה את התוכן של הטורים, ולכן לא השלמנו.</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p><span dir="ltr">int fd</span>: כל קריאה היא מעבר ל-<span dir="ltr">Ring 0</span>, ואין חוצץ אצל התוכנית. <span dir="ltr">FILE*</span>: עוטף <span dir="ltr">fd</span>, אוסף פעולות קטנות בחוצץ של <span dir="ltr">4KB/8KB</span>, ופונה ל-<span dir="ltr">kernel</span> רק כשהחוצץ מתרוקן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. למה בכלל צריך חוצץ: מעבר ל-Ring 0 עולה ביוקר</h2>
+    <p>
+      <a href="09-syscall-path-and-vfs.html">בפרק על מסלול הקריאה</a> ראינו מה קורה בכל קריאת מערכת: הוראת <span dir="ltr">SYSCALL</span>, מעבר מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span>,
+      ומשם <span dir="ltr">VFS</span> ← <span dir="ltr">EXT4</span> ← שכבת הבלוקים. השקף קורא למעברים האלה "יקרים" (<span dir="ltr">expensive Ring 0 transitions</span>).
+    </p>
+    <p>
+      עכשיו דמיינו תוכנית שכותבת לקובץ תו אחד בכל פעם. עם <span dir="ltr">int fd</span>, כל תו הוא קריאת מערכת נפרדת, ולכן גם מעבר נפרד ל-<span dir="ltr">Ring 0</span>.
+      עם <span dir="ltr">FILE*</span>, התווים נאספים קודם ב<span class="term" data-term="stdio-buffer">חוצץ</span> שבזיכרון של התוכנית עצמה, במרחב המשתמש,
+      וה-<span dir="ltr">kernel</span> לא שומע עליהם בכלל עד שהחוצץ מתרוקן. כשהוא מתרוקן, כל התוכן שנאסף עובר ל-<span dir="ltr">kernel</span> דרך ה-<span dir="ltr">fd</span> שבתוך ה-<span dir="ltr">FILE</span>.
+      זה הפירוש של <span dir="ltr">Syscall Amortization</span>: העלות של מעבר אחד מתחלקת על הרבה פעולות קטנות.
+    </p>
+    <p>ארבעת הרגעים שבהם החוצץ מתרוקן, לפי השקף:</p>
+    <ul>
+      <li><strong>החוצץ מלא</strong> (<span dir="ltr">Buffer full</span>): אין מקום לעוד, אז שולחים את מה שנאסף.</li>
+      <li><strong><span dir="ltr">fflush()</span></strong>: התוכנית מבקשת במפורש לרוקן עכשיו.</li>
+      <li><strong><span dir="ltr">fclose()</span></strong>: סוגרים את ה-<span dir="ltr">FILE</span>, אז קודם מרוקנים את מה שנשאר.</li>
+      <li><strong><span dir="ltr">\n</span> על מסוף</strong> (<span dir="ltr">\n on TTY</span>): כשהפלט הולך למסוף, כל סוף שורה מרוקן את החוצץ, כך שהמשתמש רואה כל שורה מיד.</li>
+    </ul>
+    <p>
+      שימו לב לשני סוגי החוצצים. החוצץ של <span dir="ltr">FILE*</span> יושב במרחב המשתמש, בתוך התוכנית. מטמון הדפים (<span dir="ltr">Page Cache</span>), שראינו
+      <a href="10-open-file-tables.html">בפרק על שלוש הטבלאות</a>, יושב בתוך ה-<span dir="ltr">kernel</span>. ב-<span dir="ltr">int fd</span> יש רק את השני; ב-<span dir="ltr">FILE*</span> יש את שניהם, אחד אחרי השני.
+    </p>
+    <aside class="callout callout-key">
+      <p>נתונים שנכתבו דרך <span dir="ltr">FILE*</span> נמצאים קודם רק בחוצץ של התוכנית. הם מגיעים ל-<span dir="ltr">kernel</span> רק כשהחוצץ מלא, ב-<span dir="ltr">fflush()</span>, ב-<span dir="ltr">fclose()</span>, או ב-<span dir="ltr">\n</span> כשהפלט הוא מסוף.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3, 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מתי דווקא int fd</h2>
+    <p>
+      אם <span dir="ltr">FILE*</span> חוסך מעברים, למה לא להשתמש בו תמיד? השקף מונה את המקרים שבהם עובדים ישירות עם <span dir="ltr">int fd</span>:
+      קלט/פלט של התקנים (<span dir="ltr">Device I/O</span>), צינורות (<span dir="ltr">pipes</span>), שקעים (<span dir="ltr">sockets</span>), וכתיבה עם <span dir="ltr">O_APPEND</span> אטומי.
+    </p>
+    <p>
+      מה שמחבר אותם לטור הזה הוא שורת ה-<span dir="ltr">Buffering</span>: בלי חוצץ במרחב המשתמש, כל קריאה מגיעה ל-<span dir="ltr">kernel</span> מיד, בדיוק כפי שהתוכנית שלחה אותה.
+      עם <span dir="ltr">FILE*</span>, לעומת זאת, הנתונים מחכים בחוצץ עד שאחד מרגעי הריקון מגיע.
+    </p>
+    <aside class="callout callout-note">
+      <p>השקף רק מונה את המקרים האלה ולא מסביר כל אחד מהם. צינורות, שקעים והפניית קלט/פלט נלמדים לפי הסילבוס בהמשך הסמסטר (מפגשים 10 ו-13).</p>
+    </aside>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>קובץ שנפתח עם <span dir="ltr">O_APPEND</span> מקבל כל <span dir="ltr">write</span> בסוף הקובץ, וה-<span dir="ltr">kernel</span> מזיז את המיקום לסוף וכותב כפעולה אחת. לכן כמה תהליכים שכותבים לאותו קובץ יומן לא דורסים זה את זה. זה עובד רק אם כל רשומה נשלחת ב-<span dir="ltr">write</span> אחד, ולכן כאן עדיף <span dir="ltr">int fd</span> על פני חוצץ שמחליט בעצמו מתי ובאיזה גודל לכתוב.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>התקנים, צינורות, שקעים ו-<span dir="ltr">O_APPEND</span> אטומי: שם עובדים עם <span dir="ltr">int fd</span> ישירות, בלי חוצץ במרחב המשתמש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. תרגיל: כמה פעמים נכנסים ל-Ring 0?</h2>
+    <p>
+      התוכנית של איציק כותבת לקובץ <span dir="ltr">log.txt</span> שבתיקייה <span dir="ltr">/home/itzhak</span> 1000 תווים, תו אחד בכל פעם, ואז סוגרת את הקובץ.
+      הקובץ הוא קובץ רגיל על הדיסק, לא מסוף. נשווה שתי גרסאות:
+    </p>
+    <ol>
+      <li>גרסה א: עם <span dir="ltr">int fd</span>, קריאה ל-<span dir="ltr">write(fd, buf, 1)</span> לכל תו, ובסוף <span dir="ltr">close(fd)</span>.</li>
+      <li>גרסה ב: עם <span dir="ltr">FILE*</span>, כתיבה של תו אחד בכל פעם לזרם, ובסוף <span dir="ltr">fclose()</span>. החוצץ בגודל <span dir="ltr">4KB</span>.</li>
+    </ol>
+    <p><strong>נסו בעצמכם:</strong> כמה מעברים ל-<span dir="ltr">Ring 0</span> יש בכל גרסה בשביל הכתיבה עצמה?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> משתמשים רק בכללים מהשקף: עם <span dir="ltr">int fd</span> כל קריאה היא מעבר ל-<span dir="ltr">Ring 0</span>; עם <span dir="ltr">FILE*</span> הכתיבות נאספות בחוצץ, והחוצץ מתרוקן כשהוא מלא, ב-<span dir="ltr">fflush()</span>, ב-<span dir="ltr">fclose()</span> או ב-<span dir="ltr">\n</span> על מסוף.</div>
+        <div class="reveal-step"><strong>גרסה א:</strong> 1000 קריאות ל-<span dir="ltr">write</span>, כל אחת מעבר נפרד: <strong>1000 מעברים</strong>.</div>
+        <div class="reveal-step"><strong>גרסה ב, שלב 1:</strong> 1000 בתים נכנסים לחוצץ של <span dir="ltr">4KB</span> (4096 בתים) בלי למלא אותו. אין <span dir="ltr">fflush()</span>, והקובץ אינו מסוף, אז גם <span dir="ltr">\n</span> לא היה מרוקן. בזמן הכתיבה אין אף מעבר.</div>
+        <div class="reveal-step"><strong>גרסה ב, שלב 2:</strong> <span dir="ltr">fclose()</span> מרוקן את החוצץ: כל 1000 הבתים עוברים ל-<span dir="ltr">kernel</span> דרך ה-<span dir="ltr">fd</span> שבתוך ה-<span dir="ltr">FILE</span>, ב<strong>מעבר אחד</strong> בשביל הכתיבה.</div>
+        <div class="reveal-step"><strong>מה לקחת מכאן:</strong> 1000 מול 1. זה בדיוק ה-<span dir="ltr">Syscall Amortization</span> שבשקף. ומצד שני: עד ה-<span dir="ltr">fclose()</span>, ה-<span dir="ltr">kernel</span> לא ראה אף בית מהכתיבות של גרסה ב.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 11–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. קבצים פתוחים אחרי fork(): משכפלים את הטבלה, לא את הקובץ</h2>
+    <aside class="callout callout-note">
+      <p>השקף של <span dir="ltr">fork()</span> מסומן "חלק 2 מתוך 2" (<span dir="ltr">Part 2 of 2</span>), אבל חלק 1 לא נמצא בקובץ: העמוד שלפניו (עמ׳ 13) ריק. לכן מה שכתוב כאן מבוסס על השקף של חלק 2 בלבד.</p>
+    </aside>
+    <p>
+      <span class="term" data-term="fork"><span dir="ltr">fork()</span></span> היא הדרך ליצור תהליך חדש (<span dir="ltr">Process Creation</span>): תהליך קיים, ה<span class="term" data-term="parent-process">אב</span>,
+      יוצר <span class="term" data-term="child-process">תהליך בן</span>. בשקף, האב הוא התהליך של איציק מהפרק הקודם, <span class="term" data-term="pid"><span dir="ltr">PID</span></span> 2410,
+      שכבר פתח את <span dir="ltr">log.txt</span> וקיבל <span dir="ltr">fd 3</span>. הבן מקבל <span dir="ltr">PID 2411</span>.
+    </p>
+    <table>
+      <thead><tr><th>תהליך</th><th>טבלת המתארים שלו</th></tr></thead>
+      <tbody>
+        <tr><td>האב (<span dir="ltr">Parent Process, PID 2410</span>)</td><td dir="ltr">fd = 3 → Open File Entry #71</td></tr>
+        <tr><td>הבן (<span dir="ltr">Child Process, PID 2411</span>)</td><td dir="ltr">fd = 3 → Open File Entry #71</td></tr>
+      </tbody>
+    </table>
+    <p>ובצד ימין של השקף, ההסבר:</p>
+<pre><code>Kernel Clones FD Table, NOT Open File
+Entry #71: f_count = 2</code></pre>
+    <p>
+      במילים: ה-<span dir="ltr">kernel</span> משכפל את <span class="term" data-term="fd-table">טבלת המתארים</span> של האב, ולכן לבן יש טבלה משלו ובה <span dir="ltr">fd 3</span>.
+      אבל הוא <strong>לא</strong> משכפל את הרשומה בטבלת הקבצים הפתוחים. שני ה-<span dir="ltr">fd 3</span> מצביעים על אותה <span class="term" data-term="open-file-table">רשומת קובץ פתוח</span>, <span dir="ltr">#71</span>,
+      ולכן <span class="term" data-term="f-count"><span dir="ltr">f_count</span></span> שלה עלה ל-2: שני מתארים מצביעים עליה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/11-stdio-and-fork/fork-shared-entry.png" alt="שקף fork: משמאל תהליך האב PID 2410 ותהליך הבן PID 2411, ובשניהם fd = 3 מצביע על Open File Entry #71; מימין הכותרת Kernel Clones FD Table, NOT Open File, השורה Entry #71: f_count = 2, וההסבר שהאב והבן חולקים את אותם f_pos ו-f_flags, ושסגירת fd 3 באב משאירה את fd 3 של הבן פתוח עם f_count = 1" loading="lazy">
+      <figcaption>מה קורה לקבצים פתוחים ב-<span dir="ltr">fork()</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>בשקף המילה <span dir="ltr">NOT</span> כתובה באותיות גדולות: <span dir="ltr">Kernel Clones FD Table, NOT Open File</span>. כדאי לזכור בדיוק מה משוכפל (טבלת ה-FD) ומה משותף (הרשומה בטבלת הקבצים הפתוחים).</p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>אחרי <span dir="ltr">fork()</span>: לאב ולבן יש טבלות FD נפרדות, אבל <span dir="ltr">fd 3</span> בשתיהן מצביע על אותה רשומה <span dir="ltr">#71</span>, ו-<span dir="ltr">f_count = 2</span>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 13–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מה המשמעות: f_pos משותף, וסגירה אצל אחד לא סוגרת אצל השני</h2>
+    <p>מהשקף יוצאות שתי תוצאות:</p>
+    <ol>
+      <li>
+        <strong>האב והבן חולקים את אותו <span class="term" data-term="f-pos"><span dir="ltr">f_pos</span></span> ואת אותם <span dir="ltr">f_flags</span></strong>
+        (<span dir="ltr">Parent and child share the same f_pos and f_flags</span>).
+        זה מתבקש: <a href="10-open-file-tables.html">ראינו</a> ש-<span dir="ltr">f_pos</span> ו-<span dir="ltr">f_flags</span> הם שדות של הרשומה בטבלת הקבצים הפתוחים, לא של ה-<span dir="ltr">fd</span>.
+        רשומה אחת, אז גם מיקום אחד: קריאה של אחד מהם מזיזה את המיקום גם בשביל השני.
+      </li>
+      <li>
+        <strong>סגירת <span dir="ltr">fd 3</span> באב משאירה את <span dir="ltr">fd 3</span> של הבן פתוח, עם <span dir="ltr">f_count = 1</span></strong>
+        (<span dir="ltr">Closing fd 3 in parent leaves child's fd 3 open (f_count = 1)</span>).
+        לפי טבלת הסיכום, <span dir="ltr">close</span> מנקה את המקום בטבלת ה-FD של התהליך שקרא לה ומורידה את <span dir="ltr">f_count</span> של הרשומה. מ-2 ל-1, לא ל-0, ולכן הרשומה נשארת.
+      </li>
+    </ol>
+    <table>
+      <thead><tr><th>רגע</th><th><span dir="ltr">fd 3</span> של האב (2410)</th><th><span dir="ltr">fd 3</span> של הבן (2411)</th><th>רשומה <span dir="ltr">#71</span></th></tr></thead>
+      <tbody>
+        <tr><td>לפני <span dir="ltr">fork()</span></td><td><span dir="ltr">→ #71</span></td><td>הבן עוד לא קיים</td><td><span dir="ltr">f_count = 1</span></td></tr>
+        <tr><td>אחרי <span dir="ltr">fork()</span></td><td><span dir="ltr">→ #71</span></td><td><span dir="ltr">→ #71</span></td><td><span dir="ltr">f_count = 2</span>, <span dir="ltr">f_pos</span> ו-<span dir="ltr">f_flags</span> משותפים</td></tr>
+        <tr><td>האב סוגר את <span dir="ltr">fd 3</span></td><td>סגור</td><td>פתוח, <span dir="ltr">→ #71</span></td><td><span dir="ltr">f_count = 1</span>, הרשומה קיימת</td></tr>
+      </tbody>
+    </table>
+    <p>
+      השוו לצעד 4 <a href="10-open-file-tables.html">בפרק הקודם</a>: שם <span dir="ltr">close(3)</span> הוריד את <span dir="ltr">f_count</span> מ-1 ל-0, והרשומה שוחררה. כאן אותו <span dir="ltr">close(3)</span> מוריד מ-2 ל-1, ולכן הרשומה נשארת בשביל הבן.
+      זה בדיוק התפקיד של מונה ההפניות.
+    </p>
+    <details class="ext-box">
+      <summary>הרחבה — לא נדרש למבחן</summary>
+      <p>החוצץ של <span dir="ltr">FILE*</span> נמצא בזיכרון של התהליך, ו-<span dir="ltr">fork()</span> נותן לבן עותק של הזיכרון הזה. אם היו בחוצץ נתונים שעוד לא התרוקנו לפני ה-<span dir="ltr">fork()</span>, הם יהיו בשני החוצצים, ויכתבו פעמיים: פעם מהאב ופעם מהבן. לכן נוהגים לקרוא ל-<span dir="ltr">fflush()</span> לפני <span dir="ltr">fork()</span>.</p>
+    </details>
+    <aside class="callout callout-key">
+      <p>רשומה משותפת אחת = <span dir="ltr">f_pos</span> אחד לשני התהליכים. <span dir="ltr">close</span> אצל אחד רק מוריד את <span dir="ltr">f_count</span>; הרשומה משתחררת רק כשהמונה מגיע ל-0.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 6, 10–11, 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. תרגיל: אב ובן קוראים מאותו קובץ</h2>
+    <p>
+      חוזרים לרגע שאחרי צעד 3 בפרק הקודם: התהליך 2410 פתח את <span dir="ltr">log.txt</span> (100 בתים) וקרא 40 בתים, כך ש-<span dir="ltr">f_pos = 40</span> ברשומה <span dir="ltr">#71</span>.
+      עכשיו הוא קורא ל-<span dir="ltr">fork()</span> ונוצר הבן 2411. נניח שהם רצים בסדר הזה (המאגר <span dir="ltr">buf</span> גדול מספיק בכל קריאה):
+    </p>
+<pre><code>/* child  */  read(3, buf, 30);
+/* parent */  read(3, buf, 30);
+/* parent */  close(3);
+/* child  */  close(3);</code></pre>
+    <p><strong>נסו בעצמכם:</strong> אילו בתים מקבל כל אחד מהם, מה ערך <span dir="ltr">f_pos</span> בסוף, ומתי משתחררת הרשומה <span dir="ltr">#71</span>?</p>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון שלנו, לא מהשקפים.</strong> משתמשים רק בכללים מהשקפים: אחרי <span dir="ltr">fork()</span> שני ה-<span dir="ltr">fd 3</span> מצביעים על <span dir="ltr">#71</span> ו-<span dir="ltr">f_count = 2</span>, עם <span dir="ltr">f_pos</span> משותף (עמ׳ 14); <span dir="ltr">read</span> מעתיקה עד <span dir="ltr">count</span> בתים מ-<span dir="ltr">f_pos</span> ומקדמת אותו; <span dir="ltr">close</span> מורידה את <span dir="ltr">f_count</span> (עמ׳ 11); כשהמונה מגיע ל-0 הרשומה משתחררת (עמ׳ 10).</div>
+        <div class="reveal-step"><strong>הבן קורא:</strong> מתחיל ב-<span dir="ltr">f_pos = 40</span>, יש עוד 60 בתים, אז הוא מקבל 30 בתים, <span dir="ltr">[40..69]</span>. <span dir="ltr">f_pos</span> המשותף עולה ל-70.</div>
+        <div class="reveal-step"><strong>האב קורא:</strong> הוא <em>לא</em> מתחיל מ-40. ה-<span dir="ltr">f_pos</span> משותף, אז הוא מתחיל ב-70 ומקבל את הבתים <span dir="ltr">[70..99]</span>, גם הם 30. עכשיו <span dir="ltr">f_pos = 100</span>, סוף הקובץ.</div>
+        <div class="reveal-step"><strong>האב סוגר:</strong> <span dir="ltr">f_count</span> יורד מ-2 ל-1. הרשומה <span dir="ltr">#71</span> נשארת, ו-<span dir="ltr">fd 3</span> של הבן עדיין פתוח.</div>
+        <div class="reveal-step"><strong>הבן סוגר:</strong> <span dir="ltr">f_count</span> יורד מ-1 ל-0, ורק עכשיו הרשומה <span dir="ltr">#71</span> משתחררת.</div>
+        <div class="reveal-step"><strong>מה לקחת מכאן:</strong> שני תהליכים עם מתארים "נפרדים" יכולים בכל זאת להזיז אחד לשני את המיקום בקובץ, כי המיקום שמור ברשומה המשותפת ולא ב-<span dir="ltr">fd</span>.</div>
+      </div>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9–11, 14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">מה המזהה שמקבלת תוכנית שעובדת עם זרם של <span dir="ltr">glibc</span>, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. int fd הוא המזהה של קריאות המערכת בלי חוצץ. הזרם עוטף fd כזה, אבל התוכנית מקבלת מצביע.">מספר שלם, <span dir="ltr">int fd</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. Identifier: Pointer to FILE struct (wraps an int fd). בתוך ה-FILE יש fd.">מצביע למבנה <span dir="ltr">FILE</span>, שעוטף <span dir="ltr">int fd</span></button></li>
+        <li><button data-feedback="לא. struct file היא רשומה בטבלת הקבצים הפתוחים בתוך ה-kernel. התוכנית לא מחזיקה מצביע אליה.">מצביע ל-<span dir="ltr">struct file</span> שבטבלת הקבצים הפתוחים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איפה נמצא החוצץ של <span dir="ltr">FILE*</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. מטמון הדפים הוא של ה-kernel, וגם int fd משתמש בו. החוצץ של FILE* הוא שכבה נוספת לפניו.">במטמון הדפים של ה-<span dir="ltr">kernel</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. זו ספרייה במרחב המשתמש (User-Space Library): החוצץ של 4KB/8KB נמצא בזיכרון של התוכנית, וה-kernel לא רואה אותו עד שהוא מתרוקן.">בזיכרון של התוכנית, במרחב המשתמש</button></li>
+        <li><button data-feedback="לא. ה-SSD הוא היעד הסופי, לא חוצץ. החוצץ נועד לחסוך מעברים ל-Ring 0, והוא בזיכרון (RAM).">על ה-SSD, ליד הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מהבאים <em>לא</em> מופיע בשקף כרגע שבו החוצץ של <span dir="ltr">FILE*</span> מתרוקן?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה מופיע: Buffer full.">החוצץ מלא</button></li>
+        <li><button data-feedback="זה מופיע: fflush() ו-fclose() שתיהן ברשימה."><span dir="ltr">fclose()</span></button></li>
+        <li><button data-feedback="זה מופיע: \n on TTY, כשהפלט הוא מסוף."><span dir="ltr">\n</span> כשהפלט הוא מסוף</button></li>
+        <li><button data-correct="true" data-feedback="נכון. lseek לא ברשימה. הרשימה בשקף: Buffer full, fflush(), fclose(), או \n on TTY.">כל קריאה ל-<span dir="ltr">lseek()</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איציק מדפיס 5 שורות קצרות למסוף (<span dir="ltr">stdout</span> על <span dir="ltr">/dev/pts/0</span>) דרך <span dir="ltr">FILE*</span>, כל אחת מסתיימת ב-<span dir="ltr">\n</span>. כמה פעמים לפחות יתרוקן החוצץ?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. החוצץ אמנם לא מתמלא, אבל הפלט הוא מסוף, ושם כל \n מרוקן את החוצץ.">פעם אחת, רק כשהתוכנית נגמרת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Flush Trigger: \n on TTY. כל אחת מ-5 השורות מסתיימת ב-\n, והפלט הוא מסוף, אז כל שורה מרוקנת את החוצץ.">5 פעמים, פעם בכל <span dir="ltr">\n</span></button></li>
+        <li><button data-feedback="לא. FILE* אוסף תווים בחוצץ; הוא לא נכנס ל-kernel על כל תו.">פעם לכל תו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה ה-<span dir="ltr">kernel</span> משכפל כשהתהליך 2410 קורא ל-<span dir="ltr">fork()</span>, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. השקף אומר במפורש NOT Open File: הרשומה #71 לא משוכפלת, היא משותפת.">את רשומה <span dir="ltr">#71</span> בטבלת הקבצים הפתוחים</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Kernel Clones FD Table, NOT Open File. לבן יש טבלה משלו, אבל fd 3 שלו מצביע על אותה רשומה #71.">את טבלת המתארים (FD Table), ולא את הקובץ הפתוח</button></li>
+        <li><button data-feedback="לא. הקובץ על הדיסק לא משוכפל בכלל; גם הרשומה בטבלת הקבצים הפתוחים לא.">את הקובץ <span dir="ltr">log.txt</span> על הדיסק</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אחרי ה-<span dir="ltr">fork()</span> בשקף, האב סוגר את <span dir="ltr">fd 3</span>. מה המצב?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. f_count יורד רק מ-2 ל-1, לא ל-0, ולכן הרשומה לא משתחררת.">רשומה <span dir="ltr">#71</span> משתחררת, ו-<span dir="ltr">fd 3</span> של הבן כבר לא עובד</button></li>
+        <li><button data-correct="true" data-feedback="נכון. Closing fd 3 in parent leaves child's fd 3 open (f_count = 1).">ה-<span dir="ltr">fd 3</span> של הבן נשאר פתוח, ו-<span dir="ltr">f_count = 1</span></button></li>
+        <li><button data-feedback="לא. close מורידה את f_count באחד בלבד, ומנקה רק את המקום בטבלה של התהליך שקרא לה.">גם ה-<span dir="ltr">fd 3</span> של הבן נסגר, ו-<span dir="ltr">f_count = 0</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אחרי <span dir="ltr">fork()</span>, כש-<span dir="ltr">f_pos = 0</span>, הבן קורא <span dir="ltr">read(3, buf, 20)</span>. מאיפה תתחיל הקריאה הבאה של האב מ-<span dir="ltr">fd 3</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא. לאב אין f_pos משלו: f_pos נמצא ברשומה #71, שמשותפת לשניהם.">מבית 0, כי לאב יש <span dir="ltr">f_pos</span> משלו</button></li>
+        <li><button data-correct="true" data-feedback="נכון. האב והבן חולקים את אותו f_pos. הקריאה של הבן קידמה אותו מ-0 ל-20, אז האב ממשיך מבית 20.">מבית 20, כי <span dir="ltr">f_pos</span> משותף</button></li>
+        <li><button data-feedback="לא. read מקדמת את f_pos במספר הבתים שנקראו, לא קופצת לסוף הקובץ.">מסוף הקובץ</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מהבאים מתאים יותר לעבודה ישירה עם <span dir="ltr">int fd</span>, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. Use Case: Device I/O, pipes, sockets, atomic O_APPEND. שם רוצים שכל כתיבה תגיע ל-kernel מיד ובדיוק בגודל שלה.">כתיבה לצינור (<span dir="ltr">pipe</span>) או לשקע (<span dir="ltr">socket</span>)</button></li>
+        <li><button data-feedback="לא. כאן FILE* עדיף: החוצץ אוסף את הכתיבות הקטנות וחוסך מעברים יקרים ל-Ring 0.">אלפי כתיבות של תו אחד לקובץ רגיל</button></li>
+        <li><button data-feedback="לא. השקף לא מונה הדפסה למסוף בין המקרים של int fd. ל-FILE* יש אפילו כלל ריקון מיוחד למסוף: 
+ on TTY.">הדפסה של שורות טקסט למסוף</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

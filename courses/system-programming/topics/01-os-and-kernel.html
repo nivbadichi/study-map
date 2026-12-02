@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מערכת הפעלה מול kernel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="01-os-and-kernel">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: שתי מילים שמתבלבלות כל הזמן</h2>
+    <p>
+      כולם אומרים "מערכת הפעלה", אבל לעתים קרובות מתכוונים לחלק אחד ממנה בלבד. הקורס מתחיל בהפרדה בין שני מושגים:
+      <span class="term" data-term="operating-system">מערכת הפעלה</span> (<span dir="ltr">OS = Operating System</span>)
+      ו<span class="term" data-term="kernel">הגרעין</span> או הליבה של מערכת ההפעלה (<span dir="ltr">The kernel</span>).
+    </p>
+    <p>
+      המרצה מדגיש שה"טשטוש" בין שני המושגים הוא לא רק שימוש רשלני במילים. הוא נוצר מהתפתחות היסטורית, ארכיטקטונית ושיווקית.
+      כדי להבין מה קורה במחשב כשתוכנית שלנו רצה, צריך לדעת בדיוק איזה קוד שייך לגרעין ואיזה לא.
+    </p>
+    <aside class="callout callout-key">
+      <p>מערכת הפעלה וגרעין הם מושגים שונים מהותית, אבל יש ביניהם זיקה היררכית ופונקציונלית הדוקה: הגרעין הוא חלק ממערכת ההפעלה, והחלק החשוב ביותר בה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 2–3</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. למה מתבלבלים: שתי סיבות</h2>
+    <p>לפי המרצה, הבלבול בספרות נובע משתי סיבות עיקריות:</p>
+    <ol>
+      <li>
+        <strong>משתמשים במילה OS כשמתכוונים בעצם לגרעין.</strong>
+        הגרעין, כמו ששמו אומר, הוא הלב והעיקר של מערכת ההפעלה: בלי גרעין אין מערכת הפעלה.
+        אבל באותה מידה, בלי כלי העזר שכלולים ב"אקו-סיסטם" (<span dir="ltr">eco-system</span>), המערכת לא שימושית למשתמש הקצה.
+      </li>
+      <li>
+        <strong>ההיבט המסחרי.</strong>
+        חברות כמו מיקרוסופט ואפל משווקות מערכות הפעלה, למשל <span dir="ltr">Windows 11</span> או <span dir="ltr">macOS</span>,
+        שכוללות דפדפנים, נגני מדיה וממשקים גרפיים. הן <strong>לא</strong> משווקות גרעינים.
+      </li>
+    </ol>
+    <table>
+      <thead><tr><th>מי מסתכל</th><th>מה היא מערכת ההפעלה בשבילו</th></tr></thead>
+      <tbody>
+        <tr><td>החברה המשווקת (מיקרוסופט, אפל)</td><td>מוצר (<span dir="ltr">Product</span>)</td></tr>
+        <tr><td>מהנדס המערכת</td><td>סביבה (<span dir="ltr">Environment</span>)</td></tr>
+      </tbody>
+    </table>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 4</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מערכת ההפעלה: אקו-סיסטם שלם</h2>
+    <p>
+      מערכת ההפעלה היא אקו-סיסטם תוכנתי מקיף, שמהווה שכבת הפשטה (אבסטרקציה) בין החומרה לבין המשתמש או היישום.
+      היא מוגדרת כאוסף של רכיבים:
+    </p>
+    <table>
+      <thead><tr><th>רכיב</th><th>דוגמאות מהשקף</th></tr></thead>
+      <tbody>
+        <tr><td>הליבה (<span dir="ltr">kernel</span>)</td><td>-</td></tr>
+        <tr><td>ספריות מערכת</td><td><span class="term" data-term="glibc"><span dir="ltr">glibc</span></span>, או <span class="term" data-term="win32-api"><span dir="ltr">Win32 API</span></span></td></tr>
+        <tr><td><span class="term" data-term="utilities">כלי שירות</span> (<span dir="ltr">utilities</span>) ותוכניות מערכת (<span dir="ltr">system programs</span>)</td><td><span dir="ltr">shells, make, …</span><br><span dir="ltr">cp, ls, rm, mv, ps, who, …</span></td></tr>
+        <tr><td>ממשקי משתמש (<span dir="ltr">UIs = User Interfaces</span>)</td><td><span class="term" data-term="cli"><span dir="ltr">CLI</span></span> (<span dir="ltr">Command Line Interface</span>), <span class="term" data-term="gui"><span dir="ltr">GUI</span></span> (<span dir="ltr">Graphical User Interface</span>), …</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p><span dir="ltr">glibc</span> היא ספריית המערכת בעולם של לינוקס, ו-<span dir="ltr">Win32 API</span> היא המקבילה בעולם של Windows. שתיהן חלק ממערכת ההפעלה, אבל הן <strong>לא</strong> הגרעין.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 7</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. ההבחנה המדויקת: באיזה מצב רץ הקוד</h2>
+    <p>
+      איך יודעים בדיוק מה שייך לגרעין? המרצה נותן מבחן הנדסי אחד, שהוא לדבריו "ההבחנה ההנדסית/טכנית המדויקת ביותר":
+    </p>
+    <ul>
+      <li>הקוד (הוראות המכונה) של <strong>כל</strong> הרכיבים במערכת ההפעלה שאינם הגרעין מתבצע כשהמעבד, או הליבה שלו, נמצא ב<span class="term" data-term="user-mode">מצב משתמש</span> (<span dir="ltr">user mode</span>).</li>
+      <li>הקוד של הגרעין מתבצע כשהמעבד נמצא ב<span class="term" data-term="kernel-mode">מצב גרעין</span> (<span dir="ltr">kernel mode</span>).</li>
+    </ul>
+    <p>
+      שימו לב: לא רק רכיבי מערכת ההפעלה רצים במצב משתמש. גם הקוד של הרבה תוכניות וספריות אחרות, שאינן חלק מ"המרכיבים ההכרחיים", רץ במצב משתמש:
+      הקוד של <span dir="ltr">Chrome</span>, תוכניות מחבילת ה-<span dir="ltr">office</span> של מיקרוסופט, <span dir="ltr">VSC</span> ו-<span dir="ltr">gcc</span>,
+      וכל התוכניות שכתבתם בקורסים שכוללים תכנות.
+    </p>
+    <aside class="callout callout-key">
+      <p>גרעין = הקוד שרץ במצב גרעין. כל השאר, כולל ספריות המערכת, ה-shell והתוכניות שלכם, רץ במצב משתמש.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>מה בדיוק הם "מצבי מעבד", ומה ההבדל בין מצב גרעין למצב משתמש, מוסבר בפרק הבא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 8</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. הגרעין: התוכנית הראשונה וברמת ההרשאות הגבוהה ביותר</h2>
+    <ul>
+      <li>הגרעין הוא <strong>המרכיב המרכזי והחיוני ביותר</strong> במערכת ההפעלה.</li>
+      <li>זו התוכנית הראשונה, כמעט (אחרי ה-<span class="term" data-term="bootloader"><span dir="ltr">Bootloader</span></span>), שנטענת לזיכרון הראשי (<span dir="ltr">MM</span>).</li>
+      <li>הקוד שלו מבוצע על ידי ליבות המעבד (<span dir="ltr">CPU cores</span>) ברמת ההרשאות הגבוהה ביותר של החומרה. בשקף מופיעים שני שמות לרמה הזו: <span dir="ltr">Kernel Mode</span> ו-<span dir="ltr">Ring 0</span>.</li>
+    </ul>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "<span dir="ltr">Kernel Mode</span> בארכיטקטורות Intel" ו"<span dir="ltr">Ring 0</span> בארכיטקטורות ARM". נראה שהשיוך הפוך: השם <span dir="ltr">Ring 0</span> מוכר בעיקר מארכיטקטורות Intel (x86). למבחן, מה שחשוב הוא העיקרון: הגרעין רץ ברמת ההרשאות הגבוהה ביותר.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 10</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. התפקיד העיקרי: מכונה מורחבת</h2>
+    <p>
+      התפקיד העיקרי של הגרעין הוא לספק, לממש, <span class="term" data-term="extended-machine">מכונה מורחבת</span> (<span dir="ltr">extended machine</span>).
+      למי? לכל שאר התוכניות שרצות במחשב ואינן הגרעין. "תוכניות רצות" הן
+      <span class="term" data-term="process">תהליכים</span> (<span dir="ltr">processes</span>) ו-<span class="term" data-term="thread"><span dir="ltr">threads</span></span>.
+    </p>
+    <p>ומה זה "רצות במחשב"?</p>
+    <ul>
+      <li>הוראות המכונה (הקוד) שלהן והנתונים שלהן, לפחות בחלקם, שמורים בזיכרון הראשי (<span dir="ltr">MM</span>) ובזיכרון הווירטואלי (<span dir="ltr">VM = Virtual memory</span>), וכמובן גם בזיכרונות ה-<span dir="ltr">cache</span> השונים.</li>
+      <li>הוראות המכונה מבוצעות על ידי אחת מליבות המעבד (<span dir="ltr">CPU cores</span>).</li>
+    </ul>
+    <p>ליצור מכונה מורחבת אומר שני דברים, שקשורים מאוד זה לזה:</p>
+    <ol>
+      <li><strong>לכל תהליך יש "מכונה פרטית משלו"</strong>, מכונה שהיא "רק שלו": כולל <span dir="ltr">CPU</span>, <span dir="ltr">MM</span>, <span dir="ltr">NVM</span> והתקני קלט/פלט (<span dir="ltr">I/O</span>).</li>
+      <li><strong>מכונה נוחה, פשוטה וידידותית יותר</strong> מהמכונה "האמיתית", כלומר מהחומרה.</li>
+    </ol>
+    <aside class="callout callout-exam">
+      <p>המרצה מסמן ב-"!!!" ששתי המשמעויות של "מכונה מורחבת" קשורות מאוד זו לזו. כדאי לדעת לנסח את שתיהן.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 11–12</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. התפקידים שנגזרים: מנהל משאבים, שירותים ואבטחה</h2>
+    <p>מהתפקיד העיקרי נגזרים שלושה תפקידים:</p>
+    <ol>
+      <li>
+        <strong>לנהל את משאבי החומרה</strong>: ליבות המעבד, ה-<span dir="ltr">MM</span>, ה-<span dir="ltr">NVM</span> והתקני הקלט/פלט.
+        כלומר, הגרעין משמש <span class="term" data-term="resource-manager">מנהל משאבים</span> (<span dir="ltr">resource manager</span>), והוא האחראי <strong>הבלעדי</strong> על ניהולם.
+        מה בדיוק אומר "לנהל"? חלק מזה יתואר בהמשך הקורס, ובאופן נרחב יותר בקורס "מערכות הפעלה".
+      </li>
+      <li>
+        <strong>לספק שירותים</strong> (<span dir="ltr">services</span>).
+        <br>למי? לתוכניות האחרות (שאינן הגרעין) שרצות.
+        <br>איך? באמצעות <span class="term" data-term="system-call">קריאות מערכת</span> (<span dir="ltr">system calls</span>).
+        <br>למה? כדי להקל משמעותית על המתכנתים, כדי לחלק את משאבי החומרה לפי מדיניות שהמתכננים החליטו עליה, וכדי להבטיח "התנהגות" תקינה (<span dir="ltr">Security</span>).
+      </li>
+      <li>
+        <strong>לקחת חלק באבטחה</strong> (<span dir="ltr">security</span>): במכלול רחב ומקיף של פעילויות שקשורות לאבטחה.
+        הגרעין הוא מרכיב אחד, חשוב מאוד, אבל לא היחיד שמשתתף באבטחת המחשב והמידע.
+      </li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>שלושת התפקידים הנגזרים: מנהל משאבי החומרה, ספק שירותים דרך קריאות מערכת, ושותף באבטחה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 13–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. השוואה: הגרעין מול מערכת ההפעלה</h2>
+    <p>המרצה מזקק את ההבדל לחמישה קריטריונים:</p>
+    <table>
+      <thead><tr><th>קריטריון</th><th>הגרעין</th><th>מערכת ההפעלה</th></tr></thead>
+      <tbody>
+        <tr><td>מרחב ריצה</td><td><span dir="ltr">Kernel Space</span> בלבד</td><td><span dir="ltr">Kernel Space + User Space</span></td></tr>
+        <tr><td>מטרה עיקרית</td><td>אבסטרקציה למשתמשים וליישומים, ובכלל זה ניהול החומרה והפשטתה</td><td>אספקת סביבת עבודה מלאה למשתמשים וליישומים</td></tr>
+        <tr><td>אינטראקציה</td><td>מתקשרת עם החומרה ועם <span dir="ltr">System Calls</span></td><td>מתקשרת עם המשתמשים (<span dir="ltr">CLI/GUI</span>) ועם היישומים</td></tr>
+        <tr><td>גודל</td><td>עשרות מיליוני שורות קוד</td><td>למעלה ממאה מיליון שורות קוד: אוסף עצום של תוכנות, ספריות ומנהלי התקנים</td></tr>
+        <tr><td>מורכבות</td><td>אדירה</td><td>בינונית</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-exam">
+      <p>הדגשה טכנית מהשקף: הליבה <strong>אינה</strong> מבצעת עבודה עבור עצמה. כל מה שהיא עושה הוא בשביל התוכניות האחרות.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>שימו לב להיפוך: מערכת ההפעלה גדולה בהרבה, אבל המרצה מסמן את הגרעין כבעל המורכבות האדירה, ואת מערכת ההפעלה כמורכבת בינונית.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. שלוש השכבות: חומרה, גרעין, יישומים</h2>
+    <p>
+      הציור הזה מציג את יחסי הגומלין בין היישומים, הגרעין והחומרה: <strong>חומרה אחת, גרעין אחד, הרבה יישומים</strong>.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-os-and-kernel/hw-kernel-apps.png" alt="ציור תלת-ממדי של שלוש שכבות: חומרה למטה, מעליה הגרעין, ומעליו יישומים רבים; חצים מראים קריאות מערכת מהיישום לגרעין, והוראות מהגרעין ומהיישום אל החומרה" loading="lazy">
+      <figcaption>חומרה, גרעין ויישומים · <span dir="ltr">lecture-01.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>מה עובר בין השכבות</th><th>מה כתוב בציור</th></tr></thead>
+      <tbody>
+        <tr><td>מהיישום אל הגרעין</td><td>קריאות מערכת: המנגנון שבו תהליך מבקש מהגרעין לבצע עבורו שירות, למשל לפתוח קובץ (<span dir="ltr">open a file</span>)</td></tr>
+        <tr><td>מהגרעין אל החומרה</td><td>גם <span class="term" data-term="privileged-instruction">הוראות מיוחסות</span> וגם הוראות לא מיוחסות. דוגמה להוראה מיוחסת: <span dir="ltr">HALT</span>, שגורמת למעבד להפסיק לעבוד</td></tr>
+        <tr><td>מהיישום אל החומרה</td><td>הוראות לא מיוחסות <strong>בלבד</strong>, למשל <span dir="ltr">ADD</span></td></tr>
+      </tbody>
+    </table>
+    <p>
+      ומה נמצא בשכבת היישומים? בלינוקס, למשל: ה-<span dir="ltr">bash</span>, תוכניות מערכת שרצות בעקבות פקודה שהמשתמש מקליד ל-<span dir="ltr">bash</span>
+      (<span dir="ltr">cp, ls, rm, ps, …</span>), <span dir="ltr">gcc</span> ו-<span dir="ltr">Chrome</span>.
+      ב-Windows, למשל: ה-<span dir="ltr">desktop</span>, <span dir="ltr">VSC</span>, <span dir="ltr">gcc</span>, <span dir="ltr">Chrome</span>, <span dir="ltr">Word, PowerPoint, Excel</span>,
+      ה-<span dir="ltr">task manager</span>, והתוכניות שכתבתם בקורסים "תכנות 1", "תכנות 2" וכו׳.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/01-os-and-kernel/windows-apps-layer.png" alt="אותו ציור שכבות, עם תיבה שמפרטת דוגמאות לשכבת היישומים ב-Windows: desktop, VSC, gcc, Chrome, Word, PowerPoint, Excel, task manager ותוכניות מקורסי התכנות" loading="lazy">
+      <figcaption>שכבת היישומים ב-Windows · <span dir="ltr">lecture-01.pdf</span>, עמ׳ 20</figcaption>
+    </figure>
+    <aside class="callout callout-key">
+      <p>יישום לא ניגש לחומרה בעצמו כשהוא צריך שירות: הוא מבקש מהגרעין דרך קריאת מערכת. יישום יכול לבצע רק הוראות לא מיוחסות; הגרעין יכול לבצע את שני הסוגים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 18–20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מהרכיבים הבאים רץ במצב גרעין?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-bash הוא תוכנית בשכבת היישומים, והוא רץ במצב משתמש.">ה-<span dir="ltr">bash</span></button></li>
+        <li><button data-feedback="glibc היא ספריית מערכת: חלק ממערכת ההפעלה, אבל לא הגרעין, ולכן הקוד שלה רץ במצב משתמש.">הספרייה <span dir="ltr">glibc</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי ההבחנה המדויקת של המרצה, רק הקוד של הגרעין מתבצע במצב גרעין.">הגרעין עצמו</button></li>
+        <li><button data-feedback="gcc היא תוכנית רגילה בשכבת היישומים, והיא רצה במצב משתמש.">המהדר <span dir="ltr">gcc</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">חברה משווקת את <span dir="ltr">Windows 11</span> עם דפדפן, נגן מדיה וממשק גרפי. מה היא <span dir="ltr">Windows 11</span> בשביל מהנדס המערכת, לפי המרצה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה המבט של החברה המשווקת: בשבילה מערכת ההפעלה היא ה-Product.">מוצר (<span dir="ltr">Product</span>)</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשביל מהנדס המערכת, מערכת ההפעלה היא ה-Environment, הסביבה שבה עובדים.">סביבה (<span dir="ltr">Environment</span>)</button></li>
+        <li><button data-feedback="החברות לא משווקות גרעינים. Windows 11 כוללת הרבה יותר מהגרעין.">גרעין (<span dir="ltr">kernel</span>)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">כתבתם תוכנית בקורס "תכנות 1" והרצתם אותה ב-Windows. מה נכון לגביה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="לא משנה מי כתב את התוכנית: כל קוד שאינו הגרעין רץ במצב משתמש.">היא רצה במצב גרעין, כי אתם כתבתם אותה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. היא בשכבת היישומים, רצה במצב משתמש, ויכולה לבצע הוראות לא מיוחסות בלבד, כמו ADD.">היא רצה במצב משתמש ויכולה לבצע רק הוראות לא מיוחסות, כמו <span dir="ltr">ADD</span></button></li>
+        <li><button data-feedback="HALT היא הוראה מיוחסת. בציור השכבות רק הגרעין שולח הוראות מיוחסות לחומרה.">היא יכולה לבצע את ההוראה <span dir="ltr">HALT</span></button></li>
+        <li><button data-feedback="התוכנית שלכם היא יישום, לא חלק מהגרעין. יש גרעין אחד, ויישומים רבים מעליו.">היא הופכת לחלק מהגרעין כשהיא רצה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תהליך רוצה לפתוח קובץ. איך הוא עושה את זה, לפי ציור השכבות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. קריאת מערכת היא המנגנון שבו תהליך מבקש מהגרעין לבצע עבורו שירות, והשקף נותן בדיוק את הדוגמה של פתיחת קובץ.">הוא מבקש מהגרעין דרך קריאת מערכת</button></li>
+        <li><button data-feedback="יישום שולח לחומרה הוראות לא מיוחסות בלבד; הוא לא ניגש בעצמו לניהול החומרה.">הוא ניגש ישירות להתקן האחסון בעזרת הוראה מיוחסת</button></li>
+        <li><button data-feedback="ה-bash הוא עוד יישום. השירות ניתן על ידי הגרעין, דרך קריאת מערכת.">הוא מבקש מה-<span dir="ltr">bash</span> לפתוח את הקובץ בשבילו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה <strong>אינו</strong> אחת משתי המשמעויות של "מכונה מורחבת"?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זו המשמעות הראשונה: לכל תהליך מכונה שהיא רק שלו, כולל CPU, MM, NVM והתקני I/O.">לכל תהליך יש מכונה פרטית משלו</button></li>
+        <li><button data-feedback="זו המשמעות השנייה: מכונה נוחה, פשוטה וידידותית יותר מהחומרה.">מכונה נוחה ופשוטה יותר מהחומרה האמיתית</button></li>
+        <li><button data-correct="true" data-feedback="נכון, זו לא משמעות של מכונה מורחבת. להפך: השקף מדגיש שהליבה אינה מבצעת עבודה עבור עצמה.">מכונה שבה הגרעין מבצע עבודה עבור עצמו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">לפי טבלת ההשוואה, מה נכון לגבי הגודל?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לגרעין עשרות מיליוני שורות קוד, ולמערכת ההפעלה למעלה ממאה מיליון, כי היא כוללת אוסף עצום של תוכנות, ספריות ומנהלי התקנים.">לגרעין עשרות מיליוני שורות קוד, ולמערכת ההפעלה למעלה ממאה מיליון</button></li>
+        <li><button data-feedback="הפוך. מערכת ההפעלה כוללת את הגרעין ועוד הרבה, ולכן היא הגדולה.">לגרעין למעלה ממאה מיליון שורות קוד, ולמערכת ההפעלה עשרות מיליונים</button></li>
+        <li><button data-feedback="הגודל שונה: מערכת ההפעלה גדולה בהרבה. מה שהפוך הוא המורכבות: אדירה בגרעין ובינונית במערכת ההפעלה.">הם בערך באותו גודל</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מהי התוכנית הראשונה שנטענת לזיכרון הראשי, לפי השקף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-bash הוא יישום שרץ הרבה אחרי שהגרעין כבר פועל.">ה-<span dir="ltr">bash</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. הגרעין הוא התוכנית הראשונה, כמעט: לפניו נטען רק ה-Bootloader.">הגרעין, כמעט: רק אחרי ה-<span dir="ltr">Bootloader</span></button></li>
+        <li><button data-feedback="glibc היא ספריית מערכת שהיישומים משתמשים בה; היא לא נטענת לפני הגרעין.">הספרייה <span dir="ltr">glibc</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מהבאים אינו אחד התפקידים שנגזרים מהתפקיד העיקרי של הגרעין?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="זה תפקיד נגזר: הגרעין הוא מנהל המשאבים, והאחראי הבלעדי על ה-CPU, ה-MM, ה-NVM והתקני הקלט/פלט.">לנהל את משאבי החומרה</button></li>
+        <li><button data-feedback="זה תפקיד נגזר: הגרעין מספק שירותים לתוכניות האחרות דרך קריאות מערכת.">לספק שירותים דרך קריאות מערכת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ממשקי משתמש (CLI, GUI) הם רכיב של מערכת ההפעלה, לא תפקיד של הגרעין. בטבלה, מי שמתקשרת עם המשתמשים היא מערכת ההפעלה.">לספק למשתמש ממשק גרפי (<span dir="ltr">GUI</span>)</button></li>
+        <li><button data-feedback="זה תפקיד נגזר: הגרעין לוקח חלק באבטחה, אם כי הוא לא המרכיב היחיד שמשתתף בה.">לקחת חלק באבטחה</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

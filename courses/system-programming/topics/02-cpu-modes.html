@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מצבי המעבד: kernel mode ו-user mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="02-cpu-modes">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. הרעיון: המעבד יודע מי מדבר איתו</h2>
+    <p>
+      בפרק הקודם ראינו שהקוד של <span class="term" data-term="kernel">הגרעין</span> רץ במצב אחד, וכל שאר הקוד רץ במצב אחר. עכשיו נבין מה זה אומר בחומרה.
+    </p>
+    <p>בכל רגע, מהדלקת המחשב ועד הכיבוי, המעבד (<span dir="ltr">CPU</span>) נמצא באחד משני מצבים:</p>
+    <table>
+      <thead><tr><th>מצב</th><th>מה המעבד "מוכן" לבצע</th></tr></thead>
+      <tbody>
+        <tr><td><span class="term" data-term="kernel-mode">מצב גרעין</span> (<span dir="ltr">kernel mode</span>)</td><td>כל הוראת מכונה, כולל הוראות שניגשות לממשקי התקני חומרה (לכתובות <span dir="ltr">IO</span>)</td></tr>
+        <tr><td><span class="term" data-term="user-mode">מצב משתמש</span> (<span dir="ltr">user mode</span>)</td><td>לא כל הוראת מכונה</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-note">
+      <p>במעבדים מודרניים הארכיטקטים מתכננים יותר משני מצבי מעבד. בקורס שלנו מניחים שני מצבים בלבד, <span dir="ltr">kernel</span> ו-<span dir="ltr">user</span>, והליבה נמצאת בכל רגע באחד מהם. זה מספיק בהחלט לכל הדיונים בקורס.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 2–3, 13</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. מה קורה כשקוד במצב משתמש מנסה משהו אסור</h2>
+    <p>
+      נניח שתהליך שרץ במצב משתמש מנסה לגשת (לקרוא או לכתוב) לממשק של התקן חומרה. הניסיון יגרור <strong>מיד</strong> את עצירת הריצה של התהליך:
+    </p>
+    <ol>
+      <li>יחידת הבקרה (<span class="term" data-term="control-unit"><span dir="ltr">CU</span></span>) "מייצרת" <span class="term" data-term="interrupt">פסיקה</span> מסוג <span class="term" data-term="exception"><span dir="ltr">exception</span></span>.</li>
+      <li>הטיפול בפסיקה מתבצע תחילה על ידי ה-<span dir="ltr">CU</span>.</li>
+      <li>אחר כך על ידי ה-<span class="term" data-term="isr"><span dir="ltr">ISR</span></span> (<span dir="ltr">Interrupt Service Routine</span>) המתאימה.</li>
+      <li>כלומר על ידי הגרעין, שמביא להפסקת ריצת התהליך, ל"הריגת" התהליך.</li>
+    </ol>
+    <aside class="callout callout-key">
+      <p>ניסיון לבצע במצב משתמש פעולה שמותרת רק במצב גרעין לא "נכשל בשקט": ה-CU מייצרת exception, והגרעין הורג את התהליך.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 2</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. מי מחליט מה מיוחס: מתכנני ה-CPU</h2>
+    <p>
+      הארכיטקטים (המתכננים) של המעבד מחליטים מה תהיה קבוצת ההוראות שלו (<span dir="ltr">instruction set</span>).
+      ליתר דיוק: אילו צירופים של ביטים יחידת הבקרה תתוכנן "לזהות" ולהגיב עליהם.
+      הם מחליטים על ה-<span class="term" data-term="isa"><span dir="ltr">ISA</span></span> (<span dir="ltr">Instruction Set Architecture</span>) של המעבד, כלומר על המאפיינים של קבוצת ההוראות:
+    </p>
+    <ul>
+      <li>32 ביט או 64 ביט</li>
+      <li><span dir="ltr">RISC</span> או <span dir="ltr">CISC</span></li>
+      <li>הוראות "פשוטות" בלבד, או הוראות פשוטות וגם מורכבות</li>
+      <li><span dir="ltr">addressing modes</span> "פשוטים" בלבד, או גם פשוטים וגם מורכבים</li>
+    </ul>
+    <p>
+      במעבד עם ליבה אחת (<span dir="ltr">single-core</span>), ה-ISA קובע את התכנון של ה-CU של הליבה היחידה.
+      במעבד מרובה ליבות (<span dir="ltr">multi-core</span>), <strong>בכל ליבה</strong> ממומשת יחידת בקרה, וכל אחת מהן מתוכננת לזהות את קבוצת ההוראות.
+    </p>
+    <p>
+      וכחלק מתכנון ה-ISA, הארכיטקטים מחליטים <strong>לגבי כל אחת מההוראות</strong> אם היא
+      <span class="term" data-term="privileged-instruction">הוראה מיוחסת</span> (<span dir="ltr">privileged instruction</span>)
+      או <span class="term" data-term="non-privileged-instruction">הוראה לא מיוחסת</span> (<span dir="ltr">non-privileged instruction</span>).
+    </p>
+    <aside class="callout callout-key">
+      <p>מה מיוחס ומה לא נקבע בחומרה, על ידי מתכנני המעבד, כחלק מה-ISA. מערכת ההפעלה לא מחליטה את זה.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 4–6</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. מה ה-CU עושה בשלב הפענוח</h2>
+    <p>
+      בשלב ה-<span dir="ltr">ID</span> (<span dir="ltr">Instruction Decode</span>), ה-CU מפענחת את ה-<span class="term" data-term="opcode"><span dir="ltr">opcode</span></span> של ההוראה, ולכן יודעת אם זו הוראה מיוחסת או לא.
+      ההחלטה אם לעבור לשלב הבא, <span dir="ltr">IE</span> (<span dir="ltr">Instruction Execute</span>), תלויה בשני דברים: סוג ההוראה ומצב הליבה.
+    </p>
+    <table>
+      <thead><tr><th>סוג ההוראה</th><th>הליבה במצב <span dir="ltr">kernel</span></th><th>הליבה במצב <span dir="ltr">user</span></th></tr></thead>
+      <tbody>
+        <tr><td>לא מיוחסת</td><td>עוברת ל-<span dir="ltr">IE</span></td><td>עוברת ל-<span dir="ltr">IE</span></td></tr>
+        <tr><td>מיוחסת</td><td>עוברת ל-<span dir="ltr">IE</span></td><td>ה-CU מייצרת פסיקה מסוג <span dir="ltr">exception</span>, והטיפול בה מביא לסיום ריצת התהליך</td></tr>
+      </tbody>
+    </table>
+    <p>במילים אחרות: במצב גרעין ה-CU מבצעת <strong>כל</strong> הוראת מכונה; במצב משתמש היא מבצעת <strong>רק</strong> הוראות לא מיוחסות.</p>
+    <p>אותו רעיון מופיע גם בציור השכבות מההרצאה הראשונה: הגרעין שולח לחומרה את שני סוגי ההוראות, והיישום רק הוראות לא מיוחסות.</p>
+    <figure class="pdf-figure">
+      <img src="../figures/02-cpu-modes/privileged-layers.png" alt="ציור שלוש שכבות: חומרה, גרעין ויישומים. מהגרעין לחומרה עוברות הוראות מיוחסות ולא מיוחסות, כמו HALT; מהיישום לחומרה רק הוראות לא מיוחסות, כמו ADD; מהיישום לגרעין קריאות מערכת" loading="lazy">
+      <figcaption>הגרעין מבצע את שני הסוגים, היישום רק הוראות לא מיוחסות · <span dir="ltr">lecture-01.pdf</span>, עמ׳ 18</figcaption>
+    </figure>
+    <aside class="callout callout-exam">
+      <p>המרצה מדגיש (קו תחתון בשקף): הוראה מיוחסת עוברת לשלב הביצוע <strong>רק אם הליבה במצב kernel</strong>.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-01.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. דוגמאות להוראות מיוחסות: פסיקות ו-HALT</h2>
+    <p>דוגמאות להוראות מיוחסות מהשקפים:</p>
+    <ul>
+      <li>לאפשר (<span dir="ltr">enable</span>) ולחסום (<span dir="ltr">disable</span>) פסיקות.</li>
+      <li>לשנות את ה-<span dir="ltr">interrupt priority level</span>.</li>
+      <li>ההוראה <span class="term" data-term="halt"><span dir="ltr">HALT</span></span>.</li>
+    </ul>
+    <p>
+      ההוראה <span dir="ltr">HALT</span> גורמת לעצירת המעבד, ובעקבות זאת לעצירת כל המחשב. לכן היא מוגדרת כהוראה מיוחסת:
+      רק כשהמעבד במצב גרעין הוא "מוכן" לבצע אותה. כלומר, רק הקוד של הגרעין יכול לכלול את ההוראה הזו בלי שהביצוע שלה יגרור <span dir="ltr">exception</span>, כלומר שגיאה.
+    </p>
+    <p>
+      מה קורה כשנותנים את הפקודה <span dir="ltr">shutdown</span> לכיבוי המחשב? המימוש של הפקודה כרוך בביצוע קוד של הגרעין.
+      הקוד הזה מתבצע כשהמעבד במצב גרעין, והוא כולל, בין היתר, את ההוראה <span dir="ltr">HALT</span>.
+    </p>
+    <p>לעומתה, <span dir="ltr">ADD</span> היא דוגמה להוראה לא מיוחסת: גם יישום רגיל יכול לבצע אותה.</p>
+    <aside class="callout callout-exam">
+      <p>המרצה מסמן ב-"!!!": <span dir="ltr">HALT</span> מוגדרת כהוראה מיוחסת, כי היא עוצרת את המעבד ואת כל המחשב.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 9–10; <span dir="ltr">lecture-01.pdf</span>, עמ׳ 18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. איפה נשמר המצב: ה-PSW וביט הגרעין</h2>
+    <p>
+      המצב הנוכחי של ליבה מיוצג בחומרה (<span dir="ltr">hardware</span>): באוגר אחד, או בכמה אוגרים, לשימוש מיוחד (<span dir="ltr">special purpose register</span>) שהם חלק מהליבה.
+      המימוש בפועל במעבדי Intel של 64 ו-32 ביט, וגם במעבדי ARM של 32 ו-64 ביט, מורכב יחסית.
+      בקורס לא צוללים לפרטים, ומשתמשים בתיאור פשטני הרבה יותר. הוא לא מדויק, אבל במאפיינים העיקריים שלו הוא משקף את מה שקורה באמת.
+    </p>
+    <p>
+      התיאור הפשטני: בכל ליבה יש אוגר לשימוש מיוחד שנקרא לו <span class="term" data-term="psw"><span dir="ltr">PSW</span></span> (<span dir="ltr">Processor Status Word</span>).
+      האוגר כולל אוסף ביטים, וכל אחד מייצג מידע מסוים. למשל: ביט שאומר אם הפעולה האריתמטית האחרונה יצרה נשא (<span dir="ltr">carry</span>), או ביט שאומר אם התוצאה שלה הייתה אפס.
+      באותה רוח, ה-PSW כולל גם ביט שנקרא לו <span class="term" data-term="kernel-bit"><span dir="ltr">kernel bit</span></span>, ושמייצג את המצב הנוכחי של הליבה.
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/02-cpu-modes/psw-kernel-bit.png" alt="שקף טקסט על אוגר ה-PSW: ביטים של carry ושל תוצאה אפס, וביט בשם kernel bit; בשתי השורות האחרונות כתוב שערך 1 מייצג מצב kernel וגם שערך 0 מייצג מצב kernel" loading="lazy">
+      <figcaption>ה-PSW וביט הגרעין, כולל טעות ההקלדה בשורה האחרונה · <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 14</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>ערך ה-<span dir="ltr">kernel bit</span></th><th>המצב (לפי עמ׳ 14)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>מצב <span dir="ltr">kernel</span></td></tr>
+        <tr><td>0</td><td>מצב <span dir="ltr">user</span></td></tr>
+      </tbody>
+    </table>
+    <aside class="callout callout-warn">
+      <p>בשקף כתוב "ערך '1' מייצג מצב kernel" ומיד אחר כך "ערך '0' מייצג מצב kernel". השורה השנייה היא טעות הקלדה: ערך 0 מייצג מצב <span dir="ltr">user</span>, כי לביט יש רק שני ערכים ושני מצבים.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 12–14</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>7. מעברי מצבים: trap וחזרה</h2>
+    <p>
+      תהליך שרץ במצב משתמש צריך שירות מהגרעין, למשל לפתוח קובץ. הוא קורא ל<span class="term" data-term="system-call">קריאת מערכת</span> (<span dir="ltr">system call</span>), והליבה עוברת בין המצבים:
+    </p>
+    <figure class="pdf-figure">
+      <img src="../figures/02-cpu-modes/mode-bit-trap.png" alt="תרשים: למעלה תהליך משתמש במצב user mode, mode bit שווה 1; הוא קורא לקריאת מערכת, עובר ב-trap לגרעין עם mode bit שווה 0, הגרעין מבצע את קריאת המערכת, ובחזרה mode bit שווה 1 והתהליך ממשיך" loading="lazy">
+      <figcaption>מעבר ממצב משתמש למצב גרעין ובחזרה · <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 16</figcaption>
+    </figure>
+    <ol>
+      <li>התהליך רץ במצב משתמש (<span dir="ltr">user process executing</span>).</li>
+      <li>הוא קורא לקריאת מערכת (<span dir="ltr">calls system call</span>).</li>
+      <li><span class="term" data-term="trap"><span dir="ltr">trap</span></span>: הליבה עוברת למצב גרעין, וביט המצב משתנה.</li>
+      <li>הגרעין מבצע את קריאת המערכת (<span dir="ltr">execute system call</span>).</li>
+      <li><span dir="ltr">return</span>: הליבה חוזרת למצב משתמש, וביט המצב משתנה בחזרה.</li>
+      <li>התהליך ממשיך מהנקודה שבה חזר מקריאת המערכת (<span dir="ltr">return from system call</span>).</li>
+    </ol>
+    <aside class="callout callout-warn">
+      <p>
+        בתרשים הזה (עמ׳ 16, תרשים מספר לימוד) המוסכמה הפוכה לזו של עמ׳ 14: כאן <span dir="ltr">user mode</span> הוא <span dir="ltr">mode bit = 1</span>
+        ו-<span dir="ltr">kernel mode</span> הוא <span dir="ltr">mode bit = 0</span>. בעמ׳ 14 המרצה משתמש במוסכמה ההפוכה: 1 = <span dir="ltr">kernel</span>.
+        הערך עצמו הוא רק מוסכמה. מה שחשוב הוא שביט אחד מבדיל בין שני המצבים.
+      </p>
+    </aside>
+    <aside class="callout callout-key">
+      <p>קריאת מערכת היא הדרך המסודרת לעבור ממצב משתמש למצב גרעין: trap פנימה, ביצוע השירות על ידי הגרעין, וחזרה למצב משתמש.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 15–16</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>8. איך מתכנני מערכת ההפעלה משתמשים במצבים</h2>
+    <p>מתכנני מערכת ההפעלה משתמשים במצבי המעבד באופן <strong>שיבטיח</strong> כי:</p>
+    <ul>
+      <li>המעבד, או הליבה, יימצא במצב גרעין <strong>אך ורק</strong> כשהוא מבצע קוד של הגרעין של מערכת ההפעלה.</li>
+      <li>כשהמעבד מבצע כל קוד אחר, שאינו הקוד של הגרעין, הוא יימצא במצב משתמש.</li>
+    </ul>
+    <p>זו בדיוק ההבחנה מהפרק הקודם: הגרעין הוא הקוד שרץ במצב גרעין, וכל השאר רץ במצב משתמש.</p>
+    <aside class="callout callout-exam">
+      <p>המרצה מדגיש את המילה "שיבטיח" (מודגשת ובקו תחתון) ומסיים ב-"!!": מצב גרעין שמור לקוד של הגרעין בלבד.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 17–18</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>9. מה רק קוד הגרעין יכול לעשות</h2>
+    <p>
+      קוד הגרעין יכול לגשת לכל מרחב הכתובות (<span class="term" data-term="address-space"><span dir="ltr">memory address space</span></span>),
+      כולל לכתובות <span dir="ltr">IO</span>: אלו הן הכתובות של ממשקי התקני הקלט/פלט (<span class="term" data-term="io-interface"><span dir="ltr">IO interfaces</span></span>).
+    </p>
+    <p>
+      לעומת זאת, קוד שרץ כשהליבה במצב <span dir="ltr">user</span> לא יכול לגשת לכל כתובת במרחב הכתובות, אלא אך ורק לכתובות מסוימות שהוקצו עבור התהליך.
+    </p>
+    <p>עוד דברים שקוד הגרעין יכול לעשות:</p>
+    <ul>
+      <li>לגשת ליחידת ה-<span class="term" data-term="mmu"><span dir="ltr">MMU</span></span> (<span dir="ltr">memory management unit</span>) ולשנות או לעדכן את הערכים השמורים בה. למשל את האוגרים שמגדירים לאילו כתובות זיכרון מותר לגשת, וכך לבודד זה מזה יישומים שפעילים באותו זמן.</li>
+      <li>למפות דפי זיכרון (<span dir="ltr">memory pages</span>) למרחב הכתובות של תהליך מסוים.</li>
+      <li>לשנות אוגרים של טבלאות מתארים שונות (<span dir="ltr">descriptor tables</span>).</li>
+    </ul>
+    <aside class="callout callout-key">
+      <p>במצב משתמש תהליך רואה רק את הכתובות שהוקצו לו. רק הגרעין רואה הכול, כולל כתובות ה-IO, ורק הוא יכול לשנות את ה-MMU שאוכף את ההפרדה הזו.</p>
+    </aside>
+    <aside class="callout callout-warn">
+      <p>הכותרת של עמ׳ 20 בשקפים היא המילה "כותרת" בלבד, מילת מקום שלא הוחלפה. לפי התוכן, העמוד ממשיך את עמ׳ 19: מה קוד הגרעין יכול לעשות וקוד במצב משתמש לא.</p>
+    </aside>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 19–20</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>10. בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בשלב ה-<span dir="ltr">ID</span>, ה-CU מזהה הוראה מיוחסת, והליבה במצב <span dir="ltr">user</span>. מה קורה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="במצב user ה-CU מבצעת רק הוראות לא מיוחסות, ולכן היא לא עוברת לשלב ה-IE.">ה-CU מבצעת את ההוראה כרגיל</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ה-CU מייצרת פסיקה מסוג exception, והטיפול בה (CU, ואז ה-ISR בגרעין) מביא לסיום ריצת התהליך.">ה-CU מייצרת <span dir="ltr">exception</span>, והתהליך מסתיים</button></li>
+        <li><button data-feedback="לפי השקפים המעבר למצב גרעין קורה דרך קריאת מערכת (trap), לא כי תהליך ניסה לבצע הוראה מיוחסת.">הליבה עוברת למצב <span dir="ltr">kernel</span> ומבצעת את ההוראה</button></li>
+        <li><button data-feedback="ההוראה לא מדולגת בשקט: נוצרת פסיקה מסוג exception, והתהליך מסתיים.">ה-CU מדלגת על ההוראה וממשיכה לבאה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הליבה במצב <span dir="ltr">kernel</span> ופוגשת את ההוראה <span dir="ltr">ADD</span>. מה קורה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ADD היא הוראה לא מיוחסת, ולכן ה-CU עוברת לשלב ה-IE בלי קשר למצב הליבה.">ההוראה מתבצעת</button></li>
+        <li><button data-feedback="הוראה לא מיוחסת מתבצעת בשני המצבים. במצב kernel ה-CU מבצעת כל הוראה.">נוצר <span dir="ltr">exception</span>, כי ADD מיועדת למצב <span dir="ltr">user</span></button></li>
+        <li><button data-feedback="אין צורך לעבור מצב: הוראה לא מיוחסת מתבצעת גם במצב kernel.">הליבה עוברת קודם למצב <span dir="ltr">user</span>, ורק אז מבצעת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית C רגילה מנסה לכתוב ישירות לכתובת של ממשק התקן חומרה. מה יקרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="גישה לממשקי התקנים (כתובות IO) מותרת רק במצב גרעין, והתוכנית רצה במצב משתמש.">הכתיבה תצליח, כי התוכנית כתובה ב-C</button></li>
+        <li><button data-correct="true" data-feedback="נכון. התוכנית רצה במצב משתמש, ושם גישה לממשק התקן חומרה גוררת מיד exception והריגת התהליך על ידי הגרעין.">ה-CU תייצר <span dir="ltr">exception</span>, והגרעין יעצור את התהליך</button></li>
+        <li><button data-feedback="המעבד לא מתעלם: נוצרת פסיקה מסוג exception, והתהליך נעצר.">המעבד יתעלם מהכתיבה, והתוכנית תמשיך</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בתרשים של עמ׳ 16, מה ערך ה-<span dir="ltr">mode bit</span> מיד אחרי ה-<span dir="ltr">trap</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בתרשים הזה kernel mode הוא mode bit = 0. שימו לב שבמוסכמה של עמ׳ 14 (1 = kernel) הערך היה 1; הערך הוא רק מוסכמה.">0</button></li>
+        <li><button data-feedback="זו המוסכמה של עמ׳ 14 (1 = kernel). בתרשים של עמ׳ 16 המוסכמה הפוכה: אחרי trap הביט שווה 0.">1</button></li>
+        <li><button data-feedback="ה-trap הוא בדיוק הרגע שבו הביט משתנה: מ-1 (user) ל-0 (kernel) בתרשים הזה.">הביט לא משתנה ב-<span dir="ltr">trap</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מי מחליט אם הוראה מסוימת היא מיוחסת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="מתכנני מערכת ההפעלה רק משתמשים במצבים שכבר קיימים בחומרה.">מתכנני מערכת ההפעלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. כחלק מתכנון ה-ISA, ארכיטקטי ה-CPU מחליטים לגבי כל הוראה אם היא מיוחסת או לא.">ארכיטקטי ה-CPU, כחלק מתכנון ה-<span dir="ltr">ISA</span></button></li>
+        <li><button data-feedback="הגרעין לא קובע את זה: ההחלטה צרובה בחומרה, ב-CU שמזהה את ה-opcode.">הגרעין, בזמן העלייה</button></li>
+        <li><button data-feedback="המתכנת לא בוחר: ה-CU מזהה את סוג ההוראה לפי ה-opcode שלה.">המתכנת שכותב את התוכנית</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">משתמש מקליד <span dir="ltr">shutdown</span>. איך ההוראה <span dir="ltr">HALT</span> מתבצעת בלי שגיאה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-shell רץ במצב משתמש. אילו ביצע HALT בעצמו, היה נוצר exception.">ה-shell מבצע את <span dir="ltr">HALT</span> במצב משתמש</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מימוש הפקודה כרוך בביצוע קוד של הגרעין, במצב גרעין, והקוד הזה כולל בין היתר את HALT.">קוד של הגרעין, שרץ במצב גרעין, כולל את <span dir="ltr">HALT</span></button></li>
+        <li><button data-feedback="HALT היא הוראה מיוחסת בכל מקרה; היא לא הופכת ללא מיוחסת בזמן כיבוי.">בזמן כיבוי <span dir="ltr">HALT</span> הופכת להוראה לא מיוחסת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מה מהבאים רק קוד הגרעין יכול לעשות?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ADD היא הוראה לא מיוחסת: כל קוד יכול לבצע אותה.">לבצע את ההוראה <span dir="ltr">ADD</span></button></li>
+        <li><button data-feedback="דווקא תהליכים במצב משתמש הם אלה שקוראים לקריאות מערכת כדי לבקש שירות מהגרעין.">לקרוא לקריאת מערכת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. מיפוי דפי זיכרון למרחב הכתובות של תהליך, ושינוי הערכים ב-MMU, שמורים לקוד הגרעין.">למפות דפי זיכרון למרחב הכתובות של תהליך מסוים</button></li>
+        <li><button data-feedback="גם קוד במצב משתמש ניגש לכתובות, אבל רק לאלה שהוקצו עבור התהליך שלו.">לגשת לכתובות שהוקצו לתהליך שלו</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איך מתכנני מערכת ההפעלה משתמשים במצבי המעבד?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הם מבטיחים שהליבה תהיה במצב גרעין אך ורק כשהיא מבצעת קוד של הגרעין, ובמצב משתמש בכל קוד אחר.">מצב גרעין רק כשמבוצע קוד הגרעין, ומצב משתמש לכל קוד אחר</button></li>
+        <li><button data-feedback="ספריות מערכת כמו glibc אינן הגרעין, ולכן הן רצות במצב משתמש.">מצב גרעין גם לספריות המערכת, כמו <span dir="ltr">glibc</span></button></li>
+        <li><button data-feedback="הפוך: מצב גרעין שמור לקוד הגרעין בלבד, ותוכניות רגילות תמיד רצות במצב משתמש.">מצב גרעין לכל תוכנית שהמשתמש סומך עליה</button></li>
+      </ul>
+    </div>
+
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

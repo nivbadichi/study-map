@@ -37,6 +37,15 @@
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  // Put all of a flex row's content into one span, so text mixed with inline spans
+  // (English terms, code) wraps as one line of text instead of many items that cannot wrap.
+  function wrapInner(node) {
+    if (!node || node.querySelector(':scope > .flex-text')) return;
+    var t = document.createElement('span');
+    t.className = 'flex-text';
+    while (node.firstChild) t.appendChild(node.firstChild);
+    node.appendChild(t);
+  }
   function el(tag, cls, html) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -698,7 +707,7 @@
         break;
       }
     });
-    $all('.source-tag').forEach(function (s) { if (!$('.ic', s)) s.insertAdjacentHTML('afterbegin', icon('file')); });
+    $all('.source-tag').forEach(function (s) { wrapInner(s); if (!$('.ic', s)) s.insertAdjacentHTML('afterbegin', icon('file')); });
   }
 
   function initReveals() {
@@ -730,6 +739,8 @@
     quizzes.forEach(function (quiz, qi) {
       var opts = $all('.quiz-opts button', quiz);
       var q = $('.quiz-q', quiz);
+      if (q) wrapInner(q);
+      opts.forEach(wrapInner);
       if (q && quizzes.length > 1 && !$('.q-badge', q)) q.insertAdjacentHTML('afterbegin', '<span class="q-badge">' + (qi + 1) + '/' + quizzes.length + '</span>');
       var fb = $('.quiz-feedback', quiz);
       if (!fb) { fb = el('p', 'quiz-feedback'); fb.hidden = true; quiz.appendChild(fb); }

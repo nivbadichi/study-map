@@ -23,7 +23,11 @@ window.STUDY_HUB = {
         { slug: 'knowledge-discovery', title: 'שיטות בגילוי ידע', titleEn: 'Methods of Knowledge Discovery',
           mark: 'ג', color: 'dusty-blue', chapters: 23,
           desc: 'תהליך ה-KDD, עצי החלטה, הערכת מודלים, אשכולות, ייצוג ידע, טקסט ותמונה, רשתות נוירונים, רשתות חברתיות ואבטחת סייבר.',
-          chips: ['ד״ר שולה שצמן', 'בהמשך הסמסטר: עוד 6 נושאים'] }
+          chips: ['ד״ר שולה שצמן', 'בהמשך הסמסטר: עוד 6 נושאים'] },
+        { slug: 'system-programming', title: 'תכנות מערכות', titleEn: 'System Programming',
+          mark: 'ת', color: 'clay', chapters: 11,
+          desc: 'מערכת ההפעלה וה-kernel, מצבי המעבד, מהמחשב הריק עד מערכת מותקנת, מערכת הקבצים EXT4 וקריאות מערכת לעבודה עם קבצים.',
+          chips: ['יצחק נודלר', 'בהמשך הסמסטר: עוד 11 נושאים'] }
       ]
     }
     // {
