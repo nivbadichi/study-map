@@ -93,6 +93,25 @@
   the home and a chapter page, no console errors, the checker 0 errors. Not proven: how WhatsApp
   itself draws the preview (it caches and was not tried).
 
+## Second course (2026-12-02): תכנות מערכות, יצחק נודלר
+- Folder `courses/system-programming`. Sources: the syllabus, lectures 1, 3, 4, 5 and the processor-modes
+  deck (no lecture 2 was received). 11 chapters in 4 units, 34 slide pictures, a glossary of 129 terms,
+  and 11 "coming soon" chapters (meetings 3, 4 and 6 to 14, from the syllabus). The lecturer's order does
+  not follow the syllabus numbering; the header of `course.js` explains the mapping.
+- Grading on the banner from the syllabus: exam 90%, homework 10%, pass with 60 on the exam and 60 overall.
+- Slide problems kept with a warning box beside them: the mode-bit typo and the opposite convention in the
+  modes deck, the Intel/ARM ring names on lecture 1 p10, blocks 9217/9218 disagreeing between two slides,
+  the journaling order, the inode-bitmap size, the missing "part 1" in lecture 5.
+- Engine fix found while checking (both courses): a quiz question, a quiz option or a source line that mixed
+  Hebrew with English code could not wrap, so on a phone the page scrolled sideways. The engine now puts
+  their content in one span (`wrapInner` in `hub.js`), and long strings without spaces break. Before: 10 of
+  11 chapters here and 12 of 23 in the first course scrolled sideways at 375px; after: none of 39 pages.
+- Proven over a local server: the checker 0 errors 0 warnings; every chapter's pictures load (fetched, all
+  found); quiz answers and feedback; the course map, the glossary, the home page with two cards; dark mode;
+  375px phone width with no sideways scroll on all 39 pages; no console errors.
+- Not proven: every chapter read by hand in the browser (four were looked at); the facts were checked against
+  the slides by the writers (three per page).
+
 ## Not checked yet
 - Opening pages by double-click (file://) in a real browser.
 - The Docker image was not built (it would download the nginx image).
