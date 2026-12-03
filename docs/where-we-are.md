@@ -163,3 +163,18 @@
    matching soon chapter into a real one; never rename a chapter id), update `chapters:` in
    `courses.js`, run the checker, commit and push (the push publishes the site).
 2. A new course: follow `CLAUDE.md` "Adding a course".
+
+## Practice exams for the other three courses, and this year's syllabus (2026-12-03)
+- The owner's answers of 2026-12-03 applied: every course banner and syllabus link says תשפ״ז; the security
+  malware unit stays after the secure-code and OS units it builds on (the reason is in its course.js header);
+  2024 exam B, question 3 shows the file's answer as a Hebrew summary; chapters 50 and 52 carry the
+  "מתרגיל הבית" note pointing to chapter 53, unsolved.
+- Knowledge Discovery (24-26), Algorithm Design (19-21) and System Programming (12-14) each have a unit
+  "מבחני תרגול": easy, medium and hard, 4 open questions with solutions behind a button and 8 quiz items
+  each, built only from the chapters taught so far. These courses published no sample exam, so block 1 says
+  the structure is the site's own (no points, no "3 of 4"). When lectures are added, the exams can grow.
+- Written by one writer per course and checked by a second reader per course against the chapters and
+  slides; every fault found (no wrong numbers; wording, near-copies of chapter quizzes, one question too
+  close to Algorithm Design homework 2) was fixed. Proven: tools/check.mjs 0/0; every "block N" link points
+  at a real block (218 links); all 152 pages per theme at 375px, light and dark, no errors; every solution
+  opens on all nine pages. Not proven: every slide picture compared by hand.

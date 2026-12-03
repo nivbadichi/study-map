@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול: רמה בינונית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="25-mock-exam-medium">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. לפני שמתחילים</h2>
+    <p>
+      זה מבחן תרגול שנכתב לאתר. הקורס לא פרסם מבחן לדוגמה ולא תבנית של מבחן, ולכן המבנה כאן הוא של האתר עצמו. בשקפים של המרצה יש שאלה אחת בסגנון מבחן, על <span dir="ltr">PageRank</span> עם שלושה דפים, והיא מוצגת עם הפתרון שלה בפרק <a href="11-complex-data.html">נתונים מורכבים</a>, בלוק 6.
+      השאלות בנויות רק מהפרקים שכבר הוצגו בהרצאות, מהפרק הראשון ועד הפרק האחרון באתר, "ניתוח סיבתי ו-DAG".
+      כשיתווספו הרצאות, גם מבחני התרגול יגדלו.
+    </p>
+    <p>
+      הרמה בינונית: פחות "מה זה", יותר "למה", "מה ההבדל" ו"חשבו". יש כאן חישובים קטנים בשיטות של השקפים, על מספרים חדשים:
+      רווח מידע בעץ החלטה, מדדי הערכה וספים, <span dir="ltr">PageRank</span> ו-<span dir="ltr">TF-IDF</span>, מדדי רשת ובדיקת איזון.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>4 שאלות, בכל אחת 4 סעיפים. רוב הסעיפים מבקשים חישוב והסבר של התוצאה</td></tr>
+        <tr><td>חלק ב׳: בדקו את עצמכם</td><td>8 שאלות אמריקאיות, עם הסבר מיידי לכל תשובה</td></tr>
+      </tbody>
+    </table>
+    <p>
+      זמן מומלץ, הצעה של האתר: כשעה וחצי. כדאי לפתור עם דף, עט ומחשבון, בלי השקפים, ולכתוב את שלבי החישוב, כדי שיהיה ברור מאיפה הגיע כל מספר.
+    </p>
+    <aside class="callout callout-key">
+      <p>פתרו לבד ורק אז פתחו את הפתרון. כל סעיף בפתרון נגמר בקישור לפרק ולבלוק שמלמדים את הנושא, ובסוף כל פתרון כתובים המצגת והעמודים.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>הפתרונות נכתבו לאתר, מתוך העובדות שבשקפים. הם לא פתרונות של המרצה. ביחידה יש גם מבחן ברמה קלה (רעיון אחד בכל סעיף) ומבחן ברמה קשה (תרחישים שמחברים כמה פרקים). אם כאן היה קשה מדי, התחילו מהקל; אם היה קל, עברו לקשה.</p>
+    </aside>
+    <p class="source-tag">מקור: המבנה של האתר; השאלות חדשות, מתוך <span dir="ltr">intro-kdd.pdf</span> ו-<span dir="ltr">lecture-02.pdf</span> עד <span dir="ltr">lecture-06.pdf</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חלק א׳, שאלה 1: עץ החלטה על נתונים חדשים</h2>
+    <p>מרפאה רוצה לבנות עץ החלטה שחוזה אם מטופל חולה, לפי שתי תכונות: חום ושיעול. אלה נתוני האימון:</p>
+    <table>
+      <thead><tr><th>מטופל</th><th>חום</th><th>שיעול</th><th>חולה</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>כן</td><td>כן</td><td>כן</td></tr>
+        <tr><td>2</td><td>כן</td><td>כן</td><td>כן</td></tr>
+        <tr><td>3</td><td>כן</td><td>לא</td><td>כן</td></tr>
+        <tr><td>4</td><td>כן</td><td>לא</td><td>לא</td></tr>
+        <tr><td>5</td><td>לא</td><td>לא</td><td>כן</td></tr>
+        <tr><td>6</td><td>לא</td><td>לא</td><td>לא</td></tr>
+        <tr><td>7</td><td>לא</td><td>לא</td><td>לא</td></tr>
+        <tr><td>8</td><td>לא</td><td>לא</td><td>לא</td></tr>
+      </tbody>
+    </table>
+    <p>אפשר להיעזר בערכים: <span dir="ltr">−log2 0.75 ≈ 0.415</span>, <span dir="ltr">−log2 (1/3) ≈ 1.585</span>, <span dir="ltr">−log2 (2/3) ≈ 0.585</span>.</p>
+    <ol>
+      <li>חשבו את <span class="term" data-term="expected-information">המידע הצפוי</span> <span dir="ltr">Info(חולה)</span>. למה התוצאה היא הערך הגבוה ביותר האפשרי לעמודה עם שתי תשובות?</li>
+      <li>חשבו את <span class="term" data-term="information-gain">רווח המידע</span> (<span dir="ltr">Information Gain</span>) של התכונה חום.</li>
+      <li>חשבו את רווח המידע של התכונה שיעול. איזו תכונה תיבחר לשורש, ולמה היא מנצחת למרות שבענף אחד שלה יש רק שני מטופלים?</li>
+      <li>אחרי הבחירה בשורש: איזה ענף נגמר מיד בעלה, ועם איזו תשובה? בענף השני, חשבו את רווח המידע של חום, והסבירו מה המספר אומר.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> יש 4 חולים ו-4 בריאים, כלומר <span dir="ltr">p = 1/2</span> לכל תשובה. בדיוק כמו מטבע הוגן: <span dir="ltr">Info = −[½·log ½ + ½·log ½] = 1</span>. לפי תכונות ה<span class="term" data-term="entropy">אנטרופיה</span>, היא לכל היותר <span dir="ltr">log</span> של מספר התוצאות, כאן <span dir="ltr">log2 2 = 1</span>, ומגיעה לתקרה רק כשלכל התוצאות אותה הסתברות. לומדים בפרקים <a href="04-entropy.html">תורת האינפורמציה ואנטרופיה</a> (בלוקים 3 ו-5) ו-<a href="05-decision-trees.html">בניית עץ החלטה</a> (בלוק 3).</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> מחלקים לפי חום ומחשבים אנטרופיה בכל ענף:
+          <table>
+            <thead><tr><th>חום</th><th>מטופלים (חולה / לא)</th><th>הסתברות הענף</th><th>אנטרופיה בענף</th></tr></thead>
+            <tbody>
+              <tr><td>כן</td><td>4 (3 / 1)</td><td>0.5</td><td><span dir="ltr">0.75·0.415 + 0.25·2 = 0.811</span></td></tr>
+              <tr><td>לא</td><td>4 (1 / 3)</td><td>0.5</td><td>0.811</td></tr>
+            </tbody>
+          </table>
+          ממוצע משוקלל: <span dir="ltr">0.5·0.811 + 0.5·0.811 = 0.811</span>. רווח: <span dir="ltr">Gain(חום) = 1 − 0.811 = 0.189</span>. לומדים בפרק <a href="05-decision-trees.html">בניית עץ החלטה</a>, בלוקים 4–5.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> שיעול = כן: מטופלים 1–2, שניהם חולים, אנטרופיה 0. שיעול = לא: מטופלים 3–8, שניים חולים (3 ו-5) וארבעה לא. האנטרופיה כמו במטבע עם <span dir="ltr">p = 1/3</span>:
+<pre><code>(1/3)·1.585 + (2/3)·0.585 = 0.528 + 0.390 = 0.918</code></pre>
+          ממוצע משוקלל: <span dir="ltr">(2/8)·0 + (6/8)·0.918 = 0.689</span>. רווח: <span dir="ltr">Gain(שיעול) = 1 − 0.689 = 0.311</span>. לשיעול רווח גדול יותר (0.311 מול 0.189), ולכן הוא השורש. הענף הקטן לא מחליש אותו: הענף הזה טהור לגמרי, ולכן אינו מוסיף אי-ודאות בכלל, בדיוק כמו <span dir="ltr">overcast</span> בדוגמת הגולף. לומדים בפרק <a href="05-decision-trees.html">בניית עץ החלטה</a>, בלוקים 4 ו-6.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> הענף שיעול = כן נגמר בעלה "חולה = כן" (אנטרופיה 0). בענף שיעול = לא יש 6 מטופלים, <span dir="ltr">Info = 0.918</span>. מחלקים אותם לפי חום: חום = כן הם מטופלים 3 ו-4 (חולה אחד ובריא אחד), אנטרופיה 1; חום = לא הם מטופלים 5–8 (חולה אחד ושלושה בריאים), אנטרופיה 0.811.
+<pre><code>Info_חום = (2/6)·1 + (4/6)·0.811 = 0.333 + 0.541 = 0.874
+Gain(חום) = 0.918 − 0.874 = 0.044</code></pre>
+          הרווח קטן מאוד. כשכבר יודעים שאין שיעול, החום כמעט לא מוסיף מידע: הוא הוריד את האי-ודאות רק מ-0.918 ל-0.874, ושני הענפים שלו נשארים מעורבים. לפי שבעת הצעדים, חוזרים על החישוב בכל ענף מעורב, רק עם השורות שלו ועם התכונות שעוד לא נבחרו. לומדים בפרק <a href="05-decision-trees.html">בניית עץ החלטה</a>, בלוקים 7–9.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 5–6, 8, 10–28</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חלק א׳, שאלה 2: ספים, מדדי הערכה ואימות צולב</h2>
+    <p>בדיקת סקר חדשה נותנת לכל אדם ערך מספרי, ולחולים יש בדרך כלל ערכים גבוהים. מעל הסף התוצאה נחשבת חיובית. כך התפלגו 120 נבדקים:</p>
+    <table>
+      <thead><tr><th>ערך הבדיקה</th><th>חולים</th><th>בריאים</th></tr></thead>
+      <tbody>
+        <tr><td>20 או פחות</td><td>2</td><td>40</td></tr>
+        <tr><td>21–40</td><td>6</td><td>30</td></tr>
+        <tr><td>41–60</td><td>12</td><td>8</td></tr>
+        <tr><td>מעל 60</td><td>20</td><td>2</td></tr>
+        <tr><td>סך הכול</td><td>40</td><td>80</td></tr>
+      </tbody>
+    </table>
+    <ol>
+      <li>חשבו <span class="term" data-term="sensitivity">רגישות</span> ו<span class="term" data-term="specificity">סגוליות</span> לסף "מעל 40" ולסף "מעל 60".</li>
+      <li>הוסיפו גם את הסף "מעל 20", וכתבו לכל אחד משלושת הספים את הנקודה שלו על <span class="term" data-term="roc-curve">עקומת ROC</span>. איזה סף כדאי לבחור אם הכי חשוב לא לפספס חולים, ומה המחיר?</li>
+      <li>בסף "מעל 40": חשבו <span dir="ltr">Precision</span>, <span dir="ltr">F1</span> ו-<span dir="ltr">Accuracy</span>. ואז השוו ל"מודל" שאומר על כולם "בריא": מה ה-<span dir="ltr">Accuracy</span> שלו, ומה ה-<span dir="ltr">Recall</span>? מה זה מלמד על בחירת המדד?</li>
+      <li>סטודנט מנרמל את כל 120 הרשומות, ורק אחר כך מחלק אותן ל-5 חלקים לאימות צולב. הוא מקבל <span dir="ltr">AUC = 0.93</span>. איזה ציון זה לפי הסולם של המרצה? מה הבעיה בדרך העבודה שלו, ואיזה סוג אימות צולב מתאים לנתונים האלה?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> סף "מעל 40": חיוביים הם שתי השורות התחתונות. <span dir="ltr">TP = 12 + 20 = 32</span>, <span dir="ltr">FN = 2 + 6 = 8</span>, <span dir="ltr">FP = 8 + 2 = 10</span>, <span dir="ltr">TN = 40 + 30 = 70</span>. רגישות <span dir="ltr">32/40 = 0.8</span>, סגוליות <span dir="ltr">70/80 = 0.875</span>.
+          סף "מעל 60": <span dir="ltr">TP = 20</span>, <span dir="ltr">FN = 20</span>, <span dir="ltr">FP = 2</span>, <span dir="ltr">TN = 78</span>. רגישות <span dir="ltr">20/40 = 0.5</span>, סגוליות <span dir="ltr">78/80 = 0.975</span>.
+          לומדים בפרק <a href="07-evaluation-metrics.html">מטריצת בלבול ומדדי הערכה</a>, בלוקים 3 ו-6.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> סף "מעל 20": <span dir="ltr">TP = 38</span>, <span dir="ltr">FN = 2</span>, <span dir="ltr">FP = 40</span>, <span dir="ltr">TN = 40</span>, ולכן רגישות 0.95 וסגוליות 0.5. על עקומת ROC ציר y הוא הרגישות וציר x הוא <span dir="ltr">1 − specificity</span>:
+          <table>
+            <thead><tr><th>סף</th><th>x = 1 − סגוליות</th><th>y = רגישות</th></tr></thead>
+            <tbody>
+              <tr><td>מעל 60</td><td>0.025</td><td>0.5</td></tr>
+              <tr><td>מעל 40</td><td>0.125</td><td>0.8</td></tr>
+              <tr><td>מעל 20</td><td>0.5</td><td>0.95</td></tr>
+            </tbody>
+          </table>
+          אם הכי חשוב לא לפספס חולים, רוצים כמה שפחות <span dir="ltr">FN</span>, כלומר רגישות גבוהה: הסף "מעל 20", שמפספס רק 2 חולים מתוך 40. המחיר: חצי מהבריאים (40 מתוך 80) מסומנים בטעות כחולים. כל עלייה ברגישות באה עם ירידה בסגוליות, ובמצבים קליניים שונים בוחרים סף שמקטין דווקא את סוג הטעות היקר יותר. לומדים בפרק <a href="07-evaluation-metrics.html">מטריצת בלבול ומדדי הערכה</a>, בלוקים 5 ו-7.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> <span class="term" data-term="precision"><span dir="ltr">Precision</span></span> <span dir="ltr">= 32/(32+10) = 32/42 ≈ 0.762</span>. ה-<span dir="ltr">Recall</span> הוא הרגישות, 0.8.
+<pre><code>F1 = 2 × (0.762 × 0.8) / (0.762 + 0.8) = 1.219 / 1.562 ≈ 0.78
+Accuracy = (32 + 70) / 120 = 102/120 = 0.85</code></pre>
+          ה"מודל" שאומר על כולם "בריא" צודק על 80 הבריאים: <span dir="ltr">Accuracy = 80/120 ≈ 0.67</span>, אבל ה-<span dir="ltr">Recall</span> שלו 0: הוא לא מוצא אף חולה. כשהמחלקות לא מאוזנות, <span dir="ltr">Accuracy</span> לבד מטעה. זו בדיוק המלכודת "בחירת מדד שגוי", וההמלצה בשקף היא להסתכל על כמה מדדים, לא רק על <span dir="ltr">Accuracy</span>. לומדים בפרקים <a href="07-evaluation-metrics.html">מטריצת בלבול ומדדי הערכה</a> (בלוק 3) ו-<a href="08-cross-validation.html">אימות צולב ובדיקת ביצועים</a> (בלוקים 5–6).</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> לפי הסולם, <span dir="ltr">AUC</span> בין 0.90 ל-1 הוא "מצוין" (A). אבל המספר אופטימי מדי: הנרמול נעשה על כל הנתונים לפני החלוקה, ולכן חלק הבדיקה כבר "השפיע" על האימון. זו <span class="term" data-term="data-leakage">דליפת מידע</span>, והתיקון לפי השקף הוא לבצע את העיבוד המקדים בתוך כל חלק, אחרי החלוקה. והמחלקות לא מאוזנות (40 חולים מול 80 בריאים), ולכן מתאים <span class="term" data-term="stratified-k-fold"><span dir="ltr">Stratified K-Fold</span></span>, ששומר על היחס בכל חלק: בכל אחד מחמשת החלקים 24 רשומות, 8 חולים ו-16 בריאים. כדאי גם לקבוע <span dir="ltr">random seed</span>, כדי שאפשר יהיה לשחזר את החלוקה. לומדים בפרקים <a href="07-evaluation-metrics.html">מטריצת בלבול ומדדי הערכה</a> (בלוק 8) ו-<a href="08-cross-validation.html">אימות צולב ובדיקת ביצועים</a> (בלוקים 5–7).</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 72–86, 90, 92–94; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9–11</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חלק א׳, שאלה 3: לוגיקה, PageRank ו-TF-IDF</h2>
+    <ol>
+      <li>תרגמו ל<span class="term" data-term="first-order-logic">לוגיקה מסדר ראשון</span>: (א) <span dir="ltr">Every nurse is an employee</span>; (ב) <span dir="ltr">Some patient takes Aspirin</span>; (ג) <span dir="ltr">No nurse is a patient</span>. ומה אומר בפועל המשפט <span dir="ltr">∀x (Nurse(x) ∧ Employee(x))</span>?</li>
+      <li>בבסיס הידע יש עובדה אחת: <span dir="ltr">takes(dana, Aspirin)</span>. שואלים: <span dir="ltr">takes(dana, Insulin)?</span> מה עונה מערכת שעובדת ב<span class="term" data-term="closed-world">עולם סגור</span> כמו Prolog, ומה עונה מערכת ב<span class="term" data-term="open-world">עולם פתוח</span> כמו OWL? הסבירו את ההבדל.</li>
+      <li>שלושה דפים: דף 1 מצביע לדף 2 ולדף 3; דף 2 מצביע לדף 3; דף 3 מצביע לדף 1. נתון <span dir="ltr">δ = 0.15</span>, וכל הדפים מתחילים ב-1/3. כתבו את מטריצת ההסתברויות, חשבו <span class="term" data-term="pagerank">PageRank</span> אחרי כל אחת משתי האיטרציות הראשונות (3 ספרות אחרי הנקודה), וקבעו לאיזה דף הדירוג הנמוך ביותר.</li>
+      <li>במאגר 50 מסמכים. המילה <span dir="ltr">insulin</span> מופיעה ב-2 מהם, והמילה <span dir="ltr">patient</span> ב-40. במסמך D יש 100 מילים: <span dir="ltr">insulin</span> מופיעה בו פעם אחת ו-<span dir="ltr">patient</span> עשר פעמים. חשבו לפי הנוסחאות של המרצה (log בבסיס 10, כמו בגיליון שבשקף) את התרומה של כל מילה ל-<span dir="ltr">r(D, "insulin patient")</span>. איזו מילה תורמת יותר, ולמה?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong>
+<pre><code>(א) ∀x (Nurse(x) → Employee(x))
+(ב) ∃x (Patient(x) ∧ Takes(x, Aspirin))
+(ג) ¬∃x (Nurse(x) ∧ Patient(x))</code></pre>
+          זו המלכודת שמסומנת בשקף: ∀ הולך עם →, ו-∃ הולך עם ∧. המשפט <span dir="ltr">∀x (Nurse(x) ∧ Employee(x))</span> טוען שכל דבר בעולם הוא אחות וגם עובד, ולא רק שכל אחות היא עובדת. לומדים בפרק <a href="10-knowledge-representation.html">ייצוג ידע</a>, בלוק 5.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> בעולם סגור, מה שלא ידוע כאמת הוא שקר. Prolog לא מצליח להוכיח את <span dir="ltr">takes(dana, Insulin)</span>, ולכן עונה "לא": זו <span class="term" data-term="negation-as-failure">שלילה ככישלון</span>. בעולם פתוח מידע חסר הוא לא ידוע, לא שקר, ולכן OWL עונה "לא ידוע". ההבדל הוא בהנחה על מה שלא נכתב: מסד נתונים ו-Prolog מניחים שכל העובדות כבר בפנים, ו-OWL והרשת הסמנטית (<span dir="ltr">Semantic Web</span>) מניחים שתמיד ייתכן שחסר משהו. לומדים בפרק <a href="10-knowledge-representation.html">ייצוג ידע</a>, בלוק 6.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> לדף 1 שני קישורים יוצאים, ולכן כל אחד מקבל 1/2 (שורה = מ, עמודה = אל):
+<pre><code>      P1   P2   P3
+P1    0   1/2  1/2
+P2    0    0    1
+P3    1    0    0</code></pre>
+          הכנה: <span dir="ltr">δ/N = 0.15/3 = 0.05</span> ו-<span dir="ltr">1 − δ = 0.85</span>. הנוסחאות:
+<pre><code>P[1] = 0.05 + 0.85·(1·P[3])
+P[2] = 0.05 + 0.85·(½·P[1])
+P[3] = 0.05 + 0.85·(½·P[1] + 1·P[2])</code></pre>
+          איטרציה 1 (מציבים 1/3 בכל מקום): <span dir="ltr">P[1] = 0.05 + 0.85·0.333 = 0.333</span>; <span dir="ltr">P[2] = 0.05 + 0.85·0.167 = 0.192</span>; <span dir="ltr">P[3] = 0.05 + 0.85·(0.167 + 0.333) = 0.475</span>.<br>
+          איטרציה 2 (מציבים את תוצאות איטרציה 1): <span dir="ltr">P[1] = 0.05 + 0.85·0.475 = 0.454</span>; <span dir="ltr">P[2] = 0.05 + 0.85·(½·0.333) = 0.192</span>; <span dir="ltr">P[3] = 0.05 + 0.85·(0.167 + 0.192) = 0.355</span>.<br>
+          בדיקה: בכל איטרציה סכום הדירוגים 1. הדירוג הנמוך ביותר הוא של דף 2: רק דף אחד מצביע אליו, וגם הוא נותן לו רק חצי מהדירוג שלו. לומדים בפרק <a href="11-complex-data.html">נתונים מורכבים</a>, בלוקים 4–6.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> לפי הנוסחאות של המרצה <span dir="ltr">TF(d,t) = log(1 + n(d,t)/n(d))</span> ו-<span dir="ltr">IDF(t) = 1/n(t)</span>, בלי לוגריתם:
+<pre><code>insulin: TF = log(1 + 1/100) = 0.004321   IDF = 1/2  = 0.5     →  0.002161
+patient: TF = log(1 + 10/100) = 0.041393  IDF = 1/40 = 0.025   →  0.001035
+r(D, Q) = 0.002161 + 0.001035 = 0.003196</code></pre>
+          <span dir="ltr">insulin</span> תורמת בערך פי שניים, למרות שהיא מופיעה במסמך פי עשרה פחות. הסיבה היא ה-<span dir="ltr">IDF</span>: מילה שמופיעה בכמעט כל מסמך במאגר לא עוזרת להבדיל בין מסמכים, ומילה נדירה כן. זו אותה סיבה שבדוגמה בשקף <span dir="ltr">Doc2</span> מנצח בזכות <span dir="ltr">Orthopedic</span>. לומדים בפרק <a href="11-complex-data.html">נתונים מורכבים</a>, בלוקים 2–3.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 46–50, 57–73</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חלק א׳, שאלה 4: מדדים על רשת קטנה</h2>
+    <p>גרף לא מכוון עם 8 צמתים ו-11 קשתות: משולש <span dir="ltr">A–B–C</span>, הקשתות <span dir="ltr">C–D</span> ו-<span dir="ltr">D–E</span>, וארבעת הצמתים E, F, G, H, שכל אחד מהם מחובר לכל אחד מהאחרים.</p>
+    <ol>
+      <li>מה הדרגה של כל צומת, ומה הצפיפות של הגרף? חשבו את <span class="term" data-term="clustering-coefficient">מקדם האשכול</span> של A, של C ושל D.</li>
+      <li>חשבו <span class="term" data-term="closeness-centrality">מרכזיות קרבה</span> ו<span class="term" data-term="betweenness-centrality">מרכזיות תיווך</span> של C ושל D. לאיזה מהם דרגה גבוהה יותר, ומי מרכזי יותר לפי שני המדדים האחרים?</li>
+      <li>חשבו <span class="term" data-term="jaccard-similarity">דמיון Jaccard</span> בגרסה הסופית ל-<span dir="ltr">(A, B)</span> ול-<span dir="ltr">(C, D)</span>, ול-<span dir="ltr">(A, B)</span> גם בגרסה הראשונה. ומה ה<span class="term" data-term="coreness">מספר הליבה</span> של כל צומת?</li>
+      <li>הופכים את הגרף לרשת חתומה: <span dir="ltr">C–D</span> ו-<span dir="ltr">D–E</span> שליליות, וכל שאר הקשתות, במשולש ובין E, F, G ו-H, חיוביות. האם הרשת מאוזנת? אם כן, מה הקואליציות? ומה קורה אם הקשת <span dir="ltr">E–F</span> הופכת לשלילית?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> הדרגות: A ו-B 2, ‏C 3, ‏D 2, ‏E 4 (D ועוד F, G, H), ו-F, G, H 3 כל אחד. הסכום 22, פעמיים 11 קשתות. הצפיפות: <span dir="ltr">11 / (8·7/2) = 11/28 = 22/56 ≈ 0.39</span>. מקדם האשכול: ל-A שני שכנים, B ו-C, והם מחוברים: <span dir="ltr">C(A) = 1/1 = 1</span>. ל-C שלושה שכנים, A, B ו-D, כלומר 3 זוגות, ורק A–B מחוברים: <span dir="ltr">C(C) = 1/3</span>. ל-D שני שכנים, C ו-E, והם לא מחוברים: <span dir="ltr">C(D) = 0</span>. לומדים בפרק <a href="17-sna-basics.html">רשתות חברתיות: מושגי יסוד</a>, בלוקים 4, 7 ו-8.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> קרבה, <span dir="ltr">C_C(v) = 1/Σd</span>. מ-D: C ו-E במרחק 1, ו-A, B, F, G, H במרחק 2. הסכום <span dir="ltr">2 + 10 = 12</span>, ולכן <span dir="ltr">1/12</span>. מ-C: A, B ו-D במרחק 1, E במרחק 2, ו-F, G, H במרחק 3. הסכום <span dir="ltr">3 + 2 + 9 = 14</span>, ולכן <span dir="ltr">1/14</span>.
+          תיווך: כל מסלול קצר בין <span dir="ltr">{A, B, C}</span> לבין <span dir="ltr">{E, F, G, H}</span> עובר דרך D, ולכל זוג כזה יש מסלול קצר אחד: <span dir="ltr">C_B(D) = 3 × 4 = 12</span>. דרך C עוברים המסלולים בין <span dir="ltr">{A, B}</span> לבין <span dir="ltr">{D, E, F, G, H}</span>: <span dir="ltr">C_B(C) = 2 × 5 = 10</span>. בגרסה המנורמלת, <span dir="ltr">2/((n−1)(n−2)) = 2/42</span>: ל-D <span dir="ltr">24/42 ≈ 0.571</span>, ול-C <span dir="ltr">20/42 ≈ 0.476</span>.
+          ל-C דרגה גבוהה יותר (3 מול 2), אבל D מרכזי יותר גם בקרבה וגם בתיווך: הוא יושב בדיוק בין שתי הקבוצות, וכל הקשר ביניהן עובר דרכו. לומדים בפרק <a href="18-centrality.html">מדדי מרכזיות ו-PageRank</a>, בלוקים 5–6.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> בגרסה הסופית <span dir="ltr">N(v)</span> כולל את v. <span dir="ltr">N(A) = N(B) = {A, B, C}</span>, ולכן <span dir="ltr">J(A, B) = 3/3 = 1</span>. בגרסה הראשונה <span dir="ltr">N(A) = {B, C}</span> ו-<span dir="ltr">N(B) = {A, C}</span>: חיתוך <span dir="ltr">{C}</span> מתוך איחוד <span dir="ltr">{A, B, C}</span>, כלומר 1/3. הגרסה הראשונה "מענישה" צמתים מחוברים, כי כל אחד מגדיל את האיחוד בלי להיכנס לחיתוך. ל-<span dir="ltr">(C, D)</span>: <span dir="ltr">N(C) = {A, B, C, D}</span>, <span dir="ltr">N(D) = {C, D, E}</span>, חיתוך 2 מתוך איחוד 5, ולכן <span dir="ltr">J(C, D) = 2/5</span>.
+          מספר הליבה: לכל צומת דרגה 2 לפחות, ולכן כל הגרף הוא ה-<span dir="ltr">2-core</span>. כדי לקבל <span dir="ltr">3-core</span> מוחקים את כל מי שדרגתו קטנה מ-3: A, B ו-D. אחרי המחיקה ל-C לא נשאר אף שכן, ולכן גם הוא נמחק, ול-E נשארים 3 שכנים, F, G ו-H. ה-<span dir="ltr">3-core</span> הוא <span dir="ltr">{E, F, G, H}</span>: לכל אחד מהם 3 שכנים בתוכו. ב-<span dir="ltr">4-core</span> אין אף צומת: רק ל-E יש דרגה 4, ובתוך הקבוצה יש לו רק 3 שכנים. לכן מספר הליבה של E, F, G ו-H הוא 3, ושל A, B, C ו-D הוא 2. לומדים בפרק <a href="20-similarity-cores.html">דמיון בין צמתים, קליקות ו-k-core</a>, בלוקים 2–3, 8 ו-10.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> לפי האלגוריתם מהשקף: רכיבי ה-+ הם <span dir="ltr">{A, B, C}</span>, <span dir="ltr">{D}</span> ו-<span dir="ltr">{E, F, G, H}</span>, ובתוך אף רכיב אין קשת שלילית. כל רכיב הופך ל<span class="term" data-term="super-node">צומת-על</span>, וקשתות − מחברות את <span dir="ltr">{A, B, C}</span> ל-<span dir="ltr">{D}</span> ואת <span dir="ltr">{D}</span> ל-<span dir="ltr">{E, F, G, H}</span>. ב-BFS: <span dir="ltr">{A, B, C}</span> בצד L, <span dir="ltr">{D}</span> בצד R, <span dir="ltr">{E, F, G, H}</span> שוב ב-L. אין שני צמתי-על מחוברים באותו צד, ולכן הרשת מאוזנת. הקואליציות: <span dir="ltr">{A, B, C, E, F, G, H}</span> ו-<span dir="ltr">{D}</span>, "אויב של אויב הוא חבר".
+          אם <span dir="ltr">E–F</span> שלילית, E, F, G ו-H עדיין ברכיב + אחד (למשל דרך <span dir="ltr">E–G</span> ו-<span dir="ltr">G–F</span>), ובתוכו יש קשת שלילית. לפי צעד 2 הרשת לא מאוזנת. ובמילים של משולשים: במשולש <span dir="ltr">E–F–G</span> יש עכשיו שלילית אחת. לומדים בפרק <a href="19-bipartite-signed.html">גרפים דו-צדדיים ואיזון מבני</a>, בלוקים 6 ו-9.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12, 55–57, 72–73, 88–100, 123–127, 140–144; <span dir="ltr">lecture-06.pdf</span>, עמ׳ 6–9, 39–46</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">צוות KDD עובד לפי מפל מים: שלב אחרי שלב, ותוצאה רק בסוף. אחרי שנה מתברר שהנתונים שנבחרו בהתחלה לא מתאימים לשאלה. מה <span class="term" data-term="agilekdd">AgileKDD</span> היה משנה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. העבודה מתחלקת למיקרו-אינקרמנטים עם משוב מהיר, ולכן בעיות מתגלות מוקדם, לפני שהן הופכות לסיכון גדול, וכל איטרציה כבר מוסרת ערך (פרק 1, בלוק 9).">איטרציות קצרות ומשוב מהיר, כך שהבעיה הייתה מתגלה כבר במחזור הראשון</button></li>
+        <li><button data-feedback="AgileKDD לא מוותר על השלבים של KDD. הוא משלב אותם עם הגמישות של Agile: גם גמיש וגם ממושמע.">הוא מדלג על שלב בחירת הנתונים</button></li>
+        <li><button data-feedback="תכנון ארוך יותר מראש הוא בדיוק הנוקשות של מפל המים. הגישה האג׳ילית רואה בפיתוח בעיה אמפירית, שאי אפשר לפתור רק בתכנון מראש.">הוא מאריך את שלב התכנון, כדי לבחור נכון בפעם הראשונה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">J48 הוציא על 14 ימים את מטריצת הבלבול שמתחת (שורה = האמת, עמודה = מה שהמודל אמר). כמה ימים סווגו נכון, וכמה ימי yes סווגו בטעות כ-no?</p>
+<pre><code> a b   &lt;-- classified as
+ 4 1 | a = no
+ 2 7 | b = yes</code></pre>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. האלכסון הוא הפגיעות: 4 + 7 = 11. בשורה של yes, העמודה a היא ימי yes שהמודל קרא להם no: 2 (פרק 3, בלוק 7).">11 נכונים, ו-2 ימי yes סווגו כ-no</button></li>
+        <li><button data-feedback="1 הוא יום no שסווג בטעות כ-yes. השורה היא האמת, והעמודה היא מה שהמודל אמר.">11 נכונים, ויום yes אחד סווג כ-no</button></li>
+        <li><button data-feedback="7 + 1 הוא סכום של עמודה b, כלומר כל הימים שהמודל אמר עליהם yes. הנכונים הם האלכסון.">8 נכונים, ו-2 ימי yes סווגו כ-no</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בטבלת עובדים יש שתי עמודות מספריות: <span dir="ltr">years_of_experience</span> ושנת הלידה לפי לוח השנה. באיזו מהן יש משמעות למשפט "ערך אחד גדול פי שניים מאחר"?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. years_of_experience היא סולם מנה, עם אפס מובנה (אפס שנות ניסיון), ולכן יחסים בעלי משמעות. שנת לידה היא תאריך בלוח השנה, סולם רווחים: אפשר להשוות הפרשים, אבל אין אפס אמיתי (פרק 6, בלוק 4).">רק ב-years_of_experience</button></li>
+        <li><button data-feedback="שתיהן מספריות, אבל לא כל עמודה מספרית מאפשרת יחסים. יחס של &quot;פי שניים&quot; דורש אפס אמיתי, ולתאריכים בלוח השנה אין כזה.">בשתיהן, כי שתיהן מספריות</button></li>
+        <li><button data-feedback="שנת לידה מדויקת בזמן, אבל היא תאריך, וסולם רווחים: נקודת האפס של לוח השנה לא מסמנת &quot;אין זמן בכלל&quot;. דווקא שנות ניסיון הן סולם מנה.">רק בשנת הלידה, כי היא מדידה מדויקת של זמן</button></li>
+        <li><button data-feedback="שתיהן לא סודרות: בשתיהן יחידות שוות ומרווחים ידועים. ההבדל ביניהן הוא נקודת האפס.">באף אחת, כי שתיהן תכונות סודרות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שלוש נקודות על ישר: 0, 3 ו-10. המרכזים הם 1 ו-10. מה ה-<span class="term" data-term="sed">SED</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המרחק של כל נקודה למרכז הקרוב: 0 ← 1 מרחק 1, ‏3 ← 1 מרחק 2, ‏10 ← 10 מרחק 0. הריבועים 1, 4 ו-0, הסכום 5, ומחלקים במספר הנקודות: 5/3 ≈ 1.67 (פרק 9, בלוק 5).">5/3, בערך 1.67</button></li>
+        <li><button data-feedback="5 הוא סכום ריבועי המרחקים. בהגדרה בשקף מחלקים ב-n, מספר הנקודות, כאן 3.">5</button></li>
+        <li><button data-feedback="1 הוא ממוצע המרחקים, (1 + 2 + 0) / 3. ב-SED מעלים כל מרחק בריבוע לפני הממוצע.">1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הביקורת <span dir="ltr">"Not bad at all."</span> עוברת את העיבוד המקדים מהמחברת של המרצה (אותיות קטנות, טוקניזציה, הסרת stopwords, למטיזציה), ואחר כך VADER עם הכלל של המחברת: חיובית אם ציון ה-pos גדול מאפס. התווית האמיתית חיובית. מה צפוי לקרות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. not ברשימת מילות העצירה ונמחקת, בדיוק כמו בשורה 1 בשקף. נשארת המילה bad, בלי אף מילה חיובית, ולכן ציון ה-pos הוא 0 והביקורת מסווגת כשלילית (0). התווית חיובית, ולכן זו טעות מסוג False Negative (פרק 12, בלוקים 9–10).">היא תסווג כשלילית, כי not נמחקת ונשארת המילה bad: ‏False Negative</button></li>
+        <li><button data-feedback="VADER לא רואה את not, כי היא נמחקה עוד לפני כן, בשלב הסרת מילות העצירה. מה שמגיע אליו הוא bad בלי השלילה.">היא תסווג נכון כחיובית, כי not הופכת את המשמעות של bad</button></li>
+        <li><button data-feedback="הלמטיזציה רק מחזירה מילים לצורת הבסיס שלהן (works ← work). היא לא מוחקת את bad.">הלמטיזציה תמחק את bad, ולכן הציון יהיה ניטרלי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">אחרי הפעלת סף יש בתמונה שתי בעיות: נקודות רעש קטנות ופזורות ברקע, וחורים קטנים בתוך האובייקט. איזו פעולה מטפלת בכל בעיה, ובאיזה סדר של שחיקה והרחבה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לפי הטבלה בשקף, פתיחה (שחיקה ואז הרחבה) מסירה בליטות קטנות ורעש, וסגירה (הרחבה ואז שחיקה) ממלאת חורים ופערים קטנים. אותן שתי פעולות, והסדר הוא כל ההבדל (פרק 13, בלוק 6).">לרעש: פתיחה, שחיקה ואז הרחבה. לחורים: סגירה, הרחבה ואז שחיקה</button></li>
+        <li><button data-feedback="זה הפוך. סגירה מתחילה בהרחבה, שמעבה גם את נקודות הרעש, ופתיחה מתחילה בשחיקה, שמגדילה את החורים.">לרעש: סגירה, הרחבה ואז שחיקה. לחורים: פתיחה, שחיקה ואז הרחבה</button></li>
+        <li><button data-feedback="סגירה ממלאת חורים, אבל היא מתחילה בהרחבה, וזו מעבה את נקודות הרעש במקום להסיר אותן. להסרת רעש צריך שחיקה קודם.">סגירה בלבד מטפלת בשתי הבעיות</button></li>
+        <li><button data-feedback="הרחבה ממלאת חורים, אבל היא גם מעבה את נקודות הרעש ואת קצוות האובייקט, ואין אחריה שחיקה שתחזיר אותם.">הרחבה בלבד מטפלת בשתי הבעיות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הנוהל במעבדה אוסר להריץ קובץ חשוד בשום מקום, גם לא בסביבה מבוקרת. אילו טכניקות לניתוח נוזקות נשארות?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. אלה ארבע הטכניקות של ניתוח סטטי בשקף, כלומר בלי להריץ את הקוד (פרק 22, בלוק 6).">‏Pattern matching, ‏Binary analysis, ‏Hashing ו-API calls</button></li>
+        <li><button data-feedback="Sandboxing הוא בדיוק הרצה בסביבה מבוקרת, טכניקה של ניתוח דינמי. הנוהל אוסר אותה.">‏Sandboxing, כי הסביבה מבודדת</button></li>
+        <li><button data-feedback="תעבורת רשת ושינויים ברישום רואים רק בזמן ריצה. אלה טכניקות של ניתוח דינמי.">ניטור של תעבורת הרשת ושל השינויים ברישום (Registry)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מדיניות סיסמאות חדשה הופעלה על כל העובדים. ההנהלה שואלת מה ההשפעה הממוצעת שלה רק בקרב עובדי מחלקת הכספים. איזה סוג <span class="term" data-term="treatment-effect">השפעת טיפול</span> זה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ATE הוא הממוצע על כל האוכלוסייה. כאן שואלים על תת-קבוצה אחת.">‏ATE</button></li>
+        <li><button data-feedback="ATT הוא הממוצע על הקבוצה שקיבלה טיפול. כאן כולם קיבלו את המדיניות, והשאלה היא על תת-קבוצה מסוימת.">‏ATT</button></li>
+        <li><button data-correct="true" data-feedback="נכון. CATE הוא ממוצע ההשפעה בתת-קבוצות מסוימות, כאן מחלקת הכספים (פרק 23, בלוק 6).">‏CATE</button></li>
+        <li><button data-feedback="HTE מתאר את השונות בהשפעה בין פרטים, לא ממוצע בקבוצה אחת.">‏HTE</button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 22–25, 67–69; <span dir="ltr">lecture-02.pdf</span>, עמ׳ 49–51; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 22–23; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 23–28, 44–45; <span dir="ltr">lecture-06.pdf</span>, עמ׳ 107, 114</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

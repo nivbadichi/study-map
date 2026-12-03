@@ -21,7 +21,7 @@ window.COURSE = {
     title: 'הרכב הציון ותנאי המעבר',
     html: '<p>בחינה מסכמת <b>90%</b> (על כל חומר הקורס) · תרגילי בית <b>10%</b>.</p>' +
           '<p>כדי לעבור את הקורס צריך לפחות 60 בבחינה, וגם לפחות 60 בציון הסופי המשוקלל. הנוכחות חובה לפי תקנון שנקר.</p>' +
-          '<p class="source-tag">מתוך הסילבוס של הקורס</p>'
+          '<p class="source-tag">מתוך סילבוס הקורס, תשפ״ז</p>'
   },
 
   units: [
@@ -68,6 +68,20 @@ window.COURSE = {
       ]
     },
     {
+      title: 'מבחני תרגול',
+      modules: [
+        { id: '12-mock-exam-easy', title: 'מבחן תרגול: רמה קלה', short: 'מבחן תרגול: קל',
+          desc: 'מבחן תרגול שנכתב לאתר מתוך פרקים 1–11: רעיון אחד על מקרה קטן בכל סעיף, עם פתרונות מאחורי כפתור', minutes: 60,
+          sources: ['lecture-01.pdf', 'cpu-modes.pdf', 'lecture-02.pdf', 'lecture-03.pdf', 'lecture-04.pdf'] },
+        { id: '13-mock-exam-medium', title: 'מבחן תרגול: רמה בינונית', short: 'מבחן תרגול: בינוני',
+          desc: 'מבחן תרגול שנכתב לאתר מתוך פרקים 1–11: חישובים ומעקב אחרי מצב בכמה צעדים, עם פתרונות מאחורי כפתור', minutes: 90,
+          sources: ['lecture-01.pdf', 'cpu-modes.pdf', 'lecture-02.pdf', 'lecture-03.pdf', 'lecture-04.pdf'] },
+        { id: '14-mock-exam-hard', title: 'מבחן תרגול: רמה קשה', short: 'מבחן תרגול: קשה',
+          desc: 'מבחן תרגול שנכתב לאתר מתוך פרקים 1–11: תרחישים שעוברים דרך כמה פרקים, עם פתרונות מאחורי כפתור', minutes: 120,
+          sources: ['cpu-modes.pdf', 'lecture-02.pdf', 'lecture-03.pdf', 'lecture-04.pdf'] }
+      ]
+    },
+    {
       title: 'בהמשך הסמסטר',
       modules: [
         { soon: true, title: 'קריאות מערכת: לב ליבו של הקורס',
@@ -98,7 +112,7 @@ window.COURSE = {
 
   resources: [
     { group: 'סילבוס', items: [
-      { title: 'סילבוס הקורס', file: 'syllabus.pdf', pages: 5 }
+      { title: 'סילבוס הקורס, תשפ״ז', file: 'syllabus.pdf', pages: 5 }
     ] },
     { group: 'הרצאות', items: [
       { title: 'הרצאה 1: מבוא לתכנות מערכות', file: 'lecture-01.pdf', pages: 20 },

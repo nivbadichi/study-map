@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול: רמה קשה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="21-mock-exam-hard">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. לפני שמתחילים</h2>
+    <p>
+      זה מבחן תרגול שנכתב לאתר, ברמה הקשה מבין שלוש רמות. כל שאלה היא תרחיש אחד במספרים חדשים, שעובר דרך כמה פרקים:
+      מריצים אלגוריתם, בודקים מה ההבטחה שלו אומרת על ההרצה, ומשווים בין שיטות על אותו מופע. כל הנושאים מופיעים בפרקים; הקושי הוא באורך השרשרת ובדיוק.
+    </p>
+    <aside class="callout callout-warn">
+      <p>הקורס לא פרסם מבחן לדוגמה ולא פרסם את מבנה הבחינה. לכן המבנה כאן הוא של האתר בלבד, ולא מבנה הבחינה האמיתית: אין כאן ניקוד, ואין "בחרו 3 מתוך 4".
+        השאלות בנויות רק מהפרקים שנלמדו עד עכשיו, עד הפרק האחרון, <a href="18-lsh-cosine-euclidean.html">LSH למדדי מרחק אחרים: קוסינוס ואוקלידי</a>. כשיתווספו הרצאות, יתווספו גם שאלות.</p>
+    </aside>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th><th>מאילו פרקים</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳, שאלה 1</td><td>תרחיש: סוכן נוסע בחמש ערים, ומה קורה כשההנחה נשברת</td><td>יחס קירוב, הסוכן הנוסע עם אי-שוויון המשולש ובלעדיו</td></tr>
+        <tr><td>חלק א׳, שאלה 2</td><td>תרחיש: מופע אחד של כיסוי קבוצות בארבע שיטות</td><td>התאמת הדואלי, עיגול, עיגול אקראי, פרימל-דואל</td></tr>
+        <tr><td>חלק א׳, שאלה 3</td><td>תרחיש: סכום תת-קבוצה, מההרצה ועד ההוכחה</td><td>סכום תת-קבוצה וסכמת קירוב</td></tr>
+        <tr><td>חלק א׳, שאלה 4</td><td>תרחיש: מסמכים, חתימות, רצועות והגברה</td><td>ז׳קאר ו-shingles, Minhash, LSH, משפחות רגישות-מקום, אוקלידי</td></tr>
+        <tr><td>חלק ב׳: בדקו את עצמכם</td><td>8 שאלות אמריקאיות עם הסבר מיידי</td><td>מכל היחידות</td></tr>
+      </tbody>
+    </table>
+    <p>
+      זמן מומלץ, הצעה של האתר בלבד: כשעתיים לחלק א׳ וכרבע שעה לחלק ב׳. מחשבון נדרש.
+    </p>
+    <aside class="callout callout-key">
+      <p>פתרו לבד, על דף, ורק אז פתחו את הפתרון. בסוף כל סעיף בפתרון יש קישור לפרק ולבלוק שמלמדים את הנושא, ובסוף כל שאלה מופיעים העמודים בשקפים.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>הפתרונות נכתבו לאתר, רק מתוך העובדות שבשקפים, ואינם פתרונות של המרצה. כל חישוב נבדק פעמיים. אף שאלה כאן לא פותרת את תרגילי הבית המוגשים לציון.</p>
+    </aside>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חלק א׳, שאלה 1: סוכן נוסע בחמש ערים</h2>
+    <p>חמש ערים, <span dir="ltr">a, b, c, d, e</span>, והמחירים בגרף המלא:</p>
+<pre><code>ab=2  ac=3  ad=4  ae=4  bc=2
+bd=4  be=5  cd=3  ce=3  de=2</code></pre>
+    <p>המחירים מקיימים את <span class="term" data-term="triangle-inequality">אי-שוויון המשולש</span>.</p>
+    <ol>
+      <li>מצאו <span class="term" data-term="minimum-spanning-tree">עץ פורש מינימלי</span> (יש שניים; קחו את זה שמכיל את הצלע <span dir="ltr">cd</span>) והריצו את <span dir="ltr">Approx-TSP-Tour</span> מהשורש <span dir="ltr">c</span>, כשבסריקה <span dir="ltr">b</span> נסרק לפני <span dir="ltr">d</span>. כתבו את הסיור ואת מחירו, את ההליכה המלאה ואת מחירה, וכל קיצור דרך שהסיור עושה, עם המחיר שהוא חוסך.</li>
+      <li>בלי לחשב את הסיור האופטימלי: מה אפשר לומר על יחס הקירוב בהרצה הזאת? האם החסם טוב יותר מ-2, ולמה?</li>
+      <li>משנים מחיר אחד: <span dir="ltr">ad = 20</span>. מה נשבר בהנחות? האם העץ משתנה? מה מחיר אותו סיור עכשיו, ומה מחיר הסיור <span dir="ltr">a, b, c, d, e, a</span>? באיזה צעד של ההוכחה נשברת ההבטחה?</li>
+      <li>בבנייה של הפרק על <span class="term" data-term="tsp"><span dir="ltr">TSP</span></span> הכללי, עם <span dir="ltr">|V| = 6</span> ו-<span dir="ltr">ρ = 3</span>: מה מחיר צלע שאינה בגרף, מה הסף שבודקים, ומה המחיר המינימלי של סיור ב-<span dir="ltr">G′</span> כשאין ב-<span dir="ltr">G</span> <span class="term" data-term="hamiltonian-cycle">מעגל המילטוני</span>?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> הצלעות הזולות: <span dir="ltr">ab, bc, de</span> במחיר 2, ואז <span dir="ltr">cd</span> או <span dir="ltr">ce</span>, שתיהן במחיר 3, מחברות את <span dir="ltr">{a, b, c}</span> ל-<span dir="ltr">{d, e}</span>; כאן לוקחים את <span dir="ltr">cd</span>. העץ <span dir="ltr">T = {c-b, b-a, c-d, d-e}</span>, ו-<span dir="ltr">c(T) = 2 + 2 + 3 + 2 = 9</span>.
+          מהשורש <span dir="ltr">c</span> הילדים הם <span dir="ltr">b</span> (עם הילד <span dir="ltr">a</span>) ו-<span dir="ltr">d</span> (עם הילד <span dir="ltr">e</span>). <span class="term" data-term="preorder-walk">הסריקה בסדר תחילי</span>: <span dir="ltr">c, b, a, d, e</span>, והסיור <span dir="ltr">c, b, a, d, e, c</span> עולה <span dir="ltr">2 + 2 + 4 + 2 + 3 = 13</span>.
+          ההליכה המלאה <span dir="ltr">W = c, b, a, b, c, d, e, d, c</span> עולה <span dir="ltr">2 · 9 = 18</span>. שני קיצורי דרך: מ-<span dir="ltr">a</span> ישר ל-<span dir="ltr">d</span> (4) במקום <span dir="ltr">a, b, c, d</span> (<span dir="ltr">2 + 2 + 3 = 7</span>), חיסכון 3; ומ-<span dir="ltr">e</span> ישר ל-<span dir="ltr">c</span> (3) במקום <span dir="ltr">e, d, c</span> (<span dir="ltr">2 + 3 = 5</span>), חיסכון 2. <span dir="ltr">18 − 3 − 2 = 13</span>, בהתאם. לומדים בפרק <a href="03-tsp-triangle.html">הסוכן הנוסע עם אי-שוויון המשולש</a>, בלוקים 5–6.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> כל סיור מכיל עץ פורש אחרי מחיקת צלע, ולכן <span dir="ltr">c(τ*) ≥ c(T) = 9</span>. היחס בהרצה הזאת הוא לכל היותר <span dir="ltr">13/9 ≈ 1.44</span>.
+          זה טוב מ-2 כי שני קיצורי הדרך חסכו יחד 5 מתוך 18: המשפט מבטיח רק <span dir="ltr">c(τ) ≤ c(W) = 2c(T)</span>, ואי-שוויון המשולש יכול לחסוך יותר. החסם 2 הוא הבטחה למקרה הגרוע, לא תיאור של כל הרצה. לומדים בפרקים <a href="03-tsp-triangle.html">הסוכן הנוסע עם אי-שוויון המשולש</a> (בלוק 6) ו-<a href="01-intro-approximation.html">מבוא לאלגוריתמי קירוב</a> (בלוק 6).</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> אי-שוויון המשולש נשבר: <span dir="ltr">ad = 20 &gt; ab + bd = 2 + 4 = 6</span>. העץ לא משתנה, כי <span dir="ltr">ad</span> לא היה בו; גם <span dir="ltr">c(T) = 9</span> נשאר, וגם הסיור <span dir="ltr">c, b, a, d, e, c</span> נשאר. אבל מחירו עכשיו <span dir="ltr">2 + 2 + 20 + 2 + 3 = 29</span>.
+          הסיור <span dir="ltr">a, b, c, d, e, a</span> לא משתמש ב-<span dir="ltr">ad</span>: <span dir="ltr">2 + 2 + 3 + 2 + 4 = 13</span>. לכן <span dir="ltr">c(τ*) ≤ 13</span>, ו-<span dir="ltr">29 &gt; 26 ≥ 2c(τ*)</span>: יחס 2 לא מתקיים.
+          הצעד שנשבר הוא <span dir="ltr">c(τ) ≤ c(W)</span>. קיצור הדרך מ-<span dir="ltr">a</span> ל-<span dir="ltr">d</span> עולה עכשיו 20 במקום 7 שבהליכה המלאה, והוא כבר לא קיצור. החסם <span dir="ltr">c(T) ≤ c(τ*)</span> עדיין נכון, כי הוא לא משתמש באי-שוויון המשולש. לומדים בפרקים <a href="03-tsp-triangle.html">הסוכן הנוסע עם אי-שוויון המשולש</a> (בלוקים 3 ו-6) ו-<a href="04-tsp-general.html">הסוכן הנוסע הכללי</a> (בלוק 4).</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> צלע שאינה ב-<span dir="ltr">G</span> עולה <span dir="ltr">ρ·|V| + 1 = 3 · 6 + 1 = 19</span>, וצלע של <span dir="ltr">G</span> עולה 1. הסף הוא <span dir="ltr">ρ·|V| = 18</span>: אם יש מעגל המילטוני, סיור בעלות 6 קיים, וקירוב-3 חייב להחזיר לכל היותר 18.
+          אם אין מעגל המילטוני, כל סיור משתמש לפחות בצלע אחת שאינה ב-<span dir="ltr">G</span>, ומחירו לפחות <span dir="ltr">19 + 5 · 1 = 24 &gt; 18</span>. לכן המחיר שהאלגוריתם מחזיר מכריע את השאלה. לומדים בפרק <a href="04-tsp-general.html">הסוכן הנוסע הכללי</a>, בלוקים 4–5.</div>
+        <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 7, 15–27</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חלק א׳, שאלה 2: מופע אחד של כיסוי קבוצות, ארבע שיטות</h2>
+    <p><span dir="ltr">X = {1, 2, 3, 4, 5}</span>, והקבוצות עם העלויות:</p>
+<pre><code>S1 = {1, 2, 3}   cost 3
+S2 = {3, 4}      cost 1
+S3 = {4, 5}      cost 2
+S4 = {1, 5}      cost 2
+S5 = {2}         cost 1.2</code></pre>
+    <ol>
+      <li>הריצו את <span dir="ltr">Greedy-Set-Cover-v2</span>: בכל צעד את <span class="term" data-term="cost-effectiveness">יחס העלות</span> של כל קבוצה, את הבחירה, ואת <span dir="ltr">price(e)</span> לכל איבר. מה העלות?</li>
+      <li>הראו ש-<span dir="ltr">x = (0, 1, 0, 1, 1)</span> (לפי סדר הקבוצות) פתרון חוקי של <span class="term" data-term="lp-relaxation">ההרפיה</span> ו-<span dir="ltr">y = (1, 1.2, 0, 1, 1)</span> (לפי סדר האיברים) פתרון חוקי של הדואל. מה נובע על <span dir="ltr">OPT<sub>f</sub></span> ועל <span dir="ltr">OPT</span>? מה <span class="term" data-term="frequency-f"><span dir="ltr">f</span></span> כאן, ואילו קבוצות בוחר העיגול עם הסף <span dir="ltr">1/f</span> על <span dir="ltr">x</span>?</li>
+      <li>הריצו את <span dir="ltr">Primal-Dual-Set-Cover</span> כשהאיברים הלא מכוסים נבחרים בסדר 1, אחר כך 2, אחר כך 4. מה מוחזר, מה ערך הדואל, ומה הלמה מבטיחה כאן? מה היחס בפועל מול <span dir="ltr">OPT</span>?</li>
+      <li>במופע אחר יש <span dir="ltr">n = 1024</span> איברים ו-<span dir="ltr">OPT<sub>f</sub> = 15</span>, ומריצים <span class="term" data-term="randomized-rounding">עיגול אקראי</span> עם <span dir="ltr">d = 2</span>. כמה סבבים? בדקו את התנאי על <span dir="ltr">d · log n</span>. מה החסם על תוחלת העלות, מה הסף <span dir="ltr">t</span> במרקוב, ומה הסיכוי להצלחה בהרצה אחת? איבר שנמצא בשלוש קבוצות עם הסתברויות 0.5, 0.3 ו-0.2: מה הסיכוי שסבב אחד מפספס אותו, ואיך זה מתיישב עם החסם בשקף?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> צעד 1, <span dir="ltr">U = {1,…,5}</span>: <span dir="ltr">S<sub>1</sub></span> 3/3 = 1, <span dir="ltr">S<sub>2</sub></span> 1/2 = 0.5, <span dir="ltr">S<sub>3</sub></span> 2/2 = 1, <span dir="ltr">S<sub>4</sub></span> 2/2 = 1, <span dir="ltr">S<sub>5</sub></span> 1.2. נבחרת <span dir="ltr">S<sub>2</sub></span>: <span dir="ltr">price(3) = price(4) = 0.5</span>.
+          צעד 2, <span dir="ltr">U = {1, 2, 5}</span>: <span dir="ltr">S<sub>1</sub></span> 3/2 = 1.5, <span dir="ltr">S<sub>3</sub></span> 2/1 = 2, <span dir="ltr">S<sub>4</sub></span> 2/2 = 1, <span dir="ltr">S<sub>5</sub></span> 1.2. נבחרת <span dir="ltr">S<sub>4</sub></span>: <span dir="ltr">price(1) = price(5) = 1</span>.
+          צעד 3, <span dir="ltr">U = {2}</span>: <span dir="ltr">S<sub>1</sub></span> 3, <span dir="ltr">S<sub>5</sub></span> 1.2. נבחרת <span dir="ltr">S<sub>5</sub></span>: <span dir="ltr">price(2) = 1.2</span>.
+          <span dir="ltr">C = {S<sub>2</sub>, S<sub>4</sub>, S<sub>5</sub>}</span>, ועלותו <span dir="ltr">1 + 2 + 1.2 = 4.2</span>, בדיוק סכום המחירים. לומדים בפרק <a href="08-set-cover-dual-fitting.html">התאמת הדואלי</a>, בלוק 3.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> <span dir="ltr">x</span>: איבר 1 ב-<span dir="ltr">S<sub>4</sub></span>, 2 ב-<span dir="ltr">S<sub>5</sub></span>, 3 ו-4 ב-<span dir="ltr">S<sub>2</sub></span>, 5 ב-<span dir="ltr">S<sub>4</sub></span>: כל איבר מקבל סכום לפחות 1. ערך <span dir="ltr">1 + 2 + 1.2 = 4.2</span>.
+          <span dir="ltr">y</span>: לכל קבוצה, סכום ה-<span dir="ltr">y</span> של איבריה לכל היותר עלותה: <span dir="ltr">S<sub>1</sub></span>: <span dir="ltr">1 + 1.2 + 0 = 2.2 ≤ 3</span>; <span dir="ltr">S<sub>2</sub></span>: <span dir="ltr">0 + 1 = 1 ≤ 1</span>; <span dir="ltr">S<sub>3</sub></span>: <span dir="ltr">1 + 1 = 2 ≤ 2</span>; <span dir="ltr">S<sub>4</sub></span>: <span dir="ltr">1 + 1 = 2 ≤ 2</span>; <span dir="ltr">S<sub>5</sub></span>: <span dir="ltr">1.2 ≤ 1.2</span>. ערך <span dir="ltr">1 + 1.2 + 0 + 1 + 1 = 4.2</span>.
+          לפי <span class="term" data-term="weak-duality">הדואליות החלשה</span> <span dir="ltr">4.2 ≤ OPT<sub>f</sub> ≤ 4.2</span>, ולכן <span dir="ltr">OPT<sub>f</sub> = 4.2</span>. כש-<span dir="ltr">x</span> שלם, <span dir="ltr">OPT ≤ 4.2</span>, ותמיד <span dir="ltr">OPT ≥ OPT<sub>f</sub></span>: <span dir="ltr">OPT = 4.2</span>, ו<span class="term" data-term="integrality-gap">פער השלמות</span> במופע הזה הוא 1. החמדן מצא אופטימום.
+          כל איבר נמצא בשתי קבוצות בדיוק (1: <span dir="ltr">S<sub>1</sub>, S<sub>4</sub></span>; 2: <span dir="ltr">S<sub>1</sub>, S<sub>5</sub></span>; 3: <span dir="ltr">S<sub>1</sub>, S<sub>2</sub></span>; 4: <span dir="ltr">S<sub>2</sub>, S<sub>3</sub></span>; 5: <span dir="ltr">S<sub>3</sub>, S<sub>4</sub></span>), ולכן <span dir="ltr">f = 2</span>. העיגול לוקח כל קבוצה עם <span dir="ltr">x<sub>S</sub> ≥ 1/2</span>: <span dir="ltr">S<sub>2</sub>, S<sub>4</sub>, S<sub>5</sub></span>, עלות 4.2. ההבטחה <span dir="ltr">f = 2</span> טובה כאן מ-<span dir="ltr">H(5) = 137/60 ≈ 2.28</span> של החמדן. לומדים בפרקים <a href="07-lp-duality.html">תכנון ליניארי ודואליות</a> (בלוק 7), <a href="08-set-cover-dual-fitting.html">התאמת הדואלי</a> (בלוקים 4 ו-8) ו-<a href="09-set-cover-lp-rounding.html">עיגול</a> (בלוקים 2–3 ו-5).</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> איבר 1: מעלים את <span dir="ltr">y<sub>1</sub></span>. הוא ב-<span dir="ltr">S<sub>1</sub></span> (עלות 3) וב-<span dir="ltr">S<sub>4</sub></span> (עלות 2); <span dir="ltr">S<sub>4</sub></span> נעשית <span class="term" data-term="tight-set">הדוקה</span> ב-<span dir="ltr">y<sub>1</sub> = 2</span>. <span dir="ltr">S<sub>4</sub></span> נכנסת ומכסה את 1 ו-5.
+          איבר 2: ב-<span dir="ltr">S<sub>1</sub></span> כבר נאסף 2 מתוך 3 (מרווח 1), וב-<span dir="ltr">S<sub>5</sub></span> המרווח 1.2. ב-<span dir="ltr">y<sub>2</sub> = 1</span> <span dir="ltr">S<sub>1</sub></span> נעשית הדוקה ונכנסת, ומכסה את 2 ו-3. איבר 4: ב-<span dir="ltr">S<sub>2</sub></span> המרווח 1, וב-<span dir="ltr">S<sub>3</sub></span> 2. ב-<span dir="ltr">y<sub>4</sub> = 1</span> <span dir="ltr">S<sub>2</sub></span> נכנסת. הכול מכוסה.
+          מוחזר <span dir="ltr">C = {S<sub>4</sub>, S<sub>1</sub>, S<sub>2</sub>}</span> בעלות <span dir="ltr">2 + 3 + 1 = 6</span>. ערך הדואל <span dir="ltr">2 + 1 + 1 = 4</span>, והלמה נותנת <span dir="ltr">6 ≤ f · 4 = 8</span>. מול האופטימום: <span dir="ltr">6/4.2 ≈ 1.43 ≤ 2</span>. סדר הבחירה הכניס את <span dir="ltr">S<sub>1</sub></span> היקרה, אבל ההבטחה נשמרת. לומדים בפרקים <a href="12-set-cover-primal-dual.html">כיסוי קבוצות בפרימל-דואל</a> (בלוקים 4 ו-7) ו-<a href="11-primal-dual-schema.html">סכמת הפרימל-דואל</a> (בלוק 4).</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> <span dir="ltr">log<sub>2</sub> 1024 = 10</span>, ולכן <span dir="ltr">d · log n = 20</span> סבבים. התנאי: <span dir="ltr">(e<sup>−1</sup>)<sup>20</sup> = n<sup>−d·log₂e</sup> ≤ n<sup>−2</sup> = 1/1,048,576 ≤ 1/(4n) = 1/4096</span>, מתקיים. לכן כל איבר לא מכוסה בהסתברות לכל היותר <span dir="ltr">1/(4n)</span>, ו-<span dir="ltr">Pr[A] ≤ n · 1/(4n) = 1/4</span>.
+          תוחלת העלות: <span dir="ltr">E[c(C′)] ≤ 20 · OPT<sub>f</sub> = 300</span>. מרקוב עם <span dir="ltr">t = 4 · 300 = 1200</span>: <span dir="ltr">Pr[B] ≤ 300/1200 = 1/4</span>. בהרצה אחת <span dir="ltr">Pr[A או B] ≤ 1/2</span>, כלומר הצלחה בהסתברות לפחות 1/2, ובבדיקה וחזרה מספיקות בתוחלת לכל היותר 2 הרצות (<span class="term" data-term="geometric-random-variable">משתנה גאומטרי</span>).
+          האיבר: סבב מפספס אותו רק אם אף אחת משלוש הקבוצות לא נבחרה: <span dir="ltr">0.5 · 0.7 · 0.8 = 0.28</span>. כאן <span dir="ltr">0.5 + 0.3 + 0.2 = 1</span>, והאיבר מכוסה שברית בדיוק; השקף אומר שהסיכוי לכיסוי מינימלי כשכל ההסתברויות שוות, ואז הפספוס <span dir="ltr">(1 − 1/3)<sup>3</sup> ≈ 0.296 ≤ e<sup>−1</sup> ≈ 0.368</span>. ה-0.28 נמוך מזה, בהתאם. לומדים בפרק <a href="10-randomized-rounding.html">עיגול אקראי</a>, בלוקים 2–6.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 11, 14–16, 24–26, 28–35, 38–39, 44–48, 55</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חלק א׳, שאלה 3: סכום תת-קבוצה, מההרצה ועד ההוכחה</h2>
+    <p><span dir="ltr">S = {40, 41, 79, 81}</span>, <span dir="ltr">t = 125</span>, <span dir="ltr">ε = 0.4</span>.</p>
+    <ol>
+      <li>מה <span dir="ltr">δ</span>? הריצו את <span dir="ltr">Approx-Subset-Sum</span> וכתבו את הרשימה אחרי המיזוג, אחרי <span class="term" data-term="trimming">הגיזום</span> ואחרי מחיקת מה שמעל <span dir="ltr">t</span>, בכל אחד מארבעת הסיבובים. מה מוחזר?</li>
+      <li>מה הסכום האופטימלי? חשבו את היחס, ועקבו אחרי האופטימום: מי מייצג את כל אחד מהסכומים שבדרך אליו, ובדקו את תכונת הגיזום בכל צעד.</li>
+      <li>בהוכחת יחס הקירוב מופיעה השרשרת <span dir="ltr">(1 + ε/2n)<sup>n</sup> ≤ e<sup>ε/2</sup> ≤ 1 + ε/2 + (ε/2)<sup>2</sup> ≤ 1 + ε</span>. הציבו את המספרים של המופע וחשבו כל איבר. כמה מהמרווח בין 1 ל-<span dir="ltr">1 + ε</span> ההרצה ניצלה בפועל?</li>
+      <li>חשבו את החסם <span dir="ltr">4n ln t / ε + 2</span> על אורך הרשימות, והשוו לאורך הרשימות בהרצה. למה החסם הזה, ולא <span dir="ltr">t</span>, הוא מה שהופך את האלגוריתם ל-<span class="term" data-term="fptas"><span dir="ltr">FPTAS</span></span>?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> <span dir="ltr">n = 4</span>, ולכן <span dir="ltr">δ = ε/2n = 0.4/8 = 0.05</span>.
+<pre><code>x=40:  merge ⟨0, 40⟩
+       trim  ⟨0, 40⟩
+       ≤ t   ⟨0, 40⟩
+x=41:  merge ⟨0, 40, 41, 81⟩
+       trim  ⟨0, 40, 81⟩                 (41 ≤ 40·1.05 = 42)
+       ≤ t   ⟨0, 40, 81⟩
+x=79:  merge ⟨0, 40, 79, 81, 119, 160⟩
+       trim  ⟨0, 40, 79, 119, 160⟩       (81 ≤ 79·1.05 = 82.95)
+       ≤ t   ⟨0, 40, 79, 119⟩
+x=81:  merge ⟨0, 40, 79, 81, 119, 121, 160, 200⟩
+       trim  ⟨0, 40, 79, 119, 160, 200⟩  (81 ≤ 82.95, 121 ≤ 119·1.05 = 124.95)
+       ≤ t   ⟨0, 40, 79, 119⟩</code></pre>
+          מוחזר <span dir="ltr">z* = 119</span>. לומדים בפרק <a href="06-subset-sum-fptas.html">סכום תת-קבוצה</a>, בלוקים 5–7.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> זוגות עד 125: <span dir="ltr">40 + 41 = 81</span>, <span dir="ltr">40 + 79 = 119</span>, <span dir="ltr">41 + 79 = 120</span>, <span dir="ltr">40 + 81 = 121</span>, <span dir="ltr">41 + 81 = 122</span>; <span dir="ltr">79 + 81 = 160</span> ושלשות גדולים מדי. האופטימום <span dir="ltr">y* = 122</span>, והיחס <span dir="ltr">122/119 ≈ 1.025</span>.
+          המעקב: בסיבוב 2 הסכום 41 נגזם ומיוצג על ידי 40: <span dir="ltr">41/1.05 ≈ 39.05 ≤ 40 ≤ 41</span>. לכן בסיבוב 4 לא נוצר <span dir="ltr">41 + 81 = 122</span> אלא <span dir="ltr">40 + 81 = 121</span>, וגם הוא נגזם ומיוצג על ידי 119: <span dir="ltr">121/1.05 ≈ 115.2 ≤ 119 ≤ 121</span>. סך הכול <span dir="ltr">122/1.05<sup>2</sup> ≈ 110.7 ≤ 119 ≤ 122</span>, בדיוק הצורה <span dir="ltr">y/(1 + ε/2n)<sup>i</sup> ≤ z ≤ y</span> של ההוכחה. לומדים בפרק <a href="06-subset-sum-fptas.html">סכום תת-קבוצה</a>, בלוקים 5 ו-8.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> <span dir="ltr">(1 + 0.05)<sup>4</sup> ≈ 1.2155</span>; <span dir="ltr">e<sup>0.2</sup> ≈ 1.2214</span>; <span dir="ltr">1 + 0.2 + 0.04 = 1.24</span>; <span dir="ltr">1 + ε = 1.4</span>. השרשרת <span dir="ltr">1.2155 ≤ 1.2214 ≤ 1.24 ≤ 1.4</span> מתקיימת.
+          כבר החסם של ההוכחה עצמה, 1.2155, הדוק מ-1.4, וההרצה הגיעה רק ל-1.025, כלומר ניצלה כ-6% מהמרווח של 0.4. ההוכחה מניחה שבכל סיבוב הגיזום פוגע באופטימום במלוא <span dir="ltr">δ</span>, וכאן הוא פגע רק פעמיים, ובפחות מזה. לומדים בפרק <a href="06-subset-sum-fptas.html">סכום תת-קבוצה</a>, בלוק 8.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> <span dir="ltr">4 · 4 · ln 125 / 0.4 + 2 ≈ 16 · 4.828 / 0.4 + 2 ≈ 195.1</span>. בהרצה הרשימות אחרי מחיקת מה שמעל <span dir="ltr">t</span> הכילו לכל היותר 4 ערכים, הרבה מתחת לחסם.
+          אורך הרשימה הוא מה שקובע את זמן הריצה. בלי גיזום רשימה יכולה להגיע לכל הערכים עד <span dir="ltr">t</span>, ו-<span dir="ltr">t</span> יכול להיות עצום ביחס לגודל הקלט, שבו הוא כתוב בכ-<span dir="ltr">ln t</span> ספרות. החסם <span dir="ltr">4n ln t / ε + 2</span> פולינומי ב-<span dir="ltr">n</span>, ב-<span dir="ltr">ln t</span> וב-<span dir="ltr">1/ε</span>, וזו בדיוק הדרישה מ-<span dir="ltr">FPTAS</span>. לומדים בפרק <a href="06-subset-sum-fptas.html">סכום תת-קבוצה</a>, בלוקים 4 ו-9.</div>
+        <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 40–51</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חלק א׳, שאלה 4: מסמכים, חתימות, רצועות והגברה</h2>
+    <p>שלושה מסמכים: <span dir="ltr">D<sub>1</sub> = "abcd"</span>, <span dir="ltr">D<sub>2</sub> = "bcda"</span>, <span dir="ltr">D<sub>3</sub> = "eab"</span>. משתמשים ב-<span class="term" data-term="shingling">shingles</span> באורך <span dir="ltr">k = 2</span>, והשורות של המטריצה המאפיינת ממוספרות: <span dir="ltr">ab = 0, bc = 1, cd = 2, da = 3, ea = 4</span>.</p>
+    <ol>
+      <li>כתבו את קבוצת ה-shingles של כל מסמך, וחשבו את <span class="term" data-term="jaccard-similarity">דמיון ז׳קאר</span> לכל זוג.</li>
+      <li>חשבו חתימות בשיטת גיבוב השורות, <span dir="ltr">SIG(M,k)</span>, עם <span dir="ltr">h<sub>1</sub>(x) = x + 2 mod 5</span> ו-<span dir="ltr">h<sub>2</sub>(x) = 2x + 1 mod 5</span>, והשוו את ההערכה לאמת בכל זוג.</li>
+      <li>במערכת גדולה יש 30 שורות בחתימה. השוו בין <span dir="ltr">b = 10, r = 3</span> לבין <span dir="ltr">b = 6, r = 5</span>: הסף המשוער, וההסתברות להיות מועמד בדמיון 0.2, 0.5 ו-0.8. מחפשים זוגות עם דמיון לפחות 0.8 ורוצים מעט בדיקות מיותרות. איזו חלוקה מתאימה, ומה המחיר שלה?</li>
+      <li>במרחק אוקלידי, עם דליים בגודל <span dir="ltr">a = 2</span>: איזו משפחה רגישה מתקבלת? מה ההסתברויות אחרי <span dir="ltr">AND</span> עם <span dir="ltr">r = 2</span> ואחריו <span dir="ltr">OR</span> עם <span dir="ltr">b = 3</span>, ולמה התוצאה נכתבת כ"לפחות" וכ"לכל היותר"?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> <span dir="ltr">D<sub>1</sub> = {ab, bc, cd} = {0, 1, 2}</span>; <span dir="ltr">D<sub>2</sub> = {bc, cd, da} = {1, 2, 3}</span>; <span dir="ltr">D<sub>3</sub> = {ea, ab} = {0, 4}</span>.
+          <span dir="ltr">SIM(D<sub>1</sub>, D<sub>2</sub>) = |{1, 2}| / |{0, 1, 2, 3}| = 2/4 = 1/2</span>; <span dir="ltr">SIM(D<sub>1</sub>, D<sub>3</sub>) = |{0}| / |{0, 1, 2, 4}| = 1/4</span>; <span dir="ltr">SIM(D<sub>2</sub>, D<sub>3</sub>) = 0/5 = 0</span>. לומדים בפרק <a href="13-jaccard-shingling.html">דמיון ז׳קאר ו-shingling</a>, בלוקים 2 ו-4.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> <span dir="ltr">h<sub>1</sub></span> לשורות 0–4: <span dir="ltr">2, 3, 4, 0, 1</span>. <span dir="ltr">h<sub>2</sub></span>: <span dir="ltr">1, 3, 0, 2, 4</span>. לכל עמודה לוקחים את המינימום על השורות שבהן יש לה 1:
+<pre><code>        D1   D2   D3
+h1       2    0    1
+h2       0    0    1</code></pre>
+          <span dir="ltr">D<sub>1</sub>, D<sub>2</sub></span>: מסכימות ב-<span dir="ltr">h<sub>2</sub></span> בלבד, הערכה 1/2, שווה לאמת. <span dir="ltr">D<sub>1</sub>, D<sub>3</sub></span>: הערכה 0, האמת 1/4. <span dir="ltr">D<sub>2</sub>, D<sub>3</sub></span>: הערכה 0, האמת 0.
+          ההערכה מ-2 פונקציות יכולה להיות רק 0, 1/2 או 1; שבר של 1/4 לא ניתן לייצוג. כל פונקציה היא ניסוי שמצליח בהסתברות <span dir="ltr">SIM</span>, ורק עם הרבה פונקציות ההערכה מתקרבת לאמת. לומדים בפרקים <a href="15-minhash-practice.html">חישוב חתימות Minhash בפועל</a> (בלוקים 1–5) ו-<a href="14-minhash.html">Minhash</a> (בלוקים 4–5).</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> לפי <span dir="ltr">1 − (1 − t<sup>r</sup>)<sup>b</sup></span> והסף <span dir="ltr">(1/b)<sup>1/r</sup></span>:
+<pre><code>              b=10, r=3    b=6, r=5
+threshold       ≈0.464       ≈0.699
+t = 0.2         ≈0.0772      ≈0.0019
+t = 0.5         ≈0.737       ≈0.173
+t = 0.8         ≈0.9992      ≈0.908</code></pre>
+          החלוקה <span dir="ltr">b = 6, r = 5</span> מתאימה יותר: הסף שלה קרוב יותר ל-0.8, ובדמיון 0.5 רק כ-17% מהזוגות נבדקים, מול כ-74% בחלוקה השנייה. בדמיון 0.2 הפער גדול עוד יותר, פי 40 בערך. המחיר: כ-9% מהזוגות בדמיון 0.8 מתפספסים (<span class="term" data-term="false-negative">שליליים שגויים</span>), מול פחות מאחד לאלף ב-<span dir="ltr">b = 10, r = 3</span>. לומדים בפרק <a href="16-lsh-bands.html">LSH ורצועות</a>, בלוקים 6–8.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> המשפחה מהפרק היא <span dir="ltr">(a/2, 2a, 1/2, 1/3)</span>-רגישה, ועם <span dir="ltr">a = 2</span>: <span dir="ltr">(1, 4, 1/2, 1/3)</span>.
+          <span dir="ltr">AND</span> עם <span dir="ltr">r = 2</span>: <span dir="ltr">(1/2)<sup>2</sup> = 1/4</span> ו-<span dir="ltr">(1/3)<sup>2</sup> = 1/9</span>. <span dir="ltr">OR</span> עם <span dir="ltr">b = 3</span>: <span dir="ltr">1 − (3/4)<sup>3</sup> = 37/64 ≈ 0.578</span> ו-<span dir="ltr">1 − (8/9)<sup>3</sup> = 217/729 ≈ 0.298</span>. מתקבלת משפחה <span dir="ltr">(1, 4, 37/64, 217/729)</span>-רגישה: הפער בין ההסתברויות גדל.
+          "לפחות" ו"לכל היותר": בהגדרה של משפחה רגישה, <span dir="ltr">p<sub>1</sub></span> הוא חסם תחתון לנקודות קרובות ו-<span dir="ltr">p<sub>2</sub></span> חסם עליון לרחוקות. כאן זה בולט: לנקודות במרחק <span dir="ltr">d ≤ a/2</span> ההסתברות היא לפחות <span dir="ltr">1 − d/a</span> (שוויון רק כשהישר מקביל לקטע שבין הנקודות), וזה לפחות 1/2, ולא בדיוק 1/2. שתי הבניות מעלות פונקציה עולה של <span dir="ltr">p</span>, ולכן החסמים נשמרים בכיוון שלהם. לומדים בפרקים <a href="18-lsh-cosine-euclidean.html">LSH לקוסינוס ואוקלידי</a> (בלוק 8) ו-<a href="17-ls-families.html">משפחות רגישות-מקום</a> (בלוקים 3 ו-5–6).</div>
+        <p class="source-tag">מקור: <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 4, 6–8, 13–16, 21–31, 44–49; <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 4–12, 28–30</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">במופע של כיסוי קבוצות יש <span dir="ltr">n = 10<sup>6</sup></span> איברים, וכל איבר נמצא בלכל היותר 3 קבוצות. איזו הבטחה טובה יותר?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. H(10^6) גדול בהרבה מ-3: כבר 1 + 1/2 + … + 1/11 ≈ 3.02, והוא ממשיך לגדול עם n (בשקף H(n) ≤ ln n + 1 ≈ 14.8). f = 3 קטן ממנו. העיגול ופרימל-דואל מבטיחים f; החמדן מבטיח H(n) (פרקים 8, 9 ו-12).">קירוב-f, כלומר 3, של העיגול או של פרימל-דואל</button></li>
+        <li><button data-feedback="H(n) לא קטן: כבר ב-11 איברים הוא עובר את 3, ובמיליון איברים הוא גדול בהרבה מ-3.">קירוב-H(n) של החמדן, כי H(n) תמיד קטן</button></li>
+        <li><button data-feedback="ההבטחות שונות מאוד: f תלוי בתדירות של איבר, H(n) במספר האיברים. כאן f = 3, ו-H(n) של מיליון איברים גדול בהרבה מ-3.">שתיהן שוות, כי שתיהן לוגריתמיות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בכיסוי קבוצות בלי עלויות, הגודל הגדול ביותר של קבוצה הוא 6, והחמדן החזיר 49 קבוצות. נתון <span dir="ltr">H(6) = 49/20 = 2.45</span>. מה אפשר להסיק?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. המשפט נותן |C| ≤ |C*| · H(6), ולכן |C*| ≥ 49/2.45 = 20 (פרק 5).">בכל כיסוי יש לפחות 20 קבוצות</button></li>
+        <li><button data-feedback="המשפט חוסם את החמדן מלמעלה ביחס לאופטימום, ולא נותן את האופטימום עצמו. 20 הוא רק חסם תחתון.">הכיסוי האופטימלי הוא בדיוק 20 קבוצות</button></li>
+        <li><button data-feedback="49 · 2.45 הוא בכיוון ההפוך: המשפט אומר שהחמדן לכל היותר H(6) פעמים האופטימום, ולכן מחלקים.">הכיסוי האופטימלי לכל היותר בערך 120 קבוצות</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בעיגול האקראי, סבב אחד של הטלות החזיר אוסף שעולה <span dir="ltr">3 · OPT<sub>f</sub></span>. האם זה סותר את הניתוח?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. הניתוח אומר שתוחלת העלות של סבב היא OPT_f. הרצה מסוימת יכולה לעלות יותר; לכן צריך את מרקוב כדי לחסום את הסיכוי לעלות גבוהה (פרק 10).">לא: רק תוחלת העלות של סבב היא OPT_f</button></li>
+        <li><button data-feedback="הניתוח לא מבטיח כלום על סבב יחיד, רק על התוחלת שלו.">כן: כל סבב עולה לכל היותר OPT_f</button></li>
+        <li><button data-feedback="OPT_f ≤ OPT, אבל זה לא חוסם סבב בודד; גם 3·OPT_f יכול להיות גדול מ-OPT.">לא, כי 3 · OPT_f תמיד קטן מ-OPT</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סכמת קירוב רצה בזמן <span dir="ltr">O(n<sup>1/ε</sup>)</span>. עם <span dir="ltr">ε = 0.1</span> זה <span dir="ltr">O(n<sup>10</sup>)</span>. מה הסוג שלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. לכל ε קבוע הזמן פולינומי ב-n, ולכן PTAS. אבל 1/ε נמצא במעריך, ולכן הזמן לא פולינומי ב-1/ε, ואין כאן FPTAS (פרק 6).">PTAS אבל לא FPTAS</button></li>
+        <li><button data-feedback="FPTAS דורש זמן פולינומי גם ב-1/ε. כאן 1/ε במעריך של n.">FPTAS, כי לכל ε הזמן פולינומי</button></li>
+        <li><button data-feedback="PTAS דורש פולינומיות רק ב-n לכל ε קבוע, ו-n^10 פולינומי.">אף אחד מהם, כי n^10 איטי מדי</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ב-<span dir="ltr">LSH</span> עם רצועה אחת של <span dir="ltr">r = 20</span> שורות, מה הסיכוי שזוג עם דמיון 0.9 ייצא מועמד?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. עם b = 1 ההסתברות היא t^r = 0.9^20 ≈ 0.12. בלי כמה רצועות, AND ארוך מפספס כמעט כל זוג דומה (פרקים 16–17).">בערך 0.12</button></li>
+        <li><button data-feedback="0.9 הוא הסיכוי לשורה אחת. רצועה של 20 שורות דורשת התאמה בכולן: 0.9^20.">בערך 0.9</button></li>
+        <li><button data-feedback="זו נוסחת ה-OR, 1 − (1 − 0.9)^20. עם רצועה אחת אין OR; יש רק AND על 20 שורות.">כמעט 1</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">שיטת העל-מישורים האקראיים היא <span dir="ltr">(d<sub>1</sub>, d<sub>2</sub>, 1 − d<sub>1</sub>/π, 1 − d<sub>2</sub>/π)</span>-רגישה. מה מתקבל עם <span dir="ltr">d<sub>1</sub> = 30°</span> ו-<span dir="ltr">d<sub>2</sub> = 90°</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. 30° הם π/6, ולכן 1 − 1/6 = 5/6. 90° הם π/2, ולכן 1 − 1/2 = 1/2 (פרק 18).">(30°, 90°, 5/6, 1/2)</button></li>
+        <li><button data-feedback="אלה ההסתברויות להפריד, θ/π. המשפחה כותבת את ההסתברות לאותו צד, 1 − θ/π.">(30°, 90°, 1/6, 1/2)</button></li>
+        <li><button data-feedback="cos 30° ≈ 0.87 ו-cos 90° = 0 הם דמיון הקוסינוס, לא ההסתברות לאותו צד של על-מישור.">(30°, 90°, 0.87, 0)</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ערים על ישר, ומחיר הנסיעה בין שתי ערים הוא ריבוע המרחק ביניהן. האם ההבטחה של <span dir="ltr">Approx-TSP-Tour</span> חלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. בנקודות 0, 1, 2: המחיר הישיר מ-0 ל-2 הוא 4, ודרך 1 הוא 1 + 1 = 2. אי-שוויון המשולש נשבר, ולכן הצעד c(τ) ≤ c(W) לא מובטח (פרקים 3–4).">לא בהכרח: מחירים כאלה לא מקיימים את אי-שוויון המשולש</button></li>
+        <li><button data-feedback="ריבוע של מרחק הוא לא מרחק במובן של אי-שוויון המשולש: 0 ל-2 עולה 4, יותר מ-1 + 1.">כן, כי כל מחיר שנגזר ממרחק מקיים את אי-שוויון המשולש</button></li>
+        <li><button data-feedback="ההבטחה דורשת את אי-שוויון המשולש בלבד, לא מחירים שלמים. הבעיה כאן היא בדיוק אי-שוויון המשולש.">לא, כי המחירים לא שלמים</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">סכום תת-קבוצה היא בעיה NP-שלמה, ובכל זאת יש לה <span dir="ltr">FPTAS</span>. האם יש כאן סתירה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ה-FPTAS מחזיר ערך שקרוב לאופטימום עד פקטור 1 + ε, לא את האופטימום. מציאת האופטימום עצמו נשארת קשה (פרק 6).">לא: ה-FPTAS מבטיח קרבה של 1 + ε, לא את הפתרון המדויק</button></li>
+        <li><button data-feedback="ההבטחה של FPTAS היא על יחס של 1 + ε עם ε חיובי, לא על הפתרון המדויק. הזמן פולינומי ב-1/ε, ולכן ε זעיר מאוד מייקר את הריצה.">כן: עם ε קטן מספיק ה-FPTAS פותר את הבעיה בדיוק, ולכן P = NP</button></li>
+        <li><button data-feedback="ה-FPTAS בפרק עובד על כל מופע של הבעיה, לא רק על מופעים קטנים.">לא, כי ה-FPTAS עובד רק על מופעים קטנים</button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">approximation-algorithms.pdf</span>, עמ׳ 15–23, 31, 37–40; <span dir="ltr">lp-approximation.pdf</span>, עמ׳ 24–35; <span dir="ltr">finding-similar-items-1.pdf</span>, עמ׳ 44–47; <span dir="ltr">finding-similar-items-2.pdf</span>, עמ׳ 8–10, 20–21</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

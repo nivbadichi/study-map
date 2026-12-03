@@ -16,7 +16,7 @@ window.COURSE = {
     title: 'הרכב הציון ותנאי המעבר',
     html: '<p>מבחן <b>40%</b> · תרגילים <b>40%</b> · פרויקט <b>20%</b>. הפרויקט בשני חלקים: הראשון מוגש במהלך הסמסטר, והשני בסוף הסמסטר וכולל מצגת מול הכיתה.</p>' +
           '<p>כדי לעבור את הקורס צריך ציון 60 ומעלה בבחינה, וממוצע 60 ומעלה בשתי מטלות החובה: פרויקט חלק א׳ ופרויקט חלק ב׳ (מצגת).</p>' +
-          '<p class="source-tag">מתוך הסילבוס של הקורס</p>'
+          '<p class="source-tag">מתוך סילבוס הקורס, תשפ״ז</p>'
   },
 
   units: [
@@ -102,6 +102,20 @@ window.COURSE = {
       ]
     },
     {
+      title: 'מבחני תרגול',
+      modules: [
+        { id: '24-mock-exam-easy', title: 'מבחן תרגול: רמה קלה', short: 'מבחן תרגול: קל',
+          desc: 'מבחן תרגול שנכתב לאתר: רעיון אחד מהשיעורים בכל סעיף, על מקרה קטן וחדש, עם פתרונות מאחורי כפתור', minutes: 60,
+          sources: ['intro-kdd.pdf', 'lecture-02.pdf', 'lecture-03.pdf', 'lecture-04.pdf', 'lecture-05.pdf', 'lecture-06.pdf'] },
+        { id: '25-mock-exam-medium', title: 'מבחן תרגול: רמה בינונית', short: 'מבחן תרגול: בינוני',
+          desc: 'מבחן תרגול שנכתב לאתר: להסביר, להשוות ולחשב בשיטות של השקפים, על מספרים חדשים', minutes: 90,
+          sources: ['intro-kdd.pdf', 'lecture-02.pdf', 'lecture-03.pdf', 'lecture-04.pdf', 'lecture-05.pdf', 'lecture-06.pdf'] },
+        { id: '26-mock-exam-hard', title: 'מבחן תרגול: רמה קשה', short: 'מבחן תרגול: קשה',
+          desc: 'מבחן תרגול שנכתב לאתר: תרחישים שמחברים כמה פרקים, עם החלטה על השיטה וחישובים במספרים חדשים', minutes: 120,
+          sources: ['intro-kdd.pdf', 'lecture-02.pdf', 'lecture-03.pdf', 'lecture-04.pdf', 'lecture-05.pdf', 'lecture-06.pdf'] }
+      ]
+    },
+    {
       title: 'בהמשך הסמסטר',
       modules: [
         { soon: true, when: 'מפגש 8', title: 'חריגות בנתונים: ערכים חריגים, הפתעות ורעש',
@@ -122,7 +136,7 @@ window.COURSE = {
 
   resources: [
     { group: 'סילבוס', items: [
-      { title: 'סילבוס הקורס', file: 'syllabus.pdf', pages: 4 }
+      { title: 'סילבוס הקורס, תשפ״ז', file: 'syllabus.pdf', pages: 4 }
     ] },
     { group: 'הרצאות', items: [
       { title: 'מפגש 1: מבוא לגילוי ידע ו-KDD', file: 'intro-kdd.pdf', pages: 86 },

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול: רמה בינונית</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="13-mock-exam-medium">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. לפני שמתחילים</h2>
+    <p>
+      זה מבחן תרגול שנכתב לאתר. הקורס עוד לא פרסם מבחן לדוגמה ולא פרסם את מבנה הבחינה, ולכן המבנה כאן הוא של האתר בלבד.
+      השאלות בנויות רק מהפרקים שכבר הוצגו בהרצאות: מפרק 1 ועד הפרק האחרון שהוצג עד עכשיו, <a href="11-stdio-and-fork.html">FILE* מול fd, ומה קורה לקבצים ב-fork</a> (פרק 11, הרצאה 4).
+      כשיתווספו הרצאות, יתווספו גם שאלות.
+    </p>
+    <p>
+      הרמה בינונית: פחות "מה זה", יותר "למה", "מה ההבדל" ו"חשבו". יש כאן חישובים קטנים בשיטות של השקפים: קבוצות בלוקים ו-<span dir="ltr">inodes</span> ב-<span dir="ltr">EXT4</span>,
+      <span dir="ltr">extents</span>, מיקום בקובץ אחרי כמה קריאות, ומספר המעברים ל-<span dir="ltr">Ring 0</span> עם חוצץ ובלעדיו.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th><th>זמן מומלץ</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>4 שאלות, בכל אחת 4 סעיפים. עונים על כולן, ומראים את דרך החישוב</td><td>75 דקות</td></tr>
+        <tr><td>חלק ב׳: בדקו את עצמכם</td><td>8 שאלות אמריקאיות, עם הסבר מיד אחרי הבחירה</td><td>15 דקות</td></tr>
+      </tbody>
+    </table>
+    <p>הזמן הוא הצעה של האתר, לא זמן הבחינה של הקורס. מספיק דף, עט ומחשבון.</p>
+    <aside class="callout callout-key">
+      <p>פתרו לבד ורק אז פתחו את הפתרון. בסוף כל סעיף בפתרון יש קישור לפרק ולבלוק שמלמדים את הנושא, ובסוף כל פתרון כתובים העמודים בשקפים. כל חישוב נעשה פעמיים, בשתי דרכים.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>הפתרונות נכתבו לאתר, רק מתוך העובדות שבשקפים. הם לא פתרונות של המרצה. אם כאן היה קשה מדי, התחילו מ<a href="12-mock-exam-easy.html">המבחן הקל</a>; אם היה קל, עברו ל<a href="14-mock-exam-hard.html">מבחן הקשה</a>.</p>
+    </aside>
+    <p class="source-tag">מקור: שאלות חדשות, מתוך פרקים 1–11 והשקפים שלהם (<span dir="ltr">lecture-01.pdf</span>, <span dir="ltr">cpu-modes.pdf</span>, <span dir="ltr">lecture-02.pdf</span> עד <span dir="ltr">lecture-04.pdf</span>)</p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חלק א׳, שאלה 1: הגרעין, מצבי המעבד וההרשאות</h2>
+    <ol>
+      <li>נגן מדיה מגיע מותקן מראש עם <span dir="ltr">Windows 11</span>. עמית אומר: "הוא חלק ממערכת ההפעלה, אז הוא חלק מה-<span dir="ltr">kernel</span>." הסבירו מאילו שתי סיבות נוצר הבלבול הזה לפי המרצה, ואיך המבחן ההנדסי של המרצה מכריע.</li>
+      <li>השוו בין שני ניסיונות של תהליך במצב משתמש: (א) הוא קורא לקריאת מערכת כדי לפתוח קובץ; (ב) הוא מבצע בעצמו את ההוראה "חסימת פסיקות". תארו לכל אחד מה קורה בליבה, צעד אחר צעד, ואיך כל אחד נגמר.</li>
+      <li>במעבד עם שתי ליבות, לפי המוסכמה של עמ׳ 14 (ערך 1 = מצב גרעין): ב-<span dir="ltr">PSW</span> של ליבה א ה-<span class="term" data-term="kernel-bit"><span dir="ltr">kernel bit</span></span> הוא 1, ובליבה ב הוא 0. מלאו את התוצאה: (1) ליבה א מפענחת "שינוי ה-<span dir="ltr">interrupt priority level</span>"; (2) ליבה ב מפענחת את אותה הוראה; (3) ליבה ב, בתהליך אחר, מפענחת <span dir="ltr">ADD</span>. למה המצב של ליבה א לא עוזר לליבה ב?</li>
+      <li>ב-<span dir="ltr">/tmp</span> (מצב 01777) יש קובץ <span dir="ltr">data.txt</span> ששייך למשתמש רגיל אחר, <span dir="ltr">UID 1001</span>. מי מהבאים יכול למחוק אותו: (א) יצחק (<span dir="ltr">UID 1000</span>); (ב) המשתמש 1001; (ג) יצחק עם <span dir="ltr">sudo</span>? ומה היה משתנה לגבי יצחק אילו התיקייה הייתה במצב 0777, בלי <span class="term" data-term="sticky-bit"><span dir="ltr">sticky bit</span></span>?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> שתי הסיבות לבלבול לפי המרצה: (1) משתמשים במילה <span dir="ltr">OS</span> כשמתכוונים בעצם לגרעין, הלב של מערכת ההפעלה; (2) ההיבט המסחרי: חברות כמו מיקרוסופט משווקות מערכת הפעלה שלמה, עם דפדפנים, נגני מדיה וממשקים גרפיים, ולא גרעין. בשבילן מערכת ההפעלה היא מוצר. המבחן ההנדסי המדויק הוא באיזה מצב רצות הוראות המכונה: רק קוד הגרעין רץ במצב גרעין. נגן המדיה רץ במצב משתמש, ולכן הוא חלק מהמוצר שנקרא מערכת הפעלה, אבל לא חלק מהגרעין. לומדים בפרק <a href="01-os-and-kernel.html">מערכת הפעלה ו-kernel</a>, בלוקים 2 ו-4.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> (א) קריאת מערכת היא הדרך המסודרת לעבור: התהליך קורא לקריאת המערכת, ב-<span class="term" data-term="trap"><span dir="ltr">trap</span></span> הליבה עוברת למצב גרעין וביט המצב משתנה, קוד הגרעין מבצע את השירות, וב-<span dir="ltr">return</span> הליבה חוזרת למצב משתמש וביט המצב משתנה בחזרה. התהליך ממשיך מהנקודה שאחרי הקריאה. (ב) בשלב ה-<span dir="ltr">ID</span> ה-<span dir="ltr">CU</span> מפענחת את ה-<span dir="ltr">opcode</span> ומזהה הוראה מיוחסת. הליבה במצב משתמש, ולכן ההוראה לא עוברת ל-<span dir="ltr">IE</span>: ה-<span dir="ltr">CU</span> מייצרת <span dir="ltr">exception</span>, הטיפול עובר ל-<span dir="ltr">ISR</span> של הגרעין, והגרעין מסיים את התהליך. ההבדל: ב-(א) קוד הגרעין הוא שרץ במצב גרעין, וב-(ב) קוד התהליך ניסה לבצע בעצמו פעולה מיוחסת. לומדים בפרק <a href="02-cpu-modes.html">מצבי המעבד</a>, בלוקים 2, 4 ו-7.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> שינוי ה-<span dir="ltr">interrupt priority level</span> הוא הוראה מיוחסת, ו-<span dir="ltr">ADD</span> לא מיוחסת.
+<table>
+  <thead><tr><th>מקרה</th><th>ביט</th><th>סוג ההוראה</th><th>מה ה-<span dir="ltr">CU</span> עושה</th></tr></thead>
+  <tbody>
+    <tr><td>(1) ליבה א</td><td>1 (גרעין)</td><td>מיוחסת</td><td>עוברת ל-<span dir="ltr">IE</span>, ההוראה מתבצעת</td></tr>
+    <tr><td>(2) ליבה ב</td><td>0 (משתמש)</td><td>מיוחסת</td><td><span dir="ltr">exception</span>, והתהליך מסתיים</td></tr>
+    <tr><td>(3) ליבה ב</td><td>0 (משתמש)</td><td>לא מיוחסת</td><td>עוברת ל-<span dir="ltr">IE</span>, ההוראה מתבצעת</td></tr>
+  </tbody>
+</table>
+          המצב שייך לכל ליבה בנפרד: בכל ליבה יש יחידת בקרה משלה ו-<span dir="ltr">PSW</span> משלה עם ביט הגרעין. ה-<span dir="ltr">CU</span> של ליבה ב מחליטה לפי סוג ההוראה ולפי הביט שלה עצמה. לומדים בפרק <a href="02-cpu-modes.html">מצבי המעבד</a>, בלוקים 3, 4, 5 ו-6.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> ב-<span dir="ltr">/tmp</span> (01777, <span dir="ltr">rwxrwxrwt</span>) כל משתמש יכול ליצור קבצים, אבל ה-<span dir="ltr">sticky bit</span> מבטיח שרק הבעלים של קובץ, או <span dir="ltr">root</span>, יכול למחוק אותו. (א) יצחק לא הבעלים ולא <span dir="ltr">root</span>: המחיקה נכשלת. (ב) 1001 הוא הבעלים: מצליח. (ג) עם <span dir="ltr">sudo</span> הפקודה רצה זמנית כ-<span dir="ltr">UID 0</span>: מצליח. בתיקייה במצב 0777 בלי <span dir="ltr">sticky bit</span>, התיקייה פתוחה לכתיבה לכולם, ומחיקה היא שינוי של התיקייה, ולכן גם יצחק היה מצליח למחוק. זו בדיוק הסיבה שב-<span dir="ltr">/tmp</span> מוסיפים את הביט. לומדים בפרקים <a href="07-directories-and-file-types.html">תיקיות וסוגי קבצים</a> (בלוק 7) ו-<a href="08-users-and-ids.html">משתמשים והרשאות</a> (בלוק 6).</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-01.pdf</span>, עמ׳ 4, 8; <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 2, 4–7, 9, 14, 16; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 15–16</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חלק א׳, שאלה 2: מקובץ ה-ISO ועד מחיצת ה-EFI</h2>
+    <ol>
+      <li>השוו בין שתי הבדיקות של קובץ ה-<span dir="ltr">ISO</span>, תקציר <span class="term" data-term="sha-256"><span dir="ltr">SHA-256</span></span> וחתימת <span class="term" data-term="gpg-signature"><span dir="ltr">GPG</span></span>, בשני תרחישים: (א) ההורדה נקטעה והקובץ נפגם; (ב) תוקף השתלט על אתר המראה והחליף גם את ה-<span dir="ltr">ISO</span> וגם את רשימת התקצירים שלידו. איזו בדיקה תופסת כל תרחיש, ולמה?</li>
+      <li>הסבירו במילים שלכם את "בעיית הביצה והתרנגולת" של חיבור מערכת הקבצים הראשית, ואיך <span class="term" data-term="initramfs"><span dir="ltr">initramfs</span></span> פותר אותה. אחר כך: לפי השקף, המתחזקים יכולים לבנות מנהל התקן בתוך ה-<span dir="ltr">kernel</span> עצמו או כמודול <span dir="ltr">.ko</span>. אילו מנהל ההתקן של <span dir="ltr">NVMe</span> היה בנוי בתוך <span dir="ltr">vmlinuz</span>, האם בשבילו עדיין היה צריך את <span dir="ltr">initramfs</span>?</li>
+      <li>מלאו טבלה: מה נמצא ב-<span dir="ltr">RAM</span>, ומה המצב של ה-SSD, בשלושה רגעים: (א) <span dir="ltr">GRUB</span> מציג את התפריט; (ב) <span dir="ltr">/init</span> התחיל לרוץ; (ג) המתקין רץ, לפני שכתב משהו לדיסק.</li>
+      <li>אחרי ההתקנה, למה מנהל האתחול של יצחק יושב דווקא במחיצה של <span dir="ltr">FAT32</span> ולא במחיצת ה-<span dir="ltr">EXT4</span> הגדולה? מה בדיוק יש במחיצה הזו, ואיך <span dir="ltr">GRUB</span> מוצא ממנה את מחיצת ה-<span dir="ltr">EXT4</span>? השוו למחיצת ה-<span dir="ltr">EFI</span> שהייתה על הדיסק-און-קי: מאיפה היא הגיעה?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> לפי השקף, התקציר והחתימה ביחד נועדו להבטיח שלמות (<span dir="ltr">integrity</span>) ואמינות המקור (<span dir="ltr">authenticity</span>). (א) קובץ פגום: התקציר שמחשבים על הקובץ שהורד לא יתאים לתקציר שברשימה, ולכן בדיקת ה-<span dir="ltr">SHA-256</span> תופסת. (ב) כאן התוקף החליף גם את הרשימה, כך שהתקציר של הקובץ המזויף מתאים לרשימה המזויפת, ובדיקת התקציר עוברת. מה שתופס הוא חתימת ה-<span dir="ltr">GPG</span> של המתחזק על רשימת התקצירים (<span dir="ltr">SHA256SUMS.gpg</span>): את הרשימה התוקף יכול לשנות, אבל לא לייצר עליה את החתימה של המתחזק. לכן התקציר לבדו נותן שלמות, והחתימה מוסיפה את אמינות המקור. לומדים בפרק <a href="03-distro-and-boot-media.html">הפצה והכנת מדיה</a>, בלוק 5.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> כדי לחבר את מערכת הקבצים הראשית, ה-<span dir="ltr">kernel</span> צריך לקרוא מהתקן אחסון, ובשביל זה צריך את מנהל ההתקן שלו. אבל <span dir="ltr">vmlinuz</span> נשמר קטן ולא כולל כל מנהל התקן; החסרים הם מודולים <span dir="ltr">.ko</span>, כלומר קבצים, וקבצים אפשר לקרוא רק כשכבר יש מערכת קבצים. הפתרון: <span dir="ltr">GRUB</span> טוען ל-<span dir="ltr">RAM</span> גם את <span dir="ltr">initramfs</span>, ארכיון <span dir="ltr">cpio</span> דחוס עם המודולים וסקריפטים לזיהוי החומרה. מה שכבר בזיכרון לא צריך מנהל התקן כדי להיקרא. ולגבי <span dir="ltr">NVMe</span> בנוי בתוך <span dir="ltr">vmlinuz</span>: בשביל מנהל ההתקן הזה לא, כי הוא כבר נטען ל-<span dir="ltr">RAM</span> יחד עם ה-<span dir="ltr">kernel</span> ואין צורך לקרוא אותו מקובץ. אבל כל מנהל התקן שלא נבנה בפנים עדיין צריך להגיע מ-<span dir="ltr">initramfs</span>, ולכן השקף מסביר ש-<span dir="ltr">initramfs</span> חיוני בדיוק כי <span dir="ltr">vmlinuz</span> לא כולל הכול. לומדים בפרקים <a href="04-boot-chain.html">שרשרת האתחול</a> (בלוק 5) ו-<a href="03-distro-and-boot-media.html">הפצה והכנת מדיה</a> (בלוק 4).</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong>
+<table>
+  <thead><tr><th>רגע</th><th>ב-<span dir="ltr">RAM</span></th><th>ה-SSD</th></tr></thead>
+  <tbody>
+    <tr><td>(א) תפריט <span dir="ltr">GRUB</span></td><td><span dir="ltr">grubx64.efi</span>, ש-<span dir="ltr">UEFI</span> טענה וקפצה אליו. ה-<span dir="ltr">kernel</span> עוד לא נטען</td><td>ריק (<span dir="ltr">RAW</span>), וה-<span dir="ltr">kernel</span> לא יודע עליו כי הוא עוד לא רץ</td></tr>
+    <tr><td>(ב) <span dir="ltr">/init</span> רץ</td><td><span dir="ltr">vmlinuz</span> ו-<span dir="ltr">initramfs</span>, שנפרס כמערכת הקבצים הראשית הזמנית; <span dir="ltr">/init</span> הוא <span dir="ltr">PID 1</span></td><td>ריק, ועוד לא נראה: <span dir="ltr">/dev/nvme0n1</span> מתגלה רק אחרי ש-<span dir="ltr">/init</span> טוען את <span dir="ltr">nvme.ko</span></td></tr>
+    <tr><td>(ג) המתקין רץ</td><td>המערכת החיה: <span dir="ltr">SquashFS</span> לקריאה בלבד ומעליה <span dir="ltr">OverlayFS</span> לכתיבה ב-<span dir="ltr">RAM</span>, והמתקין ב-<span dir="ltr">Ring 3</span></td><td>מזוהה, אבל עוד לא נגעו בו: בלי מחיצות ובלי מערכת קבצים</td></tr>
+  </tbody>
+</table>
+          לומדים בפרק <a href="04-boot-chain.html">שרשרת האתחול</a>, בלוקים 2, 4, 6 ו-7.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> קושחת <span dir="ltr">UEFI</span> מבינה מעצמה <span dir="ltr">GPT</span> ו-<span dir="ltr">FAT32</span>, אבל לא יודעת כלום על ה-<span dir="ltr">inodes</span> וה-<span dir="ltr">extents</span> של <span dir="ltr">EXT4</span>. לכן מנהל האתחול חייב לשבת במחיצה ש-<span dir="ltr">UEFI</span> יודעת לקרוא: <span class="term" data-term="efi-system-partition">מחיצת המערכת של EFI</span>, <span dir="ltr">/dev/nvme0n1p1</span>, 512MB. יש בה קובצי הרצה של <span dir="ltr">UEFI</span> (<span dir="ltr">/EFI/ubuntu/shimx64.efi</span>, <span dir="ltr">grubx64.efi</span>), וקובץ <span dir="ltr">grub.cfg</span> ראשוני שמפנה אל ה-<span dir="ltr">UUID</span> של מחיצת ה-<span dir="ltr">EXT4</span>. אחרי האתחול היא מחוברת ב-<span dir="ltr">/boot/efi</span>, ובעבודה רגילה לא נוגעים בה. ההבדל מהדיסק-און-קי: שם את מחיצת ה-<span dir="ltr">EFI</span> לא יצר מתקין; היא הייתה בתוך קובץ ה-<span dir="ltr">Hybrid ISO</span>, והצריבה עם <span dir="ltr">dd</span> מ-<span dir="ltr">LBA 0</span> חשפה אותה ל-<span dir="ltr">UEFI</span>. על ה-SSD המתקין כותב טבלת <span dir="ltr">GPT</span> חדשה ויוצר את המחיצה בעצמו. לומדים בפרקים <a href="05-partitions-and-memory.html">מחיצות וזיכרון</a> (בלוקים 2 ו-4) ו-<a href="03-distro-and-boot-media.html">הפצה והכנת מדיה</a> (בלוק 6).</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 5–7; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 3–6</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חלק א׳, שאלה 3: EXT4 בחישובים</h2>
+    <p>בכל השאלה: בלוק לוגי של 4,096 בתים, <span class="term" data-term="block-group">קבוצת בלוקים</span> של 32,768 בלוקים (128MB), ובכל קבוצה 8,192 <span dir="ltr">inodes</span> של 256 בתים, כמו בשקפים. <span dir="ltr">1GB = 1,024MB</span>.</p>
+    <ol>
+      <li>באיזו קבוצת בלוקים נמצא בלוק 100,000? מה טווח הבלוקים של הקבוצה, ואיזה ביט (בספירה מ-0) מייצג את הבלוק במפת הביטים של הבלוקים של הקבוצה, אם הביטים מסודרים כמו הבלוקים?</li>
+      <li>חבר של יצחק מפרמט מחיצה של 64GB בדיוק עם <span dir="ltr">mkfs.ext4</span>. כמה קבוצות בלוקים יהיו בה, כמה <span dir="ltr">inodes</span> בסך הכול, וכמה מקום תופסות כל טבלאות ה-<span dir="ltr">inodes</span> ביחד?</li>
+      <li>על אותה מחיצה: (א) מנסים לשמור 4,000,000 קבצים של 100 בתים כל אחד. האם יש מספיק <span dir="ltr">inodes</span>? כמה מקום בבלוקי נתונים הם תופסים, לעומת התוכן שלהם? (ב) מנסים ליצור 5,000,000 קבצים ריקים. מה ייגמר, ולמה דווקא זה, כשבלוקי הנתונים כמעט ריקים?</li>
+      <li>קובץ של 300MB נכתב ברצף אחד של בלוקים צמודים. כמה <span class="term" data-term="extent"><span dir="ltr">extents</span></span> לכל הפחות צריך כדי לתאר אותו, וכמה בתים הם תופסים? השוו לשיטה של <span dir="ltr">EXT2/3</span>, עם מצביע נפרד לכל בלוק.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> החישובים נעשו מתוך המספרים שבשקפים.</div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> לפי השקף, קבוצה 0 היא בלוקים 0 עד 32,767, קבוצה 1 היא 32,768 עד 65,535, וכן הלאה: קבוצה <span dir="ltr">k</span> מתחילה בבלוק <span dir="ltr">k × 32,768</span>.
+<pre><code>100,000 / 32,768 ≈ 3.05      → קבוצה 3
+3 × 32,768 = 98,304          → תחילת קבוצה 3
+4 × 32,768 − 1 = 131,071     → סוף קבוצה 3
+100,000 − 98,304 = 1,696     → המקום של הבלוק בתוך הקבוצה</code></pre>
+          בדיקה בדרך שנייה: <span dir="ltr">98,304 + 1,696 = 100,000</span>, ו-1,696 קטן מ-32,768, כלומר הבלוק באמת בתוך קבוצה 3. במפת הביטים יש ביט אחד לכל בלוק בקבוצה (0 = פנוי, 1 = מוקצה), ולכן הבלוק מיוצג בביט 1,696. לומדים בפרק <a href="06-ext4-layout.html">מבנה EXT4</a>, בלוקים 2 ו-3.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong>
+<pre><code>קבוצות:     64GB = 65,536MB;   65,536 / 128 = 512 קבוצות
+inodes:     512 × 8,192 = 4,194,304
+טבלה אחת:   512 בלוקים × 4KB = 2MB   (וגם: 8,192 × 256 בתים = 2,097,152 = 2MB)
+כל הטבלאות: 512 × 2MB = 1,024MB = 1GB</code></pre>
+          בדיקה בדרך שנייה: <span dir="ltr">4,194,304 × 256</span> בתים = 1,073,741,824 בתים, שהם בדיוק 1GB. כלומר <span dir="ltr">1/64</span> מהמחיצה הולך לטבלאות ה-<span dir="ltr">inodes</span>, עוד לפני שנשמר קובץ אחד. לומדים בפרק <a href="06-ext4-layout.html">מבנה EXT4</a>, בלוקים 2, 3 ו-4.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> (א) כל קובץ צריך <span dir="ltr">inode</span> משלו: 4,000,000 קטן מ-4,194,304, כך שיש מספיק (גם אחרי ה-<span dir="ltr">inodes</span> השמורים כמו 1, 2, 8 ו-11). כל קובץ לא ריק תופס לפחות בלוק שלם:
+<pre><code>4,000,000 × 4,096 = 16,384,000,000 בתים ≈ 15,625MB ≈ 15.3GB על הדיסק
+4,000,000 × 100   =    400,000,000 בתים ≈ 381MB של תוכן</code></pre>
+          בדיקה בדרך שנייה: בלוק אחד הוא <span dir="ltr">1/256</span> של MB, ו-<span dir="ltr">4,000,000 / 256 = 15,625MB</span>. (ב) ה-<span dir="ltr">inodes</span> ייגמרו: 5,000,000 גדול מ-4,194,304. קובץ ריק לא תופס אף בלוק נתונים, אבל הוא כן צריך <span dir="ltr">inode</span>, ומספר ה-<span dir="ltr">inodes</span> בכל קבוצה קבוע מראש, כבר בזמן <span dir="ltr">mkfs.ext4</span>. לכן אפשר להיתקע בלי <span dir="ltr">inodes</span> פנויים כשאזור הנתונים כמעט ריק. לומדים בפרק <a href="06-ext4-layout.html">מבנה EXT4</a>, בלוקים 3, 4 ו-5.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> <span dir="ltr">extent</span> אחד יכול למפות עד 128MB של נתונים רצופים (32,768 בלוקים).
+<pre><code>300MB = 300 × 256 = 76,800 בלוקים
+32,768 + 32,768 + 11,264 = 76,800    → 3 extents (128MB + 128MB + 44MB)
+3 × 12 בתים = 36 בתים</code></pre>
+          בדיקה בדרך שנייה: <span dir="ltr">300 / 128 ≈ 2.34</span>, כלומר שני <span dir="ltr">extents</span> מלאים לא מספיקים וצריך שלישי. בשיטה של <span dir="ltr">EXT2/3</span> היו צריכים מצביע לכל בלוק, כלומר 76,800 מצביעים. <span dir="ltr">extent</span> מתאר רצף שלם ברשומה אחת של 12 בתים, ולכן קובץ רציף מתואר בכמה רשומות בלבד. לומדים בפרק <a href="06-ext4-layout.html">מבנה EXT4</a>, בלוק 6.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 10–11; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8–10</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חלק א׳, שאלה 4: קבצים פתוחים, חוצצים ו-fork</h2>
+    <ol>
+      <li>תהליך חדש (רק 0, 1 ו-2 פתוחים) פותח פעמיים את <span dir="ltr">data.txt</span> (50 בתים): <span dir="ltr"><code>open("data.txt", O_RDWR)</code></span> ושוב <span dir="ltr"><code>open("data.txt", O_RDWR)</code></span>. אחר כך הוא מריץ <span dir="ltr"><code>read(3, buf, 20)</code></span>, <span dir="ltr"><code>read(4, buf, 10)</code></span> ו-<span dir="ltr"><code>read(3, buf, 40)</code></span>. תארו את שלוש הטבלאות בסוף, ומה מחזירה כל קריאה. למה לשני המתארים יש מיקום שונה בקובץ?</li>
+      <li>תוכנית כותבת 3,000 שורות של 10 תווים כל אחת (כולל <span dir="ltr">\n</span>), ואז סוגרת. השוו את מספר המעברים ל-<span dir="ltr">Ring 0</span> בשביל הכתיבה: (א) <span dir="ltr">write</span> אחד לכל שורה דרך <span dir="ltr">int fd</span>; (ב) דרך <span dir="ltr">FILE*</span> עם חוצץ של 4KB (4,096 בתים) לקובץ רגיל, ובסוף <span dir="ltr">fclose()</span>; (ג) דרך <span dir="ltr">FILE*</span> כשהפלט הולך למסוף.</li>
+      <li>האב פתח את <span dir="ltr">log.txt</span> (100 בתים), קרא 10 בתים, וקרא ל-<span dir="ltr">fork()</span>. הבן מזיז עם <span dir="ltr">lseek</span> את המיקום של <span dir="ltr">fd 3</span> לתחילת הקובץ (0). אחר כך האב מריץ <span dir="ltr"><code>read(3, buf, 30)</code></span>, ואחריו הבן מריץ <span dir="ltr"><code>read(3, buf, 30)</code></span>. אילו בתים מקבל כל אחד? הסבירו למה ה-<span dir="ltr">lseek</span> של הבן משפיע על האב.</li>
+      <li>אותה תוכנית קוראת עם <span dir="ltr">read()</span> משלושה קבצים: (א) קובץ תחת <span dir="ltr">/proc</span>; (ב) <span dir="ltr">/home/itzhak/log.txt</span>; (ג) קובץ תחת <span dir="ltr">/boot/efi</span>. השוו: אילו שכבות בתוך ה-<span dir="ltr">kernel</span> משתתפות בכל אחת, ומה שונה בקוד של התוכנית בין השלוש?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> כל <span dir="ltr">open</span> יוצרת רשומה חדשה ב<span class="term" data-term="open-file-table">טבלת הקבצים הפתוחים</span> ומחזירה את ה-<span dir="ltr">fd</span> הפנוי הנמוך ביותר: הראשונה מקבלת 3 (רשומה א), השנייה 4 (רשומה ב).
+<pre><code>read(3, buf, 20)  →  20,  רשומה א: f_pos = 20
+read(4, buf, 10)  →  10,  רשומה ב: f_pos = 10
+read(3, buf, 40)  →  30,  רשומה א: f_pos = 50   (נשארו רק 50 − 20 = 30)</code></pre>
+          בסוף: בטבלת ה-<span dir="ltr">FD</span> של התהליך, <span dir="ltr">fd 3</span> מצביע לרשומה א ו-<span dir="ltr">fd 4</span> לרשומה ב. לכל רשומה <span dir="ltr">f_count = 1</span> ו-<span dir="ltr">f_flags = O_RDWR</span>, ושתיהן מצביעות על אותו <span dir="ltr">inode</span> ב<span class="term" data-term="inode-cache">מטמון ה-inodes</span> (<span dir="ltr">i_size = 50</span>). המיקום שונה כי <span dir="ltr">f_pos</span> שמור ברשומה, לא ב-<span dir="ltr">fd</span> ולא ב-<span dir="ltr">inode</span>, ושתי פתיחות יצרו שתי רשומות. לומדים בפרק <a href="10-open-file-tables.html">טבלאות הקבצים</a>, בלוקים 2, 4, 5 ו-7.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> סך הכול <span dir="ltr">3,000 × 10 = 30,000</span> בתים.
+<pre><code>(א) int fd:          כל write היא מעבר            →  3,000
+(ב) FILE*, קובץ:     30,000 / 4,096 ≈ 7.3
+                     7 פעמים החוצץ מתמלא (7 × 4,096 = 28,672)
+                     נשארים 30,000 − 28,672 = 1,328 → fclose()   →  8
+(ג) FILE*, מסוף:     כל \n מרוקן את החוצץ          →  3,000</code></pre>
+          בדיקה בדרך שנייה ל-(ב): <span dir="ltr">8 × 4,096 = 32,768</span> גדול מ-30,000, ו-<span dir="ltr">7 × 4,096</span> קטן ממנו, ולכן יש 7 מילויים מלאים ושארית אחת. זה ה-<span class="term" data-term="syscall-amortization"><span dir="ltr">Syscall Amortization</span></span> שבשקף: מעבר אחד מתחלק על הרבה כתיבות קטנות. ובמסוף החיסכון נעלם, כי כלל הריקון <span dir="ltr">\n on TTY</span> מרוקן אחרי כל שורה, כדי שהמשתמש יראה כל שורה מיד. לומדים בפרק <a href="11-stdio-and-fork.html">FILE* ו-fork</a>, בלוקים 2, 3 ו-5.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> לפני <span dir="ltr">fork()</span> הרשומה של <span dir="ltr">log.txt</span> עם <span dir="ltr">f_pos = 10</span>. אחרי <span dir="ltr">fork()</span> הגרעין משכפל את טבלת ה-<span dir="ltr">FD</span> ולא את הרשומה, ולכן שני ה-<span dir="ltr">fd 3</span> מצביעים על אותה רשומה, עם <span dir="ltr">f_count = 2</span> ו-<span dir="ltr">f_pos</span> אחד. <span dir="ltr">lseek</span> של הבן משנה את <span dir="ltr">f_pos</span> של הרשומה המשותפת ל-0. לכן האב מקבל את הבתים [0..29] (ולא [10..39]), ו-<span dir="ltr">f_pos</span> עולה ל-30. אחריו הבן מקבל [30..59], ו-<span dir="ltr">f_pos = 60</span>. לומדים בפרקים <a href="11-stdio-and-fork.html">FILE* ו-fork</a> (בלוקים 6 ו-7) ו-<a href="10-open-file-tables.html">טבלאות הקבצים</a> (בלוק 7).</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> בכל השלוש הבקשה עוברת מ-<span dir="ltr">Ring 3</span> ל-<span dir="ltr">Ring 0</span> בהוראת <span dir="ltr">SYSCALL</span>, וה-<span class="term" data-term="vfs"><span dir="ltr">VFS</span></span> הוא תמיד השלב הראשון בגרעין. משם: (א) <span dir="ltr">/proc</span> משורתת על ידי <span dir="ltr">procfs</span>, שנמצא ב-<span dir="ltr">RAM</span>, ולכן אין שכבת בלוקים ואין <span dir="ltr">NVMe</span>. (ב) <span dir="ltr">/home</span> בשורש, על <span dir="ltr">EXT4</span>: <span dir="ltr">VFS ← EXT4 ← Block Layer ← NVMe</span>. (ג) <span dir="ltr">/boot/efi</span> היא מחיצת <span dir="ltr">FAT32</span>, וה-<span dir="ltr">VFS</span> מעביר את הבקשה למנהל ההתקן של <span dir="ltr">FAT32</span>. בקוד של התוכנית לא שונה כלום: אותה <span dir="ltr">read()</span> בדיוק. זה הפולימורפיזם של ה-<span dir="ltr">VFS</span>: ממשק אחד, והגרעין בוחר את המימוש. לומדים בפרק <a href="09-syscall-path-and-vfs.html">SYSCALL ו-VFS</a>, בלוקים 3 ו-5.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3–4, 6, 8–12, 14</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">בבלוק של תיקייה יש שלוש רשומות ברצף: א (<span dir="ltr">rec_len = 12</span>), ב (<span dir="ltr">rec_len = 16</span>) ו-ג (<span dir="ltr">rec_len = 20</span>). מוחקים את ב. מה המצב אחרי המחיקה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. מחיקה ב-O(1): מוסיפים את ה-rec_len של הרשומה שנמחקה ל-rec_len של הרשומה שלפניה, 12 + 16 = 28. הקריאה מ-א קופצת ישר ל-ג, ואף בית לא זז (פרק 7).">ה-<span dir="ltr">rec_len</span> של א הופך ל-28, ו-ג נשארת במקומה</button></li>
+        <li><button data-feedback="במחיקה ב-O(1) לא מזיזים בתים. זה בדיוק היתרון של השיטה: משנים מספר אחד ברשומה שלפני.">ג זזה 16 בתים אחורה, למקום של ב</button></li>
+        <li><button data-feedback="החור נמצא אחרי א, ולכן א היא שצריכה לדלג עליו. ה-rec_len של ג קובע איפה מתחילה הרשומה שאחריה, לא איך מגיעים אליה.">ה-<span dir="ltr">rec_len</span> של ג הופך ל-36</button></li>
+        <li><button data-feedback="אם ה-rec_len של א הוא 16, הקריאה תנחת על תחילת ב שנמחקה. צריך לחבר את שני האורכים, 12 + 16.">ה-<span dir="ltr">rec_len</span> של א הופך ל-16</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באיזו קבוצת בלוקים נמצא בלוק 65,536?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="קבוצה 1 היא בלוקים 32,768 עד 65,535. בלוק 65,536 הוא הראשון אחרי הסוף שלה.">קבוצה 1</button></li>
+        <li><button data-correct="true" data-feedback="נכון. 65,536 = 2 × 32,768, כלומר הבלוק הראשון של קבוצה 2 (65,536 עד 98,303), בדיוק כמו בשקף (פרק 6).">קבוצה 2</button></li>
+        <li><button data-feedback="65,536 / 32,768 = 2 בדיוק. המספור מתחיל מקבוצה 0, ולכן זו קבוצה 2, לא 3.">קבוצה 3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">תוכנית כותבת דרך <span dir="ltr">FILE*</span> 10,000 בתים לקובץ רגיל, בהרבה כתיבות קטנות, עם חוצץ של 4,096 בתים, ואז <span dir="ltr">fclose()</span>. כמה פעמים החוצץ מתרוקן ל-<span dir="ltr">kernel</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="10,000 בתים לא נכנסים בחוצץ של 4,096. החוצץ מתמלא באמצע, וזה רגע ריקון, עוד לפני fclose().">1</button></li>
+        <li><button data-feedback="נכון שהחוצץ מתמלא פעמיים (8,192 בתים), אבל נשארים 1,808 בתים, ו-fclose() מרוקן גם אותם.">2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. פעמיים החוצץ מתמלא (2 × 4,096 = 8,192), ו-1,808 הבתים שנשארו מתרוקנים ב-fclose(): שלוש פעמים (פרק 11).">3</button></li>
+        <li><button data-feedback="עם FILE* כתיבה לא הופכת מיד לקריאת מערכת. היא נכנסת לחוצץ, שמתרוקן רק ברגעים שבשקף.">פעם לכל כתיבה קטנה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הקרנל מחפש את <span dir="ltr">/etc/fstab</span>. לפי הטבלה של בלוק 9216 בשקף, מה מספר ה-<span dir="ltr">inode</span> הראשון שהוא ניגש אליו אחרי שקרא את הבלוק של השורש?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="inode 2 הוא השורש עצמו, שממנו התחיל. אחרי שקרא את הבלוק שלו, הוא מחפש בו את השם etc.">2</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בבלוק 9216 הרשומה etc מפנה ל-inode 262145. משם הוא קורא את הבלוק של /etc ומחפש בו fstab (פרק 7).">262145</button></li>
+        <li><button data-feedback="655361 הוא ה-inode של home, לא של etc.">655361</button></li>
+        <li><button data-feedback="9216 הוא מספר של בלוק נתונים, לא של inode. הבלוק הזה מכיל את הרשומות של השורש.">9216</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">באג אחד נמצא במנהל ההתקן של <span dir="ltr">EXT4</span>, ובאג אחר נמצא בעטיפה של <span dir="ltr">glibc</span> ל-<span dir="ltr">open</span>. איזה מהם רץ עם כל ההרשאות של החומרה?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="glibc היא ספרייה במצב משתמש. היא רצה בתוך התוכנית, בפס של Ring 3, ורק מבצעת SYSCALL.">הבאג ב-<span dir="ltr">glibc</span>, כי היא חלק ממערכת ההפעלה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. בשקף של המסלול, ה-VFS ומנהל ההתקן של EXT4 נמצאים בפס של Ring 0, המיוחס. העטיפה של glibc בפס של Ring 3, יחד עם התוכנית (פרק 9).">הבאג במנהל ההתקן של <span dir="ltr">EXT4</span>, שרץ ב-<span dir="ltr">Ring 0</span></button></li>
+        <li><button data-feedback="שניהם משרתים את אותה קריאה, אבל הם רצים בצדדים שונים של ה-SYSCALL: glibc ב-Ring 3, ומנהל ההתקן ב-Ring 0.">שניהם, כי שניהם משתתפים בקריאת המערכת</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">האב פתח את <span dir="ltr">log.txt</span> (רשומה א) וקרא ל-<span dir="ltr">fork()</span>. אחר כך הבן פותח את <span dir="ltr">log.txt</span> פעם נוספת. כמה רשומות של <span dir="ltr">log.txt</span> יש בטבלת הקבצים הפתוחים, ומה ה-<span dir="ltr">f_count</span> של כל אחת?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-open של הבן לא מצטרף לרשומה הקיימת. כל open יוצרת רשומה חדשה עם f_pos משלה.">רשומה אחת, עם <span dir="ltr">f_count = 3</span></button></li>
+        <li><button data-correct="true" data-feedback="נכון. fork לא שכפל את רשומה א, ולכן שני ה-fd 3 מצביעים עליה: f_count = 2. ה-open של הבן יצר רשומה ב, ש-f_count שלה 1. שתיהן מצביעות על אותו inode (פרקים 10 ו-11).">שתיים: רשומה א עם <span dir="ltr">f_count = 2</span>, ורשומה חדשה עם <span dir="ltr">f_count = 1</span></button></li>
+        <li><button data-feedback="fork לא משכפל את הרשומה בטבלת הקבצים הפתוחים, רק את טבלת ה-FD. לכן אחרי fork יש עדיין רשומה אחת, עם f_count = 2.">שלוש, כל אחת עם <span dir="ltr">f_count = 1</span></button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">המחשב של יצחק עובר לשינה עמוקה (<span dir="ltr">hibernation</span>) ונכבה. איפה נשמרת התמונה של ה-<span dir="ltr">RAM</span>, ולמה דווקא שם ולא רק ב-<span dir="ltr">RAM</span>?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ה-RAM נדיף: התוכן שלו נמחק לגמרי בכיבוי. לכן אי אפשר להשאיר שם את התמונה.">נשארת ב-<span dir="ltr">RAM</span>, כי ה-<span dir="ltr">RAM</span> שומר את התוכן כשהמחשב כבוי</button></li>
+        <li><button data-correct="true" data-feedback="נכון. לפי השקפים, מחיצת ה-Swap שומרת גם תמונה דחוסה של ה-RAM לשינה עמוקה. ה-RAM נדיף ונמחק בכיבוי, וה-SSD שומר את התוכן בין הדלקות (פרק 5).">במחיצת ה-<span dir="ltr">Swap</span>, כי ה-<span dir="ltr">RAM</span> נדיף ונמחק בכיבוי, וה-SSD לא</button></li>
+        <li><button data-feedback="מחיצת ה-EFI מחזיקה את קובצי האתחול של UEFI ואת grub.cfg. את תמונת השינה העמוקה שומרת מחיצת ה-Swap.">במחיצת ה-<span dir="ltr">EFI</span>, כי <span dir="ltr">UEFI</span> קוראת אותה בהדלקה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מתכנני מעבד מציעים להפוך את הפעולה "מיפוי דפי זיכרון למרחב הכתובות של תהליך" לפעולה שמותרת גם במצב משתמש. מה יישבר?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ההוראות הלא מיוחסות, כמו ADD, מתבצעות בכל מקרה. הבעיה היא במה שתהליך יוכל לעשות לזיכרון של אחרים.">שום דבר, זה רק יחסוך קריאות מערכת</button></li>
+        <li><button data-correct="true" data-feedback="נכון. הבידוד בין תהליכים נשען על כך שרק קוד הגרעין יכול לשנות את ה-MMU ולמפות דפים למרחב הכתובות של תהליך. אם כל תהליך יכול למפות לעצמו דפים, הוא יוכל להגיע לזיכרון של תהליך אחר (פרקים 2 ו-5).">הבידוד בין תהליכים: כל תהליך יוכל למפות לעצמו דפים של תהליך אחר</button></li>
+        <li><button data-feedback="page fault יישאר אותו מנגנון: ה-kernel תופס אותו ומביא דף חסר. מה שנשבר הוא מי מחליט על המיפוי.">דפים חסרים לא יגרמו יותר ל-<span dir="ltr">page fault</span></button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 19–20; <span dir="ltr">lecture-02.pdf</span>, עמ׳ 8; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 6–8, 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3, 6, 11–12, 14</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>

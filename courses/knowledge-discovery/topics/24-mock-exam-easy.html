@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן תרגול: רמה קלה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('hub-theme'));if(t==null&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+</head>
+<body data-page="lesson" data-module="24-mock-exam-easy">
+<main class="content">
+
+  <section class="lesson-block">
+    <h2>1. לפני שמתחילים</h2>
+    <p>
+      זה מבחן תרגול שנכתב לאתר. הקורס לא פרסם מבחן לדוגמה ולא תבנית של מבחן, ולכן המבנה כאן הוא של האתר עצמו. בשקפים של המרצה יש שאלה אחת בסגנון מבחן, על <span dir="ltr">PageRank</span> עם שלושה דפים, והיא מוצגת עם הפתרון שלה בפרק <a href="11-complex-data.html">נתונים מורכבים</a>, בלוק 6.
+      השאלות בנויות רק מהפרקים שכבר הוצגו בהרצאות, מהפרק הראשון ועד הפרק האחרון באתר, "ניתוח סיבתי ו-DAG".
+      כשיתווספו הרצאות, גם מבחני התרגול יגדלו.
+    </p>
+    <p>
+      הרמה קלה: כל סעיף מבקש להפעיל רעיון אחד מהשיעורים על מקרה קטן וחדש, בצעד אחד. לא צריך לזכור מספרים מהשקפים, צריך להבין מה הרעיון עושה.
+      המטרה היא לבדוק מה כבר יושב בראש, לפני שעוברים למבחן הבינוני ולמבחן הקשה.
+    </p>
+    <table>
+      <thead><tr><th>חלק</th><th>מה עושים</th></tr></thead>
+      <tbody>
+        <tr><td>חלק א׳: שאלות פתוחות</td><td>4 שאלות, בכל אחת 4 סעיפים. כל שאלה עוברת על כמה פרקים קרובים</td></tr>
+        <tr><td>חלק ב׳: בדקו את עצמכם</td><td>8 שאלות אמריקאיות, עם הסבר מיידי לכל תשובה</td></tr>
+      </tbody>
+    </table>
+    <p>
+      זמן מומלץ, הצעה של האתר: כשעה. כדאי לפתור עם דף, עט ומחשבון, בלי השקפים, ולענות על כל הסעיפים.
+    </p>
+    <aside class="callout callout-key">
+      <p>פתרו לבד, על דף או בעל פה, ורק אז פתחו את הפתרון. כל סעיף בפתרון נגמר בקישור לפרק ולבלוק שמלמדים את הנושא, ובסוף כל פתרון כתובים המצגת והעמודים.</p>
+    </aside>
+    <aside class="callout callout-note">
+      <p>הפתרונות נכתבו לאתר, מתוך העובדות שבשקפים. הם לא פתרונות של המרצה. ביחידה יש גם מבחן ברמה בינונית ומבחן ברמה קשה.</p>
+    </aside>
+    <p class="source-tag">מקור: המבנה של האתר; השאלות חדשות, מתוך <span dir="ltr">intro-kdd.pdf</span> ו-<span dir="ltr">lecture-02.pdf</span> עד <span dir="ltr">lecture-06.pdf</span></p>
+  </section>
+
+  <section class="lesson-block">
+    <h2>2. חלק א׳, שאלה 1: תהליך ה-KDD וסוגי נתונים</h2>
+    <p>רשת מרפאות רוצה לגלות דפוסים בתיקים של המטופלים שלה.</p>
+    <ol>
+      <li>הצוות עשה ארבע פעולות: (א) מחק רשומות כפולות ומילא ערכים חסרים; (ב) בחר מתוך כל מאגרי הרשת רק את טבלת הביקורים, ומתוכה את העמודות גיל, אבחנה ולחץ דם; (ג) הריץ עץ החלטה על הנתונים; (ד) הכין להנהלה גרפים של הדפוסים שנמצאו. לאיזה שלב של <span class="term" data-term="kdd">KDD</span> שייכת כל פעולה? אילו שניים מששת השלבים לא הופיעו ברשימה? ולפני הכול ישבו עם הרופאים כדי להגדיר מה רוצים לגלות: האם זה אחד מששת השלבים?</li>
+      <li>בטבלת המטופלים יש חמש עמודות: סוג דם (A, B, AB, O); רמת כאב (קלה, בינונית, חזקה); חום הגוף במעלות צלזיוס; משקל בקילוגרמים; ותוצאה של בדיקה למחלה נדירה (חיובי או שלילי). מה סוג התכונה של כל עמודה? ואיזה מדד מרכז מותר לחשב על רמת הכאב?</li>
+      <li>בעמודת המשקל חסרים ערכים בכמה רשומות, והתפלגות המשקלים סימטרית. במה ממלאים ערך חסר לפי שיטת מדד המרכז? ולמה לא כדאי פשוט לכתוב בכל משבצת חסרה את המילה <span dir="ltr">Unknown</span>?</li>
+      <li>מספר ימי האשפוז של תשעה מטופלים, ממוינים: 2, 4, 9, 11, 13, 18, 20, 21, 28. חלקו לשלושה סלים בשכיחות שווה, והחליקו פעם לפי ממוצע הסל ופעם לפי גבולות הסל.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> (ב) היא <span class="term" data-term="selection">בחירת נתונים</span> (<span dir="ltr">Selection</span>), שלב 1: בוחרים מאגרים ותכונות רלוונטיות. (א) היא <span class="term" data-term="preprocessing">ניקוי נתונים</span>, שלב 2: מנקים, מטפלים בערכים חסרים ומסירים רעש. (ג) היא כריית נתונים, שלב 4: מפעילים אלגוריתם כדי לגלות דפוסים. (ד) היא <span class="term" data-term="knowledge-presentation">הצגת הידע</span>, שלב 6. חסרים שלב 3, <span class="term" data-term="transformation">שינוי נתונים</span> (הקטנת ממדים, נרמול והמרה), ושלב 5, <span class="term" data-term="pattern-evaluation">הערכת התובנות</span> (אילו דפוסים באמת מעניינים). הישיבה עם הרופאים היא <span class="term" data-term="understanding-the-domain">הבנת התחום</span>: לפי ההערה של המרצה זה שלב מקדים, והוא לא נספר בין השישה. לומדים בפרק <a href="01-kdd-intro.html">מהו גילוי ידע ותהליך ה-KDD</a>, בלוק 5.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> סוג דם היא <span class="term" data-term="nominal-attribute">תכונה שמית</span>: שמות של קטגוריות, בלי סדר. רמת כאב היא <span class="term" data-term="ordinal-attribute">תכונה סודרת</span>: יש סדר, אבל המרווח בין הדרגות לא ידוע, ולכן מותר לחשב עליה שכיח וחציון, לא ממוצע. חום בצלזיוס הוא <span class="term" data-term="interval-scaled">סולם רווחים</span>: אין אפס אמיתי, בדיוק כמו בדוגמה בשקף. משקל הוא <span class="term" data-term="ratio-scaled">סולם מנה</span>: יש אפס מובנה, ולכן "פי שניים" הוא משפט בעל משמעות. תוצאת הבדיקה היא <span class="term" data-term="binary-attribute">תכונה בינארית</span> א-סימטרית: שני המצבים לא חשובים באותה מידה, ולפי המוסכמה מקודדים כ-1 את התוצאה הנדירה, החיובית. לומדים בפרק <a href="06-data-cleaning.html">סוגי נתונים וניקוי נתונים</a>, בלוקים 3–4.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> לפי שיטה 4, מדד מרכז: בהתפלגות סימטרית ממלאים בממוצע (בהתפלגות מוטה היו ממלאים בחציון). המילה <span dir="ltr">Unknown</span> היא שיטה 3, קבוע גלובלי. לפי השקף היא פשוטה אבל לא חסינה: האלגוריתם עלול להתייחס ל-<span dir="ltr">Unknown</span> כאל מושג בפני עצמו ולמצוא "דפוס" מלאכותי סביבו. המרצה כתבה שגם שיטות 3 עד 6 מכניסות הטיה, ושהמועדפת היא שיטה 6, הערך הסביר ביותר. לומדים בפרק <a href="06-data-cleaning.html">סוגי נתונים וניקוי נתונים</a>, בלוק 7.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> בשכיחות שווה יש בכל סל אותו מספר ערכים, כאן שלושה:
+          <table>
+            <thead><tr><th>סל</th><th>ערכים</th><th>לפי ממוצע</th><th>לפי גבולות</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>2, 4, 9</td><td>5, 5, 5</td><td>2, 2, 9</td></tr>
+              <tr><td>2</td><td>11, 13, 18</td><td>14, 14, 14</td><td>11, 11, 18</td></tr>
+              <tr><td>3</td><td>20, 21, 28</td><td>23, 23, 23</td><td>20, 20, 28</td></tr>
+            </tbody>
+          </table>
+          ממוצעים: <span dir="ltr">(2+4+9)/3 = 5</span>, <span dir="ltr">(11+13+18)/3 = 14</span>, <span dir="ltr">(20+21+28)/3 = 23</span>. בגבולות, כל ערך עובר לגבול הקרוב אליו, המינימום או המקסימום של הסל: 4 קרוב ל-2 (מרחק 2) יותר מאשר ל-9 (מרחק 5), 13 קרוב ל-11, ו-21 קרוב ל-20. לומדים בפרק <a href="06-data-cleaning.html">סוגי נתונים וניקוי נתונים</a>, בלוקים 8–9.</div>
+        <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 12, 15–16; <span dir="ltr">lecture-02.pdf</span>, עמ׳ 47–51, 56–65</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>3. חלק א׳, שאלה 2: אנטרופיה, מדדי הערכה ואימות צולב</h2>
+    <ol>
+      <li>בצומת של עץ החלטה יש 12 דוגמאות: 9 עם התשובה yes ו-3 עם התשובה no. מה ה<span class="term" data-term="entropy">אנטרופיה</span> (<span dir="ltr">Entropy</span>) של עמודת ההחלטה בצומת? ומה האנטרופיה בצומת אחר, שבו כל 12 הדוגמאות yes?</li>
+      <li>מסווג לזיהוי הונאות בכרטיסי אשראי נבדק על 100 עסקאות. "חיובי" פירושו הונאה. התוצאות: <span dir="ltr">TP = 30</span>, <span dir="ltr">FN = 10</span>, <span dir="ltr">FP = 20</span>, <span dir="ltr">TN = 40</span>. חשבו רגישות, סגוליות, <span dir="ltr">Precision</span> ו-<span dir="ltr">Accuracy</span>.</li>
+      <li>בבדיקת דם מסוימת החולים מקבלים ערכים נמוכים, כמו בדוגמת <span dir="ltr">T4</span>: מי שנמצא בסף או מתחתיו נחשב חיובי. הרופאים מעלים את ה<span class="term" data-term="cutpoint">סף</span> מ-6 ל-8. מה קורה למספר החולים שמפוספסים (<span dir="ltr">FN</span>) ולמספר הבריאים שמסומנים כחולים (<span dir="ltr">FP</span>)? ומה קורה לכן לרגישות ולסגוליות?</li>
+      <li>מריצים <span class="term" data-term="k-fold-cross-validation">אימות צולב</span> <span dir="ltr">K-Fold</span> עם <span dir="ltr">K = 5</span> על 600 דוגמאות. כמה פעמים מאמנים את המודל? כמה דוגמאות יש בחלק הבדיקה בכל סבב? כמה פעמים כל דוגמה משמשת לבדיקה, וכמה לאימון? ואיך מחשבים את הביצועים הסופיים?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> ההסתברויות הן <span dir="ltr">9/12 = 0.75</span> ו-<span dir="ltr">3/12 = 0.25</span>. לפי הנוסחה, בבסיס 2:
+<pre><code>H = −0.75·log 0.75 − 0.25·log 0.25
+  = 0.75·0.415 + 0.25·2
+  = 0.311 + 0.5 = 0.811</code></pre>
+          זה אותו יחס 3 ל-1 שמופיע בשקפים בענף cool ובענף FALSE, ושם יצא 0.82 ו-0.815 בעיגול. בצומת שבו כל הדוגמאות yes התוצאה ודאית, ולפי התכונה הראשונה של האנטרופיה <span dir="ltr">H = 0</span>. בעץ צומת כזה נגמר בעלה. לומדים בפרקים <a href="04-entropy.html">תורת האינפורמציה ואנטרופיה</a> (בלוקים 2 ו-5) ו-<a href="05-decision-trees.html">בניית עץ החלטה</a> (בלוק 5).</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> קודם הסכומים: הונאות אמיתיות <span dir="ltr">TP + FN = 40</span>, עסקאות תקינות <span dir="ltr">TN + FP = 60</span>, התרעות <span dir="ltr">TP + FP = 50</span>.
+          <span class="term" data-term="sensitivity">רגישות</span>: <span dir="ltr">30/40 = 0.75</span>.
+          <span class="term" data-term="specificity">סגוליות</span>: <span dir="ltr">40/60 ≈ 0.67</span>.
+          <span class="term" data-term="precision"><span dir="ltr">Precision</span></span>: <span dir="ltr">30/50 = 0.6</span>.
+          <span class="term" data-term="accuracy"><span dir="ltr">Accuracy</span></span>: <span dir="ltr">(30+40)/100 = 0.7</span>.
+          כלומר המסווג תופס שלוש מכל ארבע הונאות, אבל רק 60% מההתרעות שלו הן הונאות באמת. לומדים בפרק <a href="07-evaluation-metrics.html">מטריצת בלבול ומדדי הערכה</a>, בלוקים 3–4.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> כשהסף עולה, יותר ערכים נמצאים בסף או מתחתיו, ולכן יותר אנשים נחשבים חיוביים. חולים שקודם פוספסו נתפסים עכשיו: <span dir="ltr">FN</span> יורד והרגישות עולה. אבל גם יותר בריאים מסומנים בטעות: <span dir="ltr">FP</span> עולה והסגוליות יורדת. זה בדיוק מה שקרה בדוגמת <span dir="ltr">T4</span> כשהסף עלה מ-5 ל-9: הרגישות עלתה מ-0.56 ל-0.91, והסגוליות ירדה מ-0.99 ל-0.42. אין סף אחד "נכון": הזזת הסף מחליפה סוג אחד של טעות בסוג השני. לומדים בפרק <a href="07-evaluation-metrics.html">מטריצת בלבול ומדדי הערכה</a>, בלוקים 5–6.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> מאמנים את המודל <span dir="ltr">K = 5</span> פעמים. בכל סבב חלק אחד מתוך חמישה משמש לבדיקה, כלומר <span dir="ltr">600/5 = 120</span> דוגמאות, ושאר 480 לאימון. לפי ההערה של המרצה, כל דוגמה נבדקת פעם אחת בדיוק, ומשמשת לאימון <span dir="ltr">K − 1 = 4</span> פעמים. הביצועים הסופיים הם הממוצע של חמשת ציוני הבדיקה. לומדים בפרק <a href="08-cross-validation.html">אימות צולב ובדיקת ביצועים</a>, בלוק 3.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 5, 8, 12–14, 72–80, 89; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>4. חלק א׳, שאלה 3: אשכולות, טקסט, תמונה ונוירון</h2>
+    <ol>
+      <li>שש נקודות על ישר: 0, 2, 4, 10, 12, 14. מריצים <span class="term" data-term="k-means">K-means</span> עם <span dir="ltr">K = 2</span>, והמרכזים ההתחלתיים הם 0 ו-14. לאיזה מרכז הולכת כל נקודה בצעד הראשון? מה המרכזים החדשים? והאם האלגוריתם ממשיך או עוצר?</li>
+      <li>כמה טוקנים יוצאים מ<span class="term" data-term="word-tokenization">טוקניזציה למילים</span> של <span dir="ltr">"Fast delivery, great price!"</span>? ומה יוצא מ<span class="term" data-term="sentence-tokenization">טוקניזציה למשפטים</span> של <span dir="ltr">"Fast delivery. Great price!"</span>?</li>
+      <li>מפעילים <span class="term" data-term="thresholding">סף</span> של 100 על חתיכה מתמונה בגווני אפור:
+<pre><code> 40  100  180
+ 99  255    0</code></pre>
+        מה יוצא? ואיזה סוג תמונה מתקבל?</li>
+      <li>ל<span class="term" data-term="mcculloch-pitts-neuron">נוירון McCulloch-Pitts</span> יש שני קלטים בינאריים עם המשקלות <span dir="ltr">w1 = 0.7</span> ו-<span dir="ltr">w2 = 0.4</span>, והסף <span dir="ltr">b = 1</span>. חשבו את הפלט לכל אחד מארבעת הקלטים. איזה שער לוגי מתקבל?</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> על ישר, המרחק האוקלידי הוא פשוט ההפרש. 0, 2 ו-4 קרובות יותר ל-0 (למשל 4 רחוקה 4 מ-0 ו-10 מ-14). 10, 12 ו-14 קרובות יותר ל-14 (למשל 10 רחוקה 10 מ-0 ו-4 מ-14). המרכזים החדשים הם <span class="term" data-term="centroid">מרכזי הכובד</span>: <span dir="ltr">(0+2+4)/3 = 2</span> ו-<span dir="ltr">(10+12+14)/3 = 12</span>. בסבב הבא אף נקודה לא עוברת: 4 רחוקה 2 מ-2 ו-8 מ-12, ו-10 רחוקה 8 מ-2 ו-2 מ-12. המרכזים לא משתנים, ולכן האלגוריתם עוצר. לומדים בפרק <a href="09-kmeans.html">אשכולות ו-K-means</a>, בלוק 4.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> בטוקניזציה למילים סימני הפיסוק הם טוקנים נפרדים: <span dir="ltr">"Fast" | "delivery" | "," | "great" | "price" | "!"</span>, כלומר 6 טוקנים ולא 4. בטוקניזציה למשפטים יוצאים שני משפטים, וסימן הפיסוק נשאר צמוד למשפט שהוא מסיים: <span dir="ltr">["Fast delivery.", "Great price!"]</span>. לומדים בפרק <a href="12-nlp-sentiment.html">עיבוד שפה: טוקניזציה וניתוח סנטימנט</a>, בלוקים 2–4.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> לפי השקף, ערך שגדול מהסף או שווה לו הופך ל-255 (לבן), וערך קטן מהסף הופך ל-0 (שחור):
+<pre><code>  0  255  255
+  0  255    0</code></pre>
+          שימו לב ל-100: הוא שווה לסף, ולכן הוא לבן. ו-99 קטן מהסף באחד בלבד, ובכל זאת שחור. מתקבלת <span class="term" data-term="binary-image">תמונה בינארית</span>, עם שני ערכים בלבד. לומדים בפרק <a href="13-image-analysis.html">ניתוח תמונה</a>, בלוק 5.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> הנוירון יורה (1) רק כשהסכום המשוקלל גדול מהסף:
+<pre><code>(0,0): 0               → 0
+(1,0): 0.7             → 0
+(0,1): 0.4             → 0
+(1,1): 0.7 + 0.4 = 1.1 → 1</code></pre>
+          רק כששני הקלטים 1 הנוירון יורה, ולכן זה שער <span dir="ltr">AND</span>. אותו סף ומשקלות אחרים נותנים שער אחר, כמו בשקף: שם ה-<span dir="ltr">AND</span> בנוי עם 0.5 ו-0.6, וה-<span dir="ltr">OR</span> עם 1.2 ו-1.4. לומדים בפרק <a href="14-perceptron.html">מנוירון ביולוגי לפרספטרון</a>, בלוקים 3 ו-7.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 15, 19–21; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5–10, 41–43, 66–71, 83</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>5. חלק א׳, שאלה 4: רשתות, אבטחת סייבר וסיבתיות</h2>
+    <ol>
+      <li>בגרף לא מכוון יש חמישה צמתים והקשתות <span dir="ltr">A–B, A–C, A–D, B–C, C–D, D–E</span>. מה ה<span class="term" data-term="degree">דרגה</span> של כל צומת? מה הדרגה הממוצעת? מה ה<span class="term" data-term="density">צפיפות</span>? ומה <span class="term" data-term="clustering-coefficient">מקדם האשכול</span> של A?</li>
+      <li>ברשת חתומה יש שלושה משולשים. במשולש הראשון הסימנים <span dir="ltr">+, +, −</span>; בשני <span dir="ltr">+, −, −</span>; בשלישי <span dir="ltr">−, −, −</span>. אילו מהם מאוזנים?</li>
+      <li>צוות אבטחה צריך שלושה דברים: (א) לזהות התקפה שהדפוס שלה כבר מוכר ומתועד; (ב) לזהות שרת שפתאום שולח בלילה הרבה יותר נתונים מהרגיל; (ג) לא רק להתריע על איומים במחשב מסוים, אלא גם לחסום אותם. איזו שיטת זיהוי מתאימה ל-(א) ול-(ב), ואיזה סוג מערכת ל-(ג)?</li>
+      <li>במחקר נמצא שבארגונים שמעדכנים תוכנה לעיתים קרובות יש פחות הדבקות בנוזקות. שני הסברים: (א) כל עדכון סוגר חולשות, ופחות חולשות פתוחות מובילות לפחות הדבקות; (ב) ארגונים עם צוות מחשוב גדול גם מעדכנים יותר וגם מנטרים יותר, ולכן נדבקים פחות. מה התפקיד של "חולשות פתוחות" ב-(א), ומה התפקיד של "גודל צוות המחשוב" ב-(ב)? שרטטו את החצים בכל מקרה.</li>
+    </ol>
+    <div class="reveal">
+      <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
+      <div class="reveal-body" hidden>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong></div>
+        <div class="reveal-step"><strong>סעיף 1:</strong> הדרגות: A = 3, B = 2, C = 3, D = 3, E = 1. הסכום 12, פעמיים מספר הקשתות, כי כל קשת נספרת בשני הקצוות שלה. הדרגה הממוצעת: <span dir="ltr">2|E|/|V| = 2·6/5 = 2.4</span>. הצפיפות היא מספר הקשתות בפועל חלקי האפשרי: <span dir="ltr">6 / (5·4/2) = 6/10 = 0.6</span>. מקדם האשכול של A: לשכנים שלו B, C ו-D יש <span dir="ltr">(3 choose 2) = 3</span> זוגות, ומחוברים מהם שניים (B–C ו-C–D), ולכן <span dir="ltr">C(A) = 2/3</span>. לומדים בפרק <a href="17-sna-basics.html">רשתות חברתיות: מושגי יסוד</a>, בלוקים 4, 7 ו-8.</div>
+        <div class="reveal-step"><strong>סעיף 2:</strong> לפי השקף, <span class="term" data-term="balanced-triangle">משולש מאוזן</span> אם ורק אם מספר הקשתות השליליות בו זוגי. בראשון יש שלילית אחת: לא מאוזן (חבר של שניים שהם אויבים זה של זה). בשני יש שתיים: מאוזן ("אויב של אויב הוא חבר"). בשלישי יש שלוש: לא מאוזן. לומדים בפרק <a href="19-bipartite-signed.html">גרפים דו-צדדיים ואיזון מבני</a>, בלוק 6.</div>
+        <div class="reveal-step"><strong>סעיף 3:</strong> (א) <span class="term" data-term="signature-based-detection">זיהוי לפי חתימות</span>: מחפשים דפוסים ידועים. (ב) <span class="term" data-term="anomaly-based-detection">זיהוי לפי חריגות</span>: אין כאן דפוס מוכר, יש סטייה מההתנהגות הרגילה של השרת. (ג) <span dir="ltr">HIPS</span>: לפי השקף הוא מנטר פעילות במחשב מסוים, וגם חוסם איומים. <span dir="ltr">HIDS</span> רק מנטר, ו-<span dir="ltr">NIDS</span> מנטר את תעבורת הרשת. לומדים בפרק <a href="22-cybersecurity.html">גילוי ידע באבטחת סייבר</a>, בלוק 3.</div>
+        <div class="reveal-step"><strong>סעיף 4:</strong> ב-(א) החולשות הפתוחות הן <span class="term" data-term="mediator">משתנה מתווך</span>: דרכן העדכונים משפיעים על ההדבקות. <span dir="ltr">עדכונים → חולשות פתוחות → הדבקות</span>. ב-(ב) גודל הצוות הוא <span class="term" data-term="confounder">משתנה מבלבל</span>: הוא משפיע גם על העדכונים וגם על ההדבקות, ויכול ליצור מתאם ביניהם גם בלי קשר סיבתי. <span dir="ltr">גודל צוות → עדכונים</span>, <span dir="ltr">גודל צוות → הדבקות</span>. מבלבל יושב מעל שני המשתנים ומשפיע על שניהם; מתווך יושב בדרך ביניהם. לומדים בפרק <a href="23-causal-analysis.html">ניתוח סיבתי ו-DAG</a>, בלוקים 1–3.</div>
+        <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12, 55–57, 72–73, 125; <span dir="ltr">lecture-06.pdf</span>, עמ׳ 103, 109–111</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lesson-block">
+    <h2>6. חלק ב׳: בדקו את עצמכם</h2>
+
+    <div class="quiz">
+      <p class="quiz-q">חנות רוצה לחלק את הלקוחות שלה לקבוצות לפי הרגלי הקנייה. אין בנתונים עמודה שאומרת לאיזו קבוצה שייך כל לקוח. איזו משימה של כריית נתונים זו, ומאיזה סוג?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="סיווג דורש עמודת מחלקה מוכנה בסט האימון, וכאן אין כזו. הקבוצות עוד לא ידועות.">סיווג, משימה חוזה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. באשכולות אין עמודת מחלקה: מקבצים יחד נקודות דומות. בשקף, אשכולות היא אחת משתי המשימות המתארות (פרק 2).">אשכולות, משימה מתארת</button></li>
+        <li><button data-feedback="רגרסיה חוזה ערך רציף, כמו סכום מכירות. כאן לא חוזים מספר, אלא מחפשים קבוצות.">רגרסיה, משימה חוזה</button></li>
+        <li><button data-feedback="חוקי קשר מוצאים פריטים שנקנים יחד, לא קבוצות של לקוחות. וגם בשקף חוקי קשר הם משימה מתארת, לא חוזה.">חוקי קשר, משימה חוזה</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בגרף כוכב של 5 צמתים, המרכז A מחובר לארבעה עלים. מה <span class="term" data-term="closeness-centrality">מרכזיות הקרבה</span> של A, ומה של עלה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. ל-A ארבעה צמתים במרחק 1, סכום 4. לעלה: 1 עד A, ועוד 2 לכל אחד משלושת העלים האחרים, סכום 7. הקרבה היא 1 חלקי הסכום (פרק 18, בלוק 5).">ל-A ‏1/4, ולעלה 1/7</button></li>
+        <li><button data-feedback="אלה הדרגות של הצמתים, לא הקרבה. קרבה היא 1 חלקי סכום המרחקים לכל שאר הצמתים.">ל-A ‏4, ולעלה 1</button></li>
+        <li><button data-feedback="לעלה יש רק שכן אחד. לשלושת העלים האחרים הוא מגיע במרחק 2, ולכן הסכום שלו גדול מזה של A.">לשניהם 1/4</button></li>
+        <li><button data-feedback="ההפך: ל-A סכום המרחקים הקטן ביותר, ולכן הקרבה שלו הגבוהה ביותר.">ל-A ‏1/7, ולעלה 1/4</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">ברשת סמנטית: <span dir="ltr">Emu –is-a→ Bird</span>, <span dir="ltr">Bird –is-a→ Animal</span>. ב-Bird כתוב <span dir="ltr">can-fly = true</span>, ב-Animal כתוב <span dir="ltr">breathes = true</span>, וב-Emu כתוב <span dir="ltr">can-fly = false</span>. מה הרשת עונה על Emu?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="הצומת הספציפי ביותר במסלול מנצח. Emu דורס את ברירת המחדל של Bird, כמו הפינגווין בשקף.">הוא עף ונושם, כי שתי התכונות עוברות בירושה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. can-fly נקבע ב-Emu עצמו ודורס את Bird, ו-breathes עובר בירושה מ-Animal לאורך קשתות is-a (פרק 10, בלוק 2).">הוא לא עף, אבל נושם</button></li>
+        <li><button data-feedback="breathes לא כתוב ב-Emu, אבל הוא עובר בירושה מ-Animal. הירושה לא נעצרת בגלל ש-Emu דרס תכונה אחרת.">הוא לא עף ולא נושם</button></li>
+        <li><button data-feedback="אין כאן סתירה שהרשת לא יודעת לפתור: יש מסלול אחד, והכלל הוא שהצומת הספציפי מנצח. סתירות קשות נוצרות בירושה מכמה הורים.">אין תשובה, כי יש סתירה בין Emu ל-Bird</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">איזה מקטעי ה-<span class="term" data-term="xml">XML</span> האלה לא תקין?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="תקין: תג פותח, טקסט ותג סוגר באותו שם בדיוק.">&lt;price&gt;10&lt;/price&gt;</button></li>
+        <li><button data-correct="true" data-feedback="נכון. XML מבחין בין אותיות גדולות לקטנות, ולכן Price ו-price הם שני תגים שונים: לתג הפותח אין תג סוגר (פרק 11, בלוק 8).">&lt;Price&gt;10&lt;/price&gt;</button></li>
+        <li><button data-feedback="תקין: הקינון מדויק, item נסגר לפני ש-order נסגר.">&lt;order&gt;&lt;item&gt;pen&lt;/item&gt;&lt;/order&gt;</button></li>
+        <li><button data-feedback="תקין: אלמנט יכול להכיל כמה אלמנטים מאותו סוג, כמו שני expertise של אותה רופאה בשקף.">&lt;doctor&gt;&lt;expertise&gt;ENT&lt;/expertise&gt;&lt;expertise&gt;allergy&lt;/expertise&gt;&lt;/doctor&gt;</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">בזמן אימון של רשת נוירונים, שגיאת האימון יורדת כל הזמן: 0.20, 0.12, 0.08, 0.05. שגיאת האימות באותם שלבים: 0.21, 0.15, 0.17, 0.21. מתי כדאי היה לעצור?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="שגיאת האימון הנמוכה ביותר היא בשלב האחרון, אבל היא מודדת רק את נתוני האימון. בשלב הזה שגיאת האימות כבר עלתה בחזרה.">בשלב האחרון, כי שם שגיאת האימון הכי נמוכה</button></li>
+        <li><button data-correct="true" data-feedback="נכון. שגיאת האימות היא המדד האמיתי להכללה. אחרי השלב השני היא עולה בזמן ששגיאת האימון ממשיכה לרדת: זו התאמת-יתר (פרק 15, בלוק 10).">בשלב השני, כשהשגיאה על נתוני האימות הכי נמוכה</button></li>
+        <li><button data-feedback="בשלב הראשון שתי השגיאות עוד יורדות. הרשת עדיין לומדת את הדפוסים הכלליים.">בשלב הראשון, לפני שהרשת מתחילה ללמוד</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">מפה מסוננת בגודל 6 על 6 עוברת ReLU ואחר כך <span class="term" data-term="pooling">max pooling</span> עם חלון 2 וצעד 2. מה גודל המפה בסוף?</p>
+      <ul class="quiz-opts">
+        <li><button data-feedback="ReLU לא משנה את הגודל, אבל ה-pooling כן: כל חלון של 2 על 2 הופך לערך אחד.">6 על 6</button></li>
+        <li><button data-correct="true" data-feedback="נכון. ReLU רק מאפסת ערכים שליליים ומשאירה 6 על 6. ה-pooling עם צעד 2 נותן 3 חלונות בכל שורה ובכל עמודה (פרק 16, בלוקים 5–6).">3 על 3</button></li>
+        <li><button data-feedback="4 על 4 יצא בשקף ממפה של 7 על 7, שבה החלון האחרון חלקי. כאן 6 מתחלק ב-2 בדיוק.">4 על 4</button></li>
+        <li><button data-feedback="5 על 5 היה יוצא מצעד 1. עם צעד 2 החלונות לא חופפים.">5 על 5</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">הצמתים u ו-v מחוברים זה לזה, ולשניהם עוד אותם שני שכנים, a ו-b, ותו לא. מה <span class="term" data-term="jaccard-similarity">דמיון Jaccard</span> שלהם בגרסה הסופית, שבה <span dir="ltr">N(v)</span> כולל את v עצמו?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. N(u) = {u, v, a, b} וגם N(v) = {u, v, a, b}. החיתוך שווה לאיחוד, ולכן 1 (פרק 20, בלוק 3).">1</button></li>
+        <li><button data-feedback="זה הציון בגרסה הראשונה: N(u) = {v, a, b} ו-N(v) = {u, a, b}, חיתוך של 2 מתוך איחוד של 4. בגרסה הסופית כל צומת נספר כשכן של עצמו.">1/2</button></li>
+        <li><button data-feedback="יש להם שני שכנים משותפים לפחות, ולכן הדמיון לא יכול להיות 0.">0</button></li>
+        <li><button data-feedback="בדקו שוב את החיתוך: בגרסה הסופית גם u וגם v נמצאים בשתי הקבוצות.">2/3</button></li>
+      </ul>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-q">רשת בנויה משתי קבוצות של ארבעה צמתים, כל קבוצה מחוברת במלואה, ויש קשת אחת בלבד ביניהן, X–Y. איזו קשת <span class="term" data-term="newman-girvan">אלגוריתם Newman-Girvan</span> יסיר ראשונה?</p>
+      <ul class="quiz-opts">
+        <li><button data-correct="true" data-feedback="נכון. כל 4 × 4 = 16 המסלולים הקצרים בין שתי הקבוצות עוברים דרכה, ולכן התיווך שלה 16. קשת בתוך קבוצה משרתת הרבה פחות זוגות. Newman-Girvan מסיר את הקשת עם התיווך הגבוה ביותר (פרק 21, בלוקים 4 ו-6).">את X–Y, כי עליה התיווך הגבוה ביותר</button></li>
+        <li><button data-feedback="Newman-Girvan לא מסתכל על דרגות של צמתים אלא על התיווך של קשתות. וקשת בתוך קבוצה צפופה משרתת מעט מסלולים קצרים.">קשת בתוך אחת הקבוצות, כי שם הדרגות הכי גבוהות</button></li>
+        <li><button data-feedback="האלגוריתם לא בוחר באקראי: בכל סבב הוא מחשב תיווך לכל קשת ומסיר את המקסימלית.">קשת אקראית, כי בהתחלה אין דרך לדעת</button></li>
+      </ul>
+    </div>
+    <p class="source-tag">מקור: <span dir="ltr">intro-kdd.pdf</span>, עמ׳ 27, 33–34; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 39–41, 84–90; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 121–122, 152–162; <span dir="ltr">lecture-05.pdf</span>, עמ׳ 88–96; <span dir="ltr">lecture-06.pdf</span>, עמ׳ 6–9, 47–51, 54–62</p>
+  </section>
+
+</main>
+<script src="../course.js"></script>
+<script src="../glossary.js"></script>
+<script src="../../../assets/hub.js"></script>
+</body>
+</html>
