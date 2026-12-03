@@ -178,3 +178,13 @@
   close to Algorithm Design homework 2) was fixed. Proven: tools/check.mjs 0/0; every "block N" link points
   at a real block (218 links); all 152 pages per theme at 375px, light and dark, no errors; every solution
   opens on all nine pages. Not proven: every slide picture compared by hand.
+
+## The site's name is now מרקר (2026-12-03)
+- His words: "can we change the name of the app to be a little more diffrent then niv1999's one?"; from four
+  offered names he picked "Marker is nice". The visible name "מפת לימוד" became "מרקר" in the home title,
+  heading and link preview, in each course map's title and link preview, in the README and CLAUDE.md headings,
+  and in the link-preview picture (redrawn from the same page, only the name changed). The web address stays
+  study-map so links already shared keep working; "מפת לימוד" stays where it names the per-course map feature.
+  The credit to niv1999 is unchanged.
+- Proven: tools/check.mjs 0/0; all 152 pages per theme at 375px, light and dark, no errors; the home page and
+  its tab title show מרקר in a browser.

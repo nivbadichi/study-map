@@ -1,5 +1,5 @@
 /* =====================================================================
-   Study Hub — the engine. One script for every page, no dependencies.
+   Marker — the engine. One script for every page, no dependencies.
 
    Each page says what it is on <body data-page="…">:
      home       the course picker        (reads window.STUDY_HUB from courses.js)
