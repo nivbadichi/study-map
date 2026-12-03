@@ -52,7 +52,7 @@
 - The whole site is Hebrew and right-to-left (his order, `CLAUDE.md` "Hebrew everywhere"). The
   glossary keeps the English term from the slides as the headword, with the Hebrew explanation under
   it, so a word seen on a slide can be looked up.
-- Slide mistakes keep the slide's value with a warning box beside it; our own worked answers are
+- Slide mistakes keep the slide's value with a warning box beside it; the site's own worked answers are
   marked "פתרון מוצע, לא מהשקפים" (never first person: no "ours" anywhere on the site, his ruling 2026-12-03). Guest lecturers are named in the source tags.
 - Grading: the owner ruled on 2026-12-02 that the syllabus is current (exam 40%, exercises 40%,
   project 20%, pass with 60). The first-meeting slide's other split was removed from the banner.
@@ -134,7 +134,7 @@
 - `courses/security-engineering/`: "הנדסת אבטחה" (Security Engineering, Dr. Eran Kaufman), 86 chapters: 78 lesson
   chapters from the lecture decks, then a unit "מבחני תרגול": the two 2024 exams and the sample exam (all
   practice exams, the owner's word), questions by topic, a map of what the exams ask most, and three practice
-  exams of our own at easy, medium and hard level (the classmate's site does the same). Graded homework is
+  exams written for the site at easy, medium and hard level (the classmate's site does the same). Graded homework is
   shown as the task only, never solved; no exploit code, shellcode or payloads anywhere.
 - The owner's rule (2026-12-02): the questions at the end of each chapter test understanding, never memory
   (a new case to predict, explain, spot a flaw, choose or compute). All four courses were rewritten to it,

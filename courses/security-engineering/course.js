@@ -1,26 +1,27 @@
 /* =====================================================================
-   הנדסת אבטחה (3504843) · ד״ר ערן קאופמן · שנקר
+   הנדסת אבטחה (3504843) · ד״ר ערן קאופמן · שנקר, תשפ"ז
    Built from the syllabus and the lecturer's decks in sources/ (intro, C1-C4 crypto, N1-N4 network,
    S1-S2 system, malware) and the past exams. The lecturer's N3 and N4 decks are swapped against the
    syllabus (N3 = anonymity and defences = meeting 8; N4 = web application security = meeting 7), so the
-   units follow the syllabus order. The malware deck is not in the syllabus list; it sits after the
-   system unit. Meeting 11 (S3, server-side architecture) has no deck yet: a soon chapter.
+   units follow the syllabus order. The malware deck is not in the syllabus list; by subject it sits after the
+   secure-code and OS units it builds on (74 cites buffer overflow, 60; 78 cites least privilege, 67),
+   the owner's ruling of 2026-12-03. Meeting 11 (S3, server-side architecture) has no deck yet: a soon chapter.
    Weekly assignments are graded: chapters show their tasks, never solutions.
    ===================================================================== */
 window.COURSE = {
   id: 'security-engineering',
   title: 'הנדסת אבטחה',
   titleEn: 'Security Engineering',
-  subtitle: 'שנקר · הנדסת תוכנה',
+  subtitle: 'שנקר · הנדסת תוכנה · תשפ״ז',
   lecturer: 'ד״ר ערן קאופמן',
   intro: '<p>מתקפות סייבר והגנות ברמת המערכת: קריפטוגרפיה (הצפנה סימטרית ואסימטרית, גיבוב, <span dir="ltr">MAC</span> וחתימות), אבטחת רשת ו-<span dir="ltr">TLS</span>, אבטחת אפליקציות ווב, מנגנוני הגנה, קוד מאובטח, אבטחת מערכת ההפעלה, בידוד ונוזקות. הכול לפי השקפים של הקורס, ובסוף מבחני תרגול: מבחני התרגול של הקורס, ושלושה מבחנים שנכתבו לאתר ברמות קושי שונות.</p>',
 
   banner: {
     title: 'הרכב הציון ומבנה המבחן',
     html: '<p>מבחן <b>80%</b> · מטלה <b>20%</b>.</p>' +
-          '<p>לפי הסילבוס: יהיו שתי מעבדות, חובה להגיש את המטלות השבועיות האישיות, ובכל שבוע יש הצגה בעל-פה של המטלות שחובה להשתתף בה.</p>' +
+          '<p>לפי סילבוס תשפ״ז: יהיו שתי מעבדות, חובה להגיש את המטלות השבועיות האישיות, ובכל שבוע יש הצגה בעל-פה של המטלות שחובה להשתתף בה.</p>' +
           '<p>במבחני התרגול של 2024: שלוש שעות, חומר סגור, מחשבון מותר. חלק א׳: עונים על 3 מתוך 4 שאלות פתוחות (20 נקודות לשאלה). חלק ב׳: מסבירים 4 מתוך 6 מושגים (10 נקודות למושג). באותה תבנית יש גם שלושה מבחני תרגול נוספים, ברמה קלה, בינונית וקשה.</p>' +
-          '<p class="source-tag">מתוך הסילבוס של הקורס ומתוך מבחני התרגול</p>'
+          '<p class="source-tag">מתוך סילבוס הקורס, תשפ״ז, ומתוך מבחני התרגול</p>'
   },
 
   units: [
@@ -276,7 +277,7 @@ window.COURSE = {
 
   resources: [
     { group: 'סילבוס', items: [
-      { title: 'סילבוס הקורס', file: 'syllabus.pdf', pages: 4 }
+      { title: 'סילבוס הקורס, תשפ״ז', file: 'syllabus.pdf', pages: 4 }
     ] },
     { group: 'מצגות: מבוא וקריפטוגרפיה', items: [
       { title: 'מבוא: מושגי יסוד', file: 'intro.pdf', pages: 26 },
