@@ -42,7 +42,7 @@
     <aside class="callout callout-key">
       <p>תוכנית C אף פעם לא ניגשת לדיסק ישירות. כל פעולה על קובץ היא בקשה ל-<span dir="ltr">kernel</span>, ורק הוא מדבר עם החומרה.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 1–2</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 1–2</p>
   </section>
 
   <section class="lesson-block">
@@ -65,7 +65,7 @@
     <aside class="callout callout-key">
       <p><span dir="ltr">Ring 3</span> = מצב משתמש, בלי הרשאות: שם רצות התוכנית ו-<span dir="ltr">glibc</span>. <span dir="ltr">Ring 0</span> = מצב גרעין, עם הרשאות: שם רצים ה-<span dir="ltr">VFS</span>, מנהל ההתקן של <span dir="ltr">EXT4</span> ושכבת הבלוקים.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
   </section>
 
   <section class="lesson-block">
@@ -81,7 +81,7 @@
     </ol>
     <figure class="pdf-figure">
       <img src="../figures/09-syscall-path-and-vfs/syscall-path.png" alt="שקף המסלול: למעלה פס USER MODE (RING 3) עם התוכנית של איציק והעטיפה של glibc והשורה fd = open(&quot;data.txt&quot;, O_RDWR); באמצע הוראת SYSCALL של x86_64 עם %rax = __NR_openat; למטה פס KERNEL MODE (RING 0) עם VFS, EXT4 Driver, Block Layer ו-NVMe, והערך המוחזר int fd או -1 ו-errno" loading="lazy">
-      <figcaption>איך תוכנית C מגיעה ל-SSD מסוג <span dir="ltr">NVMe</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3</figcaption>
+      <figcaption>איך תוכנית C מגיעה ל-SSD מסוג <span dir="ltr">NVMe</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</figcaption>
     </figure>
     <aside class="callout callout-note">
       <p>שימו לב: התוכנית קוראת ל-<span dir="ltr">open()</span>, אבל המספר שנכנס ל-<span dir="ltr">%rax</span> בשקף הוא <span dir="ltr">__NR_openat</span>. כלומר השם של הפונקציה שהתוכנית קוראת לה והשם של קריאת המערכת שמגיעה ל-<span dir="ltr">kernel</span> לא חייבים להיות זהים. בין השניים עומדת העטיפה של <span dir="ltr">glibc</span>.</p>
@@ -93,7 +93,7 @@
       <summary>הרחבה — לא נדרש למבחן</summary>
       <p>ב-<span dir="ltr">Linux</span> על <span dir="ltr">x86_64</span>, העטיפה של <span dir="ltr">open()</span> ב-<span dir="ltr">glibc</span> משתמשת בדרך כלל בקריאת המערכת <span dir="ltr">openat</span>, שהיא כללית יותר (היא יודעת לפתוח נתיב יחסית לתיקייה נתונה). לכן בשקף מופיע <span dir="ltr">__NR_openat</span>.</p>
     </details>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
   </section>
 
   <section class="lesson-block">
@@ -113,7 +113,7 @@
     <aside class="callout callout-key">
       <p>אחרי <span dir="ltr">open</span> תמיד בודקים את הערך שחזר: <span dir="ltr">fd ≥ 0</span> זו הצלחה, <span dir="ltr">-1</span> זה כישלון והסיבה ב-<span dir="ltr">errno</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3, 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3, 11</p>
   </section>
 
   <section class="lesson-block">
@@ -140,7 +140,7 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/09-syscall-path-and-vfs/vfs-layers.png" alt="שקף ה-VFS: למעלה פס Unified System Call Interface עם open, read, write, lseek, close; באמצע Virtual File System (VFS) Switch עם struct file, struct dentry ו-struct inode בזיכרון; למטה ארבעה מנהלי התקן: EXT4 עבור / על NVMe SSD של 2TB, FAT32 עבור /boot/efi, procfs/sysfs עבור /proc ו-/sys בזיכרון, devtmpfs/pipefs עבור התקנים, צינורות ושקעים" loading="lazy">
-      <figcaption>ה-<span dir="ltr">VFS</span>: ממשק אחד, הרבה מערכות קבצים · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 4</figcaption>
+      <figcaption>ה-<span dir="ltr">VFS</span>: ממשק אחד, הרבה מערכות קבצים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</figcaption>
     </figure>
     <p>
       מה זה נותן לאיציק? התוכנית שלו קוראת ל-<span dir="ltr">read()</span> באותה צורה בדיוק, בין אם הקובץ נמצא ב-<span dir="ltr">EXT4</span> על ה-SSD,
@@ -156,7 +156,7 @@
       <summary>הרחבה — לא נדרש למבחן</summary>
       <p><span dir="ltr">dentry</span> הוא קיצור של <span dir="ltr">directory entry</span>. ה-<span dir="ltr">kernel</span> שומר אותם בזיכרון כדי לזכור את הקשר בין שם בנתיב לבין ה-<span dir="ltr">inode</span> שלו, וכך לא צריך לחפש מחדש בדיסק כל פעם שפותחים את אותו נתיב.</p>
     </details>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 4</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</p>
   </section>
 
   <section class="lesson-block">

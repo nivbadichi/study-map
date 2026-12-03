@@ -31,7 +31,7 @@
     <aside class="callout callout-key">
       <p><span dir="ltr">FILE*</span> הוא שכבה של ספרייה מעל <span dir="ltr">fd</span>, במרחב המשתמש. ו-<span dir="ltr">fork()</span> משכפל את טבלת המתארים, לא את הקובץ הפתוח.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 1, 12, 14</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 1, 12, 14</p>
   </section>
 
   <section class="lesson-block">
@@ -53,7 +53,7 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/11-stdio-and-fork/stdio-vs-syscalls.png" alt="שקף ההשוואה: בטור השמאלי Unbuffered System Calls עם Identifier int fd, Execution מעבר Ring 3 ל-Ring 0 בכל קריאה, Buffering רק במטמון הדפים של ה-kernel, ו-Use Case של התקנים, צינורות, שקעים ו-O_APPEND אטומי; בטור הימני Buffered glibc Streams עם Identifier מצביע ל-FILE שעוטף fd, חוצץ של 4KB/8KB בזיכרון, Syscall Amortization ו-Flush Trigger: חוצץ מלא, fflush(), fclose() או \n על TTY" loading="lazy">
-      <figcaption><span dir="ltr">FILE*</span> מול <span dir="ltr">int fd</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</figcaption>
+      <figcaption><span dir="ltr">FILE*</span> מול <span dir="ltr">int fd</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12</figcaption>
     </figure>
     <aside class="callout callout-warn">
       <p>בשקף שתי הכותרות של הטורים נגמרות בסוגריים ריקים: <span dir="ltr">Unbuffered System Calls ()</span> ו-<span dir="ltr">Buffered glibc Streams ()</span>. כנראה חסר שם משהו. זה לא משנה את התוכן של הטורים, ולכן הכותרות לא הושלמו.</p>
@@ -61,7 +61,7 @@
     <aside class="callout callout-key">
       <p><span dir="ltr">int fd</span>: כל קריאה היא מעבר ל-<span dir="ltr">Ring 0</span>, ואין חוצץ אצל התוכנית. <span dir="ltr">FILE*</span>: עוטף <span dir="ltr">fd</span>, אוסף פעולות קטנות בחוצץ של <span dir="ltr">4KB/8KB</span>, ופונה ל-<span dir="ltr">kernel</span> רק כשהחוצץ מתרוקן.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12</p>
   </section>
 
   <section class="lesson-block">
@@ -89,12 +89,12 @@
     </p>
     <figure class="viz-wrap">
       <div class="viz" data-viz="11-stdio-buffer"></div>
-      <figcaption>כתבו תווים, שורות ו-<span dir="ltr">1KB</span>, ונסו את <span dir="ltr">fflush()</span> ו-<span dir="ltr">fclose()</span>. החליפו בין <span dir="ltr">FILE*</span> ל-<span dir="ltr">int fd</span> ובין קובץ למסוף, ושימו לב מתי המונה של המעברים ל-<span dir="ltr">Ring 0</span> זז · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</figcaption>
+      <figcaption>כתבו תווים, שורות ו-<span dir="ltr">1KB</span>, ונסו את <span dir="ltr">fflush()</span> ו-<span dir="ltr">fclose()</span>. החליפו בין <span dir="ltr">FILE*</span> ל-<span dir="ltr">int fd</span> ובין קובץ למסוף, ושימו לב מתי המונה של המעברים ל-<span dir="ltr">Ring 0</span> זז · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>נתונים שנכתבו דרך <span dir="ltr">FILE*</span> נמצאים קודם רק בחוצץ של התוכנית. הם מגיעים ל-<span dir="ltr">kernel</span> רק כשהחוצץ מלא, ב-<span dir="ltr">fflush()</span>, ב-<span dir="ltr">fclose()</span>, או ב-<span dir="ltr">\n</span> כשהפלט הוא מסוף.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 3, 12</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3, 12</p>
   </section>
 
   <section class="lesson-block">
@@ -117,7 +117,7 @@
     <aside class="callout callout-key">
       <p>התקנים, צינורות, שקעים ו-<span dir="ltr">O_APPEND</span> אטומי: שם עובדים עם <span dir="ltr">int fd</span> ישירות, בלי חוצץ במרחב המשתמש.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 12</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12</p>
   </section>
 
   <section class="lesson-block">
@@ -141,7 +141,7 @@
         <div class="reveal-step"><strong>מה לקחת מכאן:</strong> 1000 מול 1. זה בדיוק ה-<span dir="ltr">Syscall Amortization</span> שבשקף. ומצד שני: עד ה-<span dir="ltr">fclose()</span>, ה-<span dir="ltr">kernel</span> לא ראה אף בית מהכתיבות של גרסה ב.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 11–12</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11–12</p>
   </section>
 
   <section class="lesson-block">
@@ -171,7 +171,7 @@ Entry #71: f_count = 2</code></pre>
     </p>
     <figure class="pdf-figure">
       <img src="../figures/11-stdio-and-fork/fork-shared-entry.png" alt="שקף fork: משמאל תהליך האב PID 2410 ותהליך הבן PID 2411, ובשניהם fd = 3 מצביע על Open File Entry #71; מימין הכותרת Kernel Clones FD Table, NOT Open File, השורה Entry #71: f_count = 2, וההסבר שהאב והבן חולקים את אותם f_pos ו-f_flags, ושסגירת fd 3 באב משאירה את fd 3 של הבן פתוח עם f_count = 1" loading="lazy">
-      <figcaption>מה קורה לקבצים פתוחים ב-<span dir="ltr">fork()</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 14</figcaption>
+      <figcaption>מה קורה לקבצים פתוחים ב-<span dir="ltr">fork()</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 14</figcaption>
     </figure>
     <aside class="callout callout-exam">
       <p>בשקף המילה <span dir="ltr">NOT</span> כתובה באותיות גדולות: <span dir="ltr">Kernel Clones FD Table, NOT Open File</span>. כדאי לזכור בדיוק מה משוכפל (טבלת ה-FD) ומה משותף (הרשומה בטבלת הקבצים הפתוחים).</p>
@@ -179,7 +179,7 @@ Entry #71: f_count = 2</code></pre>
     <aside class="callout callout-key">
       <p>אחרי <span dir="ltr">fork()</span>: לאב ולבן יש טבלות FD נפרדות, אבל <span dir="ltr">fd 3</span> בשתיהן מצביע על אותה רשומה <span dir="ltr">#71</span>, ו-<span dir="ltr">f_count = 2</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 13–14</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 13–14</p>
   </section>
 
   <section class="lesson-block">
@@ -217,7 +217,7 @@ Entry #71: f_count = 2</code></pre>
     <aside class="callout callout-key">
       <p>רשומה משותפת אחת = <span dir="ltr">f_pos</span> אחד לשני התהליכים. <span dir="ltr">close</span> אצל אחד רק מוריד את <span dir="ltr">f_count</span>; הרשומה משתחררת רק כשהמונה מגיע ל-0.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 6, 10–11, 14</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6, 10–11, 14</p>
   </section>
 
   <section class="lesson-block">
@@ -242,7 +242,7 @@ Entry #71: f_count = 2</code></pre>
         <div class="reveal-step"><strong>מה לקחת מכאן:</strong> שני תהליכים עם מתארים "נפרדים" יכולים בכל זאת להזיז אחד לשני את המיקום בקובץ, כי המיקום שמור ברשומה המשותפת ולא ב-<span dir="ltr">fd</span>.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9–11, 14</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9–11, 14</p>
   </section>
 
   <section class="lesson-block">

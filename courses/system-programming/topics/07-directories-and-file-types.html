@@ -27,7 +27,7 @@
     <aside class="callout callout-key">
       <p>תיקייה היא קובץ מיוחד שהתוכן שלו הוא טבלה של "שם ← מספר inode". השורש <span dir="ltr">/</span> נמצא תמיד ב-inode 2.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9, 11</p>
   </section>
 
   <section class="lesson-block">
@@ -54,7 +54,7 @@
     <aside class="callout callout-key">
       <p>השורש תמיד ב-inode 2, ולכן חיפוש נתיב לא צריך "למצוא" אותו. inode 1 = בלוקים פגומים, inode 8 = היומן.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9, 11</p>
   </section>
 
   <section class="lesson-block">
@@ -92,12 +92,12 @@ i_block[0..14] (Extent Header + Leaf):
     </table>
     <figure class="pdf-figure">
       <img src="../figures/07-directories-and-file-types/inode2-to-block9216.png" alt="שקף: struct ext4_inode של inode 2 בטבלת ה-inodes, וחץ extent שמצביע לבלוק 9216 באזור בלוקי הנתונים" loading="lazy">
-      <figcaption>ה-extent של inode 2 מצביע לבלוק 9216 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12</figcaption>
+      <figcaption>ה-extent של inode 2 מצביע לבלוק 9216 · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12</figcaption>
     </figure>
     <aside class="callout callout-warn">
       <p>בשקף הזה בלוק 9217 פנוי ובלוק 9218 הוא הבלוק של <span dir="ltr">/etc</span>. בעמ׳ 10 של אותה הרצאה זה הפוך: 9217 מוקצה לרשומות של <span dir="ltr">/etc</span> ו-9218 פנוי. השקפים לא מסכימים על המספר, אבל זה לא משנה את הרעיון.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10–12</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10–12</p>
   </section>
 
   <section class="lesson-block">
@@ -128,7 +128,7 @@ i_block[0..14] (Extent Header + Leaf):
     </ul>
     <figure class="pdf-figure">
       <img src="../figures/07-directories-and-file-types/root-dir-entries.png" alt="שקף: טבלת הרשומות של בלוק 9216 עם העמודות inode, rec_len, name_len, file_type ו-name, והסבר איך הקרנל עובר עליהן" loading="lazy">
-      <figcaption>טבלת הרשומות של תיקיית השורש · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 13</figcaption>
+      <figcaption>טבלת הרשומות של תיקיית השורש · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13</figcaption>
     </figure>
     <p><strong>נסו בעצמכם:</strong> בדקו שסכום כל ערכי <span dir="ltr">rec_len</span> בטבלה הוא בדיוק גודל הבלוק.</p>
     <div class="reveal">
@@ -143,7 +143,7 @@ i_block[0..14] (Extent Header + Leaf):
     <aside class="callout callout-exam">
       <p>המרצה הדגיש את המחיקה ב-<span dir="ltr">O(1)</span> בעזרת <span dir="ltr">rec_len</span> (עם סימן קריאה בשקף): מוחקים בלי להזיז בתים, רק מגדילים את ה-<span dir="ltr">rec_len</span> של הרשומה הקודמת.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 12–13</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12–13</p>
   </section>
 
   <section class="lesson-block">
@@ -158,7 +158,7 @@ i_block[0..14] (Extent Header + Leaf):
       <li>מוצאים את השם <span dir="ltr">"itzhak"</span>.</li>
     </ol>
     <p>
-      הרצאה 3 מראה את אותו רעיון בקריאה <span dir="ltr">open("main.c", O_RDONLY)</span>: בבלוק הנתונים של התיקייה כתוב <span dir="ltr">"main.c" → Inode #4098</span>,
+      הרצאה 2 מראה את אותו רעיון בקריאה <span dir="ltr">open("main.c", O_RDONLY)</span>: בבלוק הנתונים של התיקייה כתוב <span dir="ltr">"main.c" → Inode #4098</span>,
       ב-inode 4098 יש extent מבלוק לוגי 0 לבלוק פיזי 8192 באורך 4, והתוכן של הקובץ נמצא בבלוקים 8192 עד 8195.
     </p>
     <aside class="callout callout-key">
@@ -174,7 +174,7 @@ i_block[0..14] (Extent Header + Leaf):
         <div class="reveal-step"><strong>שלב 3:</strong> קוראים את בלוק הנתונים של <span dir="ltr">/etc</span> ומוצאים בו את השם <span dir="ltr">"passwd"</span>, שמוביל ל-inode של הקובץ. מספר ה-inode של <span dir="ltr">passwd</span> לא מופיע בשקפים.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 13</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13</p>
   </section>
 
   <section class="lesson-block">
@@ -197,12 +197,12 @@ i_block[0..14] (Extent Header + Leaf):
     </table>
     <figure class="pdf-figure">
       <img src="../figures/07-directories-and-file-types/root-inode-file-types.png" alt="שקף: inode 2 כעוגן השורש מימין, ושבעת סוגי הקבצים של POSIX עם האותיות שלהם משמאל" loading="lazy">
-      <figcaption>inode 2 ושבעת סוגי הקבצים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11</figcaption>
+      <figcaption>inode 2 ושבעת סוגי הקבצים · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>שבע אותיות, שבעה סוגים: <span dir="ltr">- d l b c p s</span>. הסוג נשמר ב-<span dir="ltr">i_mode</span>, לא בשם הקובץ.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11</p>
   </section>
 
   <section class="lesson-block">
@@ -246,12 +246,12 @@ i_block[0..14] (Extent Header + Leaf):
     </table>
     <figure class="pdf-figure">
       <img src="../figures/07-directories-and-file-types/fhs-user-tree.png" alt="שקף: עץ התיקיות עם /var, /tmp, /root ו-/home/itzhak מודגשים, והסבר על כל אחת" loading="lazy">
-      <figcaption>החלק של המשתמש ושל זמן הריצה בעץ · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 15</figcaption>
+      <figcaption>החלק של המשתמש ושל זמן הריצה בעץ · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 15</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p><span dir="ltr">/tmp</span> פתוחה לכתיבה לכולם (<span dir="ltr">1777</span>), אבל בזכות ה-sticky bit כל אחד יכול למחוק רק את הקבצים שלו.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 14–15</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 12; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 14–15</p>
   </section>
 
   <section class="lesson-block">
@@ -270,7 +270,7 @@ i_block[0..14] (Extent Header + Leaf):
     </ol>
     <figure class="pdf-figure">
       <img src="../figures/07-directories-and-file-types/journaling-fhs.png" alt="שקף: שלושת שלבי הרישום מראש ביומן (jbd2) מימין, ורשימת תיקיות השורש העיקריות משמאל" loading="lazy">
-      <figcaption>היומן ועץ התיקיות בגרסה הקצרה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12</figcaption>
+      <figcaption>היומן ועץ התיקיות בגרסה הקצרה · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 12</figcaption>
     </figure>
     <aside class="callout callout-warn">
       <p>בשקף רשומת הסיום מופיעה שלישית, אחרי נקודת הביקורת. בתיאור המקובל של רישום מראש ביומן, רשומת הסיום נכתבת ליומן <strong>לפני</strong> נקודת הביקורת, וזה מה שמאפשר לשחזר בבטחה אחרי קריסה. כדאי לשאול את המרצה איזה סדר הוא מצפה לראות במבחן.</p>
@@ -278,7 +278,7 @@ i_block[0..14] (Extent Header + Leaf):
     <aside class="callout callout-key">
       <p>קודם יומן, אחר כך המקום האמיתי. המטרה: מטא-דאטה שלם גם אחרי נפילת חשמל. היומן נשמר ב-inode 8.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 12; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 12; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9, 11</p>
   </section>
 
   <section class="lesson-block">

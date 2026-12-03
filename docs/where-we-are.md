@@ -94,14 +94,14 @@
   itself draws the preview (it caches and was not tried).
 
 ## Second course (2026-12-02): תכנות מערכות, יצחק נודלר
-- Folder `courses/system-programming`. Sources: the syllabus, lectures 1, 3, 4, 5 and the processor-modes
-  deck (no lecture 2 was received). 11 chapters in 4 units, 34 slide pictures, a glossary of 129 terms,
-  and 11 "coming soon" chapters (meetings 3, 4 and 6 to 14, from the syllabus). The lecturer's order does
+- Folder `courses/system-programming`. Sources: the syllabus, lectures 1 to 4 and the processor-modes
+  deck (the lecturer's files were 1, 3, 4, 5; renumbered 1-4 on 2026-12-03 by the owner's wish for no gaps). 11 chapters in 4 units, 34 slide pictures, a glossary of 129 terms,
+  and 11 "coming soon" chapters (from the syllabus, shown without meeting numbers). The lecturer's order does
   not follow the syllabus numbering; the header of `course.js` explains the mapping.
 - Grading on the banner from the syllabus: exam 90%, homework 10%, pass with 60 on the exam and 60 overall.
 - Slide problems kept with a warning box beside them: the mode-bit typo and the opposite convention in the
   modes deck, the Intel/ARM ring names on lecture 1 p10, blocks 9217/9218 disagreeing between two slides,
-  the journaling order, the inode-bitmap size, the missing "part 1" in lecture 5.
+  the journaling order, the inode-bitmap size, the missing "part 1" in lecture 4.
 - Engine fix found while checking (both courses): a quiz question, a quiz option or a source line that mixed
   Hebrew with English code could not wrap, so on a phone the page scrolled sideways. The engine now puts
   their content in one span (`wrapInner` in `hub.js`), and long strings without spaces break. Before: 10 of

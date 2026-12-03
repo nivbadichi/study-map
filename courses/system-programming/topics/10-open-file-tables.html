@@ -30,7 +30,7 @@
     <aside class="callout callout-key">
       <p>כל קובץ פתוח עובר שלוש קפיצות: <span dir="ltr">fd</span> ← רשומה בטבלת הקבצים הפתוחים ← <span dir="ltr">inode</span> בזיכרון ← הבלוקים על ה-SSD.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 5–6</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5–6</p>
   </section>
 
   <section class="lesson-block">
@@ -67,7 +67,7 @@
     </ul>
     <figure class="pdf-figure">
       <img src="../figures/10-open-file-tables/three-tables.png" alt="שקף שלוש הקומות: Tier 1 Per-Process File Descriptor Table בתוך task_struct → files עם fd 0 עד 3; Tier 2 System-Wide Open File Table, מערך של struct file עם f_flags, f_pos, f_count ו-f_inode; Tier 3 System-Wide VFS Inode Cache עם i_ino, i_mode, i_uid, i_gid, i_size ו-EXT4 Extent Map אל ה-SSD" loading="lazy">
-      <figcaption>איך ה-<span dir="ltr">kernel</span> עוקב אחרי קבצים פתוחים בזיכרון · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 6</figcaption>
+      <figcaption>איך ה-<span dir="ltr">kernel</span> עוקב אחרי קבצים פתוחים בזיכרון · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</figcaption>
     </figure>
     <aside class="callout callout-note">
       <p>המספר <span dir="ltr">#4098</span> בקומה השלישית הוא רק דוגמה בשקף הזה. ברצף הצעדים שבהמשך הקובץ <span dir="ltr">log.txt</span> נמצא ב-<span dir="ltr">inode #5120</span>.</p>
@@ -75,7 +75,7 @@
     <aside class="callout callout-key">
       <p>רק הקומה הראשונה פרטית לתהליך. טבלת הקבצים הפתוחים ומטמון ה-<span dir="ltr">inodes</span> משותפים לכל המערכת. המיקום בקובץ (<span dir="ltr">f_pos</span>) שמור בקומה השנייה, לא ב-<span dir="ltr">fd</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 5–6</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5–6</p>
   </section>
 
   <section class="lesson-block">
@@ -99,12 +99,12 @@
     </ul>
     <figure class="pdf-figure">
       <img src="../figures/10-open-file-tables/step1-launch.png" alt="צעד 1 מתוך 4: טבלת ה-FD של PID 2410 עם fd 0, 1, 2 על /dev/pts/0 ו-fd 3 ריק (NULL, Lowest Free); טבלת הקבצים הפתוחים מחזיקה רק את המסוף; על ה-SSD הקובץ /home/itzhak/log.txt ב-Inode #5120 בגודל 100B" loading="lazy">
-      <figcaption>צעד 1: התהליך מתחיל עם המתארים 0, 1, 2 · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7</figcaption>
+      <figcaption>צעד 1: התהליך מתחיל עם המתארים 0, 1, 2 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>כל תהליך מתחיל עם <span dir="ltr">fd 0, 1, 2</span> תפוסים, ולכן המתאר הפנוי הנמוך ביותר הוא 3.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7</p>
   </section>
 
   <section class="lesson-block">
@@ -127,12 +127,12 @@
     </p>
     <figure class="pdf-figure">
       <img src="../figures/10-open-file-tables/step2-open.png" alt="צעד 2 מתוך 4: בטבלת ה-FD fd 3 מצביע על Entry #71 ו-fd 4 ריק; רשומה #71 עם flags O_RDWR, f_pos 0 ו-f_count 1 שמצביעה על Inode #5120; במטמון ה-inodes #5120 נטען מה-SSD עם i_size = 100 Bytes ו-Extent אל Data Block #9400" loading="lazy">
-      <figcaption>צעד 2: <span dir="ltr">open()</span> מקצה את <span dir="ltr">fd 3</span>, רשומת קובץ פתוח ו-<span dir="ltr">inode</span> במטמון · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8</figcaption>
+      <figcaption>צעד 2: <span dir="ltr">open()</span> מקצה את <span dir="ltr">fd 3</span>, רשומת קובץ פתוח ו-<span dir="ltr">inode</span> במטמון · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>אחרי <span dir="ltr">open</span>: <span dir="ltr">fd 3 → Entry #71 → Inode #5120 → Data Block #9400</span>, עם <span dir="ltr">f_pos = 0</span> ו-<span dir="ltr">f_count = 1</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8, 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8, 11</p>
   </section>
 
   <section class="lesson-block">
@@ -154,12 +154,12 @@
     </p>
     <figure class="pdf-figure">
       <img src="../figures/10-open-file-tables/step3-read.png" alt="צעד 3 מתוך 4: buf[40] במרחב המשתמש מקבל את הבתים 0 עד 39 דרך copy_to_user() וערך ההחזרה 40; ברשומה #71 f_pos עובר מ-0 ל-40 באופן אטומי; במטמון הדפים הבלוק #9400 של 4KB הובא פעם אחת מה-SSD ו-i_size נשאר 100B" loading="lazy">
-      <figcaption>צעד 3: <span dir="ltr">read()</span> מעתיק 40 בתים ומקדם את <span dir="ltr">f_pos</span> ל-40 · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9</figcaption>
+      <figcaption>צעד 3: <span dir="ltr">read()</span> מעתיק 40 בתים ומקדם את <span dir="ltr">f_pos</span> ל-40 · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9</figcaption>
     </figure>
     <aside class="callout callout-exam">
       <p>בכל השקפים של הרצף <span dir="ltr">f_pos</span> מודגש: באות מודגשת בשקף שלוש הטבלאות, ובאות גדולה ב-<span dir="ltr">f_pos: 0</span> אחרי <span dir="ltr">open</span> וב-<span dir="ltr">New f_pos: 40</span> אחרי <span dir="ltr">read</span>. כדאי לדעת לעקוב אחרי הערך שלו בכל צעד.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 9</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9</p>
   </section>
 
   <section class="lesson-block">
@@ -179,7 +179,7 @@
     </p>
     <figure class="pdf-figure">
       <img src="../figures/10-open-file-tables/step4-close.png" alt="צעד 4 מתוך 4: בטבלת ה-FD fd 0, 1, 2 פעילים ו-fd 3 חוזר ל-NULL (Recycled); ברשומה #71 f_count יורד מ-1 ל-0 והמבנה משוחרר ל-slab allocator של ה-kernel; ה-inode ומטמון הדפים נשארים בזיכרון והדפים המלוכלכים נכתבים ל-EXT4" loading="lazy">
-      <figcaption>צעד 4: <span dir="ltr">close(3)</span> משחרר את המתאר ואת רשומת הקובץ הפתוח · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 10</figcaption>
+      <figcaption>צעד 4: <span dir="ltr">close(3)</span> משחרר את המתאר ואת רשומת הקובץ הפתוח · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10</figcaption>
     </figure>
     <p>כל הרצף בטבלה אחת:</p>
     <table>
@@ -193,12 +193,12 @@
     </table>
     <figure class="viz-wrap">
       <div class="viz" data-viz="10-open-file-tables"></div>
-      <figcaption>עברו על ארבעת הצעדים ועקבו אחרי <span dir="ltr">fd 3</span> בשלוש הקומות: מתי נוצרת רשומה <span dir="ltr">#71</span>, איך <span dir="ltr">f_pos</span> זז רק בה, ומה נשאר בזיכרון אחרי <span dir="ltr">close</span> · <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7–10</figcaption>
+      <figcaption>עברו על ארבעת הצעדים ועקבו אחרי <span dir="ltr">fd 3</span> בשלוש הקומות: מתי נוצרת רשומה <span dir="ltr">#71</span>, איך <span dir="ltr">f_pos</span> זז רק בה, ומה נשאר בזיכרון אחרי <span dir="ltr">close</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7–10</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p><span dir="ltr">close</span> משחרר את המתאר ואת רשומת הקובץ הפתוח (כש-<span dir="ltr">f_count</span> מגיע ל-0), אבל ה-<span dir="ltr">inode</span> ומטמון הדפים נשארים בזיכרון.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 7–10</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7–10</p>
   </section>
 
   <section class="lesson-block">
@@ -228,7 +228,7 @@
     <aside class="callout callout-key">
       <p>שלוש קריאות משנות את <span dir="ltr">f_pos</span>: <span dir="ltr">read</span> ו-<span dir="ltr">write</span> מקדמות אותו, ו-<span dir="ltr">lseek</span> מזיזה אותו בלי לגעת בדיסק. רק <span dir="ltr">write</span> משנה את <span dir="ltr">i_size</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11</p>
   </section>
 
   <section class="lesson-block">
@@ -253,7 +253,7 @@
         <div class="reveal-step"><strong>מה לקחת מכאן:</strong> הערך המוחזר של <span dir="ltr">read</span> הוא מה שבאמת נקרא, לא מה שביקשתם. תוכנית שקוראת קובץ עד הסוף ממשיכה לקרוא עד שהיא מקבלת 0.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-05.pdf</span>, עמ׳ 8–9, 11</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8–9, 11</p>
   </section>
 
   <section class="lesson-block">

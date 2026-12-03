@@ -26,7 +26,7 @@
     <aside class="callout callout-key">
       <p>מחשב ריק לא יכול להכין לעצמו מדיית התקנה. מכינים אותה על מחשב שני, ואז מאתחלים ממנה את המחשב הריק.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2–5; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2–4</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 2–5; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2–4</p>
   </section>
 
   <section class="lesson-block">
@@ -59,12 +59,12 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/03-distro-and-boot-media/laptop-topology.png" alt="שקף המחשב של יצחק: מימין תרשים של המעבד עם ה-MMU וה-TLB, שבב ה-SPI Flash עם קושחת UEFI, ה-RAM של 64GB DDR5 וה-SSD של 2TB במצב RAW / UNPARTITIONED; משמאל תיאור כל רכיב" loading="lazy">
-      <figcaption>מבנה החומרה של המחשב של יצחק · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2</figcaption>
+      <figcaption>מבנה החומרה של המחשב של יצחק · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>ב-<span dir="ltr">RAM</span> הכול נמחק בכיבוי; ב-<span dir="ltr">SSD</span> הכול נשמר. ובהדלקה הראשונה, הקוד היחיד שיכול לרוץ הוא קושחת <span dir="ltr">UEFI</span> שעל לוח האם.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 2; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2</p>
   </section>
 
   <section class="lesson-block">
@@ -72,7 +72,7 @@
     <p>
       <span class="term" data-term="linux-distribution">הפצה</span> (<span dir="ltr">Distribution</span>), למשל <span dir="ltr">Ubuntu</span>, <span dir="ltr">Debian</span> או <span dir="ltr">Fedora</span>, היא לא רק ה-<span class="term" data-term="kernel"><span dir="ltr">kernel</span></span>.
       זו חבילה שלמה: <span dir="ltr">kernel</span> מוכן ומוגדר, ספריות של מצב משתמש, כלי מערכת ותוכנת התקנה.
-      הרצאה 3 מונה ארבעה רכיבים, והרצאה 4 מפרקת אותם לחמש שכבות. מלמעלה (הכי קרוב למשתמש) למטה:
+      הרצאה 2 מונה ארבעה רכיבים, והרצאה 3 מפרקת אותם לחמש שכבות. מלמעלה (הכי קרוב למשתמש) למטה:
     </p>
     <table>
       <thead><tr><th>שכבה</th><th>איפה רצה</th><th>מה יש בה (מהשקף)</th></tr></thead>
@@ -86,15 +86,15 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/03-distro-and-boot-media/distro-layers.png" alt="שקף מבנה ההפצה: חמש שכבות צבעוניות מהמתקין ושולחן העבודה למעלה ועד מנהל האתחול GRUB2 וקובצי ה-EFI למטה, ומימין הרשימה 'What Distribution Maintainers Do'" loading="lazy">
-      <figcaption>השכבות של הפצת <span dir="ltr">Linux</span> ומה עושים מתחזקי ההפצה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</figcaption>
+      <figcaption>השכבות של הפצת <span dir="ltr">Linux</span> ומה עושים מתחזקי ההפצה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 3</figcaption>
     </figure>
     <aside class="callout callout-note">
-      <p>בהרצאה 3 אותו רעיון מופיע כארבעה רכיבים של קובץ ההתקנה: <span dir="ltr">Linux Kernel</span> (ליבת מערכת ההפעלה ומנהלי ההתקנים), <span dir="ltr">GNU Toolchain &amp; glibc</span> (ספריית <span dir="ltr">C</span> הסטנדרטית וכלי <span dir="ltr">POSIX</span>), <span dir="ltr">Bootloader &amp; Init</span> (<span dir="ltr">GRUB2</span> ו-<span dir="ltr">systemd</span>), ו-<span dir="ltr">Package Manager</span> (מאגרי <span dir="ltr">APT/DNF</span> ומתקין חי).</p>
+      <p>בהרצאה 2 אותו רעיון מופיע כארבעה רכיבים של קובץ ההתקנה: <span dir="ltr">Linux Kernel</span> (ליבת מערכת ההפעלה ומנהלי ההתקנים), <span dir="ltr">GNU Toolchain &amp; glibc</span> (ספריית <span dir="ltr">C</span> הסטנדרטית וכלי <span dir="ltr">POSIX</span>), <span dir="ltr">Bootloader &amp; Init</span> (<span dir="ltr">GRUB2</span> ו-<span dir="ltr">systemd</span>), ו-<span dir="ltr">Package Manager</span> (מאגרי <span dir="ltr">APT/DNF</span> ומתקין חי).</p>
     </aside>
     <aside class="callout callout-key">
       <p>רק שכבה אחת רצה במצב גרעין: ה-<span dir="ltr">kernel</span> עם המודולים שלו. כל השאר, כולל <span dir="ltr">glibc</span> והמתקין, רצים במצב משתמש.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 3–4; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 3–4; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 3</p>
   </section>
 
   <section class="lesson-block">
@@ -109,7 +109,7 @@
     <aside class="callout callout-key">
       <p>הנקודה העדינה היא סעיף 3: <span dir="ltr">glibc</span> וה-<span dir="ltr">kernel</span> חייבים להסכים על מספרי קריאות המערכת. לכן מקמפלים את <span dir="ltr">glibc</span> מול הכותרות של אותו <span dir="ltr">kernel</span> בדיוק.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 3</p>
   </section>
 
   <section class="lesson-block">
@@ -129,10 +129,10 @@
 dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     <p>
       <span dir="ltr">if</span> הוא קובץ הקלט (קובץ ה-<span dir="ltr">ISO</span>), ו-<span dir="ltr">of</span> הוא הפלט: לא קובץ בתוך תיקייה, אלא
-      <span class="term" data-term="block-device">התקן הבלוק</span> של הדיסק-און-קי כולו (<span dir="ltr">/dev/sdb</span>). בהרצאה 3 כתוב <span dir="ltr">sdX</span>: <span dir="ltr">X</span> עומד במקום האות של ההתקן.
+      <span class="term" data-term="block-device">התקן הבלוק</span> של הדיסק-און-קי כולו (<span dir="ltr">/dev/sdb</span>). בהרצאה 2 כתוב <span dir="ltr">sdX</span>: <span dir="ltr">X</span> עומד במקום האות של ההתקן.
     </p>
     <aside class="callout callout-note">
-      <p>בהרצאה 3 הצעד הרביעי הוא דווקא הגדרה במחשב של יצחק: בהגדרות קושחת <span dir="ltr">UEFI</span> בוחרים את הדיסק-און-קי כהתקן האתחול הראשון (<span dir="ltr">Configure UEFI Boot Priority</span>). שתי הגרסאות נכונות: אחרי שהדיסק-און-קי מוכן, צריך גם לומר למחשב לאתחל ממנו.</p>
+      <p>בהרצאה 2 הצעד הרביעי הוא דווקא הגדרה במחשב של יצחק: בהגדרות קושחת <span dir="ltr">UEFI</span> בוחרים את הדיסק-און-קי כהתקן האתחול הראשון (<span dir="ltr">Configure UEFI Boot Priority</span>). שתי הגרסאות נכונות: אחרי שהדיסק-און-קי מוכן, צריך גם לומר למחשב לאתחל ממנו.</p>
     </aside>
     <aside class="callout callout-warn">
       <p>ב-<span dir="ltr">of=</span> כותבים את ההתקן כולו, ו-<span dir="ltr">dd</span> דורס אותו מ-<span dir="ltr">LBA 0</span>. כל מה שהיה על ההתקן נמחק, אז חשוב לוודא שזה באמת הדיסק-און-קי.</p>
@@ -144,7 +144,7 @@ dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     <aside class="callout callout-key">
       <p>הסדר: מורידים, מאמתים (<span dir="ltr">SHA-256</span> וחתימת <span dir="ltr">GPG</span>), צורבים ברמת הבלוק מ-<span dir="ltr">LBA 0</span>, ואז מאתחלים מהדיסק-און-קי. הצעד העדין הוא הצריבה, והבלוק הבא מסביר למה.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 5; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 5; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 4</p>
   </section>
 
   <section class="lesson-block">
@@ -163,7 +163,7 @@ dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     </table>
     <figure class="pdf-figure">
       <img src="../figures/03-distro-and-boot-media/flash-cp-vs-dd.png" alt="שקף ארבעת הצעדים להכנת הדיסק-און-קי, ומתחתיו השוואה: בתיבה אדומה WRONG עם cp image.iso /mnt/usb/ ובתיבה ירוקה CORRECT עם dd if=image.iso of=/dev/sdb bs=4M" loading="lazy">
-      <figcaption>ארבעת הצעדים, ו-<span dir="ltr">cp</span> מול <span dir="ltr">dd</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</figcaption>
+      <figcaption>ארבעת הצעדים, ו-<span dir="ltr">cp</span> מול <span dir="ltr">dd</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 4</figcaption>
     </figure>
     <p>
       הרעיון במילים פשוטות: קושחת <span dir="ltr">UEFI</span> לא מחפשת קבצים בתוך תיקיות. היא קוראת את תחילת ההתקן (<span dir="ltr">LBA 0</span>) ומחפשת שם טבלת מחיצות ומחיצת <span dir="ltr">FAT32</span> עם מנהל אתחול.
@@ -184,7 +184,7 @@ dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     <aside class="callout callout-key">
       <p><span dir="ltr">cp</span> כותב <em>קובץ</em> בתוך מערכת קבצים; <span dir="ltr">dd</span> כותב <em>בלוקים</em> על ההתקן עצמו, מ-<span dir="ltr">LBA 0</span>. מדיית אתחול צריכה את הבלוקים במקום הנכון, לא קובץ.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 4</p>
   </section>
 
   <section class="lesson-block">

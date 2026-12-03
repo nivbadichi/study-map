@@ -1,5 +1,5 @@
 /* Chapter 10: the three tables, stepped through the lecture's own run
-   (PID 2410, log.txt = Inode #5120, 100B, Entry #71, Data Block #9400; lecture-05.pdf, pp. 7-10).
+   (PID 2410, log.txt = Inode #5120, 100B, Entry #71, Data Block #9400; lecture-04.pdf, pp. 7-10).
    Plain script, no library. Colours only through the site's CSS tokens. */
 (function () {
   'use strict';

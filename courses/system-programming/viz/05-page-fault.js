@@ -1,6 +1,6 @@
 /* Chapter 05: the Present bit and the page fault, on the lecture's own address space
    (User Stack and Heap are Anon, .text is File-backed; Swap = /dev/nvme0n1p2, EXT4 = /dev/nvme0n1p3;
-   lecture-04.pdf p. 7, lecture-03.pdf p. 8). Plain script, no library. Colours only through CSS tokens. */
+   lecture-03.pdf p. 7, lecture-02.pdf p. 8). Plain script, no library. Colours only through CSS tokens. */
 (function () {
   'use strict';
   var root = document.querySelector('.viz[data-viz="05-page-fault"]');

@@ -26,7 +26,7 @@
     <aside class="callout callout-key">
       <p>המחיצות הן החלוקה הקבועה של הדיסק. הזיכרון הווירטואלי הוא מה שקורה בזמן ריצה. מחיצת ה-<span dir="ltr">Swap</span> היא הנקודה שבה השניים נפגשים.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7–8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6–7</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 7–8; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6–7</p>
   </section>
 
   <section class="lesson-block">
@@ -49,7 +49,7 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/05-partitions-and-memory/gpt-layout.png" alt="שקף פריסת ה-GPT על ה-SSD של יצחק: פס אופקי שמתחיל ב-Primary GPT בכתובות LBA 0–33, אחריו nvme0n1p1 מחיצת EFI של 512MB בפורמט FAT32, nvme0n1p2 מחיצת Swap של 16GB, nvme0n1p3 מחיצת השורש של כ-1.98TB בפורמט EXT4, ובסוף Backup GPT; מתחת שלוש עמודות שמסבירות למה צריך כל מחיצה ומה יש בה" loading="lazy">
-      <figcaption>פריסת ה-<span dir="ltr">GPT</span> ושלוש המחיצות על ה-<span dir="ltr">SSD</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</figcaption>
+      <figcaption>פריסת ה-<span dir="ltr">GPT</span> ושלוש המחיצות על ה-<span dir="ltr">SSD</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6</figcaption>
     </figure>
     <p>
       זוכרים את הפרק על הכנת הדיסק-און-קי? שם, אחרי הצריבה, ב-<span dir="ltr">LBA 0</span> של הדיסק-און-קי ישבה טבלת מחיצות שהגיעה מתוך קובץ ה-<span dir="ltr">ISO</span>.
@@ -62,7 +62,7 @@
     <aside class="callout callout-key">
       <p>טבלת ה-<span dir="ltr">GPT</span> יושבת בתחילת הדיסק (<span dir="ltr">LBA 0–33</span>) ועותק שלה בסופו. ביניהן שלוש המחיצות: <span dir="ltr">512 MB</span> של <span dir="ltr">FAT32</span>, <span dir="ltr">16 GB</span> של <span dir="ltr">Swap</span>, ובערך <span dir="ltr">1.98 TB</span> של <span dir="ltr">EXT4</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6</p>
   </section>
 
   <section class="lesson-block">
@@ -70,7 +70,7 @@
     <p>
       <span dir="ltr">/dev/nvme0n1</span> הוא ה-<span dir="ltr">SSD</span> כולו: זה ההתקן שהתגלה בשלב 4 של האתחול, אחרי ש-<span dir="ltr">nvme.ko</span> נטען.
       כל מחיצה עליו מקבלת קובץ התקן משלה, עם מספר המחיצה בסוף השם: <span dir="ltr">p1</span>, <span dir="ltr">p2</span>, <span dir="ltr">p3</span>.
-      הרצאה 3 מסכמת את שלושתן בטבלה אחת:
+      הרצאה 2 מסכמת את שלושתן בטבלה אחת:
     </p>
     <table>
       <thead><tr><th>שם ההתקן (<span dir="ltr">Device Node</span>)</th><th>נקודת חיבור (<span dir="ltr">Mount Point</span>)</th><th>פורמט</th><th>התפקיד במערכת</th></tr></thead>
@@ -82,7 +82,7 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/05-partitions-and-memory/partition-table.png" alt="שקף פריסת המחיצות על ה-SSD של 2TB: פס צבעוני עם 512MB של EFI בפורמט FAT32, 16GB של Linux Swap, וכ-1.98TB של מחיצת השורש בפורמט EXT4; מתחתיו טבלה עם העמודות Device Node, Mount Point, Format ו-System Role לשלוש המחיצות" loading="lazy">
-      <figcaption>שלוש המחיצות: שם התקן, נקודת חיבור, פורמט ותפקיד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7</figcaption>
+      <figcaption>שלוש המחיצות: שם התקן, נקודת חיבור, פורמט ותפקיד · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 7</figcaption>
     </figure>
     <p>
       <span class="term" data-term="mount-point">נקודת חיבור</span> (<span dir="ltr">mount point</span>) היא התיקייה בעץ התיקיות שבה מופיע התוכן של המחיצה.
@@ -92,12 +92,12 @@
     <aside class="callout callout-key">
       <p>שתי מחיצות מחוברות לעץ התיקיות (<span dir="ltr">/boot/efi</span> ו-<span dir="ltr">/</span>), ואחת לא: ה-<span dir="ltr">Swap</span>, שאין בה מערכת קבצים.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 5–6</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 5–6</p>
   </section>
 
   <section class="lesson-block">
     <h2>4. למה כל מחיצה, ומה יש בתוכה</h2>
-    <p>הרצאה 4 עונה לכל מחיצה על שלוש שאלות: למה צריך אותה, מה יש בה בדיוק, ואיך משתמשים בה.</p>
+    <p>הרצאה 3 עונה לכל מחיצה על שלוש שאלות: למה צריך אותה, מה יש בה בדיוק, ואיך משתמשים בה.</p>
     <table>
       <thead><tr><th>מחיצה</th><th>למה צריך אותה</th><th>מה יש בה בדיוק</th><th>איך משתמשים בה</th></tr></thead>
       <tbody>
@@ -128,7 +128,7 @@
     <aside class="callout callout-key">
       <p><span dir="ltr">FAT32</span> בשביל <span dir="ltr">UEFI</span>, <span dir="ltr">Swap</span> בשביל הזיכרון, <span dir="ltr">EXT4</span> בשביל כל השאר: מערכת ההפעלה, הספריות והקבצים של יצחק.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6</p>
   </section>
 
   <section class="lesson-block">
@@ -149,12 +149,12 @@
     <aside class="callout callout-key">
       <p>כל תהליך רואה מפה רציפה ומבודדת משלו. ה-<span dir="ltr">MMU</span> מתרגם כל כתובת וירטואלית למקום ב-<span dir="ltr">RAM</span>, בדפים של <span dir="ltr">4KB</span>, לפי טבלאות דפים שה-<span dir="ltr">kernel</span> מכין.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 7; <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 19</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 2, 8; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 7; <span dir="ltr">cpu-modes.pdf</span>, עמ׳ 19</p>
   </section>
 
   <section class="lesson-block">
     <h2>6. איך נראה מרחב הכתובות של תהליך</h2>
-    <p>הרצאה 4 מציירת את מרחב הכתובות של תוכנית משתמש שרצה ב-<span dir="ltr">Ring 3</span>. כך זה מופיע בשקף:</p>
+    <p>הרצאה 3 מציירת את מרחב הכתובות של תוכנית משתמש שרצה ב-<span dir="ltr">Ring 3</span>. כך זה מופיע בשקף:</p>
 <pre><code>Process Virtual Address Space
 (e.g., User Program in Ring 3)
 
@@ -189,7 +189,7 @@
     </ul>
     <figure class="pdf-figure">
       <img src="../figures/05-partitions-and-memory/virtual-memory.png" alt="שקף ארכיטקטורת הזיכרון בזמן ריצה: משמאל מרחב הכתובות הווירטואלי של תהליך, מהמחסנית ב-0x7fff ועד הקוד ב-0x5555 ומרחב הגרעין ב-0xffff8; באמצע ה-MMU וטבלאות הדפים עם ארבע רמות PML4, PDPT, PD, PT וביט ה-Present; מימין ה-RAM של 64GB למעלה, ולמטה ה-SSD עם מחיצת ה-Swap ומחיצת ה-EXT4" loading="lazy">
-      <figcaption>מרחב הכתובות, ה-<span dir="ltr">MMU</span>, ה-<span dir="ltr">RAM</span> וה-<span dir="ltr">SSD</span> · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7</figcaption>
+      <figcaption>מרחב הכתובות, ה-<span dir="ltr">MMU</span>, ה-<span dir="ltr">RAM</span> וה-<span dir="ltr">SSD</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7</figcaption>
     </figure>
     <aside class="callout callout-note">
       <p>בשקף, מרחב הגרעין מצויר בתחתית, מתחת לקו המקווקו. אבל לפי הכתובת שלו (<span dir="ltr">0xffff8...</span>) הוא דווקא גבוה יותר מהמחסנית (<span dir="ltr">0x7fff...</span>). הקו רק מפריד בין החלק של התהליך לחלק של הגרעין; הוא לא מראה את סדר הכתובות.</p>
@@ -201,7 +201,7 @@
     <aside class="callout callout-key">
       <p>המחסנית והערימה אנונימיות: אין מאחוריהן קובץ. הקוד מגובה בקובץ ב-<span dir="ltr">EXT4</span>. ההבדל הזה קובע מאיפה ה-<span dir="ltr">kernel</span> יביא דף שחסר ב-<span dir="ltr">RAM</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7</p>
   </section>
 
   <section class="lesson-block">
@@ -212,7 +212,7 @@
 <pre><code>PML4 → PDPT → PD → PT</code></pre>
     <p>
       הם מתרגמים <strong>כתובת וירטואלית של 48 ביט</strong> למספר מסגרת פיזית (<span dir="ltr">Physical Frame Number, PFN</span>), בדפים של <span dir="ltr">4KB</span>.
-      הרצאה 3 מתארת את אותו דבר בקיצור: טבלת דפים מרובת רמות (<span dir="ltr">Multi-Level Page Table</span>) יחד עם <span class="term" data-term="tlb"><span dir="ltr">TLB</span></span> בחומרה. ה-<span dir="ltr">TLB</span> הוא חלק מהמעבד, לצד ה-<span dir="ltr">MMU</span>.
+      הרצאה 2 מתארת את אותו דבר בקיצור: טבלת דפים מרובת רמות (<span dir="ltr">Multi-Level Page Table</span>) יחד עם <span class="term" data-term="tlb"><span dir="ltr">TLB</span></span> בחומרה. ה-<span dir="ltr">TLB</span> הוא חלק מהמעבד, לצד ה-<span dir="ltr">MMU</span>.
     </p>
     <p>בכל רשומה בטבלת הדפים יש <span class="term" data-term="present-bit">ביט Present</span>, והוא קובע מה קורה כשהתהליך ניגש לדף:</p>
     <table>
@@ -252,7 +252,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים</strong> (מבוסס רק על עמ׳ 7 בהרצאה 4).</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים</strong> (מבוסס רק על עמ׳ 7 בהרצאה 3).</div>
         <div class="reveal-step"><strong>שלב 1:</strong> שני הדפים לא ב-<span dir="ltr">RAM</span>, ולכן ביט ה-<span dir="ltr">Present</span> של כל אחד מהם הוא 0. כל גישה גורמת ל-<span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> תופס אותה.</div>
         <div class="reveal-step"><strong>שלב 2:</strong> הערימה מסומנת <span dir="ltr">Anon</span>, כלומר דף אנונימי. ה-<span dir="ltr">kernel</span> מביא אותו ממחיצת ה-<span dir="ltr">Swap</span>, <span dir="ltr">/dev/nvme0n1p2</span>.</div>
         <div class="reveal-step"><strong>שלב 3:</strong> הקוד מסומן <span dir="ltr">File-backed</span>. ה-<span dir="ltr">kernel</span> מביא אותו ממערכת הקבצים <span dir="ltr">EXT4</span>, <span dir="ltr">/dev/nvme0n1p3</span>, שבה שמור קובץ ההרצה.</div>
@@ -261,19 +261,19 @@
     <aside class="callout callout-key">
       <p><span dir="ltr">Present = 1</span>: הדף ב-<span dir="ltr">RAM</span>. <span dir="ltr">Present = 0</span>: <span dir="ltr">page fault</span>, וה-<span dir="ltr">kernel</span> מביא את הדף: דף אנונימי מה-<span dir="ltr">Swap</span>, דף מגובה בקובץ מ-<span dir="ltr">EXT4</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 2, 7</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 8; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 7</p>
   </section>
 
   <section class="lesson-block">
     <h2>8. Swap: למה צריך אותו גם עם 64GB RAM</h2>
     <p>
-      הרצאה 3 קוראת לתהליך <span class="term" data-term="demand-paging">החלפת דפים לפי דרישה</span> (<span dir="ltr">Demand Paging &amp; Swapping</span>):
+      הרצאה 2 קוראת לתהליך <span class="term" data-term="demand-paging">החלפת דפים לפי דרישה</span> (<span dir="ltr">Demand Paging &amp; Swapping</span>):
       דפי זיכרון אנונימיים של <span dir="ltr">4KB</span> שלא בשימוש מפונים מה-<span dir="ltr">RAM</span> למחיצת ה-<span dir="ltr">Swap</span>.
       ב-<span dir="ltr">RAM</span> נשאר מה שבשימוש עכשיו (<span dir="ltr">Active Working Set</span>), וב-<span dir="ltr">Swap</span> יושבים הדפים "הקרים" שפונו (<span dir="ltr">Paged-Out Cold Pages</span>).
     </p>
     <figure class="pdf-figure">
       <img src="../figures/05-partitions-and-memory/swap-overview.png" alt="שקף הזיכרון הווירטואלי ומחיצת ה-Swap: משמאל שלוש תיבות, מרחבי כתובות מבודדים, החלפת דפים לפי דרישה, ולמה Swap עם 64GB RAM; מימין תרשים: מרחב הכתובות של תהליך, מתחתיו טבלת דפים מרובת רמות עם TLB, ומתחתם 64GB RAM פיזי מול 16GB Swap ב-NVMe" loading="lazy">
-      <figcaption>זיכרון וירטואלי ומחיצת ה-<span dir="ltr">Swap</span> · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8</figcaption>
+      <figcaption>זיכרון וירטואלי ומחיצת ה-<span dir="ltr">Swap</span> · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 8</figcaption>
     </figure>
     <p>אבל ליצחק יש <span dir="ltr">64GB</span> של <span dir="ltr">RAM</span>. למה בכל זאת <span dir="ltr">16GB</span> של <span dir="ltr">Swap</span>? שתי ההרצאות נותנות את התשובה:</p>
     <ul>
@@ -287,7 +287,7 @@
     </p>
     <figure class="viz-wrap">
       <div class="viz" data-viz="05-page-fault"></div>
-      <figcaption>בחרו דף, פנו אותו מה-<span dir="ltr">RAM</span> וגשו אליו שוב. שימו לב לביט ה-<span dir="ltr">Present</span>, ולאן הולך ומאיפה חוזר דף אנונימי לעומת דף קוד · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8</figcaption>
+      <figcaption>בחרו דף, פנו אותו מה-<span dir="ltr">RAM</span> וגשו אליו שוב. שימו לב לביט ה-<span dir="ltr">Present</span>, ולאן הולך ומאיפה חוזר דף אנונימי לעומת דף קוד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-02.pdf</span>, עמ׳ 8</figcaption>
     </figure>
     <details class="ext-box">
       <summary>הרחבה — לא נדרש למבחן</summary>
@@ -296,7 +296,7 @@
     <aside class="callout callout-key">
       <p>גם עם <span dir="ltr">64GB RAM</span> צריך <span dir="ltr">Swap</span>: לשינה עמוקה, לקפיצות זמניות בצריכת הזיכרון, ולעומס שיא, בלי שה-<span dir="ltr">OOM Killer</span> יסיים תהליכים. ורק דפים אנונימיים מפונים אליו.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7–8; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6–7</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 7–8; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6–7</p>
   </section>
 
   <section class="lesson-block">

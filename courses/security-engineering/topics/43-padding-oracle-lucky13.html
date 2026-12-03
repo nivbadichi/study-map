@@ -206,10 +206,6 @@
     <aside class="callout callout-key">
       <p>זמן החישוב של <span dir="ltr">HMAC</span> "קופץ" בגבולות קבועים של האורך. אם התוקף גורם לכך שבמקרה אחד <span dir="ltr">L</span> יהיה 55 ובמקרה אחר 56, יש ביניהם הבדל של הפעלת דחיסה אחת.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה: מאיפה המספרים 64, 9 ו-13 (לא נדרש למבחן)</summary>
-      <p>פונקציות כמו <span dir="ltr">SHA-1</span> מעבדות את הקלט בבלוקים של 64 בתים, ולפני כן מוסיפות לו לפחות 9 בתים משלהן (בית סימון ושמונה בתים של אורך). לכן 55 הוא האורך הגדול ביותר שנכנס לבלוק אחד. 13 הבתים של <span dir="ltr">SQN || HDR</span> הם מספר רצף של 8 בתים וכותרת של 5 בתים, ולפי מחברי ההתקפה משם בא השם <span dir="ltr">Lucky 13</span>.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">n2-network-2.pdf</span>, עמ׳ 28–29</p>
   </section>
 

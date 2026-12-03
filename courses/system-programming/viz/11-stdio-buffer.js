@@ -1,5 +1,5 @@
 /* Chapter 11: FILE* vs int fd. Write to log.txt (or the terminal) and watch when bytes cross into Ring 0.
-   Rules only from lecture-05.pdf p. 12: every int fd call is a Ring 3 -> Ring 0 switch; FILE* batches small
+   Rules only from lecture-04.pdf p. 12: every int fd call is a Ring 3 -> Ring 0 switch; FILE* batches small
    writes in a 4KB RAM buffer and flushes on: buffer full, fflush(), fclose(), or \n on a TTY.
    Plain script, no library. Colours only through the site's CSS tokens. */
 (function () {

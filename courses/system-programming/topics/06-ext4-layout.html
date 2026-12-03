@@ -28,7 +28,7 @@
     <aside class="callout callout-key">
       <p>המטא-דאטה של כל קובץ יושב ברשומה בטבלת ה-inodes, והתוכן שלו יושב בבלוק אחד או יותר של 4KB באזור בלוקי הנתונים.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9–10; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 6, 8</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 9–10; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 6, 8</p>
   </section>
 
   <section class="lesson-block">
@@ -55,12 +55,12 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/06-ext4-layout/block-group-layout.png" alt="שקף: מחיצת EXT4 מחולקת לקבוצות בלוקים של 128MB, ומתחת המבנה הפנימי של קבוצה אחת בשישה חלקים" loading="lazy">
-      <figcaption>המחיצה מחולקת לקבוצות, וכל קבוצה בנויה מאותם שישה חלקים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8</figcaption>
+      <figcaption>המחיצה מחולקת לקבוצות, וכל קבוצה בנויה מאותם שישה חלקים · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>בלוק לוגי = 4,096 בתים = 8 סקטורים של 512 בתים. קבוצת בלוקים = 32,768 בלוקים = 128MB.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8, 10</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 10; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8, 10</p>
   </section>
 
   <section class="lesson-block">
@@ -83,7 +83,7 @@
     </p>
     <p><strong>למה בכלל לחלק לקבוצות?</strong> כי כשמפות הביטים, טבלת ה-inodes ובלוקי הנתונים של קבוצה יושבים קרוב זה לזה,
       המרחק בין המידע על קובץ לבין התוכן שלו קטן. בנוסף, כמה ליבות יכולות להקצות מקום בקבוצות שונות במקביל, בלי לחכות למנעול אחד גלובלי.
-      הרצאה 3 מסכמת את זה במילים "שומר על קרבה במרחב" (<span dir="ltr">Preserves Spatial Locality</span>).</p>
+      הרצאה 2 מסכמת את זה במילים "שומר על קרבה במרחב" (<span dir="ltr">Preserves Spatial Locality</span>).</p>
     <aside class="callout callout-note">
       <p>החישובים בפסקה שמעל אינם מהשקף, והם נעשו מתוך המספרים שבשקף.</p>
     </aside>
@@ -93,7 +93,7 @@
     <aside class="callout callout-key">
       <p>שתי מפות ביטים עונות על השאלה "מה פנוי?": אחת לבלוקים ואחת ל-inodes. 0 = פנוי, 1 = מוקצה.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 8</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 10; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 8</p>
   </section>
 
   <section class="lesson-block">
@@ -128,17 +128,17 @@
         <tr><td dir="ltr">i_size_lo / i_size_high</td><td>הגודל המדויק של הקובץ בבתים (64 ביט)</td></tr>
         <tr><td dir="ltr">i_atime / i_mtime / i_ctime / i_crtime</td><td>חותמות הזמן של POSIX</td></tr>
         <tr><td dir="ltr">i_links_count</td><td>מונה הקישורים הקשיחים: כמה רשומות תיקייה מצביעות על ה-inode הזה</td></tr>
-        <tr><td dir="ltr">i_block[15]</td><td>עץ ה-extents, שממפה את הבלוקים של הקובץ (בהרצאה 3: 60 בתים)</td></tr>
+        <tr><td dir="ltr">i_block[15]</td><td>עץ ה-extents, שממפה את הבלוקים של הקובץ (בהרצאה 2: 60 בתים)</td></tr>
       </tbody>
     </table>
     <figure class="pdf-figure">
       <img src="../figures/06-ext4-layout/inode-table.png" alt="שקף: טבלת ה-inodes מודגשת, רשימת inodes 1, 2, 8, 11 מוקצים ו-12 פנוי, והשדות העיקריים של struct ext4_inode" loading="lazy">
-      <figcaption>טבלת ה-inodes והשדות שבתוך כל רשומה · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9</figcaption>
+      <figcaption>טבלת ה-inodes והשדות שבתוך כל רשומה · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9</figcaption>
     </figure>
     <aside class="callout callout-exam">
       <p>ה-inode <strong>לא</strong> שומר את שם הקובץ. שתי ההרצאות מדגישות את זה. השם נמצא רק בבלוק של התיקייה שמכילה את הקובץ.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9</p>
   </section>
 
   <section class="lesson-block">
@@ -170,7 +170,7 @@
     </table>
     <figure class="pdf-figure">
       <img src="../figures/06-ext4-layout/data-block-region.png" alt="שקף: אזור בלוקי הנתונים מודגש, כללי ההקצאה, ורשת של בלוקים 9216 עד 9223 עם extent של שלושה בלוקים" loading="lazy">
-      <figcaption>בלוקים לוגיים, כלל ההקצאה ורשת הבלוקים · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10</figcaption>
+      <figcaption>בלוקים לוגיים, כלל ההקצאה ורשת הבלוקים · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10</figcaption>
     </figure>
     <aside class="callout callout-warn">
       <p>בשקף הזה בלוק 9217 מוקצה לרשומות של <span dir="ltr">/etc</span> ובלוק 9218 פנוי. בעמ׳ 12 של אותה הרצאה זה הפוך: 9217 פנוי ו-9218 הוא בלוק התיקייה של <span dir="ltr">/etc</span>. שני השקפים לא מסכימים על המספר, אבל הרעיון זהה: לתיקייה <span dir="ltr">/etc</span> יש בלוק נתונים משלה ליד הבלוק של השורש.</p>
@@ -178,7 +178,7 @@
     <aside class="callout callout-exam">
       <p>המרצה סימן את כלל ההקצאה כ"דיוק מתוקן" (<span dir="ltr">Corrected Nuance</span>): קובץ לא ריק תופס לפחות בלוק שלם של 4KB. 0 בלוקים רק לקובץ ריק או לקישור סמלי מהיר.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10, 12</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10, 12</p>
   </section>
 
   <section class="lesson-block">
@@ -192,22 +192,22 @@
     <table>
       <thead><tr><th>דוגמה</th><th>בלוק לוגי התחלתי</th><th>אורך</th><th>בלוק פיזי התחלתי</th><th>הבלוקים בדיסק</th></tr></thead>
       <tbody>
-        <tr><td>הקובץ ברשת הבלוקים (הרצאה 4)</td><td>0</td><td>3</td><td>9220</td><td dir="ltr">9220, 9221, 9222</td></tr>
-        <tr><td><span dir="ltr">main.c</span>, <span dir="ltr">inode 4098</span> (הרצאה 3)</td><td>0</td><td>4</td><td>8192</td><td dir="ltr">8192, 8193, 8194, 8195</td></tr>
+        <tr><td>הקובץ ברשת הבלוקים (הרצאה 3)</td><td>0</td><td>3</td><td>9220</td><td dir="ltr">9220, 9221, 9222</td></tr>
+        <tr><td><span dir="ltr">main.c</span>, <span dir="ltr">inode 4098</span> (הרצאה 2)</td><td>0</td><td>4</td><td>8192</td><td dir="ltr">8192, 8193, 8194, 8195</td></tr>
       </tbody>
     </table>
     <p>
-      בהרצאה 3 הדוגמה מגיעה מקריאה ל-<span dir="ltr">open("main.c", O_RDONLY)</span>: בבלוק של התיקייה כתוב ש-<span dir="ltr">"main.c"</span> הוא inode מספר 4098,
+      בהרצאה 2 הדוגמה מגיעה מקריאה ל-<span dir="ltr">open("main.c", O_RDONLY)</span>: בבלוק של התיקייה כתוב ש-<span dir="ltr">"main.c"</span> הוא inode מספר 4098,
       וב-inode הזה יש extent אחד שמפנה מבלוק לוגי 0 לבלוק פיזי 8192, באורך 4.
     </p>
     <figure class="pdf-figure">
       <img src="../figures/06-ext4-layout/extent-main-c.png" alt="שקף: מבנה inode של 256 בתים, ומסלול הפתיחה של main.c: רשומת תיקייה, inode 4098 עם extent, ובלוקים 8192 עד 8195" loading="lazy">
-      <figcaption>מהשם, ל-inode, ל-extent, לבלוקים · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11</figcaption>
+      <figcaption>מהשם, ל-inode, ל-extent, לבלוקים · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 11</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>extent אחד = 12 בתים שממפים רצף שלם. extent יחיד יכול למפות עד 128MB של נתונים רצופים (<span dir="ltr">32,768 × 4KB</span>).</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 10</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 11; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 10</p>
   </section>
 
   <section class="lesson-block">
@@ -219,7 +219,7 @@
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> הוא נשען רק על הכללים שבשקף של הרצאה 4, עמ׳ 10.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> הוא נשען רק על הכללים שבשקף של הרצאה 3, עמ׳ 10.</div>
         <div class="reveal-step"><strong>קובץ ריק (0 בתים):</strong> 0 בלוקים. זה אחד משני יוצאי הדופן בשקף.</div>
         <div class="reveal-step"><strong>קובץ של בית אחד:</strong> הקובץ לא ריק, ולכן הוא מקבל לפחות בלוק שלם אחד: 1 בלוק, כלומר 4,096 בתים על הדיסק עבור בית אחד של תוכן.</div>
         <div class="reveal-step"><strong>קובץ של 10,000 בתים:</strong> בלוק מחזיק 4,096 בתים. שני בלוקים מחזיקים 8,192 בתים, וזה לא מספיק. שלושה בלוקים מחזיקים 12,288 בתים, וזה מספיק. לכן 3 בלוקים.</div>
@@ -227,7 +227,7 @@
         <div class="reveal-step"><strong>ובשביל ה-extent:</strong> אם שלושת הבלוקים צמודים, extent אחד באורך 3 מתאר את כולם, בדיוק כמו בדוגמה של בלוקים 9220 עד 9222.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: הכללים מ-<span dir="ltr">lecture-04.pdf</span>, עמ׳ 10; פתרון מוצע</p>
+    <p class="source-tag">מקור: הכללים מ-<span dir="ltr">lecture-03.pdf</span>, עמ׳ 10; פתרון מוצע</p>
   </section>
 
   <section class="lesson-block">

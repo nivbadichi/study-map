@@ -27,13 +27,13 @@
     <aside class="callout callout-key">
       <p>הקרנל לא עובד עם שמות משתמשים, אלא עם מספרים: UID ו-GID. כל תהליך וכל inode שייכים לזוג כזה.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 11, 15–16</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9, 11, 15–16</p>
   </section>
 
   <section class="lesson-block">
     <h2>2. מה זה חשבון, ושם מול מספר</h2>
     <p>
-      לפי הרצאה 3, <span class="term" data-term="user-account">חשבון</span> Linux (<span dir="ltr">Linux Account</span>) הוא גבול אבטחה (<span dir="ltr">security boundary</span>)
+      לפי הרצאה 2, <span class="term" data-term="user-account">חשבון</span> Linux (<span dir="ltr">Linux Account</span>) הוא גבול אבטחה (<span dir="ltr">security boundary</span>)
       שמגדיר שלושה דברים: למי שייכים משאבים, מה תיקיית הבית, ומה המעטפת (<span dir="ltr">shell</span>) שנפתחת כברירת מחדל.
     </p>
     <p>לחשבון יש שני צדדים, ושני הצדדים רואים אותו אחרת:</p>
@@ -50,12 +50,12 @@
     </p>
     <figure class="pdf-figure">
       <img src="../figures/08-users-and-ids/account-summary.png" alt="שקף: ארבע תיבות, מה זה חשבון Linux, שם משתמש וגיבוב סיסמה, UID ו-GID כמזהי הקרנל, ומשתמש-העל root, ומתחת שורת החשבון של itzhak ב-/etc/passwd" loading="lazy">
-      <figcaption>חשבון, שם, מספר ו-root בשקף אחד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13</figcaption>
+      <figcaption>חשבון, שם, מספר ו-root בשקף אחד · <span dir="ltr">lecture-02.pdf</span>, עמ׳ 13</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>שם המשתמש הוא בשביל בני אדם; ה-UID וה-GID הם בשביל הקרנל. מה שנשמר ב-inode הוא המספר, לא השם.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 9, 16</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 9, 16</p>
   </section>
 
   <section class="lesson-block">
@@ -84,7 +84,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
       ובשורה של root: ה-UID וה-GID הם 0, ותיקיית הבית היא <span dir="ltr">/root</span>, אותה תיקייה שהופיעה בעץ ה-FHS בפרק הקודם.
     </p>
     <aside class="callout callout-note">
-      <p>בהרצאה 3 השורה של יצחק מופיעה בלי הפסיקים: <span dir="ltr">itzhak:x:1000:1000:Itzhak:/home/itzhak:/bin/bash</span>. שתי הגרסאות מהשקפים, וההבדל הוא רק בשדה החמישי, שהשקפים לא מסבירים.</p>
+      <p>בהרצאה 2 השורה של יצחק מופיעה בלי הפסיקים: <span dir="ltr">itzhak:x:1000:1000:Itzhak:/home/itzhak:/bin/bash</span>. שתי הגרסאות מהשקפים, וההבדל הוא רק בשדה החמישי, שהשקפים לא מסבירים.</p>
     </aside>
     <details class="ext-box">
       <summary>מעבר למבחן: מה זה ה-x והשדה החמישי</summary>
@@ -93,7 +93,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <aside class="callout callout-key">
       <p><span dir="ltr">/etc/passwd</span> ממפה שם ל-UID ול-GID, עם תיקיית הבית והמעטפת, וכולם יכולים לקרוא אותו (<span dir="ltr">0644</span>). הסיסמאות נשמרות בקובץ אחר.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 15–16</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 15–16</p>
   </section>
 
   <section class="lesson-block">
@@ -123,7 +123,7 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <aside class="callout callout-exam">
       <p>השקף כותב באותיות גדולות: סיסמאות <span dir="ltr">NEVER</span> נשמרות כטקסט גלוי. ב-<span dir="ltr">/etc/shadow</span> יש רק גיבוב עם מלח, והקובץ סגור (<span dir="ltr">0640</span>), בעוד <span dir="ltr">/etc/passwd</span> פתוח לקריאה לכולם (<span dir="ltr">0644</span>).</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11, 16</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11, 16</p>
   </section>
 
   <section class="lesson-block">
@@ -138,8 +138,8 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
       </tbody>
     </table>
     <p>
-      מה זה DAC? הרצאה 3 קוראת לכל החלק הזה <span class="term" data-term="dac">בקרת גישה לפי שיקול דעת</span> (<span dir="ltr">Discretionary Access Control, DAC</span>),
-      והרצאה 4 קוראת לבדיקות ה-<span dir="ltr">rwx</span> "בדיקות ההרשאות הרגילות לפי שיקול דעת". אלה הבדיקות שהקרנל עושה לפי ה-UID וה-GID, ו-root עוקף אותן.
+      מה זה DAC? הרצאה 2 קוראת לכל החלק הזה <span class="term" data-term="dac">בקרת גישה לפי שיקול דעת</span> (<span dir="ltr">Discretionary Access Control, DAC</span>),
+      והרצאה 3 קוראת לבדיקות ה-<span dir="ltr">rwx</span> "בדיקות ההרשאות הרגילות לפי שיקול דעת". אלה הבדיקות שהקרנל עושה לפי ה-UID וה-GID, ו-root עוקף אותן.
     </p>
     <p>
       <strong>למה לשירותים יש חשבונות משלהם?</strong> כי ההרשאות נבדקות לפי מספר. שירות שרץ בתור <span dir="ltr">www-data</span> הוא לא יצחק,
@@ -147,12 +147,12 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     </p>
     <figure class="pdf-figure">
       <img src="../figures/08-users-and-ids/accounts-uid-ranges.png" alt="שקף: מימין שלושת טווחי ה-UID (0 root, 1 עד 999 חשבונות מערכת, 1000 ומעלה משתמשים אנושיים) ו-sudo; משמאל מה זה חשבון ושורות /etc/passwd ו-/etc/shadow" loading="lazy">
-      <figcaption>חשבונות, קובצי החשבונות וטווחי ה-UID · <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16</figcaption>
+      <figcaption>חשבונות, קובצי החשבונות וטווחי ה-UID · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 16</figcaption>
     </figure>
     <aside class="callout callout-key">
       <p>0 = root. 1 עד 999 = חשבונות מערכת של שירותים. 1000 ומעלה = בני אדם, ויצחק הוא הראשון שבהם, <span dir="ltr">UID 1000</span>.</p>
     </aside>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 16</p>
   </section>
 
   <section class="lesson-block">
@@ -181,13 +181,13 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
       <div class="reveal-body" hidden>
-        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> הוא נשען רק על העובדות של <span dir="ltr">lecture-04.pdf</span>, עמ׳ 16.</div>
+        <div class="reveal-step"><strong>פתרון מוצע, לא מהשקפים.</strong> הוא נשען רק על העובדות של <span dir="ltr">lecture-03.pdf</span>, עמ׳ 16.</div>
         <div class="reveal-step"><strong>בלי sudo:</strong> התהליך רץ בתור <span dir="ltr">UID 1000</span>, משתמש אנושי רגיל שמוגבל בבדיקות DAC. הקובץ במצב <span dir="ltr">0640</span>, root בלבד, ולכן הקרנל מסרב.</div>
         <div class="reveal-step"><strong>עם sudo:</strong> הפקודה רצה זמנית בתור <span dir="ltr">UID 0</span>. root עוקף את בדיקות ה-<span dir="ltr">rwx</span>, ולכן הקריאה מצליחה.</div>
         <div class="reveal-step"><strong>הנקודה:</strong> הקרנל לא בודק את השם <span dir="ltr">"itzhak"</span>. הוא בודק את המספר שהתהליך רץ בו, 1000 או 0, מול ההרשאות של הקובץ.</div>
       </div>
     </div>
-    <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-04.pdf</span>, עמ׳ 11, 15–16</p>
+    <p class="source-tag">מקור: <span dir="ltr">lecture-02.pdf</span>, עמ׳ 13; <span dir="ltr">lecture-03.pdf</span>, עמ׳ 11, 15–16</p>
   </section>
 
   <section class="lesson-block">
