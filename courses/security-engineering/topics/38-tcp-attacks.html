@@ -191,10 +191,6 @@ C: SRC=C, DST=S, data(SNc), ACK(SNs)</code></pre>
       <div class="viz" data-viz="38-syn-flood"></div>
       <figcaption>מלאו את הזיכרון בחיבורים חצי פתוחים של התוקף ונסו לחבר משתמשת אמיתית; אחר כך הדליקו את הזריקה לפי סדר הגעה ונסו שוב. מספר המקומות בציור הוא לדוגמה בלבד · <span dir="ltr">n1-network.pdf</span>, עמ׳ 52</figcaption>
     </figure>
-    <details class="ext-box">
-      <summary>הרחבה: מה זה עוגיות SYN? (לא נדרש למבחן)</summary>
-      <p>השקף רק מזכיר את השם. הרעיון הכללי: במקום לשמור זיכרון לכל <span dir="ltr">SYN</span> שמגיע, השרת מקודד את המידע שהוא צריך בתוך מספר הרצף שהוא שולח בתשובה. רק כשמגיע <span dir="ltr">ACK</span> אמיתי עם המספר הנכון, השרת משחזר ממנו את פרטי החיבור. כך הצפה של <span dir="ltr">SYN</span> לא ממלאת לו את הזיכרון.</p>
-    </details>
     <aside class="callout callout-key">
       <p>הצפת SYN מנצלת את הזיכרון שהשרת שומר לכל חיבור חצי פתוח: הרבה <span dir="ltr">SYN</span> בלי <span dir="ltr">ACK</span> ממלאים את המכסה, ומשתמשים אמיתיים נדחים.</p>
     </aside>

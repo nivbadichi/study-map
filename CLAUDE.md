@@ -26,8 +26,11 @@ course.js is kept for search only and is not shown.
 **Every fact on a course site comes from that course's own materials** (slides, exercises,
 solutions, past exams, syllabus) in `courses/<slug>/sources/`. Use the lecturer's terms and
 notation. Never invent a formula, a date, an exam rule or a grading weight; if the materials do not
-say it, leave it out or ask. A short "beyond the exam" note may add outside context, inside an
-`ext-box`, clearly marked as not required.
+say it, leave it out or ask. **Nothing from outside the course, ever**: no outside topic, name,
+definition, defence or "commonly known" explanation (owner's order 2026-12-03, after 75 outside
+boxes were removed). An `ext-box` is only for extra material that is itself in the course files,
+and must carry `data-source` naming where (e.g. `data-source="lecture"`); `tools/check.mjs` refuses
+one without it, and refuses the outside-knowledge phrases listed there.
 
 ## Layout
 
@@ -107,7 +110,7 @@ Most courses are added while the semester is on. Lay out the whole course from d
 | `span.term[data-term=slug]` | glossary word with a hover definition |
 | `figure.video-embed[data-youtube=ID][data-title]` + `figcaption.video-note` | YouTube, poster first; only real video IDs you have checked |
 | `figure.pdf-figure > img + figcaption` | a figure from the slides, with page number |
-| `details.ext-box > summary` | beyond the exam |
+| `details.ext-box[data-source] > summary` | extra material from the course files only, not required for the exam |
 | `p.source-tag` | where the block comes from: file and pages |
 | `figure.viz-wrap > div.viz` + `<script src="../viz/x.js">` | interactive visualisation; use the CSS tokens so dark mode works |
 

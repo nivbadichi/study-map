@@ -55,10 +55,6 @@
       <img src="../figures/56-vpn-tunneling/tunnel-drawing.png" alt="ציור יד Network tunneling: E'Prz, R1, שער A, R2, Public Internet, R3, שער B והרשת 10.1.0.0/24, עם הכתובות 192.0.2.0/30, 192.0.2.4/30, 192.0.2.128/30; כללי encrypt ליד שני השערים, ובתחתית צינור ירוק עם 0.0.0.0/0 via .1 tunnelled ונקודות הקצה 192.0.2.5 אל 192.0.2.129 ו-192.0.2.129 אל 192.0.2.6" loading="lazy">
       <figcaption>מנהרה בין שער <span dir="ltr">A</span> לשער <span dir="ltr">B</span> דרך האינטרנט · <span dir="ltr">n3-network-3.pdf</span>, עמ׳ 20</figcaption>
     </figure>
-    <details class="ext-box">
-      <summary>הרחבה: מה אומר /30 (לא נדרש למבחן)</summary>
-      <p>המספר אחרי הלוכסן אומר כמה ביטים בכתובת שייכים לרשת. ב-<span dir="ltr">/30</span> נשארים 2 ביטים, כלומר 4 כתובות, ומהן 2 שמישות: בדיוק מספיק לקישור בין שני מכשירים. ב-<span dir="ltr">/24</span> נשארים 8 ביטים, 256 כתובות, גודל רגיל של רשת משרדית.</p>
-    </details>
     <aside class="callout callout-key">
       <p>שני השערים, <span dir="ltr">A</span> ו-<span dir="ltr">B</span>, הם קצות המנהרה. הנתבים שבאמצע (<span dir="ltr">R2</span>, האינטרנט, <span dir="ltr">R3</span>) הם רשת ציבורית רגילה.</p>
     </aside>
@@ -133,10 +129,6 @@
     <aside class="callout callout-note">
       <p>השקף לא מסביר מה זה <span dir="ltr">ESP</span> ולא מזכיר באיזה פרוטוקול מדובר. בשקף כתוב <span dir="ltr">Signed</span>; נראה שהכוונה לתג אימות הודעה (<span class="term" data-term="mac">MAC</span>) ולא לחתימה דיגיטלית במפתח ציבורי.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה: ESP ו-IPsec (לא נדרש למבחן)</summary>
-      <p><span dir="ltr">ESP</span> הוא קיצור של <span dir="ltr">Encapsulating Security Payload</span>, אחד החלקים של משפחת הפרוטוקולים <span dir="ltr">IPsec</span>. המבנה שבשקף, שבו כל החבילה המקורית נעטפת בכותרת <span dir="ltr">IP</span> חדשה, נקרא שם "מצב מנהרה" (<span dir="ltr">tunnel mode</span>).</p>
-    </details>
     <aside class="callout callout-key">
       <p>בחבילת <span dir="ltr">VPN</span> רק הכותרת החדשה גלויה. החבילה המקורית, כולל הכתובות הפנימיות, מוצפנת, והאימות מכסה את כותרת ה-<span dir="ltr">ESP</span> ואת כל החלק המוצפן.</p>
     </aside>

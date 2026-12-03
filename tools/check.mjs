@@ -70,6 +70,19 @@ function checkNoFirstPerson(file, text) {
   });
 }
 
+/* Owner's order 2026-12-03: nothing from outside the course. An extension box must name the course
+   file it comes from (data-source), and phrases that announce outside knowledge are refused. */
+const OUTSIDE_RE = /ידע כללי(?![\u05d0-\u05ea])|ההסבר המקובל|בשימוש המקובל|בשימוש מקובל|השם הוא תוספת|בספרות ידוע|בספרות קוראים|לא מופיע בשקפים, אבל|מחוץ לקורס|מעבר לקורס/g;
+function checkOutside(file, html) {
+  for (const m of html.matchAll(/<details class="ext-box"([^>]*)>/g)) {
+    if (!/data-source="[^"]+"/.test(m[1])) err(`${rel(file)}:${html.slice(0, m.index).split('\n').length}`, 'extension box without data-source: only material from the course files may appear (owner\'s order 2026-12-03)');
+  }
+  const lines = html.split('\n');
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(OUTSIDE_RE)) err(`${rel(file)}:${i + 1}`, `material from outside the course ("${m[0]}"): remove it; only the course files are a source`);
+  });
+}
+
 function checkQuizzes(file, html) {
   const blocks = html.split(/class="(?:quiz|exam-q)"/).slice(1);
   blocks.forEach((b, i) => {
@@ -159,6 +172,7 @@ for (const slug of folders) {
     }
     checkLinks(f, html);
     checkQuizzes(f, html);
+    checkOutside(f, html);
   }
 
   const topicsDir = path.join(dir, 'topics');

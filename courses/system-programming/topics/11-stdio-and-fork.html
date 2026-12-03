@@ -110,10 +110,6 @@
     <aside class="callout callout-note">
       <p>השקף רק מונה את המקרים האלה ולא מסביר כל אחד מהם. צינורות, שקעים והפניית קלט/פלט נלמדים לפי הסילבוס בהמשך הסמסטר (מפגשים 10 ו-13).</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>קובץ שנפתח עם <span dir="ltr">O_APPEND</span> מקבל כל <span dir="ltr">write</span> בסוף הקובץ, וה-<span dir="ltr">kernel</span> מזיז את המיקום לסוף וכותב כפעולה אחת. לכן כמה תהליכים שכותבים לאותו קובץ יומן לא דורסים זה את זה. זה עובד רק אם כל רשומה נשלחת ב-<span dir="ltr">write</span> אחד, ולכן כאן עדיף <span dir="ltr">int fd</span> על פני חוצץ שמחליט בעצמו מתי ובאיזה גודל לכתוב.</p>
-    </details>
     <aside class="callout callout-key">
       <p>התקנים, צינורות, שקעים ו-<span dir="ltr">O_APPEND</span> אטומי: שם עובדים עם <span dir="ltr">int fd</span> ישירות, בלי חוצץ במרחב המשתמש.</p>
     </aside>
@@ -210,10 +206,6 @@ Entry #71: f_count = 2</code></pre>
       השוו לצעד 4 <a href="10-open-file-tables.html">בפרק הקודם</a>: שם <span dir="ltr">close(3)</span> הוריד את <span dir="ltr">f_count</span> מ-1 ל-0, והרשומה שוחררה. כאן אותו <span dir="ltr">close(3)</span> מוריד מ-2 ל-1, ולכן הרשומה נשארת בשביל הבן.
       זה בדיוק התפקיד של מונה ההפניות.
     </p>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>החוצץ של <span dir="ltr">FILE*</span> נמצא בזיכרון של התהליך, ו-<span dir="ltr">fork()</span> נותן לבן עותק של הזיכרון הזה. אם היו בחוצץ נתונים שעוד לא התרוקנו לפני ה-<span dir="ltr">fork()</span>, הם יהיו בשני החוצצים, ויכתבו פעמיים: פעם מהאב ופעם מהבן. לכן נוהגים לקרוא ל-<span dir="ltr">fflush()</span> לפני <span dir="ltr">fork()</span>.</p>
-    </details>
     <aside class="callout callout-key">
       <p>רשומה משותפת אחת = <span dir="ltr">f_pos</span> אחד לשני התהליכים. <span dir="ltr">close</span> אצל אחד רק מוריד את <span dir="ltr">f_count</span>; הרשומה משתחררת רק כשהמונה מגיע ל-0.</p>
     </aside>

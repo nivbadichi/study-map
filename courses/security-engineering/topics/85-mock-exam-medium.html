@@ -340,13 +340,6 @@ db.execute(query, {'param1': author})</code></pre>
 <pre><code>strncpy(name, input, sizeof(name) - 1);</code></pre>
           זה אותו רעיון כמו בקוד המתוקן שבשקף, שהחליף את <span dir="ltr">gets</span> ב-<span dir="ltr">fgets</span> עם גודל החוצץ: הפונקציה יודעת איפה היעד נגמר ולא כותבת מעבר לו.</div>
         <div class="reveal-step"><strong>ההדפסה:</strong> השקפים מסמנים את <span dir="ltr">printf(buffer)</span> כבאג, כי הקלט של המשתמש משמש בה כמחרוזת הפורמט. התיקון: הקלט צריך לעבור ל-<span dir="ltr">printf</span> כנתון בלבד, ומחרוזת הפורמט צריכה להיות קבועה, של המתכנת.</div>
-        <details class="ext-box">
-          <summary>הרחבה — לא מהשקפים</summary>
-          <p>הכתיבה המקובלת של שתי השורות. <span dir="ltr">strncpy</span> לא מוסיפה תו סיום כשהמקור ארוך מהגבול, ולכן שמים אותו ידנית:</p>
-<pre><code>strncpy(name, input, sizeof(name) - 1);
-name[sizeof(name) - 1] = '\0';
-printf("%s", name);</code></pre>
-        </details>
         <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 27, 37–38, 61</p>
       </div>
     </div>

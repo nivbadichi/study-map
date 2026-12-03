@@ -137,10 +137,6 @@ dd if=image.iso of=/dev/sdb bs=4M      # lecture-04</code></pre>
     <aside class="callout callout-warn">
       <p>ב-<span dir="ltr">of=</span> כותבים את ההתקן כולו, ו-<span dir="ltr">dd</span> דורס אותו מ-<span dir="ltr">LBA 0</span>. כל מה שהיה על ההתקן נמחק, אז חשוב לוודא שזה באמת הדיסק-און-קי.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>השקפים לא מסבירים את <span dir="ltr">bs=4M</span>. זה גודל הקטע ש-<span dir="ltr">dd</span> קורא וכותב בכל פעם (<span dir="ltr">block size</span>): 4 מגה-בייט בכל פעולה, במקום קטעים קטנים, כדי שהצריבה תהיה מהירה יותר.</p>
-    </details>
     <aside class="callout callout-key">
       <p>הסדר: מורידים, מאמתים (<span dir="ltr">SHA-256</span> וחתימת <span dir="ltr">GPG</span>), צורבים ברמת הבלוק מ-<span dir="ltr">LBA 0</span>, ואז מאתחלים מהדיסק-און-קי. הצעד העדין הוא הצריבה, והבלוק הבא מסביר למה.</p>
     </aside>

@@ -183,13 +183,6 @@ f : K × {0,1}^n ⟶ {0,1}^n   a secure PRF
     <aside class="callout callout-warn">
       <p>בשקף המילה <span dir="ltr">"Thm:"</span> כתובה במירכאות, והמשפט מוצג בלי הוכחה. וגם <span dir="ltr">PRF</span> ו-<span dir="ltr">PRP</span> לא מוגדרים במצגת הזו. מה שאפשר לומר מהשקפים: <span dir="ltr">PRF</span> היא פונקציה עם מפתח כמו <span dir="ltr">f</span> כאן, ו-<span dir="ltr">PRP</span> היא פונקציה עם מפתח שהיא גם הפיכה, כמו צופן בלוקים (בהמשך המצגת כתוב <span dir="ltr">"Let (E,D) be a PRP"</span>).</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>
-        באופן כללי, <span dir="ltr">PRF</span> הם ראשי התיבות של <span dir="ltr">Pseudo Random Function</span>: פונקציה עם מפתח שמי שלא יודע את המפתח לא יכול להבדיל בינה לבין פונקציה אקראית לגמרי.
-        <span dir="ltr">PRP</span> הוא <span dir="ltr">Pseudo Random Permutation</span>: אותו רעיון, אבל לתמורה, כלומר לפונקציה הפיכה. לכן המשפט אומר שמשלושה סבבים של פונקציה "שנראית אקראית" מקבלים צופן בלוקים "שנראה אקראי".
-      </p>
-    </details>
     <aside class="callout callout-key">
       <p>לובי-רקוף 1985: אם <span dir="ltr">f</span> היא <span dir="ltr">PRF</span> בטוחה, פייסטל של 3 סבבים עם 3 מפתחות בלתי תלויים היא <span dir="ltr">PRP</span> בטוחה.</p>
     </aside>

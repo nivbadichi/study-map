@@ -86,10 +86,6 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <aside class="callout callout-note">
       <p>בהרצאה 2 השורה של יצחק מופיעה בלי הפסיקים: <span dir="ltr">itzhak:x:1000:1000:Itzhak:/home/itzhak:/bin/bash</span>. שתי הגרסאות מהשקפים, וההבדל הוא רק בשדה החמישי, שהשקפים לא מסבירים.</p>
     </aside>
-    <details class="ext-box">
-      <summary>מעבר למבחן: מה זה ה-x והשדה החמישי</summary>
-      <p>זה לא בשקפים. ב-Linux מקובל שה-<span dir="ltr">x</span> בשדה השני אומר שהסיסמה לא כתובה כאן, אלא ב-<span dir="ltr">/etc/shadow</span>. השדה החמישי הוא שדה הערה, ובדרך כלל כתוב בו השם המלא; הפסיקים מפרידים בין תת-שדות ריקים שלו.</p>
-    </details>
     <aside class="callout callout-key">
       <p><span dir="ltr">/etc/passwd</span> ממפה שם ל-UID ול-GID, עם תיקיית הבית והמעטפת, וכולם יכולים לקרוא אותו (<span dir="ltr">0644</span>). הסיסמאות נשמרות בקובץ אחר.</p>
     </aside>
@@ -116,10 +112,6 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
     <aside class="callout callout-note">
       <p>העמודה האחרונה היא תרגום, באותה שיטה שבה השקף כותב <span dir="ltr">0755</span> כ-<span dir="ltr">rwxr-xr-x</span> (בפרק הקודם). הספרה האחרונה היא "כל השאר": 4 (קריאה) ב-<span dir="ltr">passwd</span>, ו-0 (כלום) ב-<span dir="ltr">shadow</span>.</p>
     </aside>
-    <details class="ext-box">
-      <summary>מעבר למבחן: מה המספרים בסוף השורה</summary>
-      <p>זה לא בשקפים. ב-Linux מקובל שהקידומת <span dir="ltr">$y$</span> מסמנת גיבוב <span dir="ltr">yescrypt</span>. המספר 20045 הוא היום שבו הסיסמה שונתה לאחרונה, בספירת ימים מ-1 בינואר 1970; אחריו מינימום ימים בין החלפות (0), מקסימום ימים עד שחייבים להחליף (99999), וכמה ימים מראש מזהירים (7).</p>
-    </details>
     <aside class="callout callout-exam">
       <p>השקף כותב באותיות גדולות: סיסמאות <span dir="ltr">NEVER</span> נשמרות כטקסט גלוי. ב-<span dir="ltr">/etc/shadow</span> יש רק גיבוב עם מלח, והקובץ סגור (<span dir="ltr">0640</span>), בעוד <span dir="ltr">/etc/passwd</span> פתוח לקריאה לכולם (<span dir="ltr">0644</span>).</p>
     </aside>
@@ -170,10 +162,6 @@ itzhak:x:1000:1000:Itzhak,,,:/home/itzhak:/bin/bash</code></pre>
       <span class="term" data-term="sudo"><span dir="ltr">sudo</span></span>, תוכנה מסוג <span dir="ltr">setuid-root</span>, שמריצה את הפקודה <strong>זמנית</strong> בתור <span dir="ltr">UID 0</span>.
       השקף קורא לזה הסלמת הרשאות (<span dir="ltr">Privilege Escalation</span>).
     </p>
-    <details class="ext-box">
-      <summary>מעבר למבחן: מה זה setuid</summary>
-      <p>זה לא בשקפים. תוכנה עם ביט <span dir="ltr">setuid</span> רצה עם הזהות של הבעלים של הקובץ שלה, ולא עם הזהות של מי שהפעיל אותה. כש-root הוא הבעלים, התוכנה רצה כ-<span dir="ltr">UID 0</span>.</p>
-    </details>
     <aside class="callout callout-exam">
       <p>השקף מדגיש את הסדר: יצחק מתחבר כ-<span dir="ltr">UID 1000</span>, ורק לפקודת ניהול הוא משתמש ב-<span dir="ltr">sudo</span>, שמריץ אותה זמנית כ-<span dir="ltr">UID 0</span>.</p>
     </aside>

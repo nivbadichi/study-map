@@ -125,10 +125,6 @@
       <li>בעזרת <span class="term" data-term="pivot-root"><span dir="ltr">pivot_root()</span></span> המערכת עוברת למערכת הקבצים הראשית של ה-<span dir="ltr">ISO</span> החי: <span class="term" data-term="squashfs"><span dir="ltr">SquashFS</span></span> לקריאה בלבד, ומעליה <span class="term" data-term="overlayfs"><span dir="ltr">OverlayFS</span></span> שאפשר לכתוב אליה, ב-<span dir="ltr">RAM</span>.</li>
       <li>מופעל <span class="term" data-term="live-installer">המתקין</span> (<span dir="ltr">Installer</span>), כתהליך שרץ ב-<span dir="ltr">Ring 3</span>, כלומר ב<span class="term" data-term="user-mode">מצב משתמש</span>.</li>
     </ol>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>השקף לא אומר זאת במפורש, אבל <span dir="ltr">finit_module()</span> ו-<span dir="ltr">pivot_root()</span> הן קריאות מערכת של <span dir="ltr">Linux</span>. כלומר גם <span dir="ltr">/init</span>, התהליך הראשון, מבקש מה-<span dir="ltr">kernel</span> לטעון מודול ולהחליף את מערכת הקבצים הראשית, כמו כל תוכנית במצב משתמש.</p>
-    </details>
     <aside class="callout callout-key">
       <p>רק אחרי ש-<span dir="ltr">nvme.ko</span> נטען, ה-<span dir="ltr">kernel</span> רואה את ה-<span dir="ltr">SSD</span> בכלל (<span dir="ltr">/dev/nvme0n1</span>). לכן מנהל ההתקן הזה חייב להגיע מ-<span dir="ltr">initramfs</span>.</p>
     </aside>

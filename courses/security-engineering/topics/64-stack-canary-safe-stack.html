@@ -58,10 +58,6 @@
     <aside class="callout callout-key">
       <p>הקנרית לא מונעת את הדריסה עצמה. היא מבטיחה שדריסה שמגיעה לכתובת החזרה תתגלה <strong>לפני</strong> שהפונקציה חוזרת.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — למה דווקא קנרית</summary>
-      <p>השם מגיע מהכורים, שהיו מורידים קנרית בכלוב למכרות פחם. הציפור רגישה לגזים רעילים יותר מבני אדם, ולכן אם היא מתה, ידעו שיש סכנה וברחו. גם כאן: "הציפור" מתה ראשונה, ומזה יודעים שמשהו לא בסדר.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 44–46</p>
   </section>
 
@@ -141,15 +137,6 @@
     <aside class="callout callout-warn">
       <p>בקוד של <span dir="ltr">readPIN</span> יש את השורה <span dir="ltr"><code>printf(buffer)</code></span>, והשקפים מסמנים אותה כמסוכנת, אבל לא מסבירים במה. זה "באג ה-<span dir="ltr">printf</span>" שמוזכר כאן כדרך להדליף את הקנרית.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — מהו באג ה-printf בקצרה</summary>
-      <p>
-        <span dir="ltr"><code>printf(buffer)</code></span> משתמשת בקלט של המשתמש בתור
-        <span class="term" data-term="format-string">מחרוזת הפורמט</span> (<span dir="ltr">Format String</span>).
-        אם הקלט מכיל סימני פורמט, <span dir="ltr">printf</span> מדפיסה ערכים שהיא קוראת מהמחסנית, למרות שאף אחד לא העביר לה אותם,
-        וכך אפשר לראות ערכים מהמחסנית, וביניהם הקנרית. הכתיבה הבטוחה היא <span dir="ltr"><code>printf("%s", buffer)</code></span>.
-      </p>
-    </details>
     <aside class="callout callout-key">
       <p>הקנרית בטוחה רק כל עוד הערך שלה סודי. מי שמדליף אותה יכול לעבור את הבדיקה.</p>
     </aside>

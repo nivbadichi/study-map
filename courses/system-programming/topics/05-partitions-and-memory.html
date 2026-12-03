@@ -55,10 +55,6 @@
       זוכרים את הפרק על הכנת הדיסק-און-קי? שם, אחרי הצריבה, ב-<span dir="ltr">LBA 0</span> של הדיסק-און-קי ישבה טבלת מחיצות שהגיעה מתוך קובץ ה-<span dir="ltr">ISO</span>.
       כאן המתקין כותב טבלה חדשה משלו, בתחילת ה-<span dir="ltr">SSD</span>, והיא זו שקושחת <span dir="ltr">UEFI</span> תקרא בכל הדלקה מעכשיו.
     </p>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>השקף לא מסביר למה יש עותק גיבוי של <span dir="ltr">GPT</span> בסוף הדיסק. הסיבה המקובלת: אם הטבלה הראשית בתחילת הדיסק נפגמת, אפשר לשחזר את חלוקת המחיצות מהעותק שבסוף.</p>
-    </details>
     <aside class="callout callout-key">
       <p>טבלת ה-<span dir="ltr">GPT</span> יושבת בתחילת הדיסק (<span dir="ltr">LBA 0–33</span>) ועותק שלה בסופו. ביניהן שלוש המחיצות: <span dir="ltr">512 MB</span> של <span dir="ltr">FAT32</span>, <span dir="ltr">16 GB</span> של <span dir="ltr">Swap</span>, ובערך <span dir="ltr">1.98 TB</span> של <span dir="ltr">EXT4</span>.</p>
     </aside>
@@ -194,10 +190,6 @@
     <aside class="callout callout-note">
       <p>בשקף, מרחב הגרעין מצויר בתחתית, מתחת לקו המקווקו. אבל לפי הכתובת שלו (<span dir="ltr">0xffff8...</span>) הוא דווקא גבוה יותר מהמחסנית (<span dir="ltr">0x7fff...</span>). הקו רק מפריד בין החלק של התהליך לחלק של הגרעין; הוא לא מראה את סדר הכתובות.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>השקף לא מפרט את המקטעים: <span dir="ltr">.data</span> מחזיק בדרך כלל משתנים גלובליים שקיבלו ערך התחלתי, ו-<span dir="ltr">.bss</span> משתנים גלובליים בלי ערך התחלתי. <span dir="ltr">U/S</span> הוא קיצור של <span dir="ltr">User/Supervisor</span>: ביט שאומר אם קוד במצב משתמש רשאי לגשת לדף.</p>
-    </details>
     <aside class="callout callout-key">
       <p>המחסנית והערימה אנונימיות: אין מאחוריהן קובץ. הקוד מגובה בקובץ ב-<span dir="ltr">EXT4</span>. ההבדל הזה קובע מאיפה ה-<span dir="ltr">kernel</span> יביא דף שחסר ב-<span dir="ltr">RAM</span>.</p>
     </aside>
@@ -244,10 +236,6 @@
         </tr>
       </tbody>
     </table>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>חשבון קטן שהשקף לא עושה: דף של <span dir="ltr">4KB</span> הוא <span dir="ltr">2<sup>12</sup></span> בתים, ולכן 12 הביטים התחתונים של הכתובת הם המיקום בתוך הדף. 36 הביטים שנשארים מתוך 48 מתחלקים ל-4 רמות של 9 ביטים כל אחת. ה-<span dir="ltr">TLB</span> שומר תרגומים שנעשו לאחרונה, כדי לא לעבור על ארבע הרמות בכל גישה.</p>
-    </details>
     <p><strong>נסו בעצמכם:</strong> יצחק מריץ תוכנית <span dir="ltr">C</span> שלו. ה-<span dir="ltr">kernel</span> פינה מה-<span dir="ltr">RAM</span> דף מהערימה של התוכנית, ודף מהקוד שלה (<span dir="ltr">.text</span>) עוד לא נמצא ב-<span dir="ltr">RAM</span>. התוכנית ניגשת לשניהם. מה קורה בכל גישה, ומאיפה מגיע כל דף?</p>
     <div class="reveal">
       <button class="reveal-btn" type="button" data-hide="הסתרת הפתרון">הצגת הפתרון</button>
@@ -289,10 +277,6 @@
       <div class="viz" data-viz="05-page-fault"></div>
       <figcaption>בחרו דף, פנו אותו מה-<span dir="ltr">RAM</span> וגשו אליו שוב. שימו לב לביט ה-<span dir="ltr">Present</span>, ולאן הולך ומאיפה חוזר דף אנונימי לעומת דף קוד · <span dir="ltr">lecture-03.pdf</span>, עמ׳ 7; <span dir="ltr">lecture-02.pdf</span>, עמ׳ 8</figcaption>
     </figure>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p><span dir="ltr">OOM</span> הוא קיצור של <span dir="ltr">Out Of Memory</span>, "נגמר הזיכרון". ה-<span dir="ltr">OOM Killer</span> הוא החלק ב-<span dir="ltr">kernel</span> שבוחר תהליך ומסיים אותו כשאין יותר זיכרון פנוי.</p>
-    </details>
     <aside class="callout callout-key">
       <p>גם עם <span dir="ltr">64GB RAM</span> צריך <span dir="ltr">Swap</span>: לשינה עמוקה, לקפיצות זמניות בצריכת הזיכרון, ולעומס שיא, בלי שה-<span dir="ltr">OOM Killer</span> יסיים תהליכים. ורק דפים אנונימיים מפונים אליו.</p>
     </aside>

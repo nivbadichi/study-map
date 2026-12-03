@@ -91,16 +91,6 @@ rnd.nextBytes(iv);</code></pre>
     <aside class="callout callout-note">
       <p>השקף רק מקיף את השורות ולא כותב במילים מה הבעיה. הקישור לסעיף 5 ברשימה ולבעיה של IV צפוי הוא ההסבר שמתאים לשקפים האחרים בהרצאה.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>
-        ב-Java, המחלקה <span dir="ltr">java.util.Random</span> אינה מחולל קריפטוגרפי: מי שרואה מעט פלטים שלה יכול לחזות את הבאים.
-        לשימושים קריפטוגרפיים, כמו יצירת IV או מפתח, משתמשים ב-<span dir="ltr">java.security.SecureRandom</span>:
-      </p>
-<pre><code>SecureRandom rnd = new SecureRandom();
-byte[] iv = new byte[16];
-rnd.nextBytes(iv);</code></pre>
-    </details>
     <aside class="callout callout-key">
       <p>IV שמשתנה עדיין לא מספיק: הוא צריך לבוא ממחולל שהתוקף לא יכול לחזות.</p>
     </aside>

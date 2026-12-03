@@ -216,13 +216,6 @@ int main() {
       <div class="viz" data-viz="70-seccomp-filter"></div>
       <figcaption>הריצו את התוכנית שורה אחרי שורה וראו כל <span dir="ltr">write</span> עוברת במסנן. לפני הטעינה אפשר לשנות את חוק ה-<span dir="ltr">write</span> ולבדוק איזה שלב יודפס · <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 32–33</figcaption>
     </figure>
-    <details class="ext-box">
-      <summary>הרחבה: מה עושה PR_SET_NO_NEW_PRIVS (לא נדרש למבחן)</summary>
-      <p>
-        השקף לא מסביר את השורה <span dir="ltr">prctl(PR_SET_NO_NEW_PRIVS, 1)</span>. בלינוקס היא מבטיחה שהתהליך וצאצאיו לא יקבלו הרשאות חדשות, גם אם יריצו קובץ <span dir="ltr">setuid</span>.
-        זה מתחבר ישירות לסכנה של קבצי <span dir="ltr">setuid</span> מ<a href="69-setuid-and-chroot.html">הפרק הקודם</a>.
-      </p>
-    </details>
     <aside class="callout callout-key">
       <p>ברירת מחדל <span dir="ltr">KILL</span> + רשימה קצרה של קריאות מותרות. כל קריאה אחרת, אפילו <span dir="ltr">write</span> למתאר קובץ אחר, הורגת את התהליך.</p>
     </aside>
@@ -259,13 +252,6 @@ int main() {
       השוו להרשאות ביוניקס מ<a href="68-unix-access-control.html">פרק ההרשאות</a>: שם הבעלים של קובץ יכול לשנות את ההרשאות שלו כרצונו.
       ב-<span dir="ltr">MAC</span> ההחלטה שייכת למנהל, ומשתמש רגיל, וגם תוכנה זדונית שרצה בשמו, לא יכולים לשנות אותה.
     </p>
-    <details class="ext-box">
-      <summary>הרחבה: SELinux ו-AppArmor (לא נדרש למבחן)</summary>
-      <p>
-        בהמשך ההרצאה, בתרשים של רכיבי הגרעין ש-<span dir="ltr">Docker</span> נשען עליהם, מופיעים <span dir="ltr">SELinux</span> ו-<span dir="ltr">AppArmor</span> בלי הסבר.
-        שתיהן מערכות <span dir="ltr">MAC</span> מוכרות בלינוקס: מנהל המערכת כותב פרופיל לכל תוכנית, והגרעין אוכף אותו.
-      </p>
-    </details>
     <aside class="callout callout-key">
       <p>חוק ב-<span dir="ltr">MAC</span> = נושא + פעולה + אובייקט. המנהל קובע את המדיניות, משתמשים לא יכולים לעקוף אותה, והיא נאכפת (הריגה) או נרשמת ביומן.</p>
     </aside>

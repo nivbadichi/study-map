@@ -103,8 +103,8 @@ c[i] = E(k, c[i-1] ⊕ m[i])</code></pre>
         באותו פתרון, וגם ברשימת שאלות התרגול (שאלות 8 ו-30 והמושגים), מופיעה מתקפת <span dir="ltr">Padding oracle</span>, שנשענת על הריפוד הזה. המתקפה עצמה לא מוסברת בשקפי ההרצאה הזו.
       </p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
+    <details class="ext-box" data-source="exam solution">
+      <summary>הרחבה מפתרון מבחן התרגול, לא נדרש למבחן</summary>
       <p>
         הכלל "n בתים שערך כל אחד מהם n" מוכר בשם <span dir="ltr">PKCS#7</span>. זה השם שמופיע בפתרון של מבחן התרגול מועד ב 2024, וגם בקוד <span dir="ltr">"AES/CBC/PKCS7Padding"</span> שנראה ב<a href="16-crypto-misuse.html">פרק הבא</a>.
       </p>
@@ -188,13 +188,6 @@ ciphertext = IV, c[0], c[1], ..., c[L]</code></pre>
     <aside class="callout callout-note">
       <p>השקף לא מסביר מה זה H, מה עושה <span dir="ltr">mult_H</span>, ומה תפקיד ה-<span dir="ltr">Auth Tag</span>. במבחן מספיק לדעת לזהות את המבנה: מצב מונה להצפנה, ושרשרת שמחשבת תג אימות.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>
-        GCM הוא דוגמה ל"הצפנה מאומתת": תג האימות מאפשר למקבל לגלות אם מישהו שינה את הטקסט המוצפן או את הנתונים הנלווים בדרך.
-        מצבים כמו CTR ו-CBC לבדם מסתירים את התוכן אבל לא מגינים מפני שינוי שלו. קודי אימות הודעה נלמדים בהרצאה על שלמות (<span dir="ltr">integrity</span>).
-      </p>
-    </details>
     <aside class="callout callout-key">
       <p>GCM = מצב מונה להצפנה + תג אימות (<span dir="ltr">Auth Tag</span>) שמחושב מהטקסט המוצפן, מהנתונים הנלווים ומהאורכים שלהם.</p>
     </aside>

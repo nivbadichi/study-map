@@ -49,10 +49,6 @@
     <aside class="callout callout-warn">
       <p>בשקף הבא (עמ׳ 38) כתוב "נפטרנו מפגיעות מחרוזת הפורמט", אבל בקוד המתוקן של עמ׳ 37 השורה <span dir="ltr">printf(buffer)</span> עדיין שם, בדיוק כמו בעמ׳ 27. כלומר הקוד בשקף תיקן רק את <span dir="ltr">gets</span>. ה<span class="term" data-term="format-string">פגיעות מחרוזת הפורמט</span> שסומנה בעמ׳ 27 נשארה בקוד הזה.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>התיקון המקובל לשורה הזו הוא להעביר את הקלט כנתון ולא כמחרוזת הפורמט: <span dir="ltr">printf("%s", buffer)</span>. וגם על <span dir="ltr">fgets</span> כדאי לדעת: היא כותבת לכל היותר 15 תווים ועוד תו סיום <span dir="ltr">'\0'</span>, כך שהיא נשארת בתוך 16 הבתים.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">s1-secure-coding.pdf</span>, עמ׳ 27, 37–38</p>
   </section>
 

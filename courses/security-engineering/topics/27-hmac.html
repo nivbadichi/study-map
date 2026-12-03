@@ -87,10 +87,6 @@
     <aside class="callout callout-key">
       <p><span dir="ltr">H(k ‖ m)</span> לא בטוח, כי בגיבוב <span dir="ltr">Merkle-Damgård</span> מי שיודע את התג יכול להמשיך את השרשרת: ממנו מחשבים <span dir="ltr">H(k ‖ m ‖ PB ‖ w)</span> לכל <span dir="ltr">w</span>, בלי המפתח.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>בספרות קוראים להתקפה הזו התקפת הרחבת אורך (<span dir="ltr">length extension attack</span>). היא פוגעת בכל גיבוב שבנוי בשיטת <span dir="ltr">Merkle-Damgård</span> ומשמש בצורה <span dir="ltr">H(k ‖ m)</span>.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">c4-crypto-4.pdf</span>, עמ׳ 27, 37</p>
   </section>
 
@@ -113,10 +109,6 @@
     <aside class="callout callout-note">
       <p>השקף לא נותן את הערכים של הקבועים <span dir="ltr">ipad</span> ו-<span dir="ltr">opad</span>. מה שחשוב להבנה: אלה שני קבועים שונים, ולכן מאותו מפתח <span dir="ltr">k</span> יוצאים שני "מפתחות" שונים לשני הגיבובים.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>בתקן של <span dir="ltr">HMAC</span>, ‏<span dir="ltr">ipad</span> הוא הבית <span dir="ltr">0x36</span> חוזר על עצמו, ו-<span dir="ltr">opad</span> הוא הבית <span dir="ltr">0x5C</span> חוזר על עצמו, לאורך בלוק שלם.</p>
-    </details>
     <aside class="callout callout-key">
       <p><span dir="ltr">HMAC: S(k, m) = H(k⊕opad ‖ H(k⊕ipad ‖ m))</span>. שני גיבובים: פנימי על ההודעה, וחיצוני על התוצאה, כל אחד עם המפתח מעורבב בקבוע אחר.</p>
     </aside>

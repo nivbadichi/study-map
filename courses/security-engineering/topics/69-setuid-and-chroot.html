@@ -136,13 +136,6 @@ if (chdir(job-&gt;cwd)  &lt; 0) { /* log error */ exit(errno); }</code></pre>
       כאן נכנס המושג <span class="term" data-term="privilege-escalation">הסלמת הרשאות</span> (<span dir="ltr">privilege escalation</span>): תוקף שמתחיל כמשתמש רגיל ומנצל באג בתוכנית מורשית כדי לקבל את ההרשאות שלה.
       כל קובץ <span dir="ltr">setuid root</span> במערכת הוא מועמד לכך.
     </p>
-    <details class="ext-box">
-      <summary>הרחבה: מה זה LD_PRELOAD (לא נדרש למבחן)</summary>
-      <p>
-        <span dir="ltr">LD_PRELOAD</span> הוא משתנה סביבה שאומר לטוען הדינמי של לינוקס לטעון ספרייה נוספת לפני כל השאר. אם תוכנית מורשית הייתה מכבדת אותו,
-        מי שמפעיל אותה היה יכול להכניס לתוכה קוד משלו. זו בדיוק בעיית "משתני סביבה בשליטת התוקף" מהשקף, ומערכות מודרניות מתעלמות ממנו בהרצת קבצי <span dir="ltr">setuid</span>.
-      </p>
-    </details>
     <p>
       השקף מסתיים בשאלה: <strong>איך מונעים מתוכנית זדונית לנצל קבצי <span dir="ltr">setuid root</span>?</strong>
       התשובה שההרצאה נותנת מיד אחר כך: לדאוג שהתוכנית בכלל לא תוכל <em>לקרוא בשם</em> לקבצים האלה. זה מה ש-<span dir="ltr">chroot</span> עושה.

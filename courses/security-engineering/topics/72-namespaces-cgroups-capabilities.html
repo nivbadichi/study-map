@@ -196,10 +196,6 @@ execv("/bin/bash", NULL);</code></pre>
     <aside class="callout callout-key">
       <p>יכולות מחליפות את ה"הכול או כלום" של <span dir="ltr">root</span> ברשימה של הרשאות קטנות. נותנים לתהליך רק את מה שהוא צריך, וזה בדיוק עקרון ההרשאה המינימלית (<span dir="ltr">PoLP</span>) מתחילת הנושא.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>בשקף <span dir="ltr">Networking</span> (עמ׳ 17, בפרק על הרשאות ביוניקס) הוסבר שרק <span dir="ltr">root</span> יכול להאזין לפורטים מתחת ל-1024. עם יכולות אפשר לתת לתהליך רגיל רק את ההרשאה הזו, בלי שאר הכוח של <span dir="ltr">root</span>. ביכולת הזו קוראים <span dir="ltr">CAP_NET_BIND_SERVICE</span>. השם הזה לא מופיע בשקפים.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">s2-system-2.pdf</span>, עמ׳ 43 (עמ׳ 44 חוזר על אותה פסקה)</p>
   </section>
 

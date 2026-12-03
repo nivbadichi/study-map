@@ -62,13 +62,6 @@
     <aside class="callout callout-exam">
       <p>בקורס הזה משתמשים ב<span class="term" data-term="euclidean-distance">מרחק אוקלידי</span> (<span dir="ltr">Euclidean</span>) או ב<span class="term" data-term="manhattan-distance">מרחק מנהטן</span> (<span dir="ltr">Manhattan</span>). כך כתוב בשקף. וגם את שלוש התכונות של פונקציית מרחק היא הדגישה.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה: הנוסחאות של שני המרחקים (לא מהשקפים)</summary>
-      <p>השקף לא כותב נוסחאות. הנוסחאות המוכרות, לשתי נקודות בשני ממדים:</p>
-<pre><code>Euclidean:  d = sqrt( (x1 - x2)^2 + (y1 - y2)^2 )
-Manhattan:  d = |x1 - x2| + |y1 - y2|</code></pre>
-      <p>אוקלידי הוא "קו ישר" בין הנקודות; מנהטן הוא הליכה לאורך הצירים, כמו ברחובות של עיר, וכך הוא מצויר גם בשקף.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 14–15</p>
   </section>
 
@@ -210,10 +203,6 @@ plt.show()</code></pre>
       מחשבת מטריצת מתאמים עם <span dir="ltr">df.corr()</span> ומציירת אותה עם <span dir="ltr">seaborn</span> (<span dir="ltr">cmap='coolwarm'</span>, טווח מ-1- עד 1).
       התוצאה בשקף היא "Feature Correlation Heatmap" של מאפיינים כמו <span dir="ltr">GlucoseDiff</span> ו-<span dir="ltr">TG/HDL diff</span>.
     </p>
-    <details class="ext-box">
-      <summary>הרחבה: מה זה Inertia (לא מהשקפים)</summary>
-      <p>ב-<span dir="ltr">scikit-learn</span>, <span dir="ltr">inertia</span> הוא סכום ריבועי המרחקים של כל נקודה למרכז הקרוב אליה. זה כמו ה-<span dir="ltr">SED</span> של השקפים, רק בלי החלוקה ב-<span dir="ltr">n</span>.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">lecture-03.pdf</span>, עמ׳ 2, 24–26</p>
   </section>
 

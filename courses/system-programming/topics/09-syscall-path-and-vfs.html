@@ -89,10 +89,6 @@
     <aside class="callout callout-key">
       <p>התוכנית ← העטיפה של <span dir="ltr">glibc</span> ← <span dir="ltr">SYSCALL</span> (עם מספר הקריאה ב-<span dir="ltr">%rax</span>) ← <span dir="ltr">VFS</span> ← <span dir="ltr">EXT4</span> ← שכבת הבלוקים ← <span dir="ltr">NVMe</span>, ובחזרה: <span dir="ltr">fd</span> או <span dir="ltr">-1</span>.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p>ב-<span dir="ltr">Linux</span> על <span dir="ltr">x86_64</span>, העטיפה של <span dir="ltr">open()</span> ב-<span dir="ltr">glibc</span> משתמשת בדרך כלל בקריאת המערכת <span dir="ltr">openat</span>, שהיא כללית יותר (היא יודעת לפתוח נתיב יחסית לתיקייה נתונה). לכן בשקף מופיע <span dir="ltr">__NR_openat</span>.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 3</p>
   </section>
 
@@ -152,10 +148,6 @@
     <aside class="callout callout-key">
       <p>ה-<span dir="ltr">VFS</span> נותן לתוכנית ממשק אחד (<span dir="ltr">open, read, write, lseek, close</span>) ומעביר כל בקשה למנהל ההתקן של מערכת הקבצים המתאימה: <span dir="ltr">EXT4</span>, <span dir="ltr">FAT32</span>, <span dir="ltr">procfs/sysfs</span> או <span dir="ltr">devtmpfs/pipefs</span>.</p>
     </aside>
-    <details class="ext-box">
-      <summary>הרחבה — לא נדרש למבחן</summary>
-      <p><span dir="ltr">dentry</span> הוא קיצור של <span dir="ltr">directory entry</span>. ה-<span dir="ltr">kernel</span> שומר אותם בזיכרון כדי לזכור את הקשר בין שם בנתיב לבין ה-<span dir="ltr">inode</span> שלו, וכך לא צריך לחפש מחדש בדיסק כל פעם שפותחים את אותו נתיב.</p>
-    </details>
     <p class="source-tag">מקור: <span dir="ltr">lecture-04.pdf</span>, עמ׳ 4</p>
   </section>
 
