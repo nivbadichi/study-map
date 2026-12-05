@@ -188,3 +188,10 @@
   The credit to niv1999 is unchanged.
 - Proven: tools/check.mjs 0/0; all 152 pages per theme at 375px, light and dark, no errors; the home page and
   its tab title show מרקר in a browser.
+
+## The address now matches the name (2026-12-05)
+- His words: "change the repo also so the URL matches the new name". The repository is now
+  https://github.com/nivbadichi/marker and the site is served at https://nivbadichi.github.io/marker/.
+  The link-preview addresses on the home page and the four course maps, the README and CLAUDE.md point there.
+  GitHub forwards the old repository address, but the old site address (github.io/study-map) no longer serves
+  the site, so links shared before this date stop working.

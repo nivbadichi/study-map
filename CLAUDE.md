@@ -1,6 +1,6 @@
 # Marker (מרקר) — how to build a course
 
-Live at https://nivbadichi.github.io/study-map/ (GitHub Pages from `main`; a push publishes).
+Live at https://nivbadichi.github.io/marker/ (GitHub Pages from `main`; a push publishes).
 Idea and inspiration: the study-hub site by niv1999 (https://niv1999.github.io/study-hub/); keep the
 credit in the home page footer and the README.
 
